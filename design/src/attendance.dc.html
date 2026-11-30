@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.12</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.13</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -354,7 +354,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
   </sc-if>
   <sc-if value="{{qe.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{qe.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.28)"></div>
-    <div class="noprint qedlg" role="dialog" aria-label="수업 정보 간단 수정" onKeyDown="{{qe.key}}" tabIndex="-1" id="qeDlg" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 24px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.24); outline: none">
+    <div class="noprint qedlg {{qe.mobCls}}" role="dialog" aria-label="수업 정보 간단 수정" onKeyDown="{{qe.key}}" tabIndex="-1" id="qeDlg" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 24px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.24); outline: none">
       <div style="display: flex; align-items: center; gap: 10px">
         <span style="font-size: 18px; font-weight: 600; color: #17201C">{{qe.name}}</span>
         <span style="font-size: 14px; color: #5E6873">{{qe.sub}}</span>
@@ -362,15 +362,15 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <button type="button" onClick="{{qe.hist}}" aria-label="변경 기록 보기" style="height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">기록</button>
         <button type="button" onClick="{{qe.close}}" aria-label="닫기" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #5E6873; cursor: pointer; font-size: 16px; line-height: 1">×</button>
       </div>
-      <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #EEF1F0; font-size: 14px; font-weight: 600; color: #3A4450"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"></path></svg>적용 날짜<input id="qe_date" type="date" defaultValue="{{qe.date}}" onChange="{{qe.setDate}}" style="margin-left: auto; width: 150px; height: 34px; padding: 0 8px; box-sizing: border-box; border: none; border-radius: 9px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #17201C; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.12)"></label>
-      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #5E6873">수업 요일
+      <label class="qe-ed" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #EEF1F0; font-size: 14px; font-weight: 600; color: #3A4450"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"></path></svg>적용 날짜<input id="qe_date" type="date" defaultValue="{{qe.date}}" onChange="{{qe.setDate}}" style="margin-left: auto; width: 150px; height: 34px; padding: 0 8px; box-sizing: border-box; border: none; border-radius: 9px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #17201C; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.12)"></label>
+      <div class="qe-ed" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #5E6873">수업 요일
         <div role="group" aria-label="수업 요일" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
           <sc-for list="{{qe.dayOpts}}" as="o" hint-placeholder-count="7"><button type="button" aria-pressed="{{o.on}}" disabled="{{qe.lock}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
         </div>
         <button type="button" role="checkbox" aria-checked="{{qe.multiOn}}" disabled="{{qe.lock}}" onClick="{{qe.multiToggle}}" style="display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 30px; padding: 0 4px; border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: #3A4450; cursor: pointer"><span style="{{qe.multiBox}}">✓</span>중복 선택 가능</button>
       </div>
       <sc-if value="{{qe.hasTimes}}" hint-placeholder-val="{{ true }}">
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #5E6873">수업 시간
+        <div class="qe-ed" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #5E6873">수업 시간
           <sc-for list="{{qe.timeRows}}" as="t" hint-placeholder-count="1">
             <div style="display: flex; align-items: center; gap: 8px">
               <span style="{{t.chip}}">{{t.label}}</span>
@@ -383,6 +383,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       <sc-if value="{{qe.showTels}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
         <sc-for list="{{qe.tels}}" as="t" hint-placeholder-count="2"><a href="{{t.href}}" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FAFBFA; color: #17201C; text-decoration: none"><span style="width: 90px; font-size: 13px; font-weight: 600; color: #5E6873">{{t.label}}</span><span style="font-size: 15px; font-weight: 600">{{t.num}}</span></a></sc-for>
       </div></sc-if>
+      <button type="button" class="qe-mobbtn" onClick="{{qe.mobGo}}" style="display: none; align-items: center; justify-content: space-between; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #A9DCDE; background: #F2FBFB; color: #007E82; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">수업 요일·시간 바꾸기<span aria-hidden="true">›</span></button>
       <sc-if value="{{qe.canStatus}}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
         <span style="font-size: 13px; font-weight: 600; color: #5E6873">원생 상태</span>
@@ -392,7 +393,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       </div>
       </sc-if>
       <span style="font-size: 13px; font-weight: 600; color: #C2410C">{{qe.err}}</span>
-      <div style="display: flex; gap: 10px">
+      <div class="qe-ed" style="display: flex; gap: 10px">
         <button type="button" onClick="{{qe.close}}" style="flex: 1; height: 46px; border-radius: 14px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">취소</button>
         <button type="button" onClick="{{qe.save}}" style="flex: 2; height: 46px; border-radius: 14px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">저장하기</button>
       </div>
@@ -4586,7 +4587,7 @@ class Component extends DCLogic {
         const ORD = ['월', '화', '수', '목', '금', '토', 'R'];
         return {
 
-          open: true, name: Q.name, date: Q.date, err: Q.err || '', lock: lock ? 'true' : 'false', tels: qTels, showTels: !this.can('att.status'), canStatus: this.can('att.status'), sub: '수업 정보 간단 수정',
+          open: true, name: Q.name, date: Q.date, err: Q.err || '', lock: lock ? 'true' : 'false', mobCls: window.MobAtt && window.MobAtt.on ? (Q.mobEdit ? 'qmobed' : 'qmob') : '', mobGo: () => this.setState({ qe: Object.assign({}, this.state.qe, { mobEdit: true }) }), tels: qTels, showTels: !this.can('att.status'), canStatus: this.can('att.status'), sub: '수업 정보 간단 수정',
           close: () => { this.setState({ qe: null }); this.focusSheet(); },
           save: () => this.saveQuick(),
           hist: () => this.openHist(Q.name),
