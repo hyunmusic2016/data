@@ -120,7 +120,7 @@
     var meta = C._meta || {}, groups = C._pgList || [], tName = (C.tKey() || '').replace(' 원장님', ''), tCol = C.teacherColor ? C.teacherColor(tName) : ['#E6F6F6', '#00A6AB'];
     var hide = C._rowHide || [];
     var h = '';
-    h += '<div class="top"><div class="trow"><span class="ticon" style="background:' + esc(tCol[1] || '#00A6AB') + '">' + I.logo + '</span><span class="ttl">현실용음악학원 출석부</span><span class="mon">' + Y + '년 ' + M + '월</span></div>';
+    h += '<div class="top"><div class="trow"><span class="ticon" style="background:' + esc(tCol[1] || '#00A6AB') + '">' + I.logo + '</span><span class="ttl">현실용음악학원 출석부</span></div>';
     var head = 0; groups.forEach(function (g) { if (['휴원', '퇴원', '이동'].indexOf(g.key) < 0) head += (g.rows || []).length; });
     h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span>' +
       '<span class="tch"><i style="background:' + esc(tCol[1] || '#00A6AB') + '"></i>' + esc(tName) + '</span></div></div>';
