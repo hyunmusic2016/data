@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.37</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.38</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -357,11 +357,12 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <div class="noprint qedlg" role="dialog" aria-label="수업 정보 간단 수정" onKeyDown="{{qe.key}}" tabIndex="-1" id="qeDlg" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45; width: 480px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 24px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.24); outline: none">
       <div style="display: flex; align-items: center; gap: 10px">
         <span style="font-size: 18px; font-weight: 600; color: #17201C">{{qe.name}}</span>
-        <span style="font-size: 14px; color: #5E6873">수업 정보 간단 수정</span>
+        <span style="font-size: 14px; color: #5E6873">{{qe.sub}}</span>
         <span style="flex: 1"></span>
         <button type="button" onClick="{{qe.hist}}" aria-label="변경 기록 보기" style="height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">기록</button>
         <button type="button" onClick="{{qe.close}}" aria-label="닫기" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #5E6873; cursor: pointer; font-size: 16px; line-height: 1">×</button>
       </div>
+      <sc-if value="{{qe.canStatus}}" hint-placeholder-val="{{ true }}">
       <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #EEF1F0; font-size: 14px; font-weight: 600; color: #3A4450"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"></path></svg>적용 날짜<input id="qe_date" type="date" defaultValue="{{qe.date}}" onChange="{{qe.setDate}}" style="margin-left: auto; width: 150px; height: 34px; padding: 0 8px; box-sizing: border-box; border: none; border-radius: 9px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #17201C; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.12)"></label>
       <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: #5E6873">수업 요일
         <div role="group" aria-label="수업 요일" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
@@ -380,16 +381,22 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
           </sc-for>
         </div>
       </sc-if>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
+        <sc-for list="{{qe.tels}}" as="t" hint-placeholder-count="2"><a href="{{t.href}}" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FAFBFA; color: #17201C; text-decoration: none"><span style="width: 90px; font-size: 13px; font-weight: 600; color: #5E6873">{{t.label}}</span><span style="font-size: 15px; font-weight: 600">{{t.num}}</span></a></sc-for>
+      </div>
+      <sc-if value="{{qe.canStatus}}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
         <span style="font-size: 13px; font-weight: 600; color: #5E6873">원생 상태</span>
         <span style="flex: 1"></span>
         <button type="button" onClick="{{qe.rest}}" style="height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #F0D4A4; background: #FFF4E0; color: #9A5B00; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">휴원</button>
         <button type="button" onClick="{{qe.out}}" style="height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #F2C6C2; background: #FCEBEA; color: #B4332B; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">퇴원</button>
       </div>
+      </sc-if>
       <span style="font-size: 13px; font-weight: 600; color: #C2410C">{{qe.err}}</span>
       <div style="display: flex; gap: 10px">
         <button type="button" onClick="{{qe.close}}" style="flex: 1; height: 46px; border-radius: 14px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">취소</button>
-        <button type="button" onClick="{{qe.save}}" style="flex: 2; height: 46px; border-radius: 14px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">저장하기</button>
+        <sc-if value="{{qe.canStatus}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{qe.save}}" style="flex: 2; height: 46px; border-radius: 14px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">저장하기</button></sc-if>
       </div>
     </div>
   </sc-if>
@@ -1879,7 +1886,6 @@ class Component extends DCLogic {
       wheel: e => { const el = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft += e.deltaY; } } };
   }
   openQuick(s) {
-    if (!this.can('att.status')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
     const key = String(s.sid || s.id).replace(/^K/, '');
     const rows = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === key && x.g !== '퇴휴');
     const times = {};
@@ -3087,7 +3093,7 @@ class Component extends DCLogic {
     const s = this.state.sel;
     if (!s) return;
     const SHORT = { '1': '수', '2': '결', '4': '연' };
-    if (e.key === '0') { e.preventDefault(); this.openPay(); return; }
+    if (e.key === '0') { e.preventDefault(); if (this.can('att.pay')) this.openPay(); return; }
     if (e.key in SHORT) { e.preventDefault(); if (this.state.pop) { this.applyMark(SHORT[e.key]); return; } if (!this.selCells().length) return; this.kcMark = SHORT[e.key]; this.openPop('kc'); return; }
     if (e.key === '3') { e.preventDefault(); this.openPop('mk'); return; }
     if (e.key === 'Enter') { e.preventDefault(); const pm = this.state.pop && this.state.pop.mode; if (pm === 'mk') this.saveMakeup(); else if (pm === 'del') this.applyMark(''); else this.openPop('main'); return; }
@@ -4031,7 +4037,7 @@ class Component extends DCLogic {
         : '--sh: #E0CB8F; position: relative; display: flex; align-items: center; justify-content: center; height: 60px; border-radius: 18px; border: ' + (curPay ? '2px solid #7A5C12' : '1px solid #EAD9A6') + '; background: linear-gradient(180deg, #FFFFFF 0%, #F7EED3 55%); color: #7A5C12; font-family: inherit; cursor: pointer; margin-bottom: 4px',
       // 휴원·퇴원 원생은 '수납' 대신 '미납금액 수납' (빨강). 미납금액이 없으면 버튼이 생기지 않음 (이미 넣은 수납 수정은 가능)
       payLabel: popU ? (curPay ? '미납금액 수납 수정' : '미납금액 수납') : curPay ? '수납 수정' : '수납',
-      showPay: !popU || curPay || (popCells.length === 1 && (this._unpaid[first.sid] || 0) > 0),
+      showPay: this.can('att.pay') && (!popU || curPay || false) || this.can('att.pay') && (popCells.length === 1 && (this._unpaid[first.sid] || 0) > 0),
       payCur: curPay ? 'position: absolute; top: 19px; left: 14px; font-size: 10px; font-weight: 600; color: #FFFFFF; background: ' + (popU ? '#B4332B' : '#7A5C12') + '; padding: 2px 6px; border-radius: 6px' : 'display: none',
       payKey: keycap(popU ? '#B4332B' : '#7A5C12', popU ? '#F2C6C2' : '#EAD9A6').replace('top: 9px', 'top: 19px').replace('right: 9px', 'right: 14px'),
       close: () => this.closePop(),
@@ -4054,7 +4060,7 @@ class Component extends DCLogic {
         if (P && P.mode === 'kc') return;
         if (e.target && e.target.tagName === 'INPUT') return;
         const SH = { '1': '수', '2': '결', '4': '연' };
-        if (e.key === '0') { e.preventDefault(); this.openPay(); }
+        if (e.key === '0') { e.preventDefault(); if (this.can('att.pay')) this.openPay(); }
         else if (e.key in SH) { e.preventDefault(); this.applyMark(SH[e.key]); }
         else if (e.key === '3') { e.preventDefault(); this.openPop('mk'); }
       },
@@ -4569,10 +4575,12 @@ class Component extends DCLogic {
         const lock = !Q.date;
         const DC = { '월': ['#FDE8E7', '#B4332B'], '화': ['#E3ECFD', '#2952A3'], '수': ['#FCF1C2', '#7A6200'], '목': ['#DFF2E4', '#2F6B43'], '금': ['#FDEBDC', '#9A4A12'], '토': ['#ECE4F8', '#5B4A8B'], 'R': ['#EEF1F0', '#3A4450'] };
         const upd = p => this.setState({ qe: Object.assign({}, Q, p, { err: '' }) });
+        const IF = this.stuInfo(Q.name) || {}, fmt = n => { const d = String(n || '').replace(/[^0-9]/g, ''); return d.length === 11 ? d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7) : d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : String(n || ''); };
+        const qTels = [['원생', IF.phone], ['보호자' + (IF.guardian ? ' (' + IF.guardian + ')' : ''), IF.gphone]].map(x => ({ label: x[0], num: x[1] ? fmt(x[1]) : '없음', href: x[1] ? 'tel:' + String(x[1]).replace(/[^0-9]/g, '') : '#' }));
         const ORD = ['월', '화', '수', '목', '금', '토', 'R'];
         return {
 
-          open: true, name: Q.name, date: Q.date, err: Q.err || '', lock: lock ? 'true' : 'false',
+          open: true, name: Q.name, date: Q.date, err: Q.err || '', lock: lock ? 'true' : 'false', tels: qTels, canStatus: this.can('att.status'), sub: this.can('att.status') ? '수업 정보 간단 수정' : '연락처',
           close: () => { this.setState({ qe: null }); this.focusSheet(); },
           save: () => this.saveQuick(),
           hist: () => this.openHist(Q.name),
