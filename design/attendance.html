@@ -246,7 +246,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.9</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.10</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1002,8 +1002,21 @@ class Component extends DCLogic {
     const own = ti.indexOf('원장') >= 0;
     return { cls: own, work: own || ti.indexOf('행정') >= 0 };
   }
-  readLog(key, def) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v && typeof v === 'object' ? v : def; } catch (e) { return def; } }
-  writeLog(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} this.setState({ logTick: Date.now() }); }
+  // 수업일지·업무일지·업무 MEMO는 강사 탭마다 따로: 저장 키 '강사@2026-11'. 화면 코드는 지금 강사 것만 '2026-11' 키로 봄(logView/logPack).
+  // '@' 없는 예전 기록: 수업일지는 모든 탭, 업무일지·MEMO는 원장 탭에서만 보이고, 그 탭에서 고치면 그 강사 것으로 옮겨짐.
+  logOwn(key) { return key === 'academy.classLog' || key === 'academy.workLog' || key === 'academy.workMemo'; }
+  logT() { return (this.tKey() || '').replace(' 원장님', ''); }
+  logLegacy(key) { return key === 'academy.classLog' || /원장/.test(this.tKey() || ''); }
+  logView(key, full) { const t = this.logT() + '@', v = {}, leg = this.logLegacy(key);
+    Object.keys(full || {}).forEach(k => { if (k.indexOf('@') < 0) { if (leg && !(k in v)) v[k] = full[k]; } else if (k.indexOf(t) === 0) v[k.slice(t.length)] = full[k]; });
+    return v; }
+  logPack(key, view) { let full = {}; try { full = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
+    const t = this.logT() + '@', leg = this.logLegacy(key);
+    Object.keys(full).forEach(k => { if (k.indexOf(t) === 0 || (leg && k.indexOf('@') < 0)) delete full[k]; });
+    Object.keys(view || {}).forEach(k => { full[t + k] = view[k]; });
+    return full; }
+  readLog(key, def) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v && typeof v === 'object') return this.logOwn(key) ? this.logView(key, v) : v; return def; } catch (e) { return def; } }
+  writeLog(key, v) { try { localStorage.setItem(key, JSON.stringify(this.logOwn(key) ? this.logPack(key, v) : v)); } catch (e) {} this.setState({ logTick: Date.now() }); }
   ymOf(m) { return this.ymK(m); }
   // 출석부와 같은 순서: 요일 묶음(월~토, R, 휴원·퇴원·이동) 안에서 시간 순서, 시간 없으면 가나다
   attOrder(all) {
@@ -1128,6 +1141,7 @@ class Component extends DCLogic {
   // 수업일지·업무일지 되돌리기 (Ctrl+Z / Ctrl+Y, 글 칸 밖에서. 글 칸 안에서는 치던 글자 되돌리기)
   // 바뀔 때마다 그 저장소의 앞·뒤 값을 남기고, 되돌리면 그 화면(강사 탭·달·일지)으로 가서 앞 값을 다시 씀 → 서버에도 반영
   jSet(key, next) {
+    if (this.logOwn(key) && !this._jApplying) { try { next = JSON.stringify(this.logPack(key, JSON.parse(next || '{}'))); } catch (e) {} }
     const prev = localStorage.getItem(key);
     try { localStorage.setItem(key, next); } catch (e) {}
     if (this._jApplying) return;
@@ -1232,7 +1246,7 @@ class Component extends DCLogic {
     const LOG = this.readLog('academy.workMemo', {});
     const nk = m >= 12 ? '2027-01' : this.ymOf(m + 1), nm = m >= 12 ? 1 : m + 1;
     const nx = typeof LOG[nk] === 'string' ? LOG[nk] : '';
-    if (nx.indexOf(cur) < 0) { LOG[nk] = nx ? nx.replace(/\s+$/, '') + '\n\n' + cur : cur; try { localStorage.setItem('academy.workMemo', JSON.stringify(LOG)); } catch (e) {} }
+    if (nx.indexOf(cur) < 0) { LOG[nk] = nx ? nx.replace(/\s+$/, '') + '\n\n' + cur : cur; try { localStorage.setItem('academy.workMemo', JSON.stringify(this.logPack('academy.workMemo', LOG))); } catch (e) {} }
     this.setState({ wlMemoMsg: { m: m, t: this.kM(nm) + '월로 넘겼어요' } });
   }
   workLogVals(m) {
