@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.122.7</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.122.8</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1879,9 +1879,11 @@ class Component extends DCLogic {
     }
     const items = out.slice(0, 40); if (items[0]) items[0].latest = true;
     // 데스크톱: 펼치기·접기, 처음엔 접힘(이 브라우저에 기억 'attendance.thClOpen'). 나중 모바일 출석부: 펼침 기본 + 한 번에 한 회차
-    let open = false; try { open = localStorage.getItem('attendance.thClOpen') === '1'; } catch (x) {}
+    // 모바일 출석부는 따로 기억('attendance.thClOpenM'), 처음엔 펼침
+    const mob = !!(window.MobAtt && window.MobAtt.on), OK = mob ? 'attendance.thClOpenM' : 'attendance.thClOpen';
+    let open = mob; try { const v = localStorage.getItem(OK); if (v) open = v === '1'; } catch (x) {}
     return { on: true, items: items, none: open && !items.length, open: open, openStr: open ? 'true' : 'false', btn: open ? '접기 ▴' : '펼치기 ▾',
-      toggle: () => { try { localStorage.setItem('attendance.thClOpen', open ? '0' : '1'); } catch (x) {} this.setState({ thClTick: Date.now() }); },
+      toggle: () => { try { localStorage.setItem(OK, open ? '0' : '1'); } catch (x) {} this.setState({ thClTick: Date.now() }); },
       wheel: e => { const el = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft += e.deltaY; } } };
   }
   openQuick(s) {
