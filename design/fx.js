@@ -1,3 +1,10 @@
+// 글꼴 Paperlogy: 컴퓨터에 깔려 있지 않아도(휴대폰 등) 인터넷에서 받아 씀 (모든 페이지 공통)
+(function () {
+  if (document.getElementById('paperlogyFont')) return;
+  var B = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-', W = [[300, '3Light'], [400, '4Regular'], [500, '5Medium'], [600, '6SemiBold'], [700, '7Bold'], [800, '8ExtraBold']];
+  var css = W.map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w[0] + ";font-display:swap;src:url('" + B + w[1] + ".woff2') format('woff2')}"; }).join('');
+  var st = document.createElement('style'); st.id = 'paperlogyFont'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
+})();
 // 화면 효과 (모든 페이지 공통). 페이지는 바뀔 때마다 통째로 다시 그려지므로,
 // 다시 그리기 직전(before)과 직후(after)를 비교해서 "정말 바뀐 것"에만 짧은 효과를 준다.
 // 컴퓨터의 '동작 줄이기' 설정이 켜져 있으면 아무 효과도 없음. 인쇄·내보내기에는 효과 없음.
