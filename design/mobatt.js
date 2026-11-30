@@ -78,6 +78,11 @@
     '#mobRoot .nl{display:flex;align-items:baseline;gap:8px;white-space:nowrap}#mobRoot .nl .tm{font-size:13px;color:#8A949E;font-weight:600}' +
     '#mobRoot .chead .nm{max-width:none}#mobRoot .chead .tk{flex:none}#mobRoot .chead .tk .tkt{margin-left:4px}' +
     '#mobRoot .vsep{width:1px;height:22px;background:#D5DBD8;align-self:center;flex:none}' +
+    '#mobRoot .grp{margin:28px 12px 0}#mobRoot .grp:first-child{margin-top:16px}' +
+    '#mobRoot .gh{font-size:14px;gap:8px;padding:0 4px 10px;margin-bottom:2px;border-bottom:2px solid #DDE3E0}' +
+    '#mobRoot .grp.hl .gh{border-bottom-color:#00A6AB}' +
+    '#mobRoot .wchip{height:28px;min-width:36px;padding:0 10px;border-radius:9px;font-size:15px}' +
+    '#mobRoot .cards{padding-top:10px}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
     '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
