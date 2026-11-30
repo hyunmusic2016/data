@@ -65,6 +65,12 @@ html.bwp .printonly .pcell{border-color:#000!important}
             </sc-for>
           </div>
         </sc-if>
+        <sc-if value="{{viewPerms}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 0; max-width: 620px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E3E8E5; overflow: hidden">
+            <div style="display: grid; grid-template-columns: 1fr 90px 90px; align-items: center; height: 44px; padding: 0 18px; background: #F3F5F4; border-bottom: 1px solid #E3E8E5; font-size: 13px; font-weight: 600; color: #5E6873"><span>할 수 있는 일</span><span style="text-align: center">강사</span><span style="text-align: center">행정</span></div>
+            <sc-for list="{{perms.rows}}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 1fr 90px 90px; align-items: center; min-height: 44px; padding: 0 18px; border-bottom: 1px solid #EEF1F0"><span style="font-size: 14px">{{r.label}}</span><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2"><span style="display: flex; justify-content: center"><button type="button" role="checkbox" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.toggle}}" style="{{c.st}}">{{c.mark}}</button></span></sc-for></div></sc-for>
+          </div>
+        </sc-if>
         <sc-if value="{{viewBackup}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 14px; max-width: 620px; padding: 20px 22px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E3E8E5">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
@@ -322,7 +328,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.35</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.36</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -573,7 +579,7 @@ class Component extends DCLogic {
   }
   menuTabs(cur, cnts) {
     // 강사 계정은 수강생대장을 볼 수 없다
-    return this.menuItems().filter(t => !t.hidden && !((t.id === 'students' || t.id === 'notice') && this.isTeacherUser())).map(t => ({
+    return this.menuItems().filter(t => !t.hidden && !(['students', 'notice', 'money', 'settings'].indexOf(t.id) >= 0 && !this.can('page.' + t.id))).map(t => ({
       label: (t.id === 'settings' ? '⚙ ' : '') + t.label, cnt: (cnts || {})[t.id] || '', href: t.href,
       style: 'display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px 8px 0 0; font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; top: 1px; ' +
         (t.id === 'settings' ? 'margin-left: 14px; ' : '') + (t.id === cur ? 'background: #F3F5F4; color: ' + (t.id === 'settings' ? '#007E82' : '#17201C') + '; font-weight: 600; border: 1px solid #C6CDC7; border-bottom: 1px solid #F3F5F4' : t.id === 'settings' ? 'background: #E6F6F6; color: #007E82; font-weight: 600; border: 1px solid #BFE3E4' : 'color: #66716A; font-weight: 500; border: 1px solid transparent')
@@ -629,13 +635,14 @@ class Component extends DCLogic {
 
   // 로그인한 사람이 강사면 true (원장·로그인 없는 시안이면 false)
   isTeacherUser() { const A = window.academy; return !!(A && A.staff && A.staff.role !== 'owner'); }
+  can(k) { const A = window.academy; return !A || !A.can ? true : A.can(k); }
   // 설정 안의 기능 목록 (카드 = 묶음, 줄 = 기능). 새 기능은 여기에 넣는다. ready: false 이면 '준비 중'
   features() {
     return [
-      { title: '화면·메뉴', items: [{ id: 'menu', label: '메뉴 탭', ready: true }] },
-      { title: '수업', items: [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }] },
+      { title: '화면·메뉴', items: this.can('page.settings') ? [{ id: 'menu', label: '메뉴 탭', ready: true }] : [] },
+      { title: '수업', items: this.can('page.settings') ? [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }] : [] },
       // 직원명부는 원장님만 (강사 계정에는 보이지 않음)
-      { title: '직원', items: this.isTeacherUser() ? [] : [{ id: 'staff', label: '직원명부', ready: true }] },
+      { title: '직원', items: this.isTeacherUser() ? [] : [{ id: 'staff', label: '직원명부', ready: true }, { id: 'perms', label: '권한', ready: true }] },
       { title: '데이터', items: this.isTeacherUser() ? [] : [{ id: 'backup', label: '백업', ready: true }] }
     ].filter(g => g.items.length);
   }
@@ -912,6 +919,16 @@ class Component extends DCLogic {
     this.setState({ tick: Date.now() });
   }
   // 메뉴 탭 편집은 원장님만 (로그인 안 한 시안에서는 누구나)
+  // ---------- 권한 (설정 > 직원 > 권한, 원장님만): 직명(강사·행정)마다, 'academy.perms' / app_settings 'perms' ----------
+  permView() {
+    const A = window.academy, L = (A && A.PERMS) || [['page.students', '수강생대장 보기'], ['page.notice', '수납 안내 보기'], ['page.money', '수입·지출 보기'], ['page.settings', '설정 보기(메뉴·수업)'], ['att.allTabs', '출석부 다른 강사 탭 보기'], ['att.pay', '수납·환불'], ['att.status', '휴원·퇴원·수업 변경'], ['att.close', '월 마감·체험 등록']], DEF = (A && A.PERM_DEF) || { '행정': { 'page.students': true, 'page.notice': true, 'page.money': true, 'page.settings': true, 'att.allTabs': true, 'att.pay': true, 'att.status': true, 'att.close': true } };
+    let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('academy.perms') || '{}') || {}; } catch (e) {}
+    const on = (t, k) => (cfg[t] && k in cfg[t]) ? !!cfg[t][k] : !!(DEF[t] || {})[k];
+    return { rows: L.map(([k, label]) => ({ label: label, cells: ['강사', '행정'].map(t => { const v = on(t, k);
+      return { on: v ? 'true' : 'false', aria: t + ' · ' + label, mark: v ? '✓' : '',
+        st: 'width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; ' + (v ? 'background: #00A6AB; border: 1px solid #00A6AB; color: #FFFFFF' : 'background: #FFFFFF; border: 1.5px solid #C9D0CC; color: transparent'),
+        toggle: () => { const c = JSON.parse(JSON.stringify(cfg)); c[t] = Object.assign({}, c[t] || {}); c[t][k] = !v; try { localStorage.setItem('academy.perms', JSON.stringify(c)); } catch (e) {} this.setState({ permTick: Date.now() }); } }; }) })) };
+  }
   // ---------- 백업 (설정 > 데이터 > 백업, 원장님만) ----------
   bkStamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()); }
   bkSave(obj, tag) { const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' }), a = document.createElement('a');
@@ -1410,7 +1427,7 @@ class Component extends DCLogic {
       ltSaveStyle: 'height: 40px; padding: 0 22px; border-radius: 10px; border: none; font-family: inherit; font-size: 14px; font-weight: 600; ' + (st.ltDraft ? 'background: #00A6AB; color: #FFFFFF; cursor: pointer' : 'background: #E3E8E5; color: #8A949E; cursor: default'),
       ltMsgStyle: 'font-size: 13px; font-weight: 600; color: ' + (st.ltDraft ? '#9A5B00' : '#007E82'),
       viewHol: V === 'holidays', hol: HOL,
-      viewBackup: V === 'backup', bk: this.bkView(),
+      viewBackup: V === 'backup', bk: this.bkView(), viewPerms: V === 'perms', perms: this.permView(),
       viewLT: V === 'ltypes', ltRows: ltRows, ltAdd: () => this.addLT(), ltHead: LTC + '; background: #F7F9F8; border-bottom: 1px solid #E1E6E3',
       lc: { h: 'height: 36px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #5E6873', c: 'display: flex; align-items: center; justify-content: center; padding: 6px 4px; box-sizing: border-box', inp: 'width: 56px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: center; color: #17201C', inpW: 'width: 92px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: right; color: #17201C' },
       subjRows: subjRows, addSubj: () => this.addSubject(), subjKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.addSubject(); } },

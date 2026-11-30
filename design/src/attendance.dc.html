@@ -260,7 +260,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.35</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.36</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -953,6 +953,7 @@ class Component extends DCLogic {
   }
   readCloses() { try { return JSON.parse(localStorage.getItem('academy.monthClose') || '{}') || {}; } catch (e) { return {}; } }
   saveClose(ck, on) {
+    if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
     const all = this.readCloses(), A = window.academy;
     if (on) all[ck] = { at: Date.now(), by: (A && A.staff && A.staff.name) || '원장님', snaps: Object.assign({}, this._curSnaps || {}) };
     else delete all[ck];
@@ -1447,6 +1448,7 @@ class Component extends DCLogic {
       fresh: t.kind !== 'free' && +t.fee > 0, trial: t, teacher: me, backTag: t.reg ? '→ 등록' : '' }));
   }
   openTrial(t) {
+    if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
     const SC = this.sheetList()[Math.min(this.state.sheet, this.sheetList().length - 1)] || [], MON = SC[1] || SC[3] || 11, td = this.todayYmd();
     const tm = t && /^(\d{1,2}):(\d{2})$/.exec(t.time || '');
     const me = this.trialMe(), em = this.employeeList().find(e => e.name === me), subs = em && Array.isArray(em.subjects) ? em.subjects.filter(x => this.subjectList().some(sj => (sj.name || sj) === x)) : [];
@@ -1560,6 +1562,7 @@ class Component extends DCLogic {
     setTimeout(() => { const d = document.getElementById('astDlg'); if (d) d.focus(); }, 30);
   }
   openBack(s) {
+    if (!this.can('att.status')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
     const t = new Date();
     // 복귀 날짜 기본값: 오늘 (휴원·퇴원 날짜가 오늘보다 뒤면 그 날짜)
     let dd = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
@@ -1704,7 +1707,9 @@ class Component extends DCLogic {
     return k ? P[k] : "M9 18V5l12-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0";
   }
   teacherList() {
-    const E = this.staffOrdered().filter(e => e.use && e.tab !== false);
+    let E = this.staffOrdered().filter(e => e.use && e.tab !== false);
+    // 권한: 다른 강사 탭 보기가 없으면 자기 탭만
+    { const A = window.academy; if (A && A.staff && !this.can('att.allTabs')) { const mine = E.filter(e => e.name === A.staff.name); if (mine.length) E = mine; } }
     if (!E.length) return [['김도윤 원장님', '원장'], ['이하늘', '보컬'], ['박서준', '드럼'], ['최민재', '베이스'], ['정우진', '피아노']];
     return E.map(e => [e.name + (e.role === '원장' ? ' 원장님' : ''), e.role === '원장' ? '원장' : ((e.subjects || [])[0] || ''), this.isDismissed(e), this.teacherColor(e.name)]);
   }
@@ -1758,6 +1763,7 @@ class Component extends DCLogic {
 
   // 로그인한 사람이 강사면 true (원장·로그인 없는 시안이면 false)
   isTeacherUser() { const A = window.academy; return !!(A && A.staff && A.staff.role !== 'owner'); }
+  can(k) { const A = window.academy; return !A || !A.can ? true : A.can(k); }
   readShared() {
     try { const v = JSON.parse(localStorage.getItem('academy.lessonChanges') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
@@ -1871,6 +1877,7 @@ class Component extends DCLogic {
       wheel: e => { const el = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { e.preventDefault(); el.scrollLeft += e.deltaY; } } };
   }
   openQuick(s) {
+    if (!this.can('att.status')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
     const key = String(s.sid || s.id).replace(/^K/, '');
     const rows = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === key && x.g !== '퇴휴');
     const times = {};
@@ -2397,7 +2404,7 @@ class Component extends DCLogic {
   }
   menuTabs(cur, cnts) {
     // 강사 계정은 수강생대장을 볼 수 없다
-    return this.menuItems().filter(t => !t.hidden && !((t.id === 'students' || t.id === 'notice') && this.isTeacherUser())).map(t => ({
+    return this.menuItems().filter(t => !t.hidden && !(['students', 'notice', 'money', 'settings'].indexOf(t.id) >= 0 && !this.can('page.' + t.id))).map(t => ({
       label: (t.id === 'settings' ? '⚙ ' : '') + t.label, cnt: (cnts || {})[t.id] || '', href: t.href,
       style: 'display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px 8px 0 0; font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; top: 1px; ' +
         (t.id === 'settings' ? 'margin-left: 14px; ' : '') + (t.id === cur ? 'background: #F3F5F4; color: ' + (t.id === 'settings' ? '#007E82' : '#17201C') + '; font-weight: 600; border: 1px solid #C6CDC7; border-bottom: 1px solid #F3F5F4' : t.id === 'settings' ? 'background: #E6F6F6; color: #007E82; font-weight: 600; border: 1px solid #BFE3E4' : 'color: #66716A; font-weight: 500; border: 1px solid transparent')
@@ -2562,6 +2569,7 @@ class Component extends DCLogic {
       cashOn: !!fl.cash, cashType: ex.cashType || 'person', cashNo: ex.cashNo || '', phone: r.phone || '', guardian: r.guardian || '', gphone: r.gphone || '', status: r.status || 'act' };
   }
   openPay(late) {
+    if (!this.can('att.pay')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
     // late: 휴원·퇴원 원생이 다음 달 이후에 낸 미납금액 수납 (출석부 칸 없음, 수강권 칸에서 열어 고침)
     const cells = late ? [{ sid: late.sid, d: 0 }] : this.selCells();
     if (!cells.length) return;

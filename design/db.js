@@ -338,7 +338,7 @@
           rawSet('academy.ticketPlans', JSON.stringify(tp)); known.tkp = tp;
         }
         var q = qs[0];
-        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
+        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
         // 형제 기록 한 번 비우기 (v0.119.9, 원장님 요청): 형제 정리 기록·합계 시작일만, 형제 묶음·출석·수납은 그대로. app_settings 'sibReset1' 있으면 다시 안 함
         if (!q.error && A.staff && A.staff.role === 'owner' && !(q.data || []).some(function (r) { return r.key === 'sibReset1'; })) { var nowIso = new Date().toISOString(); rawSet('academy.sibEnds', '[]'); rawSet('academy.sibFrom', '{}'); sb.from('app_settings').upsert([{ key: 'sibEnds', value: [], updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibFrom', value: {}, updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibReset1', value: true, updated_by: A.staff.id, updated_at: nowIso }]).then(function (r) { report(r, '형제 기록 비우기'); }); };
         // 직원명부·수강과목 (표가 아직 없으면 건너뜀)
@@ -397,6 +397,19 @@
     t.textContent = msg; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(function () { t.style.display = 'none'; }, 4000);
   }
   A.toast = toast;
+  // 권한 (설정 › 직원 › 권한, 직명마다): 원장 계정은 모두 됨, 나머지는 그 직원 직명(여러 개면 하나라도 되면 됨)의 설정 → 없으면 기본값
+  A.PERMS = [['page.students', '수강생대장 보기'], ['page.notice', '수납 안내 보기'], ['page.money', '수입·지출 보기'], ['page.settings', '설정 보기(메뉴·수업)'],
+    ['att.allTabs', '출석부 다른 강사 탭 보기'], ['att.pay', '수납·환불'], ['att.status', '휴원·퇴원·수업 변경'], ['att.close', '월 마감·체험 등록']];
+  A.PERM_DEF = { '강사': {}, '행정': { 'page.students': true, 'page.notice': true, 'page.money': true, 'page.settings': true, 'att.allTabs': true, 'att.pay': true, 'att.status': true, 'att.close': true } };
+  A.can = function (k) {
+    if (!A.staff) return true;
+    if (A.staff.role === 'owner') return true;
+    var cfg = {}; try { cfg = JSON.parse(localStorage.getItem('academy.perms') || '{}') || {}; } catch (e) {}
+    var em = []; try { em = JSON.parse(localStorage.getItem('academy.employees') || '[]') || []; } catch (e) {}
+    var me = em.filter(function (e) { return e.name === A.staff.name; })[0], T = me && me.titles && me.titles.length ? me.titles : [me && me.role || '강사'];
+    if (T.indexOf('원장') >= 0) return true;
+    return T.some(function (t) { var c = cfg[t] || {}; return k in c ? !!c[k] : !!(A.PERM_DEF[t] || {})[k]; });
+  };
   // 수입·지출: 바뀐 달·항목만 '대기'에 모아 두고, 서버의 최신 장부를 받아 그 부분만 합쳐 저장 (다른 컴퓨터에서 고친 달을 덮어쓰지 않음)
   // 저장에 실패하면 대기를 남겨 두고 빨간 띠 + 30초마다·인터넷 다시 연결되면 다시 시도, 다시 열어도 대기를 먼저 올림
   function ledP() { try { return JSON.parse(localStorage.getItem('academy.ledgerPending') || 'null') || { ledger: {}, items: {}, order: null }; } catch (e) { return { ledger: {}, items: {}, order: null }; } }
@@ -552,6 +565,10 @@
       else if (k === 'academy.siblings') {
         if (!A.staff || A.staff.role !== 'owner') { toast('형제는 원장님만 바꿀 수 있습니다'); return; }
         setUp('siblings', v, '[]', '형제');
+      }
+      else if (k === 'academy.perms') {
+        if (!A.staff || A.staff.role !== 'owner') { toast('권한은 원장님만 바꿀 수 있습니다'); return; }
+        setUp('perms', v, '{}', '권한');
       }
       else if (k === 'academy.holidays') {
         if (!A.staff || A.staff.role !== 'owner') { toast('휴일은 원장님만 바꿀 수 있습니다'); return; }
@@ -989,7 +1006,7 @@
   // ── 페이지 변경 기록 (출석부 말고 모든 페이지 공통, 014 SQL change_log) ──
   // 내용이 바뀌면(저장소 쓰기를 전후 비교) 알아보기 쉬운 줄로 남김: { id, at, who, page, lines: [글] } → 'academy.changeLog' + 서버 change_log
   // 페이지 맨 아래 '시트로 보기' 왼쪽에 '기록' 버튼을 저절로 붙이고, 누르면 오른쪽에 그 페이지 기록 칸이 열림 (새 페이지도 저절로)
-  var CL_KEYS = { 'academy.payNotice': 1, 'academy.ledger': 1, 'academy.ledgerItems': 1, 'academy.payments': 1, 'academy.writeOffs': 1, 'academy.ticketPlans': 1, 'academy.siblings': 1, 'academy.sibEnds': 1, 'academy.sibFrom': 1 };
+  var CL_KEYS = { 'academy.payNotice': 1, 'academy.ledger': 1, 'academy.ledgerItems': 1, 'academy.payments': 1, 'academy.writeOffs': 1, 'academy.ticketPlans': 1, 'academy.siblings': 1, 'academy.sibEnds': 1, 'academy.sibFrom': 1, 'academy.perms': 1 };
   var CL_PAGE_NAME = { students: '수강생대장', notice: '수납 안내', 'notice-list': '수납 안내', money: '수입·지출', settings: '설정' };
   function clPage() { var p = pPage(); return p === 'notice-list' ? 'notice' : p; }
   function clOn() { var p = pPage(); return window === window.top && p !== 'attendance' && p !== 'sheet' && p !== 'money-sheet'; }
@@ -999,6 +1016,12 @@
   function q(s) { s = s == null ? '' : String(s); return s === '' ? '(빈칸)' : s; }
   function clDescribe(k, ov, nv) {
     var L = [];
+    if (k === 'academy.perms') {
+      var p0 = jp(ov, {}), p1 = jp(nv, {}), NM = {}; (A.PERMS || []).forEach(function (x) { NM[x[0]] = x[1]; });
+      ['강사', '행정'].forEach(function (t) { var a = p0[t] || {}, b = p1[t] || {}; Object.keys(Object.assign({}, a, b)).forEach(function (q) {
+        if (!!a[q] !== !!b[q] || (q in a) !== (q in b)) L.push('권한 · ' + t + ' ' + (NM[q] || q) + ' ' + (b[q] ? '켬' : '끔')); }); });
+      return L;
+    }
     if (k === 'academy.payNotice') {
       var a0 = jp(ov, {}), b0 = jp(nv, {});
       Object.keys(Object.assign({}, a0, b0)).forEach(function (n) {

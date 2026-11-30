@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.119.34"></script>
+<script src="db.js?v=0.119.36"></script>
 <script src="fx.js?v=6"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -131,7 +131,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.119.35</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.119.36</span>
     </div>
   </main>
 
@@ -303,7 +303,7 @@ class Component extends DCLogic {
   }
   menuTabs(cur, cnts) {
     // 강사 계정은 수강생대장을 볼 수 없다
-    return this.menuItems().filter(t => !t.hidden && !((t.id === 'students' || t.id === 'notice') && this.isTeacherUser())).map(t => ({
+    return this.menuItems().filter(t => !t.hidden && !(['students', 'notice', 'money', 'settings'].indexOf(t.id) >= 0 && !this.can('page.' + t.id))).map(t => ({
       label: (t.id === 'settings' ? '⚙ ' : '') + t.label, cnt: (cnts || {})[t.id] || '', href: t.href,
       style: 'display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px 8px 0 0; font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; top: 1px; ' +
         (t.id === 'settings' ? 'margin-left: 14px; ' : '') + (t.id === cur ? 'background: #F3F5F4; color: ' + (t.id === 'settings' ? '#007E82' : '#17201C') + '; font-weight: 600; border: 1px solid #C6CDC7; border-bottom: 1px solid #F3F5F4' : t.id === 'settings' ? 'background: #E6F6F6; color: #007E82; font-weight: 600; border: 1px solid #BFE3E4' : 'color: #66716A; font-weight: 500; border: 1px solid transparent')
@@ -351,6 +351,7 @@ class Component extends DCLogic {
     return (own ? P['원장'] : P[(e.subjects || [])[0]]) || ['#EEF1F0', '#3A4450'];
   }
   isTeacherUser() { const A = window.academy; return !!(A && A.staff && A.staff.role !== 'owner'); }
+  can(k) { const A = window.academy; return !A || !A.can ? true : A.can(k); }
   loadLib(src, name) {
     return new Promise((res, rej) => {
       if (window[name]) { res(window[name]); return; }
@@ -691,7 +692,7 @@ class Component extends DCLogic {
       lbl: 'font-size: ' + (big ? 16 : 14) + 'px; font-weight: 600', val: 'font-size: ' + (big ? 20 : 16) + 'px; font-weight: 600' + (amt < 0 ? '; color: #B4332B' : '') });
     const d = new Date();
     const V = {
-      noAccess: this.isTeacherUser(),
+      noAccess: !this.can('page.money'),
       tabs: this.menuTabs('money'),
       monthLabel: ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월',
       prevM: () => this.setState({ ym: this.ymShift(ym, -1) }), nextM: () => this.setState({ ym: this.ymShift(ym, 1) }),
