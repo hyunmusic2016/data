@@ -287,13 +287,17 @@
       if (ds.a === 'tk') { r.tkClick(); return; }
       var cur = ((r.cells || [])[S.day - 1] || {}).mk || '', v = ds.k, nm = r.name, when = C.kM(curK()) + '/' + S.day;
       var run = function (fn) { pick(r); fn(); };
+      // 오늘이 아닌 날짜면 넣기 전에 한 번 묻기 (바꾸기·지우기 확인창에도 같은 안내를 붙임)
+      var Tt = today(), notToday = !(Tt.k === curK() && Tt.d === S.day), wdN = W[new Date(C.kY(curK()), C.kM(curK()) - 1, S.day).getDay()];
+      var nt = notToday ? '오늘이 아닌 날짜예요 (' + when + ' ' + wdN + ')\n' : '';
+      var askNew = function (fn) { if (!notToday) { fn(); return; } S.pop = { type: 'cf', text: nt + nm + ' ' + kName(v) + '을(를) 입력하시겠습니까?', okTxt: '입력', ok: fn }; redraw(); };
       if (v === '보') {
-        if (cur && cur !== '보') { S.pop = { type: 'cf', text: nm + ' ' + when + '\n' + kName(cur) + '을(를) 보강으로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }); } }; redraw(); return; }
-        run(function () { C.openPop('mk'); }); return;
+        if (cur && cur !== '보') { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) 보강으로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }); } }; redraw(); return; }
+        askNew(function () { run(function () { C.openPop('mk'); }); }); return;
       }
-      if (!cur) { run(function () { C.applyMark(v); }); return; }
-      if (cur === v) { S.pop = { type: 'cf', text: nm + ' ' + when + '\n' + kName(v) + '을(를) 지우시겠습니까?', okTxt: '지우기', red: true, ok: function () { run(function () { C.clearPart('att'); }); } }; redraw(); return; }
-      S.pop = { type: 'cf', text: nm + ' ' + when + '\n' + kName(cur) + '을(를) ' + kName(v) + '(으)로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }); } }; redraw(); return;
+      if (!cur) { askNew(function () { run(function () { C.applyMark(v); }); }); return; }
+      if (cur === v) { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(v) + '을(를) 지우시겠습니까?', okTxt: '지우기', red: true, ok: function () { run(function () { C.clearPart('att'); }); } }; redraw(); return; }
+      S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) ' + kName(v) + '(으)로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }); } }; redraw(); return;
     }
   }
 
