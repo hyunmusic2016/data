@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.120.2</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.120.3</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -4495,7 +4495,7 @@ class Component extends DCLogic {
           note: ['마감된 달', this.kM(MON) + '월은 마감된 출석부입니다.\n\n여기서 고친 내용은 ' + this.kM(MON) + '월 안에서만 바뀌고, 다음 달과 그 뒤 출석부에는 영향을 주지 않습니다.', '확인'] };
         const tx = D ? TT[D.kind] : ['', '', ''];
         return {
-          closed: !!C, status: C ? this.kM(MON) + '월 마감됨 · ' + fd(C.at) + ' ' + (C.by || '') : '', canEdit: owner,
+          closed: !!C && this.can('att.close'), status: C ? this.kM(MON) + '월 마감됨 · ' + fd(C.at) + ' ' + (C.by || '') : '', canEdit: owner && this.can('att.close'),
           btn: C ? this.kLabel(MON) + ' 마감 풀기' : this.kLabel(MON) + ' 마감', ask: () => this.setState({ mcDlg: { kind: C ? 'open' : 'close' } }),
           btnStyle: 'height: 36px; padding: 0 16px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (C ? 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450' : 'border: none; background: #00A6AB; color: #FFFFFF'),
           hint: C ? '' : (owner ? '마감하면 이 달을 고쳐도 다음 달에 영향을 주지 않습니다' : ''),
