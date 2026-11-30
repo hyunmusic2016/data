@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.122.16</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.122.17</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2242,6 +2242,8 @@ class Component extends DCLogic {
     }, true);
   }
   componentDidMount() {
+    // 아래 시트 막대에서는 브라우저 오른쪽 클릭 메뉴를 띄우지 않음
+    if (!window.__sheetCtxNo) { window.__sheetCtxNo = 1; document.addEventListener('contextmenu', e => { if (e.target && e.target.closest && e.target.closest('nav[aria-label="시트"]')) e.preventDefault(); }); }
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
     // 수강생대장 수강 칸에서 넘어옴 (?tkh=원생 이름&t=강사): 그 강사 탭으로 가서 그 원생 수강 내역 창을 연다 (불러오기가 끝날 때까지 몇 번 다시 봄)
     { const SP0 = new URLSearchParams(location.search), nm = SP0.get('tkh'), tn = (SP0.get('t') || '').replace(' 원장님', '');
@@ -4212,7 +4214,9 @@ class Component extends DCLogic {
       anyOpen: !!ctx || !!st.sheetList,
       ctxOpen: !!ctx,
       listOpen: !!st.sheetList,
-      closeAll: e => { if (e && e.preventDefault && e.type === 'contextmenu') e.preventDefault(); this.setState({ sheetCtx: null, sheetList: false }); },
+      // 메뉴가 열린 채 다른 탭에서 오른쪽 클릭: 닫고 그 탭의 메뉴를 바로 엶 (브라우저 메뉴 안 뜨게)
+      closeAll: e => { const rc = e && e.type === 'contextmenu'; if (rc && e.preventDefault) e.preventDefault(); const x = e && e.clientX, y = e && e.clientY; this.setState({ sheetCtx: null, sheetList: false });
+        if (rc) { const el = document.elementFromPoint(x, y), b = el && el.closest('nav[aria-label="시트"] button'); if (b) b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y })); } },
       toggleList: () => this.setState({ sheetList: !st.sheetList, sheetCtx: null, sheetListTab: (sheets[st.sheet] && sheets[st.sheet][1] === 0) ? 'log' : 'att' }),
       kinds: [['att', '출석부']].map(k => {
         const on = (st.sheetListTab || 'att') === k[0];
