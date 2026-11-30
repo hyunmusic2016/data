@@ -268,7 +268,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.41</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.42</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -386,9 +386,9 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
           </sc-for>
         </div>
       </sc-if>
-      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
+      <sc-if value="{{qe.showTels}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
         <sc-for list="{{qe.tels}}" as="t" hint-placeholder-count="2"><a href="{{t.href}}" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FAFBFA; color: #17201C; text-decoration: none"><span style="width: 90px; font-size: 13px; font-weight: 600; color: #5E6873">{{t.label}}</span><span style="font-size: 15px; font-weight: 600">{{t.num}}</span></a></sc-for>
-      </div>
+      </div></sc-if>
       <sc-if value="{{qe.canStatus}}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
         <span style="font-size: 13px; font-weight: 600; color: #5E6873">원생 상태</span>
@@ -4588,7 +4588,7 @@ class Component extends DCLogic {
         const ORD = ['월', '화', '수', '목', '금', '토', 'R'];
         return {
 
-          open: true, name: Q.name, date: Q.date, err: Q.err || '', lock: lock ? 'true' : 'false', tels: qTels, canStatus: this.can('att.status'), sub: '수업 정보 간단 수정',
+          open: true, name: Q.name, date: Q.date, err: Q.err || '', lock: lock ? 'true' : 'false', tels: qTels, showTels: !this.can('att.status'), canStatus: this.can('att.status'), sub: '수업 정보 간단 수정',
           close: () => { this.setState({ qe: null }); this.focusSheet(); },
           save: () => this.saveQuick(),
           hist: () => this.openHist(Q.name),
