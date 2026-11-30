@@ -122,8 +122,8 @@
     '#mobRoot.lay2 .ab:nth-child(3)::before{display:none}#mobRoot.lay2 .lock{margin:0;text-align:center}' +
     'html.mob #acUser{top:calc(env(safe-area-inset-top) + 13px);right:16px}#mobRoot .st{justify-content:center!important}' +
     'html.mob #thClStrip{gap:10px!important}html.mob #thClStrip>div{flex:0 0 84%!important;min-height:150px;padding:12px 14px!important;gap:8px!important;border-radius:12px!important}html.mob #thClStrip>div>span{font-size:15px!important;line-height:1.55!important}' +
-    'html.mob #thClStrip{overflow:visible!important;display:block!important}html.mob #thClStrip>div{width:100%!important;flex:none!important}' +
-    '#thClNav{display:flex;align-items:center;justify-content:space-between;gap:8px}#thClNav span{font-size:13px;font-weight:600;color:#5B86C9}#thClNav button{height:34px;padding:0 14px;border-radius:10px;border:1px solid #BCD0EE;background:#fff;color:#2952A3;font:inherit;font-size:14px;font-weight:600}#thClNav button:disabled{opacity:.35}' +
+    'html.mob #thClStrip{overflow-x:auto!important;scroll-snap-type:x mandatory!important;scrollbar-width:none;gap:0!important;padding-bottom:0!important}html.mob #thClStrip::-webkit-scrollbar{display:none}html.mob #thClStrip>div{flex:0 0 100%!important;scroll-snap-align:center!important;scroll-snap-stop:always}' +
+    '#thClNav{display:flex;justify-content:center;gap:6px;padding-top:2px}#thClNav i{width:6px;height:6px;border-radius:3px;background:#BCD0EE;transition:width .2s,background .2s}#thClNav i.on{width:16px;background:#5B86C9}' +
     '#mobRoot .acts{background:transparent!important;padding:0!important;gap:6px!important}#mobRoot .ab{background:#F3F4F6;border-radius:10px!important}#mobRoot .ab+.ab::before{display:none!important}' +
     '#mobRoot .mrip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);pointer-events:none;animation:mRip .55s ease-out forwards}' +
     '@keyframes mRip{to{transform:scale(1);opacity:0}}' +
@@ -264,19 +264,17 @@
     if (S.flash) { var c = root.querySelector('[data-card="' + S.flash + '"]'); S.flash = null; if (c) { c.classList.add('flash'); c.scrollIntoView({ block: 'center' }); setTimeout(function () { c.classList.remove('flash'); }, 1800); } }
   }
 
-  // 수강 내역 수업일지: 한 번에 한 회차만 (‹ › 로 넘김, 가로 스크롤 없음)
+  // 수강 내역 수업일지: 한 장씩, 손가락으로 옆으로 밀어 넘김 (아래 작은 점 = 몇 번째)
   function clPager() {
     var st = document.getElementById('thClStrip');
-    if (!st) { S.clIdx = 0; return; }
+    if (!st) return;
     var cards = Array.prototype.slice.call(st.children).filter(function (x) { return x.tagName === 'DIV'; }), n = cards.length;
-    if (!n) return;
-    if (S.clIdx == null || S.clIdx >= n) S.clIdx = 0;
-    cards.forEach(function (c, i) { c.style.display = i === S.clIdx ? 'flex' : 'none'; });
     var nav = st.nextElementSibling && st.nextElementSibling.id === 'thClNav' ? st.nextElementSibling : null;
+    if (n < 2) { if (nav) nav.remove(); return; }
     if (!nav) { nav = document.createElement('div'); nav.id = 'thClNav'; st.parentNode.insertBefore(nav, st.nextSibling); }
-    nav.innerHTML = '<button type="button" data-cl="1" aria-label="그 전 수업"' + (S.clIdx >= n - 1 ? ' disabled' : '') + '>‹ 그 전</button><span>' + (S.clIdx + 1) + ' / ' + n + '</span><button type="button" data-cl="-1" aria-label="다음 수업"' + (S.clIdx <= 0 ? ' disabled' : '') + '>다음 ›</button>';
+    var dots = function () { var k = Math.round(st.scrollLeft / Math.max(1, st.clientWidth)); nav.innerHTML = cards.map(function (c, i) { return '<i' + (i === k ? ' class="on"' : '') + '></i>'; }).join(''); };
+    dots(); if (!st._mdots) { st._mdots = 1; st.addEventListener('scroll', function () { clearTimeout(st._mt); st._mt = setTimeout(dots, 60); }, { passive: true }); }
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#thClNav [data-cl]'); if (!b || !ON) return; S.clIdx = Math.max(0, (S.clIdx || 0) + (+b.dataset.cl)); clPager(); var c = document.querySelector('#thClStrip>div[style*="flex"]'); if (c && !RM) { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = 'mIn' + (+b.dataset.cl > 0 ? 'L' : 'R') + ' .25s cubic-bezier(.2,.8,.3,1)'; } });
   function popHtml(Y, M, ND, T, K) {
     var P = S.pop;
     if (!P) return '';
