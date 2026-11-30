@@ -114,7 +114,7 @@
     C = comp;
     var root = ensure();
     var K = curK(), Y = C.kY(K), M = C.kM(K), ND = new Date(Y, M, 0).getDate(), T = today();
-    if (S.k !== K) { S.k = K; S.day = T.k === K ? T.d : (S.day > ND ? ND : (S.day || 1)); S.scrollTo = true; }
+    if (S.k !== K) { S.k = K; S.day = T.k === K ? T.d : 1; S.scrollTo = true; }
     if (S.day > ND) S.day = ND;
     var D = S.day, wd = W[new Date(Y, M - 1, D).getDay()], isToday = T.k === K && T.d === D;
     var meta = C._meta || {}, groups = C._pgList || [], tName = (C.tKey() || '').replace(' 원장님', ''), tCol = C.teacherColor ? C.teacherColor(tName) : ['#E6F6F6', '#00A6AB'];

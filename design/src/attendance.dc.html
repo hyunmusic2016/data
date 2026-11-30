@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.4</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.5</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3418,6 +3418,10 @@ class Component extends DCLogic {
   }
   renderVals() {
     const st = this.state;
+    // 처음 열 때는 항상 오늘이 든 달 시트: 서버에서 불러와 시트 목록(번호)이 바뀌어도, 직접 시트·강사를 바꾸기 전까지 계속 오늘 달로 맞춤
+    if (this._wantK == null) this._wantK = /[?&](sheetfor|calc)=/.test(location.search) ? 0 : this.kOf(this.todayYmd());
+    if (this._wantK) { if (this._seenSheet != null && st.sheet !== this._seenSheet) this._wantK = 0; else { const ci = this.sheetList().findIndex(x => x[1] === this._wantK); if (ci >= 0) st.sheet = ci; } }
+    this._seenSheet = st.sheet;
     if (this.dbMode()) this.persistCells(); else { this.stampCells(); const ac0 = {}; [[11, this.state.ev]].concat(Object.keys(this.state.evByMonth || {}).filter(m => +m !== 11).map(m => [+m, this.state.evByMonth[m]])).forEach(p => { (ac0[this.ymK(p[0])] = {}).X = p[1] || {}; }); const js = JSON.stringify(ac0); if (this._lc !== undefined && js !== this._lc) this.logCells(this._lc, js); this._lc = js; }
     const INK = '#17201C', MUTED = '#5E6873', GRID = '#F0F2F1', ROW = '#EBEEEC', SPLIT = '#D5DBD8';
     // 이름·수강 칸 폭: 강사 탭·달마다 따로 조정 ('attendance.colW' {'강사|2026-11': {name, tk}}), 다른 달에는 영향 없음
