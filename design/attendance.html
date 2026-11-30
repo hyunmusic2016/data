@@ -246,7 +246,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.11</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.12</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1407,7 +1407,7 @@ class Component extends DCLogic {
     await this.saveBlob(fname, new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   }
   // ---------- 체험레슨 ('academy.trials' [{id,name,phone,date,time,teacher,subject,kind,fee,reg}], Supabase trials 표) ----------
-  // 출석부 '체험레슨' 묶음: 그 강사 탭·체험 날짜가 든 달에만 보임. 줄 키 'X'+id (출결 칸·수납은 보통 원생과 같은 방식, 출석 칸은 ⓪)
+  // 출석부 '체험레슨' 묶음: 그 강사 탭·체험 날짜가 든 달에만 보임. 줄 키 'X'+id (출결 칸·수납은 보통 원생과 같은 방식, 출석 칸은 숫자 없는 동그라미)
   readTrials() { try { const v = JSON.parse(localStorage.getItem('academy.trials') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   writeTrials(L) { try { localStorage.setItem('academy.trials', JSON.stringify(L)); } catch (e) {} this.setState({ tick: Date.now() }); }
   // [종류, 이름, 바탕, 글씨, 동그라미] 무료 = 레슨 유형 회색, 50% = 주황, 정상 = 취미 청록 · 전문 라벤더
@@ -3786,7 +3786,7 @@ class Component extends DCLogic {
             const corner = inSel && R === SEL.r2 && x.d === SEL.c2;
             const SDk = SDm && (x.kind === '수' || x.kind === '결') ? SDm[this.ymK(MON) + '-' + String(x.d).padStart(2, '0')] || '' : '';
             // 형제 수업: 원래 회차 동그라미 모양 그대로, 숫자만 뺌 (결석은 원래 빨간 동그라미)
-            const SDt = !SDk ? '' : /abs/.test(SDk) ? '결1' : SDk[0] === 'u' ? '1!' : '1';
+            const SDt = !SDk ? (s.trial && !x.plan && (x.kind === '수' || x.kind === '결') ? (x.kind === '결' ? '결1' : '1') : '') : /abs/.test(SDk) ? '결1' : SDk[0] === 'u' ? '1!' : '1';
             const LD = this.ltStyle(s, this.ymK(MON) + '-' + String(x.d).padStart(2, '0')), rowD = x.ben ? x.benBg : s.trial ? ((x.kind === '수' || x.kind === '결') ? LD.cellBg : '') : LD.row;
             const bg = x.kind === 'DV' ? '#FDEBD8' : rowD ? rowD : x.d === st.colDay ? this.dayTint(MON, x.d)[0] : (w === 0 || w === 6) ? tintWe : tint;
             return {
@@ -3794,7 +3794,7 @@ class Component extends DCLogic {
               // 흑백 인쇄용 표시 (색 대신 회색·무늬): pro 전문반 · abs 결석 · unpaid 미납 · free/half 무료·50% · pay 수납
               bw: [LD.pro ? 'pro' : '', x.kind === '결' ? 'abs' : '', /!/.test(x.text || '') ? 'unpaid' : '', (x.ben || (s.trial && (x.kind === '수' || x.kind === '결') ? s.trial.kind : '')) === 'free' ? 'free' : '', (x.ben || (s.trial && (x.kind === '수' || x.kind === '결') ? s.trial.kind : '')) === 'half' ? 'half' : '', x.pay ? 'pay' : ''].filter(Boolean).join(' '),
               pdot: x.pay ? 'position: absolute; top: -6px; right: -9px; font-size: 10px; font-weight: 600; line-height: 1; color: ' + (x.upay ? '#C0392B' : '#B8860B') : '',
-              text: SDk ? '' : x.text.replace('!', '').replace(/^결(\d+)$/, '$1'), chip: x.plan ? 'display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: calc(100% - 4px); height: calc(100% - 6px); min-width: max-content; min-height: max-content; padding: 2px 4px; line-height: 1.15; box-sizing: border-box; border-radius: 6px; border: 1.5px solid ' + LD.dot + '; background: ' + LD.bg + '; color: ' + LD.fg + '; font-size: 10px; font-weight: 600; line-height: 1.15; white-space: pre-line; text-align: center' : x.kind === 'DV' ? 'display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; background: #FBD5A8; color: #B45309; font-size: 12px; font-weight: 600' : (x.kind === 'M' ? (x.mstat === '수' ? MARK['Mo'] : x.mstat === '결' ? MARK['Mx'] : MARK['M']) : rowD ? chipFor(SDt || x.text).replace(/#1F7A5A/g, x.benDot || LD.dot) : chipFor(SDt || x.text)) + (x.upay && x.kind === 'V' ? '; background: #FBE3E1; color: #B4332B' : '') + (x.over && !pool && !SDk ? (/^결\d+$/.test(x.text) ? '; border: 1.5px dashed #FFFFFF; box-shadow: 0 0 0 1.5px #E0605A' : '; border: 1.5px dashed #E0605A; color: #C2410C; background: #FFF5F4') : ''),
+              text: SDt ? '' : x.text.replace('!', '').replace(/^결(\d+)$/, '$1'), chip: x.plan ? 'display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: calc(100% - 4px); height: calc(100% - 6px); min-width: max-content; min-height: max-content; padding: 2px 4px; line-height: 1.15; box-sizing: border-box; border-radius: 6px; border: 1.5px solid ' + LD.dot + '; background: ' + LD.bg + '; color: ' + LD.fg + '; font-size: 10px; font-weight: 600; line-height: 1.15; white-space: pre-line; text-align: center' : x.kind === 'DV' ? 'display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; background: #FBD5A8; color: #B45309; font-size: 12px; font-weight: 600' : (x.kind === 'M' ? (x.mstat === '수' ? MARK['Mo'] : x.mstat === '결' ? MARK['Mx'] : MARK['M']) : rowD ? chipFor(SDt || x.text).replace(/#1F7A5A/g, x.benDot || LD.dot) : chipFor(SDt || x.text)) + (x.upay && x.kind === 'V' ? '; background: #FBE3E1; color: #B4332B' : '') + (x.over && !pool && !SDk ? (/^결\d+$/.test(x.text) ? '; border: 1.5px dashed #FFFFFF; box-shadow: 0 0 0 1.5px #E0605A' : '; border: 1.5px dashed #E0605A; color: #C2410C; background: #FFF5F4') : ''),
               label: this.kM(MON) + '월 ' + x.d + '일 ' + s.name.replace('$', '') + (x.what ? ' ' + x.what : ' 비어 있음'),
               key: R + '-' + x.d,
               title: x.kind === '보' && st.mkLinks[MON + '-' + x.d + '-' + s.id] ? '보강 → ' + st.mkLinks[MON + '-' + x.d + '-' + s.id] : x.kind === 'M' ? x.what : st.mkTimes[MON + '-' + x.d + '-' + s.id] ? x.what + ' · 보강 일정 ' + st.mkTimes[MON + '-' + x.d + '-' + s.id] : '',
