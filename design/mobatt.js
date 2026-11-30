@@ -23,7 +23,7 @@
   var CSS = '' +
     'html.mob,html.mob body{overflow:hidden!important;height:100%}' +
     'html.mob [role=dialog]{max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto}' +
-    '#mobRoot{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#F5F6F8;color:#1A1D21;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}' +
+    '#mobRoot{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#F5F6F8;color:#1A1D21;font-family:Paperlogy,"Paperlogy 4 Regular","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}' +
     '#mobRoot button{font:inherit;color:inherit;cursor:pointer}' +
     '#mobRoot .top{flex:none;background:#fff;padding:12px 22px 8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 rgba(0,0,0,.04)}' +
     '#mobRoot .trow{display:flex;align-items:center;gap:8px}' +
@@ -89,45 +89,6 @@
     '#mobRoot .dt.today{background:#00A6AB;color:#fff}' +
     '#mobRoot .dt.today::after{content:"오늘";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;background:#fff;color:#00A6AB;border:1px solid #00A6AB;border-radius:6px;padding:0 4px;line-height:13px}';
 
-
-  CSS += '' +
-    '#mobRoot{background:#F2F3F7;user-select:none;-webkit-user-select:none}' +
-    '#mobRoot textarea{user-select:text;-webkit-user-select:text}' +
-    '#mobRoot .top{position:relative;z-index:2;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);padding:calc(env(safe-area-inset-top) + 10px) 20px 6px;box-shadow:none;gap:10px}' +
-    '#mobRoot .trow{gap:10px}#mobRoot .ticon{display:none}' +
-    '#mobRoot .ttl{font-size:28px;font-weight:800;letter-spacing:-.03em}' +
-    '#mobRoot .mon{order:-1;width:100%;margin:0;font-size:13px;color:#8E8E93;font-weight:600}' +
-    '#mobRoot .trow{flex-wrap:wrap;row-gap:0}' +
-    '#mobRoot .av{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15)}' +
-    '#mobRoot .stats{gap:8px}#mobRoot .st{height:auto;padding:8px 12px;border-radius:14px;background:#fff;flex-direction:column;align-items:flex-start;gap:0;box-shadow:0 1px 2px rgba(0,0,0,.05);flex:1}' +
-    '#mobRoot .st strong{font-size:20px;font-weight:700;letter-spacing:-.02em}#mobRoot .st small{font-size:11px}' +
-    '#mobRoot .st.tchs{flex:1.4}#mobRoot .st.tchs strong{font-size:15px;line-height:24px;display:flex;align-items:center;gap:6px}#mobRoot .st.tchs i{width:9px;height:9px;border-radius:50%}' +
-    '#mobRoot .tch{display:none}' +
-    '#mobRoot .dates{position:relative;z-index:2;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);padding:4px 16px 12px;box-shadow:0 .5px 0 rgba(0,0,0,.12)}' +
-    '#mobRoot .dar{border-radius:50%;width:38px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}' +
-    '#mobRoot .dmain{border-radius:19px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:16px}' +
-    '#mobRoot .gotd{border-radius:19px;height:38px;padding:0 14px;background:#00A6AB;color:#fff}' +
-    '#mobRoot .body{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}' +
-    '#mobRoot .grp{margin:18px 16px 0}' +
-    '#mobRoot .gh{position:sticky;top:0;z-index:1;padding:6px 4px;margin:0 -4px 4px;font-size:13px;text-transform:none;color:#8E8E93;background:#F2F3F7}' +
-    '#mobRoot .cards{gap:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}' +
-    '#mobRoot .card{border-radius:0;box-shadow:none;padding:12px 14px 12px 14px;gap:10px;position:relative}' +
-    '#mobRoot .card+.card::before{content:"";position:absolute;top:0;left:66px;right:0;height:.5px;background:#D1D1D6}' +
-    '#mobRoot .grp.hl .cards{box-shadow:0 0 0 2px #00A6AB,0 8px 24px rgba(0,166,171,.16)}#mobRoot .grp.hl .card{box-shadow:none}' +
-    '#mobRoot .card.flash{background:#EAF8EE}' +
-    '#mobRoot .ini{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:15px;font-weight:700;align-self:center}' +
-    '#mobRoot .nm{padding:0 4px 0 0;gap:12px}#mobRoot .cb{transition:transform .12s,background .15s}#mobRoot .cb:active{transform:scale(.97);background:transparent}' +
-    '#mobRoot .acts{margin-left:52px;border-radius:10px;padding:2px;background:#EEEEF0}' +
-    '#mobRoot .ab{height:34px;border-radius:8px;font-size:14px;color:#3C3C43;transition:transform .12s}#mobRoot .ab:active{transform:scale(.94)}' +
-    '#mobRoot .ab.on{box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.08)}' +
-    '#mobRoot .lock{margin-left:52px;text-align:left}' +
-    '#mobRoot .memo{margin:28px 16px 0}#mobRoot .memo label{font-size:13px;color:#8E8E93;padding-left:4px}#mobRoot .memo textarea{border-radius:16px;box-shadow:none}' +
-    '#mobRoot .sep{margin:30px 20px 0;color:#8E8E93}' +
-    '#mobRoot .scrim{background:rgba(0,0,0,.32);animation:mfade .2s}#mobRoot .pop{border-radius:26px;animation:mpop .28s cubic-bezier(.2,1.3,.4,1)}' +
-    '#mobRoot .btn{border-radius:14px}' +
-    '@keyframes mfade{from{opacity:0}}@keyframes mpop{from{opacity:0;transform:scale(.9)}}' +
-    '@media (prefers-reduced-motion:reduce){#mobRoot .scrim,#mobRoot .pop{animation:none}}';
-
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var KIND = [['수', '출석', 'att'], ['결', '결석', 'abs'], ['보', '보강', 'mkup'], ['연', '연기', 'pp']];
   function kName(k) { for (var i = 0; i < KIND.length; i++) if (KIND[i][0] === k) return KIND[i][1]; return k; }
@@ -136,11 +97,7 @@
     var root = document.getElementById('mobRoot');
     if (root) return root;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    if (!document.querySelector('link[href*="pretendard"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css'; document.head.appendChild(l); }
     document.documentElement.classList.add('mob');
-    // 홈 화면에 추가하면 앱처럼 (주소창 없이 전체 화면)
-    [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'default'], ['apple-mobile-web-app-title', '출석부'], ['theme-color', '#FFFFFF']].forEach(function (m) { if (!document.querySelector('meta[name="' + m[0] + '"]')) { var x = document.createElement('meta'); x.name = m[0]; x.content = m[1]; document.head.appendChild(x); } });
-    var vp = document.querySelector('meta[name=viewport]'); if (vp && vp.content.indexOf('viewport-fit') < 0) vp.content += ', viewport-fit=cover';
     root = document.createElement('div'); root.id = 'mobRoot'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
     root.addEventListener('focusout', function (e) { if (e.target && e.target.id === 'mobMemo' && C) { var me = (C.tKey() || '').replace(' 원장님', ''); C.saveAttMemo(me, e.target.value); } });
@@ -163,9 +120,9 @@
     var meta = C._meta || {}, groups = C._pgList || [], tName = (C.tKey() || '').replace(' 원장님', ''), tCol = C.teacherColor ? C.teacherColor(tName) : ['#E6F6F6', '#00A6AB'];
     var hide = C._rowHide || [];
     var h = '';
-    h += '<div class="top"><div class="trow"><span class="mon">현실용음악학원 · ' + Y + '년 ' + M + '월</span><span class="ttl">출석부</span><span class="av" style="background:' + esc(tCol[1] || '#00A6AB') + '">' + esc(tName.slice(0, 1)) + '</span></div>';
+    h += '<div class="top"><div class="trow"><span class="ticon" style="background:' + esc(tCol[1] || '#00A6AB') + '">' + I.logo + '</span><span class="ttl">현실용음악학원 출석부</span><span class="mon">' + Y + '년 ' + M + '월</span></div>';
     var head = 0; groups.forEach(function (g) { if (['휴원', '퇴원', '이동'].indexOf(g.key) < 0) head += (g.rows || []).length; });
-    h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span><span class="st tchs"><small>담당</small><strong><i style="background:' + esc(tCol[1] || '#00A6AB') + '"></i>' + esc(tName) + '</strong></span>' +
+    h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span>' +
       '<span class="tch"><i style="background:' + esc(tCol[1] || '#00A6AB') + '"></i>' + esc(tName) + '</span></div></div>';
     h += '<div class="dates"><button class="dar" data-mv="-1" aria-label="전날"' + (D === 1 && sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>' + I.l + '</button>' +
       '<button class="dmain" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
@@ -191,7 +148,7 @@
         if (r.pool) dots = '<span class="dots">' + r.pool.lines.map(function (l) { return '<span class="dl">' + l.groups.map(function (g2) { return '<span class="dg">' + g2.dots.map(function (d) { return '<span style="' + esc(d.style) + '"></span>'; }).join('') + '</span>'; }).join('') + '</span>'; }).join('') + '</span>';
         var txt = (r.subParts || []).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
         h += '<article class="card" data-card="' + esc(r.mSid) + '"><div class="chead">' +
-          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="ini" style="' + (r.mPro ? 'background:#EDE6FA;color:#7A5FBF' : 'background:#E6F6F6;color:#00797D') + '">' + esc(String(r.name).replace(/^[A-Za-z]\)/, '').slice(0, 1)) + '</span><span class="nmw"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b><small>' + (r.hasTime !== false && r.time ? esc(r.time) : '') + bad + (r.stTxt ? '<span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span>' : '') + '</small></span>' + I.rs + '</button>' +
+          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b><small>' + (r.hasTime !== false && r.time ? esc(r.time) : '') + bad + (r.stTxt ? '<span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span>' : '') + '</small></span>' + I.rs + '</button>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">다른 강사 칸이에요</div>';
         else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + (mk === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
