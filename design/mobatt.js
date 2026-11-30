@@ -166,7 +166,7 @@
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     document.documentElement.classList.add('mob');
     // 확대된 채로 시작하지 않게: 휴대폰 화면 폭에 딱 맞춤 (글 칸을 눌러도 저절로 확대 안 됨)
-    var vpm = document.querySelector('meta[name=viewport]'); if (vpm) vpm.content = 'width=390, user-scalable=no, viewport-fit=cover'; // 브라우저마다 크기가 달라 보이지 않게 폭 390 기준으로 맞춤(사파리 크기)
+    var vpm = document.querySelector('meta[name=viewport]'); if (vpm) vpm.content = 'width=410, user-scalable=no, viewport-fit=cover'; // 브라우저마다 크기가 달라 보이지 않게 폭 390 기준으로 맞춤(사파리 크기)
     root = document.createElement('div'); root.id = 'mobRoot'; root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
     // 누른 자리에서 물결이 퍼짐
