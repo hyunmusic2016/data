@@ -177,7 +177,7 @@ input[type=date],input[type=text]{height:40px;border:1px solid var(--line);borde
 .lc i{width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-style:normal;font-size:11px;font-weight:600;display:grid;place-items:center}
 .lc.abs{color:var(--red)}.lc.abs i{background:var(--red)}
 .lt{display:flex;flex-direction:column;gap:8px}
-.ltr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px}
+.ltr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;width:100%;font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .ltr b{font-size:20px;font-weight:600;margin-left:auto}
 .toast{position:absolute;left:50%;bottom:60px;transform:translate(-50%,10px);background:#17201C;color:#fff;font-size:13px;padding:9px 14px;border-radius:20px;opacity:0;transition:.2s;z-index:20;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -339,7 +339,18 @@ function popHtml(){
   if(P.type==='cf'){const L={att:'출석',abs:'결석',mkup:'보강',pp:'연기'};
     return head(s.name+' · '+M+'/'+S.date+' ('+wdOf(S.date)+')')+'<p style="margin:4px 0 8px;font-size:16px;line-height:1.6;text-align:center">'+(P.to?'<b>'+L[P.from]+'</b>을(를) <b>'+L[P.to]+'</b>(으)로 바꾸시겠습니까?':'<b>'+L[P.from]+'</b>을(를) 지우시겠습니까?')+'</p><div class="btnrow"><button class="btn" data-close>취소</button><button class="btn '+(P.to?'pri':'del')+'" data-cfok>'+(P.to?'바꾸기':'지우기')+'</button></div></div>';}
   if(P.type==='lc'){const lc=lessonCount();
-    return head('레슨횟수 · '+TEACHERS[S.teacher].n)+'<div class="box" style="align-items:center"><span class="lbl">'+M+'월 합계</span><strong style="font-size:34px">'+(lc.hob+lc.pro)+'회</strong></div><div class="lt"><div class="ltr" style="background:var(--teal-bg);color:#00797D">취미 4회<b>'+lc.hob+'</b></div><div class="ltr" style="background:var(--pro-chip);color:var(--pro)">전문 4회<b>'+lc.pro+'</b></div></div></div>';}
+    return head('레슨횟수 · '+TEACHERS[S.teacher].n)+'<div class="box" style="align-items:center"><span class="lbl">'+M+'월 합계</span><strong style="font-size:34px">'+(lc.hob+lc.pro)+'회</strong></div><div class="lt"><button class="ltr" data-ld="hob" style="background:var(--teal-bg);color:#00797D">취미 4회<b>'+lc.hob+'</b>'+I.r+'</button><button class="ltr" data-ld="pro" style="background:var(--pro-chip);color:var(--pro)">전문 4회<b>'+lc.pro+'</b>'+I.r+'</button></div></div>';}
+  if(P.type==='ld'){const pro=P.k==='pro',fg=pro?'var(--pro)':'var(--teal)',bg=pro?'var(--pro-chip)':'var(--teal-bg)';
+    const list=GW.flatMap(w=>ST.filter(s=>!!s.pro===pro&&Object.keys(s.days)[0]===w&&marks(s).length).sort((a,b)=>parseInt(a.days[w])-parseInt(b.days[w])));
+    const tot=list.reduce((n,s)=>n+marks(s).length,0),nAbs=list.reduce((n,s)=>n+marks(s).filter(m=>m.v==='abs').length,0);
+    let h='<div class="grab"></div><div class="ph"><button class="x" data-lc aria-label="닫기" style="margin:0">'+I.l+'</button><h2>레슨 내역</h2><span class="pill" style="background:'+bg+';color:'+fg+'">'+(pro?'전문':'취미')+' 4회</span><span style="margin-left:auto;font-size:13px;color:var(--sub)"><b style="font-size:18px;color:var(--ink)">'+tot+'</b>회 · '+list.length+'명</span></div><div class="pb" style="gap:0">';
+    let lastW='';list.forEach(s=>{const w=Object.keys(s.days)[0],c=WDC[w];
+      if(w!==lastW){h+='<div style="display:flex;align-items:center;gap:6px;margin:'+(lastW?'10px':'0')+' 0 4px"><span class="wchip" style="background:'+c[0]+';color:'+c[1]+'">'+w+'</span></div>';lastW=w;}
+      const ms=marks(s);
+      h+='<div style="display:grid;grid-template-columns:78px 1fr 30px;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #EEF1EF"><span style="white-space:nowrap;overflow:hidden"><b style="font-size:14px;font-weight:600">'+s.name+'</b> <small style="font-size:11px;color:var(--mute)">'+s.days[w]+'</small></span><span style="display:flex;gap:4px;overflow-x:auto;scrollbar-width:none">'
+        +ms.map((m,i)=>{const ab=m.v==='abs';return '<button data-go="'+s.id+'|'+m.d+'" style="flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px 0 3px;border:0;border-radius:13px;font-size:12px;font-weight:600;white-space:nowrap;background:'+(ab?'#FDEBE4':bg)+'"><i style="font-style:normal;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;font-size:11px;color:#fff;background:'+(ab?'#E0605A':fg)+'">'+((s.before+i)%s.cnt+1)+'</i>'+M+'/'+m.d+(ab?'<em style="font-style:normal;font-size:11px;color:#C2410C">결석</em>':'')+'</button>';}).join('')
+        +'</span><span style="text-align:right;font-size:13px;font-weight:600">'+ms.length+'<small style="font-size:10px;color:var(--mute);font-weight:400">회</small></span></div>';});
+    return h+'<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:10px"><span>칩을 누르면 그 날로 이동</span><span>출석 '+(tot-nAbs)+' · 결석 '+nAbs+'</span></div></div>';}
   return '';
 }
 function renderPop(){const p=$('pop');if(!S.pop){p.classList.remove('on');$('scrim').classList.remove('on');return;}p.innerHTML=popHtml();p.classList.add('on');$('scrim').classList.add('on');}
@@ -360,6 +371,7 @@ document.addEventListener('click',e=>{const g=a=>e.target.closest('['+a+']');let
   if(el=g('data-n')){const s=ST.find(x=>x.id==el.dataset.n);S.pop={type:'name',id:s.id,days:{...s.days}};renderPop();return;}
   if(el=g('data-k')){S.pop={type:'tk',id:+el.dataset.k};S.clIdx=0;renderPop();return;}
   if(g('data-lc')){S.pop={type:'lc'};renderPop();return;}
+  if(el=g('data-ld')){S.pop={type:'ld',k:el.dataset.ld};renderPop();return;}
   if(el=g('data-m')){const k=S.pop.k,v=el.dataset.m;S.cells[k]=S.cells[k]===v?undefined:v;const n=ST.find(x=>x.id===S.pop.id).name;S.pop=null;render();toast(n+' '+{att:'출석',abs:'결석',mkup:'보강',pp:'연기'}[v]);return;}
   if(g('data-pay')){const k=S.pop.k;S.pays[k]=S.pays[k]?undefined:1;if(!S.pays[k])delete S.pays[k];S.pop=null;render();toast(S.pays[k]?'수납했어요':'수납 취소');return;}
   if(g('data-clr')){delete S.cells[S.pop.k];delete S.pays[S.pop.k];S.pop=null;render();return;}
