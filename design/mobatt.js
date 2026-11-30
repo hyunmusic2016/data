@@ -153,7 +153,7 @@
     document.documentElement.classList.add('mob');
     // 확대된 채로 시작하지 않게: 휴대폰 화면 폭에 딱 맞춤 (글 칸을 눌러도 저절로 확대 안 됨)
     var vpm = document.querySelector('meta[name=viewport]'); if (vpm) vpm.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
-    root = document.createElement('div'); root.id = 'mobRoot'; if (Q.get('lay') === '2') root.className = 'lay2'; document.body.appendChild(root);
+    root = document.createElement('div'); root.id = 'mobRoot'; root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
     root.addEventListener('focusout', function (e) { if (e.target && e.target.id === 'mobMemo' && C) { var me = (C.tKey() || '').replace(' 원장님', ''); C.saveAttMemo(me, e.target.value); } });
     return root;
