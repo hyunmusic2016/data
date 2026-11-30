@@ -119,7 +119,10 @@
     return sb.auth.getSession().then(function (r) {
       var s = r.data && r.data.session;
       if (!s) { clearCache(); loading(false); showLogin(); return null; }
-      return sb.from('staff').select('*').eq('id', s.user.id).maybeSingle().then(function (q) {
+      // 행정 직원 = 원장님과 같은 권한 (017 SQL is_owner가 참이면 원장님처럼)
+      return Promise.all([sb.from('staff').select('*').eq('id', s.user.id).maybeSingle(), sb.rpc('is_owner').then(function (o) { return o; }, function () { return {}; })]).then(function (rr) {
+        var q = rr[0], o = rr[1] || {};
+        if (q.data && q.data.role !== 'owner' && o.data === true) { q.data.realRole = q.data.role; q.data.role = 'owner'; }
         if (!q.data || !q.data.active) { clearCache(); sb.auth.signOut(); loading(false); showLogin('직원 명단에 등록되지 않은 계정입니다. 원장님께 등록을 요청하세요.'); return null; }
         A.staff = q.data; A.ready = true;
         showUser(q.data);

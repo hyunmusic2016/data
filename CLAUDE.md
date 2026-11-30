@@ -8,7 +8,7 @@
 - **시험**: 글자·색·간격 같은 작은 수정은 시험 없이 바로 올린다. 계산·저장·입력 동작이 바뀌는 수정만 Playwright로 바꾼 부분을 짧게 시험(오프라인: db.js·supabase-js·xlsx 등은 빈 파일로 막고 file:// 로 열기).
 - **토큰 아끼기**: 답은 짧게(바뀐 버전 + 바뀐 내용 몇 줄). 파일은 통째로 읽지 말고 grep으로 필요한 줄만. 원인 찾기가 길어지면 원장님께 먼저 상황을 묻는다.
 - 원장님이 요청을 여러 개 모아 주시면 한 번에 고치고 한 번만 올린다.
-- 버전: 프로그램 전체 하나, 모든 페이지에 표시. 작은 수정은 끝자리, 기능 추가는 가운데 자리. **현재 `v0.119.42`**. db.js를 고치면 네 페이지 head의 `db.js?v=` 숫자도 올린다(GitHub 페이지 캐시 때문).
+- 버전: 프로그램 전체 하나, 모든 페이지에 표시. 작은 수정은 끝자리, 기능 추가는 가운데 자리. **현재 `v0.120.0`**. db.js를 고치면 네 페이지 head의 `db.js?v=` 숫자도 올린다(GitHub 페이지 캐시 때문).
 - 템플릿 `sc-for`는 글자·숫자 목록을 못 그림(undefined) → 항목을 {t} 객체로 감싼다. `<table>` 안에 sc-for를 넣으면 브라우저가 밖으로 빼 버리므로 표는 div(display: table/table-row/table-cell)로 만든다.
 - 페이지 runtime은 `disabled`·`readOnly` 템플릿 값이 true일 때만 속성을 붙임(그 밖의 속성은 글자 그대로).
 - 페이지 runtime의 `setState(p)`는 바로 다시 그리고 **두 번째 인자(콜백)를 부르지 않는다** → 뒤에 할 일은 setState 다음 줄에 쓴다.
@@ -45,6 +45,7 @@
 
 ## 페이지 구성
 - 맨 위 메뉴 탭: 출석부 → 수강생대장 → 수납 안내 → 수입·지출 → 통계 → 설정 (설정 > 메뉴 탭에서 순서·이름·숨기기·추가, 원장님만, 'academy.menu' / Supabase app_settings 'menu').
+- **행정 = 원장님과 같은 권한**(017 SQL: `is_owner()`가 직명 '행정' 직원도 참, db.js check()가 is_owner rpc로 A.staff.role을 'owner'로 바꿔 씀(realRole에 원래 값)) — 직원명부·권한·백업·미납 정리·모든 설정 저장 포함.
 - **권한**(설정 › 직원 › 권한, 원장님만): 직명(강사·행정)마다 체크 표 — 수강생대장 보기·수납 안내 보기·수입·지출 보기·설정 보기(메뉴·수업)·출석부 다른 강사 탭 보기·수납·환불·휴원·퇴원·월 마감·체험 등록. 'academy.perms' {직명: {키: true/false}} / app_settings 'perms'(원장님만 저장, change_log 기록). db.js `A.can(키)`(원장 계정·직명 원장은 모두 됨, 직명 여러 개면 하나라도 되면 됨, 설정 없으면 `A.PERM_DEF` 기본: 강사 모두 끔·행정 모두 켬, A.PERMS = 목록), 페이지마다 `can(k)`. 메뉴 탭 숨김(page.*), 페이지 막기(noAccess), 설정 묶음 숨김(직원명부·권한·백업은 원장 계정만), 출석부: 다른 강사 탭 안 보이면 자기 탭만(teacherList), 강사 계정에 탭이 하나뿐이면 강사 탭 줄 자체를 숨김(showTTabs), openPay·openBack·saveClose·openTrial은 권한 없으면 '권한이 없습니다' 안내, 수납 권한 없으면 출결 창 수납 버튼·0 단축키 없음, Delete는 출결만 지우고 수납(₩)은 남김(`delAttOnly` → clearPart('att'), 안내 'N칸의 출결이 지워집니다. 수납은 그대로 남습니다.', 수납만 있는 칸은 '수납은 지울 수 없습니다'), 이름 창의 수업 정보 수정(요일·시간)은 강사도 가능, 휴원·퇴원 권한 없으면 휴원/퇴원 버튼 대신 원생·보호자 전화번호(권한 있으면 전화번호 없음). 화면에서만 막음(서버 RLS는 그대로).
 
 ## 수납 안내 (design/notice.html, 원장님만)
@@ -142,7 +143,7 @@
 - 원생 등록은 저장이 끝나면 `A.load()`로 다시 불러옴. 원생 등록·반/수강료 변경·휴원/퇴원/복귀 저장 중(`A.busy`)에 .html 링크를 누르면 끝난 뒤 넘어감. 다른 탭이 'academy.cache'를 새로 쓰면 storage 이벤트로 이 탭도 바로 갱신.
 - student_terms는 저장한 순서(id)로 불러옴: 원생·항목마다 첫 줄 = 등록 때 정보, 나머지 = 변경(적용 날짜가 등록일보다 앞서도 변경). 적용 날짜 순서로 불러오면 이른 날짜의 변경이 등록 정보로 잘못 읽힘.
 - 로그인 사이트 출석부 줄 = DB 원생(`dbRows()`, 요일마다 한 줄, 출결 키 'D'+원생번호), 강사 탭·달별로 거름(`monthRows()`).
-- SQL 파일(원장님이 SQL Editor에서 순서대로 실행): schema.sql, 002_app_settings, 003_employees_subjects, 004_employee_duty, 005_employee_titles, 006_employee_admin, 007_employee_color, 008_attendance_save, 009_cell_log, 010_trials, 011_logs, 012_att_patch(칸 합쳐 저장 + 실시간 알림 켜기), 013_staff_seen(마지막 접속), 014_change_log(페이지 변경 기록), 015_backup(백업 불러오기), 016_login_id(한글 로그인 아이디).
+- SQL 파일(원장님이 SQL Editor에서 순서대로 실행): schema.sql, 002_app_settings, 003_employees_subjects, 004_employee_duty, 005_employee_titles, 006_employee_admin, 007_employee_color, 008_attendance_save, 009_cell_log, 010_trials, 011_logs, 012_att_patch(칸 합쳐 저장 + 실시간 알림 켜기), 013_staff_seen(마지막 접속), 014_change_log(페이지 변경 기록), 015_backup(백업 불러오기), 016_login_id(한글 로그인 아이디), 017_admin_owner(행정 = 원장 권한).
 - 실제 원생 불러오기 SQL은 GitHub에 올리지 않고 원장님께 파일로만 드린다(지금 DB에는 시험용 실제 명단 75명).
 
 ## 아직 안 정한 것 / 다음 할 일
