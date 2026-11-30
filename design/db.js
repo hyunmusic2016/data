@@ -30,7 +30,7 @@
     '@media print{#acLogin,#acUser{display:none!important}}';
 
   // 한글 아이디 로그인: '@' 없는 아이디는 직원명부 '로그인 아이디'로 이메일을 찾아(016 SQL login_email) 로그인, 이메일도 그대로 됨
-  function loginMail(v) { v = String(v || '').trim(); if (!v || v.indexOf('@') >= 0) return Promise.resolve(v);
+  function loginMail(v) { v = String(v || '').normalize('NFC').trim(); if (!v || v.indexOf('@') >= 0) return Promise.resolve(v);
     return sb.rpc('login_email', { lid: v }).then(function (r) { return (r && !r.error && r.data) ? r.data : ''; }); }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 
@@ -49,11 +49,11 @@
         var btn = document.getElementById('acGo'), err = document.getElementById('acErr');
         btn.disabled = true; btn.textContent = '로그인 중…'; err.textContent = '';
         loginMail(document.getElementById('acEmail').value).then(function (mail) {
-          if (!mail) return { error: { message: 'no id' } };
+          if (!mail) return { error: { message: 'no id' }, noId: true };
           return sb.auth.signInWithPassword({ email: mail, password: document.getElementById('acPw').value }); })
           .then(function (r) {
             btn.disabled = false; btn.textContent = '로그인';
-            if (r.error) { err.textContent = '아이디 또는 비밀번호가 맞지 않습니다.'; return; }
+            if (r.error) { err.textContent = r.noId ? '이 아이디를 찾을 수 없습니다. 직원명부의 로그인 아이디를 확인해 주세요.' : '비밀번호가 맞지 않습니다.'; return; }
             check();
           });
       });

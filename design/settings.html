@@ -331,7 +331,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.120.0</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.120.1</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -846,7 +846,7 @@ class Component extends DCLogic {
     const D = this.state.ed;
     if (!D) return;
     const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
-    const rec = Object.assign({}, D, { duty: v('e_duty').trim(), name: v('e_name').trim(), phone: v('e_phone').replace(/[^0-9]/g, ''), addr: v('e_addr').trim(), memo: v('e_memo'), email: v('e_email').trim(), loginId: v('e_login').trim(), hire: v('e_hire') || D.hire });
+    const rec = Object.assign({}, D, { duty: v('e_duty').trim(), name: v('e_name').trim(), phone: v('e_phone').replace(/[^0-9]/g, ''), addr: v('e_addr').trim(), memo: v('e_memo'), email: v('e_email').trim(), loginId: v('e_login').normalize('NFC').trim(), hire: v('e_hire') || D.hire });
     if (!rec.name) { this.setState({ ed: Object.assign({}, D, rec, { err: '성명을 입력해 주세요.' }) }); return; }
     if (rec.loginId && this.employeeList().some(x => x.id !== D.id && String(x.loginId || '').toLowerCase() === rec.loginId.toLowerCase())) { this.setState({ ed: Object.assign({}, D, rec, { err: '같은 로그인 아이디가 이미 있습니다.' }) }); return; }
     if (rec.loginId && /@/.test(rec.loginId)) { this.setState({ ed: Object.assign({}, D, rec, { err: '로그인 아이디에는 @를 넣을 수 없습니다.' }) }); return; }
