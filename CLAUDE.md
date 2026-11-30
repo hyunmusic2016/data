@@ -8,7 +8,7 @@
 - **시험**: 글자·색·간격 같은 작은 수정은 시험 없이 바로 올린다. 계산·저장·입력 동작이 바뀌는 수정만 Playwright로 바꾼 부분을 짧게 시험(오프라인: db.js·supabase-js·xlsx 등은 빈 파일로 막고 file:// 로 열기).
 - **토큰 아끼기**: 답은 짧게(바뀐 버전 + 바뀐 내용 몇 줄). 파일은 통째로 읽지 말고 grep으로 필요한 줄만. 원인 찾기가 길어지면 원장님께 먼저 상황을 묻는다.
 - 원장님이 요청을 여러 개 모아 주시면 한 번에 고치고 한 번만 올린다.
-- 버전: 프로그램 전체 하나, 모든 페이지에 표시. 작은 수정은 끝자리, 기능 추가는 가운데 자리. **현재 `v0.121.20`**. db.js를 고치면 네 페이지 head의 `db.js?v=` 숫자도 올린다(GitHub 페이지 캐시 때문).
+- 버전: 프로그램 전체 하나, 모든 페이지에 표시. 작은 수정은 끝자리, 기능 추가는 가운데 자리. **현재 `v0.122.0`**. db.js를 고치면 네 페이지 head의 `db.js?v=` 숫자도 올린다(GitHub 페이지 캐시 때문).
 - 템플릿 `sc-for`는 글자·숫자 목록을 못 그림(undefined) → 항목을 {t} 객체로 감싼다. `<table>` 안에 sc-for를 넣으면 브라우저가 밖으로 빼 버리므로 표는 div(display: table/table-row/table-cell)로 만든다.
 - 페이지 runtime은 `disabled`·`readOnly` 템플릿 값이 true일 때만 속성을 붙임(그 밖의 속성은 글자 그대로).
 - 페이지 runtime의 `setState(p)`는 바로 다시 그리고 **두 번째 인자(콜백)를 부르지 않는다** → 뒤에 할 일은 setState 다음 줄에 쓴다.
@@ -127,7 +127,7 @@
 - 수업일지·업무일지 서버 저장(011 SQL, 표 log_notes, 글 한 칸 = 한 줄: kind 'class'(k1 원생 줄 키·k2 날짜)/'work'(k2 날짜)/'workmemo'): db.js가 classLog·workLog·workMemo 쓰기를 전후 비교해 바뀐 칸만 올리고 지운 칸은 지움(`logFlat`/`logWrite`/`syncLogs`), 불러올 때 서버 글로 채움. 브라우저마다 처음 한 번은 그 브라우저에만 있던 글 중 서버에 없는 칸을 올림('academy.logsUp'). 강사 계정도 저장 가능(is_staff).
 
 ## 모바일 출석부 (실제, design/mobatt.js)
-- 휴대폰(폭 760px 이하)으로 attendance.html을 열면 `mobatt.js`가 화면 전체를 덮는 모바일 화면(시안 D 모양, 머리(연회색 #F2F3F7) 아래 흰 카드 셋 레슨횟수·재원·담당(이름·숫자 한 줄), 날짜 줄 = 둥근 흰 ‹ › + 알약 날짜, 머리 아이콘·제목 형광펜·강사 점 = 데스크탑과 같은 teacherColor [바탕, 글자], 카드 윗줄 = 이름·시간(이름 오른쪽) › | 세로줄 | 수강(내용 폭만) ›, 요일 묶음 = 큰 요일 칩(데스크탑 요일 색 DCOL) + 아래 굵은 선(요일 색, 고른 요일은 청록), 전문반 = 고른 날짜 기준(`mProOn` = proOn) 이름에 라벤더 형광펜(#E3D9F7, 카드 바탕은 흰색)·출석 버튼 #7A5FBF·묶음 사이 28px, 글꼴 Paperlogy(데스크탑과 같음), #mobRoot z-index 30, html.mob)을 그림. 주소 `?m=1` 강제·`?m=0` 끔, 맨 아래 '데스크탑 화면으로 보기' = 'attendance.desk' 기억, 그 휴대폰의 데스크탑 화면엔 아래 왼쪽 '모바일 화면' 버튼(#mobBack)으로 돌아옴. 숨은 계산 창(calc)·시트 창은 안 씀. runtime render() 끝에서 `MobAtt.render(comp)` 호출(attendance.html만, dc엔 없음).
+- 휴대폰(폭 760px 이하)으로 attendance.html을 열면 `mobatt.js`가 화면 전체를 덮는 모바일 화면(시안 D 모양, 머리(연회색 #F2F3F7) 아래 흰 카드 셋 레슨횟수·재원·담당(이름·숫자 한 줄), 날짜 줄 = 둥근 흰 ‹ › + 알약 날짜, 머리 아이콘·제목 형광펜·강사 점 = 데스크탑과 같은 teacherColor [바탕, 글자], 카드 윗줄 = 이름·시간(이름 오른쪽) › | 세로줄 | 수강(내용 폭만) ›, 요일 묶음 = 큰 요일 칩(데스크탑 요일 색 DCOL) + 아래 굵은 선(요일 색, 고른 요일은 청록), 전문반 = 고른 날짜 기준(`mProOn` = proOn) 이름에 라벤더 형광펜(#E3D9F7, 카드 바탕은 흰색)·출석 버튼 #7A5FBF·묶음 사이 28px, 효과: 날짜 바꾸면 카드가 아래에서 차례로 떠오르고 날짜 글자가 방향대로 미끄러짐(menter·mslide), 출결 넣으면 버튼 톡·카드 청록 빛(mpop·mglow), 창 열림 페이드·확대, 누르면 살짝 눌림, '오늘' 칩 숨쉬기, 동작 줄이기면 없음, 글꼴 Paperlogy(데스크탑과 같음), #mobRoot z-index 30, html.mob)을 그림. 주소 `?m=1` 강제·`?m=0` 끔, 맨 아래 '데스크탑 화면으로 보기' = 'attendance.desk' 기억, 그 휴대폰의 데스크탑 화면엔 아래 왼쪽 '모바일 화면' 버튼(#mobBack)으로 돌아옴. 숨은 계산 창(calc)·시트 창은 안 씀. runtime render() 끝에서 `MobAtt.render(comp)` 호출(attendance.html만, dc엔 없음).
 - 계산·저장·권한은 데스크탑 것 그대로: 줄 = `_pgList`(묶음·줄, 줄에 mR=표 줄 번호·mSid, 칸에 mk=출결 종류), 출결 = 칸 고르기(sel) 후 `applyMark`(빈 칸 바로, 바꾸기·같은 버튼=지우기는 확인창, 지우기는 `clearPart('att')` 수납 남김), 보강 = `openPop('mk')`, 이름 = r.quick(모바일에선 처음에 전화번호·'수업 요일·시간 바꾸기 ›' 버튼(.qe-mobbtn)만, 누르면 qe.mobEdit → 적용 날짜·요일·시간·저장(.qe-ed)이 보이고 전화번호는 숨김; dialog class qmob/qmobed), 수강 = r.tkClick, 레슨횟수 = ltInfo. 다른 강사 칸(_rowHide)은 버튼 대신 '다른 강사 칸이에요'. 데스크탑 창들은 그대로 위에 뜸(폭은 화면에 맞춤). 수강 내역 수업 칩(goLesson·goCell → MobAtt.goCell) → 그 날짜로 가서 카드 초록 테두리. 날짜 ‹ ›는 시트가 있는 달까지 넘어감. MEMO = saveAttMemo. 고치면 `mobatt.js?v=` 올림.
 
 ## 모바일 출석부 시안 (design/mobile.html)

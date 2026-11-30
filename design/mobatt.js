@@ -10,6 +10,7 @@
     var desk = ''; try { desk = localStorage.getItem('attendance.desk') || ''; } catch (e) {}
     return !desk && window.matchMedia && matchMedia('(max-width: 760px)').matches;
   }
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ON = want(), S = { day: 0, k: 0, pop: null, scrollTo: false };
   var W = ['일', '월', '화', '수', '목', '금', '토'];
   var I = {
@@ -98,6 +99,23 @@
     '#mobRoot .dmain{border-radius:19px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:16px}' +
     '#mobRoot .gotd{border-radius:19px;height:38px;padding:0 14px;background:#00A6AB;color:#fff}' +
     '#mobRoot .st{flex-direction:row!important;align-items:center!important;justify-content:center;gap:6px!important;height:40px!important;padding:0 10px!important;white-space:nowrap}#mobRoot .st strong{font-size:17px!important}#mobRoot .st.tchs strong{font-size:14px!important}' +
+    '@keyframes mIn{from{opacity:0;transform:translateY(10px)}}' +
+    '@keyframes mInL{from{opacity:0;transform:translateX(-18px)}}@keyframes mInR{from{opacity:0;transform:translateX(18px)}}' +
+    '@keyframes mPop{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}' +
+    '@keyframes mGlow{0%{box-shadow:0 0 0 0 rgba(0,166,171,.45)}100%{box-shadow:0 0 0 10px rgba(0,166,171,0)}}' +
+    '@keyframes mFade{from{opacity:0}}@keyframes mZoom{from{opacity:0;transform:scale(.92) translateY(8px)}}' +
+    '@keyframes mDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}' +
+    '#mobRoot .menter .card{animation:mIn .32s cubic-bezier(.2,.8,.3,1) both}' +
+    '#mobRoot .menter .grp:nth-child(1) .card{animation-delay:0s}#mobRoot .menter .grp:nth-child(2) .card{animation-delay:.04s}#mobRoot .menter .grp:nth-child(3) .card{animation-delay:.08s}#mobRoot .menter .grp:nth-child(n+4) .card{animation-delay:.12s}' +
+    '#mobRoot .menter .grp.hl .card{animation-name:mIn}' +
+    '#mobRoot .mslide.from-l{animation:mInL .28s cubic-bezier(.2,.8,.3,1)}#mobRoot .mslide.from-r{animation:mInR .28s cubic-bezier(.2,.8,.3,1)}' +
+    '#mobRoot .ab.mpop{animation:mPop .34s cubic-bezier(.3,1.5,.5,1)}#mobRoot .card.mglow{animation:mGlow .6s ease-out}' +
+    '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
+    '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
+    '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
+    '#mobRoot .tdy{animation:mDot 2.4s ease-in-out infinite}' +
+    '#mobRoot .card{transition:box-shadow .3s,background-color .3s}' +
+    '@media (prefers-reduced-motion:reduce){#mobRoot *{animation:none!important;transition:none!important}}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
     '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
@@ -193,7 +211,16 @@
     if (typing) { // 메모를 치는 중이면 다시 그리지 않음 (한글 조합 깨짐)
       return;
     }
+    var prevOn = {}, sameDay = S._lastDay === S.k * 40 + S.day;
+    root.querySelectorAll('.card').forEach(function (c) { var o = c.querySelector('.ab.on'); if (o) prevOn[c.dataset.card + '|' + c.querySelectorAll('.acts')[0].innerHTML.length] = 1; prevOn[c.dataset.card] = o ? o.dataset.k : ''; });
+    var hadPop = !!root.querySelector('.scrim');
     root.innerHTML = h;
+    S._lastDay = S.k * 40 + S.day;
+    if (!RM) {
+      if (sameDay) root.querySelectorAll('.card').forEach(function (c) { var o = c.querySelector('.ab.on'), was = prevOn[c.dataset.card]; if (o && was !== undefined && was !== o.dataset.k) { o.classList.add('mpop'); c.classList.add('mglow'); } });
+      if (S.anim) { var b = document.getElementById('mobBody'), dm = root.querySelector('.dmain'); if (b) b.classList.add('menter', S.anim === 'l' ? 'from-l' : 'from-r'); if (dm) dm.classList.add('mslide', S.anim === 'l' ? 'from-l' : 'from-r'); S.anim = null; }
+      var sc = root.querySelector('.scrim'); if (sc && hadPop) sc.classList.add('noanim');
+    } else S.anim = null;
     body = document.getElementById('mobBody');
     if (S.scrollTo) { S.scrollTo = false; var hl = document.getElementById('mobHl'); if (hl && body) body.scrollTop = Math.max(0, hl.offsetTop - body.offsetTop - 8); }
     else if (body) body.scrollTop = top;
@@ -219,6 +246,7 @@
   function pick(r) { C.setState({ sel: { r1: r.mR, r2: r.mR, c1: S.day, c2: S.day }, pop: null }); }
   function redraw() { render(C); }
   function goDay(k, d) {
+    S.anim = (k * 40 + d) < (curK() * 40 + S.day) ? 'l' : 'r';
     if (k !== curK()) { var si = sheetIdx(k); if (si < 0) return; S.day = d; S.k = k; S.scrollTo = true; C.setState({ sheet: si, sel: null }); return; }
     S.day = d; S.scrollTo = true; redraw();
   }
