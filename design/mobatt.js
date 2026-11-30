@@ -134,6 +134,8 @@
     '#mobRoot .card .nm .dot{animation:mDot 1.6s ease-in-out 3}' +
     '#mobRoot .dt.today{animation:mGlow 1.8s ease-out 2}' +
     '#mobRoot .ab:active,#mobRoot .ab.mpress{transition:none!important;color:#fff!important}#mobRoot .ab.att:active,#mobRoot .ab.att.mpress{background:#00A6AB!important}#mobRoot .card.pro .ab.att:active,#mobRoot .card.pro .ab.att.mpress{background:#7A5FBF!important}#mobRoot .ab.abs:active,#mobRoot .ab.abs.mpress{background:#D92D20!important}#mobRoot .ab.mkup:active,#mobRoot .ab.mkup.mpress{background:#5B86C9!important}#mobRoot .ab.pp:active,#mobRoot .ab.pp.mpress{background:#8A949E!important}' +
+    '#mobToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,140%);z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:10px 10px 10px 18px;border-radius:16px;background:#1F2A27;color:#fff;font:600 14px Paperlogy,"Apple SD Gothic Neo",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.2,1.2,.4,1);white-space:nowrap}' +
+    '#mobToast.on{transform:translate(-50%,0)}#mobToast span{overflow:hidden;text-overflow:ellipsis}#mobToast button{flex:none;height:34px;padding:0 14px;border:0;border-radius:10px;background:#00A6AB;color:#fff;font:inherit}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -301,6 +303,20 @@
     S.day = d; S.scrollTo = true; redraw();
   }
 
+  // 스크롤하다 잘못 눌리지 않게: 화면이 움직이는 중·멈춘 지 0.3초 안·손가락이 미끄러진 누름은 출결·이름·수강 버튼으로 치지 않음
+  var lastScroll = 0, downXY = null;
+  document.addEventListener('scroll', function () { lastScroll = Date.now(); }, true);
+  document.addEventListener('pointerdown', function (e) { downXY = [e.clientX, e.clientY, Date.now() - lastScroll]; }, true);
+  function shaky(e) { if (Date.now() - lastScroll < 300 && (!downXY || downXY[2] < 300)) return true; return !!(downXY && (Math.abs(e.clientX - downXY[0]) > 8 || Math.abs(e.clientY - downXY[1]) > 8)); }
+  // 출결을 넣거나 지우면 아래에 4초 동안 '되돌리기'
+  function toast(msg) {
+    var t = document.getElementById('mobToast');
+    if (!t) { t = document.createElement('div'); t.id = 'mobToast'; t.className = 'noprint'; document.body.appendChild(t);
+      t.addEventListener('click', function (e) { if (!e.target.closest('button') || !C) return; t.classList.remove('on'); C.undo(); }); }
+    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button">되돌리기</button>';
+    t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 4000);
+  }
   function onClick(e) {
     var t = e.target.closest('button,[data-close]');
     if (!t || !C) return;
@@ -318,23 +334,24 @@
     }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
+    if ((ds.a || ds.k) && shaky(e)) return;
     if (ds.a || ds.k) {
       var r = rowOf(ds.g, ds.i); if (!r) return;
       if (ds.a === 'name') { r.quick(); return; }
       if (ds.a === 'tk') { r.tkClick(); return; }
       var cur = ((r.cells || [])[S.day - 1] || {}).mk || '', v = ds.k, nm = r.name, when = C.kM(curK()) + '/' + S.day;
-      var run = function (fn) { pick(r); fn(); };
+      var run = function (fn, note) { pick(r); fn(); if (note !== false) toast(nm + ' ' + C.kM(curK()) + '/' + S.day + ' ' + (note || kName(v) + ' 입력')); };
       // 오늘이 아닌 날짜면 넣기 전에 한 번 묻기 (바꾸기·지우기 확인창에도 같은 안내를 붙임)
       var Tt = today(), notToday = !(Tt.k === curK() && Tt.d === S.day), wdN = W[new Date(C.kY(curK()), C.kM(curK()) - 1, S.day).getDay()];
       var nt = notToday ? '오늘이 아닌 날짜예요 (' + when + ' ' + wdN + ')\n' : '';
       var askNew = function (fn) { if (!notToday) { fn(); return; } S.pop = { type: 'cf', text: nt + nm + ' ' + kName(v) + '을(를) 입력하시겠습니까?', okTxt: '입력', ok: fn }; redraw(); };
       if (v === '보') {
-        if (cur && cur !== '보') { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) 보강으로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }); } }; redraw(); return; }
-        askNew(function () { run(function () { C.openPop('mk'); }); }); return;
+        if (cur && cur !== '보') { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) 보강으로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }, false); } }; redraw(); return; }
+        askNew(function () { run(function () { C.openPop('mk'); }, false); }); return;
       }
       if (!cur) { askNew(function () { run(function () { C.applyMark(v); }); }); return; }
-      if (cur === v) { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(v) + '을(를) 지우시겠습니까?', okTxt: '지우기', red: true, ok: function () { run(function () { C.clearPart('att'); }); } }; redraw(); return; }
-      S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) ' + kName(v) + '(으)로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }); } }; redraw(); return;
+      if (cur === v) { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(v) + '을(를) 지우시겠습니까?', okTxt: '지우기', red: true, ok: function () { run(function () { C.clearPart('att'); }, kName(v) + ' 지움'); } }; redraw(); return; }
+      S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) ' + kName(v) + '(으)로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }, kName(v) + '(으)로 바꿈'); } }; redraw(); return;
     }
   }
 
