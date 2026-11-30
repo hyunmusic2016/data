@@ -89,6 +89,14 @@
     'html.mob .qmob .qe-ed{display:none!important}html.mob .qmob .qe-mobbtn{display:flex!important}html.mob .qmobed a[href^="tel:"]{display:none!important}' +
     '#mobRoot .cal .dt{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}' +
     '#mobRoot .cal .dt.today::after{position:static;transform:none;border:0;background:none;color:#fff;font-size:10px;font-weight:600;line-height:1;padding:0;white-space:nowrap}' +
+    '#mobRoot .top,#mobRoot .dates{background:#F2F3F7;box-shadow:none}#mobRoot .dates{box-shadow:0 .5px 0 rgba(0,0,0,.1);padding:4px 12px 12px}' +
+    '#mobRoot .stats{gap:8px}#mobRoot .st{height:auto;padding:8px 12px;border-radius:14px;background:#fff;flex-direction:column;align-items:flex-start;gap:0;box-shadow:0 1px 2px rgba(0,0,0,.05);flex:1;border:0}' +
+    '#mobRoot .st strong{font-size:20px;font-weight:700;letter-spacing:-.02em}#mobRoot .st small{font-size:11px}' +
+    '#mobRoot .st.tchs{flex:1.4;min-width:0}#mobRoot .st.tchs strong{font-size:15px;line-height:24px;display:flex;align-items:center;gap:6px;white-space:nowrap}#mobRoot .st.tchs i{width:9px;height:9px;border-radius:50%;flex:none}' +
+    '#mobRoot .tch{display:none}' +
+    '#mobRoot .dar{border-radius:50%;width:38px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}' +
+    '#mobRoot .dmain{border-radius:19px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:16px}' +
+    '#mobRoot .gotd{border-radius:19px;height:38px;padding:0 14px;background:#00A6AB;color:#fff}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
     '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
@@ -138,7 +146,7 @@
     var h = '';
     h += '<div class="top"><div class="trow"><span class="ticon" style="background:' + esc(tCol[0]) + ';color:' + esc(tCol[1]) + ';box-shadow:0 0 0 1px ' + esc(tCol[1]) + '22,0 4px 12px ' + esc(tCol[1]) + '2E">' + I.logo + '</span><span class="ttl" style="background-image:linear-gradient(transparent 62%,' + esc(tCol[0]) + ' 62%,' + esc(tCol[0]) + ' 92%,transparent 92%);padding:0 2px">현실용음악학원 출석부</span></div>';
     var head = 0; groups.forEach(function (g) { if (['휴원', '퇴원', '이동'].indexOf(g.key) < 0) head += (g.rows || []).length; });
-    h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span>' +
+    h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span><span class="st tchs"><small>담당</small><strong><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</strong></span>' +
       '<span class="tch"><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</span></div></div>';
     h += '<div class="dates"><button class="dar" data-mv="-1" aria-label="전날"' + (D === 1 && sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>' + I.l + '</button>' +
       '<button class="dmain" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
