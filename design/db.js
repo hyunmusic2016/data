@@ -26,6 +26,13 @@
     '#acUser b{font-weight:600}#acUser button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #D9DEE3;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#5E6873;cursor:pointer}' +
     '@media print{#acLogin,#acUser{display:none!important}}';
 
+  // 한글 아이디 로그인: '@' 없는 아이디는 정해진 가짜 이메일로 바꿔 로그인 (u + 아이디 UTF-8 16진수 @hyunmusic.example.com, 메일은 안 감)
+  var ID_DOM = 'hyunmusic.example.com';
+  function idEmail(v) { v = String(v || '').trim(); if (!v || v.indexOf('@') >= 0) return v.toLowerCase();
+    var b = unescape(encodeURIComponent(v)), h = ''; for (var i = 0; i < b.length; i++) h += ('0' + b.charCodeAt(i).toString(16)).slice(-2); return 'u' + h + '@' + ID_DOM; }
+  function emailId(e) { e = String(e || ''); var m = /^u([0-9a-f]+)@hyunmusic\.example\.com$/.exec(e); if (!m) return e;
+    try { var b = ''; for (var i = 0; i < m[1].length; i += 2) b += String.fromCharCode(parseInt(m[1].slice(i, i + 2), 16)); return decodeURIComponent(escape(b)); } catch (x) { return e; } }
+  A.idEmail = idEmail; A.emailId = emailId;
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 
   function showLogin(msg) {
@@ -33,7 +40,7 @@
     if (!box) {
       box = el('<div id="acLogin"><form autocomplete="on">' +
         '<div class="t"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"></path></svg></span>현실용음악학원</div>' +
-        '<label>이메일<input id="acEmail" type="email" autocomplete="username" required></label>' +
+        '<label>아이디<input id="acEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
         '<label>비밀번호<input id="acPw" type="password" autocomplete="current-password" required></label>' +
         '<div class="err" id="acErr"></div>' +
         '<button type="submit" id="acGo">로그인</button></form></div>');
@@ -42,10 +49,10 @@
         e.preventDefault();
         var btn = document.getElementById('acGo'), err = document.getElementById('acErr');
         btn.disabled = true; btn.textContent = '로그인 중…'; err.textContent = '';
-        sb.auth.signInWithPassword({ email: document.getElementById('acEmail').value.trim(), password: document.getElementById('acPw').value })
+        sb.auth.signInWithPassword({ email: idEmail(document.getElementById('acEmail').value), password: document.getElementById('acPw').value })
           .then(function (r) {
             btn.disabled = false; btn.textContent = '로그인';
-            if (r.error) { err.textContent = '이메일 또는 비밀번호가 맞지 않습니다.'; return; }
+            if (r.error) { err.textContent = '아이디 또는 비밀번호가 맞지 않습니다.'; return; }
             check();
           });
       });
@@ -64,11 +71,38 @@
   }
   function hideLogin() { var b = document.getElementById('acLogin'); if (b) b.style.display = 'none'; }
 
+  // 비밀번호 바꾸기 (로그인 이름 옆 버튼): 새 비밀번호 두 번 → sb.auth.updateUser
+  function pwDialog() {
+    var old = document.getElementById('acPwDlg'); if (old) old.remove();
+    var d = el('<div id="acPwDlg" style="position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;background:rgba(23,32,28,.28);font-family:inherit">' +
+      '<form role="dialog" aria-label="비밀번호 바꾸기" style="width:340px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #E1E6E3;border-radius:22px;box-shadow:0 24px 60px rgba(23,32,28,.22)">' +
+      '<b style="font-size:18px;font-weight:600;color:#17201C">비밀번호 바꾸기</b>' +
+      '<input id="acPw1" type="password" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)" style="height:44px;padding:0 12px;border:1px solid #DDE2DF;border-radius:11px;font:inherit;font-size:15px">' +
+      '<input id="acPw2" type="password" autocomplete="new-password" placeholder="한 번 더" style="height:44px;padding:0 12px;border:1px solid #DDE2DF;border-radius:11px;font:inherit;font-size:15px">' +
+      '<div id="acPwErr" style="min-height:18px;font-size:13px;font-weight:600;color:#B4332B"></div>' +
+      '<div style="display:flex;gap:8px"><button type="button" id="acPwNo" aria-label="닫기" style="flex:1;height:44px;border-radius:12px;border:1px solid #DDE2DF;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#3A4450;cursor:pointer">취소</button>' +
+      '<button type="submit" id="acPwGo" style="flex:2;height:44px;border-radius:12px;border:none;background:#00A6AB;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer">바꾸기</button></div></form></div>');
+    document.body.appendChild(d);
+    var close = function () { d.remove(); };
+    document.getElementById('acPwNo').addEventListener('click', close);
+    d.addEventListener('mousedown', function (e) { if (e.target === d) close(); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
+    d.querySelector('form').addEventListener('submit', function (e) { e.preventDefault();
+      var a = document.getElementById('acPw1').value, b = document.getElementById('acPw2').value, er = document.getElementById('acPwErr'), go = document.getElementById('acPwGo');
+      if (a.length < 6) { er.textContent = '6자 이상으로 넣어 주세요.'; return; }
+      if (a !== b) { er.textContent = '두 칸이 서로 다릅니다.'; return; }
+      go.disabled = true; go.textContent = '바꾸는 중…';
+      sb.auth.updateUser({ password: a }).then(function (r) { go.disabled = false; go.textContent = '바꾸기';
+        if (r.error) { er.textContent = '바꾸지 못했습니다: ' + r.error.message; return; }
+        er.style.color = '#007E82'; er.textContent = '비밀번호를 바꿨습니다.'; setTimeout(close, 1000); }); });
+    setTimeout(function () { var i = document.getElementById('acPw1'); if (i) i.focus(); }, 30);
+  }
   function showUser(st) {
     var u = document.getElementById('acUser');
     if (!u) {
-      u = el('<div id="acUser"><span id="acUserName"></span><button type="button" id="acOut">로그아웃</button></div>');
+      u = el('<div id="acUser"><span id="acUserName"></span><button type="button" id="acPwBtn">비밀번호 바꾸기</button><button type="button" id="acOut">로그아웃</button></div>');
       document.body.appendChild(u);
+      document.getElementById('acPwBtn').addEventListener('click', pwDialog);
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut().then(function () { location.reload(); }); });
     }
     document.getElementById('acUserName').innerHTML = '<b style="font-weight: 600">' + st.name + '</b> ' + (st.title || '');
