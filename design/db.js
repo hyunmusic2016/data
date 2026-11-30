@@ -17,7 +17,7 @@
     '#acLogin .t{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#17201C;margin-bottom:6px}' +
     '#acLogin .ic{width:36px;height:36px;border-radius:11px;background:#00A6AB;color:#fff;display:inline-flex;align-items:center;justify-content:center}' +
     '#acLogin label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5E6873}' +
-    '#acLogin input{height:46px;padding:0 14px;box-sizing:border-box;border-radius:12px;border:1px solid #D5DBD8;background:#FAFBFA;font-family:inherit;font-size:15px;color:#17201C;outline:none}' +
+    '#acLogin input{height:46px;padding:0 14px;box-sizing:border-box;border-radius:12px;border:1px solid #D5DBD8;background:#FAFBFA;font-family:inherit;font-size:16px;color:#17201C;outline:none}' +
     '#acLogin input:focus{border-color:#00A6AB;background:#fff}' +
     '#acLogin button{height:50px;border:none;border-radius:14px;background:#00A6AB;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px}' +
     '#acLogin button[disabled]{opacity:.6;cursor:default}' +
