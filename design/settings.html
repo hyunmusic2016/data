@@ -325,7 +325,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.34</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.35</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -856,7 +856,7 @@ class Component extends DCLogic {
     this.saveEmployees(list);
     this.setState({ ed: null, toast: '' });
     // 로그인 계정 연결 (이메일이 바뀌었을 때, 로그인한 사이트에서)
-    if (A && A.linkAccount && clean.email && clean.email !== D.origEmail) {
+    if (A && A.linkAccount && clean.email && (clean.email !== D.origEmail || !D.linked)) {
       const tryLink = (id, n) => {
         if (!/^E\d+$/.test(id)) { if (n < 20) setTimeout(() => { const cur = this.employeeList().find(x => x.seq === clean.seq); tryLink(cur ? cur.id : id, n + 1); }, 300); return; }
         A.linkAccount(id, clean.email).then(r => {
