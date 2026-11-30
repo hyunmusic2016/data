@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.39</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.40</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3004,20 +3004,22 @@ class Component extends DCLogic {
       if (k === '1') { e.preventDefault(); this.clearPart('att'); return true; }
       if (k === '2') { e.preventDefault(); this.clearPart('pay'); return true; }
       if (k === '3' || k === 'Enter') { e.preventDefault(); this.applyMark(''); return true; }
-    } else if (k === 'Enter') { e.preventDefault(); this.applyMark(''); return true; }
+    } else if (k === 'Enter') { e.preventDefault(); if (this.delAttOnly) this.clearPart('att'); else this.applyMark(''); return true; }
     e.preventDefault();
     return true;
   }
   askDelete() {
     const m = this.sheetList()[this.state.sheet][1] || 11;
     const cur = this.monthEvents(m);
-    const filled = this.selCells().filter(c => { const r = cur[c.sid] || {}; return r[c.d] || r['p' + c.d]; }).length;
-    if (!filled) return;
+    // 수납 권한이 없으면(강사) 수납은 못 지우고 출결(출석·결석·보강·연기)만 지움
+    this.delAttOnly = !this.can('att.pay');
+    const filled = this.selCells().filter(c => { const r = cur[c.sid] || {}; return this.delAttOnly ? (r[c.d] && r[c.d] !== 'V') : (r[c.d] || r['p' + c.d]); }).length;
+    if (!filled) { if (this.delAttOnly && this.selCells().some(c => (cur[c.sid] || {})['p' + c.d])) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('수납은 지울 수 없습니다 (원장님께 문의)'); } return; }
     this.delCount = filled;
     const NAMES = { '수': '출석', '결': '결석', '보': '보강', 'M': '보강', '연': '연기' };
     const kinds = [...new Set(this.selCells().map(c => (cur[c.sid] || {})[c.d]).filter(v => v && v !== 'V').map(v => NAMES[v] || '출결'))];
     this.delAttLabel = (kinds.length === 1 ? kinds[0] : '출결') + '만 지우기';
-    this.delBoth = this.selCells().some(c => { const r = cur[c.sid] || {}; const att = r[c.d] && r[c.d] !== 'V'; return att && (r['p' + c.d] || false); });
+    this.delBoth = !this.delAttOnly && this.selCells().some(c => { const r = cur[c.sid] || {}; const att = r[c.d] && r[c.d] !== 'V'; return att && (r['p' + c.d] || false); });
     this.openPop('del');
   }
   saveMakeup() {
@@ -4017,13 +4019,13 @@ class Component extends DCLogic {
       isKc: !!P && P.mode === 'kc',
       kcText: (() => { const n = popCells.length, w = { '수': '출석', '결': '결석', '연': '연기' }[this.kcMark] || '출결'; return { label: w, ask: (n > 1 ? n + '칸을 ' : '') + w + (w === '연기' ? '로' : '으로') + ' 입력하시겠습니까?', bg: { '수': '#E6F6F6', '결': '#FDEEEE', '연': '#F1F3F2' }[this.kcMark] || '#F1F3F2', bd: { '수': '#A9DCDE', '결': '#F4C9C5', '연': '#DDE2DF' }[this.kcMark] || '#DDE2DF', fg: { '수': '#007E82', '결': '#C2410C', '연': '#3A4450' }[this.kcMark] || '#3A4450' }; })(),
       confirmKc: () => this.applyMark(this.kcMark),
-      delText: this.delBoth ? '출결과 수납이 함께 있는 칸입니다. 무엇을 지울까요?' : '입력된 ' + (this.delCount || 0) + '칸의 표시가 지워집니다.',
+      delText: this.delBoth ? '출결과 수납이 함께 있는 칸입니다. 무엇을 지울까요?' : this.delAttOnly ? (this.delCount || 0) + '칸의 출결이 지워집니다. 수납은 그대로 남습니다.' : '입력된 ' + (this.delCount || 0) + '칸의 표시가 지워집니다.',
       delBoth: !!P && P.mode === 'del' && !!this.delBoth,
       delOne: !!P && P.mode === 'del' && !this.delBoth,
       delAtt: () => this.clearPart('att'),
       delAttLabel: this.delAttLabel || '출결만 지우기',
       delPay: () => this.clearPart('pay'),
-      confirmDel: () => this.applyMark(''),
+      confirmDel: () => this.delAttOnly ? this.clearPart('att') : this.applyMark(''),
       title: !first ? '' : popCells.length === 1 ? sidName[first.sid] : popCells.length + '칸 선택',
       monLabel: this.kM(MON) + '월',
       dayLabel: first ? String(first.d) : '',
