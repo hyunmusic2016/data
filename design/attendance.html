@@ -246,7 +246,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.17</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.18</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3669,7 +3669,21 @@ class Component extends DCLogic {
       : ['', ''];
     if (r.diffDue > 0 && dLeft > 0 && r.diffCur && r.paid) dots.forEach((x, i) => { if (i >= r.diffIdx && i < r.diffT) x.style += '; box-shadow: 0 0 0 1.5px #F59E0B'; });
     const subParts = [];
-    if (starts.length) subParts.push({ t: starts.join(', ') + (tkUse[0] ? (/\(예정\)$/.test(tkUse[0]) ? ', ' : ' ') : ''), style: 'color: #8A949E' });
+    // 레슨시작일 60일 규칙: 지금 쓰는 수강권 시작일부터 45일 지나면 주황 + 'D-남은 날'(60일까지), 60일 지나면 빨강 + 'D+지난 날'
+    // 기준 날 = 오늘(지난 달 시트를 볼 때는 그 달 마지막 날)
+    let dd60 = null;
+    if (r.paid && !r.done && r.firstDate && starts.length && starts[starts.length - 1] === r.firstDate) {
+      const fm = +r.firstDate.split('/')[0], fdn = +r.firstDate.split('/')[1], ym = this.kM(MON);
+      const fy = this.kY(MON) - (fm > ym ? 1 : 0), st0 = new Date(fy, fm - 1, fdn);
+      const td = this.todayYmd().split('-').map(Number), tday = new Date(td[0], td[1] - 1, td[2]), mEnd = new Date(this.kY(MON), ym, 0);
+      const ref = tday < mEnd ? tday : mEnd, el = Math.round((ref - st0) / 86400000);
+      if (el >= 45) dd60 = el > 60 ? { c: '#D92D20', t: 'D+' + (el - 60) } : { c: '#E8770C', t: el === 60 ? 'D-day' : 'D-' + (60 - el) };
+    }
+    if (starts.length && dd60) {
+      if (starts.length > 1) subParts.push({ t: starts.slice(0, -1).join(', ') + ', ', style: 'color: #8A949E' });
+      subParts.push({ t: r.firstDate, style: 'color: ' + dd60.c + '; font-weight: 600' });
+      subParts.push({ t: ' ' + dd60.t + (tkUse[0] ? ' ' : ''), style: 'color: ' + dd60.c + '; font-weight: 600' });
+    } else if (starts.length) subParts.push({ t: starts.join(', ') + (tkUse[0] ? (/\(예정\)$/.test(tkUse[0]) ? ', ' : ' ') : ''), style: 'color: #8A949E' });
     if (tkUse[0]) subParts.push({ t: tkUse[0], style: tkUse[1] });
     // 미납 정리한 휴원·퇴원 원생: 수강 칸에 회색 '미납 정리 (날짜)'
     { const wo = this.woOf(s.name.replace('$', '')); if (wo) subParts.push({ t: ' · 미납 정리 (' + wo.date.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/') + ')', style: 'color: #5E6873; font-weight: 600' }); }
