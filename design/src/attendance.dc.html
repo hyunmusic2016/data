@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.40</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.41</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -960,7 +960,7 @@ class Component extends DCLogic {
   }
   readCloses() { try { return JSON.parse(localStorage.getItem('academy.monthClose') || '{}') || {}; } catch (e) { return {}; } }
   saveClose(ck, on) {
-    if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
+    if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
     const all = this.readCloses(), A = window.academy;
     if (on) all[ck] = { at: Date.now(), by: (A && A.staff && A.staff.name) || '원장님', snaps: Object.assign({}, this._curSnaps || {}) };
     else delete all[ck];
@@ -1455,7 +1455,7 @@ class Component extends DCLogic {
       fresh: t.kind !== 'free' && +t.fee > 0, trial: t, teacher: me, backTag: t.reg ? '→ 등록' : '' }));
   }
   openTrial(t) {
-    if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
+    if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
     const SC = this.sheetList()[Math.min(this.state.sheet, this.sheetList().length - 1)] || [], MON = SC[1] || SC[3] || 11, td = this.todayYmd();
     const tm = t && /^(\d{1,2}):(\d{2})$/.exec(t.time || '');
     const me = this.trialMe(), em = this.employeeList().find(e => e.name === me), subs = em && Array.isArray(em.subjects) ? em.subjects.filter(x => this.subjectList().some(sj => (sj.name || sj) === x)) : [];
@@ -1569,7 +1569,7 @@ class Component extends DCLogic {
     setTimeout(() => { const d = document.getElementById('astDlg'); if (d) d.focus(); }, 30);
   }
   openBack(s) {
-    if (!this.can('att.status')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
+    if (!this.can('att.status')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
     const t = new Date();
     // 복귀 날짜 기본값: 오늘 (휴원·퇴원 날짜가 오늘보다 뒤면 그 날짜)
     let dd = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
@@ -2575,7 +2575,7 @@ class Component extends DCLogic {
       cashOn: !!fl.cash, cashType: ex.cashType || 'person', cashNo: ex.cashNo || '', phone: r.phone || '', guardian: r.guardian || '', gphone: r.gphone || '', status: r.status || 'act' };
   }
   openPay(late) {
-    if (!this.can('att.pay')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다 (원장님께 문의)'); return; }
+    if (!this.can('att.pay')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
     // late: 휴원·퇴원 원생이 다음 달 이후에 낸 미납금액 수납 (출석부 칸 없음, 수강권 칸에서 열어 고침)
     const cells = late ? [{ sid: late.sid, d: 0 }] : this.selCells();
     if (!cells.length) return;
@@ -3014,7 +3014,7 @@ class Component extends DCLogic {
     // 수납 권한이 없으면(강사) 수납은 못 지우고 출결(출석·결석·보강·연기)만 지움
     this.delAttOnly = !this.can('att.pay');
     const filled = this.selCells().filter(c => { const r = cur[c.sid] || {}; return this.delAttOnly ? (r[c.d] && r[c.d] !== 'V') : (r[c.d] || r['p' + c.d]); }).length;
-    if (!filled) { if (this.delAttOnly && this.selCells().some(c => (cur[c.sid] || {})['p' + c.d])) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('수납은 지울 수 없습니다 (원장님께 문의)'); } return; }
+    if (!filled) { if (this.delAttOnly && this.selCells().some(c => (cur[c.sid] || {})['p' + c.d])) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('수납은 지울 수 없습니다'); } return; }
     this.delCount = filled;
     const NAMES = { '수': '출석', '결': '결석', '보': '보강', 'M': '보강', '연': '연기' };
     const kinds = [...new Set(this.selCells().map(c => (cur[c.sid] || {})[c.d]).filter(v => v && v !== 'V').map(v => NAMES[v] || '출결'))];
