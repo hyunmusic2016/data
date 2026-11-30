@@ -80,11 +80,13 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
 
 
+    <sc-if value="{{showTTabs}}" hint-placeholder-val="{{ true }}">
     <div role="tablist" aria-label="강사" class="noprint" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0 10px; border-bottom: 1px solid #DDE2DF">
       <sc-for list="{{teacherTabs}}" as="tt" hint-placeholder-count="5">
         <button type="button" role="tab" aria-selected="{{tt.on}}" onClick="{{tt.pick}}" style="{{tt.style}}"><span style="{{tt.chip}}">{{tt.part}}</span>{{tt.name}}</button>
       </sc-for>
     </div>
+    </sc-if>
 
 
     <sc-if value="{{isSheet}}" hint-placeholder-val="{{ true }}">
@@ -266,7 +268,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.36</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.37</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -4286,7 +4288,7 @@ class Component extends DCLogic {
     this._meta = { byType: Object.keys(lessonBy).map(k => lessonBy[k].name + ' ' + lessonBy[k].n).join(' / '), mon: MON, nd: ND, first: FIRST, teacher: curT[0], lessons: lessonCount, hobby: lessonHobby, pro: lessonPro, count: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length };
 
     return {
-      teacherTabs: teacherTabs,
+      showTTabs: this.teacherList().length > 1 || !this.isTeacherUser(), teacherTabs: teacherTabs,
       // 출석부 MEMO: 강사 탭마다 하나, 달이 바뀌어도 그대로, 모두가 같이 봄 ('academy.attMemo' / log_notes kind 'attmemo')
       attMemo: (() => { const me = (this.tKey() || '').replace(' 원장님', ''); return { id: 'att_memo_' + (st.teacher || 0), text: this.readAttMemo()[me] || '', save: e => this.saveAttMemo(me, e.target.value) }; })(),
       teacherName: curT[0].replace(' 원장님', ''),
