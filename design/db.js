@@ -109,7 +109,7 @@
       document.addEventListener('mousedown', function (e) { if (!menu.hidden && !u.contains(e.target)) menu.hidden = true; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) menu.hidden = true; });
       document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
-      document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut().then(function () { location.reload(); }); });
+      document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut({ scope: 'local' }).then(function () { location.reload(); }); });
     }
     document.getElementById('acUserName').innerHTML = '<b style="font-weight: 600">' + st.name + '</b> ' + (st.title || '');
   }
@@ -123,7 +123,7 @@
       return Promise.all([sb.from('staff').select('*').eq('id', s.user.id).maybeSingle(), sb.rpc('is_owner').then(function (o) { return o; }, function () { return {}; })]).then(function (rr) {
         var q = rr[0], o = rr[1] || {};
         if (q.data && q.data.role !== 'owner' && o.data === true) { q.data.realRole = q.data.role; q.data.role = 'owner'; }
-        if (!q.data || !q.data.active) { clearCache(); sb.auth.signOut(); loading(false); showLogin('직원 명단에 등록되지 않은 계정입니다. 원장님께 등록을 요청하세요.'); return null; }
+        if (!q.data || !q.data.active) { clearCache(); sb.auth.signOut({ scope: 'local' }); loading(false); showLogin('직원 명단에 등록되지 않은 계정입니다. 원장님께 등록을 요청하세요.'); return null; }
         A.staff = q.data; A.ready = true;
         showUser(q.data);
         if (!quiet) loading(true);
