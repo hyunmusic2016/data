@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.119.36"></script>
+<script src="db.js?v=0.119.39"></script>
 <script src="fx.js?v=6"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -331,7 +331,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.38</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.39</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -926,7 +926,7 @@ class Component extends DCLogic {
   // 메뉴 탭 편집은 원장님만 (로그인 안 한 시안에서는 누구나)
   // ---------- 권한 (설정 > 직원 > 권한, 원장님만): 직명(강사·행정)마다, 'academy.perms' / app_settings 'perms' ----------
   permView() {
-    const A = window.academy, L = (A && A.PERMS) || [['page.students', '수강생대장 보기'], ['page.notice', '수납 안내 보기'], ['page.money', '수입·지출 보기'], ['page.settings', '설정 보기(메뉴·수업)'], ['att.allTabs', '출석부 다른 강사 탭 보기'], ['att.pay', '수납·환불'], ['att.status', '휴원·퇴원·수업 변경'], ['att.close', '월 마감·체험 등록']], DEF = (A && A.PERM_DEF) || { '행정': { 'page.students': true, 'page.notice': true, 'page.money': true, 'page.settings': true, 'att.allTabs': true, 'att.pay': true, 'att.status': true, 'att.close': true } };
+    const A = window.academy, L = (A && A.PERMS) || [['page.students', '수강생대장 보기'], ['page.notice', '수납 안내 보기'], ['page.money', '수입·지출 보기'], ['page.settings', '설정 보기(메뉴·수업)'], ['att.allTabs', '출석부 다른 강사 탭 보기'], ['att.pay', '수납·환불'], ['att.status', '휴원·퇴원'], ['att.close', '월 마감·체험 등록']], DEF = (A && A.PERM_DEF) || { '행정': { 'page.students': true, 'page.notice': true, 'page.money': true, 'page.settings': true, 'att.allTabs': true, 'att.pay': true, 'att.status': true, 'att.close': true } };
     let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('academy.perms') || '{}') || {}; } catch (e) {}
     const on = (t, k) => (cfg[t] && k in cfg[t]) ? !!cfg[t][k] : !!(DEF[t] || {})[k];
     return { rows: L.map(([k, label]) => ({ label: label, cells: ['강사', '행정'].map(t => { const v = on(t, k);

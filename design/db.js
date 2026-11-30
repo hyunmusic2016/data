@@ -399,7 +399,7 @@
   A.toast = toast;
   // 권한 (설정 › 직원 › 권한, 직명마다): 원장 계정은 모두 됨, 나머지는 그 직원 직명(여러 개면 하나라도 되면 됨)의 설정 → 없으면 기본값
   A.PERMS = [['page.students', '수강생대장 보기'], ['page.notice', '수납 안내 보기'], ['page.money', '수입·지출 보기'], ['page.settings', '설정 보기(메뉴·수업)'],
-    ['att.allTabs', '출석부 다른 강사 탭 보기'], ['att.pay', '수납·환불'], ['att.status', '휴원·퇴원·수업 변경'], ['att.close', '월 마감·체험 등록']];
+    ['att.allTabs', '출석부 다른 강사 탭 보기'], ['att.pay', '수납·환불'], ['att.status', '휴원·퇴원'], ['att.close', '월 마감·체험 등록']];
   A.PERM_DEF = { '강사': {}, '행정': { 'page.students': true, 'page.notice': true, 'page.money': true, 'page.settings': true, 'att.allTabs': true, 'att.pay': true, 'att.status': true, 'att.close': true } };
   A.can = function (k) {
     if (!A.staff) return true;
