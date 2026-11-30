@@ -325,7 +325,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.32</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.33</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -366,9 +366,10 @@ html.bwp .printonly .pcell{border-color:#000!important}
           </div>
           <button type="button" role="checkbox" aria-checked="{{ed.tabOn}}" onClick="{{ed.tabToggle}}" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; margin-top: auto; border-radius: 12px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #3A4450; cursor: pointer"><span style="{{ed.tabBox}}">✓</span>출석부 강사 탭 만들기</button>
           <span style="font-size: 13px; font-weight: 600; color: #5E6873; margin-top: 6px">로그인 아이디</span>
+          <input id="e_login" type="text" autocapitalize="off" spellcheck="false" defaultValue="{{ed.loginId}}" aria-label="로그인 아이디" placeholder="한글 아이디" style="{{ed.inp}}">
+          <span style="font-size: 13px; font-weight: 600; color: #5E6873; margin-top: 6px">이메일</span>
           <div style="display: flex; align-items: center; gap: 8px">
-            <input id="e_login" type="text" autocapitalize="off" spellcheck="false" defaultValue="{{ed.loginId}}" aria-label="로그인 아이디" placeholder="한글 아이디" style="{{ed.inp}}; flex: 1">
-            <input id="e_email" type="email" autocapitalize="off" spellcheck="false" defaultValue="{{ed.email}}" aria-label="이메일" placeholder="이메일" style="{{ed.inp}}; flex: 1.4">
+            <input id="e_email" type="email" autocapitalize="off" spellcheck="false" defaultValue="{{ed.email}}" aria-label="이메일" placeholder="이메일" style="{{ed.inp}}; flex: 1">
             <span style="{{ed.accChip}}">{{ed.acc}}</span>
           </div>
         </section>
