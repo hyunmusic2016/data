@@ -111,6 +111,7 @@
     '#mobRoot .mslide.from-l{animation:mInL .28s cubic-bezier(.2,.8,.3,1)}#mobRoot .mslide.from-r{animation:mInR .28s cubic-bezier(.2,.8,.3,1)}' +
     '#mobRoot .ab.mpop{animation:mPop .34s cubic-bezier(.3,1.5,.5,1)}#mobRoot .card.mglow{animation:mGlow .6s ease-out}' +
     'html.mob input,html.mob select,html.mob textarea{font-size:16px!important}' +
+    '#mobRoot .st{height:32px!important;padding:0 8px!important;border-radius:10px!important;gap:5px!important}#mobRoot .st strong{font-size:14px!important}#mobRoot .st small{font-size:10px!important}#mobRoot .st.tchs strong{font-size:13px!important}#mobRoot .stats{gap:6px!important}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
