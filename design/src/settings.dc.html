@@ -65,6 +65,27 @@ html.bwp .printonly .pcell{border-color:#000!important}
             </sc-for>
           </div>
         </sc-if>
+        <sc-if value="{{viewBackup}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px; max-width: 620px; padding: 20px 22px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E3E8E5">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+              <button type="button" onClick="{{bk.make}}" disabled="{{bk.busy}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">백업 받기</button>
+              <label for="bkFile" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-size: 14px; font-weight: 600; cursor: pointer">백업 불러오기</label>
+              <input id="bkFile" type="file" accept=".json,application/json" onChange="{{bk.pick}}" style="position: absolute; left: -9999px">
+              <span style="margin-left: auto; font-size: 13px; color: #8A949E">{{bk.last}}</span>
+            </div>
+            <sc-if value="{{bk.msg}}" hint-placeholder-val="{{ false }}"><div style="{{bk.msgSt}}">{{bk.msg}}</div></sc-if>
+            <sc-if value="{{bk.file}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #FAFBFA; border: 1px solid #E3E8E5">
+                <span style="font-size: 14px; font-weight: 600">{{bk.fTitle}}</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{bk.counts}}" as="c" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; background: #EEF1F0; font-size: 12px; font-weight: 600; color: #3A4450">{{c.t}}</span></sc-for></div>
+                <div style="display: flex; gap: 8px">
+                  <button type="button" onClick="{{bk.cancel}}" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">취소</button>
+                  <button type="button" onClick="{{bk.restore}}" disabled="{{bk.busy}}" style="{{bk.goSt}}">{{bk.goLabel}}</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
         <sc-if value="{{viewSoon}}" hint-placeholder-val="{{ false }}">
           <div style="max-width: 760px; padding: 40px 22px; border-radius: 18px; background: #FAFBFA; border: 1px dashed #CDD4D0; text-align: center; font-size: 15px; font-weight: 600; color: #8A949E">{{subTitle}} 기능은 준비 중입니다.</div>
         </sc-if>
@@ -301,7 +322,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.29</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.30</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -612,7 +633,8 @@ class Component extends DCLogic {
       { title: '화면·메뉴', items: [{ id: 'menu', label: '메뉴 탭', ready: true }] },
       { title: '수업', items: [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }] },
       // 직원명부는 원장님만 (강사 계정에는 보이지 않음)
-      { title: '직원', items: this.isTeacherUser() ? [] : [{ id: 'staff', label: '직원명부', ready: true }] }
+      { title: '직원', items: this.isTeacherUser() ? [] : [{ id: 'staff', label: '직원명부', ready: true }] },
+      { title: '데이터', items: this.isTeacherUser() ? [] : [{ id: 'backup', label: '백업', ready: true }] }
     ].filter(g => g.items.length);
   }
   viewOfHash() {
@@ -886,6 +908,38 @@ class Component extends DCLogic {
     this.setState({ tick: Date.now() });
   }
   // 메뉴 탭 편집은 원장님만 (로그인 안 한 시안에서는 누구나)
+  // ---------- 백업 (설정 > 데이터 > 백업, 원장님만) ----------
+  bkStamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()); }
+  bkSave(obj, tag) { const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = '현실용음악학원_' + (tag || '백업') + '_' + this.bkStamp() + '.json'; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  bkMake(tag) { const A = window.academy; if (!A || !A.backupMake) return Promise.reject(new Error('로그인한 사이트에서만 됩니다'));
+    return A.backupMake().then(obj => { this.bkSave(obj, tag); try { localStorage.setItem('academy.lastBackup', obj.at); } catch (e) {} return obj; }); }
+  bkView() {
+    const B = this.state.bk || {}, F = B.file, N = { subjects: '수강과목', employees: '직원', app_settings: '설정', students: '원생', student_terms: '수업·수강료', status_changes: '휴원·퇴원', attendance_cells: '출결(원생·달)', payments: '수납', ticket_plans: '레슨시작일 예정', log_notes: '수업·업무일지', trials: '체험레슨', cell_log: '출석부 기록', change_log: '변경 기록', activity_log: '활동 기록', attendance: '예전 출결' };
+    let last = ''; try { const v = localStorage.getItem('academy.lastBackup'); if (v) { const d = new Date(v); last = '마지막 백업 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } } catch (e) {}
+    const fd = F && F.obj && F.obj.at ? new Date(F.obj.at) : null;
+    return { busy: !!B.busy, last: last, msg: B.msg || '', msgSt: 'padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; ' + (B.bad ? 'background: #FDF1EF; color: #B4332B; border: 1px solid #F4C9C5' : 'background: #E6F6F6; color: #007E82; border: 1px solid #A9DCDE'),
+      file: !!F, fTitle: F ? (fd ? fd.getFullYear() + '년 ' + (fd.getMonth() + 1) + '월 ' + fd.getDate() + '일 ' + String(fd.getHours()).padStart(2, '0') + ':' + String(fd.getMinutes()).padStart(2, '0') + ' 백업' : F.name) : '',
+      counts: F ? Object.keys(F.obj.tables).filter(k => N[k]).map(k => ({ t: N[k] + ' ' + (F.obj.tables[k] || []).length })) : [],
+      goLabel: B.ask ? '정말 바꾸기 (지금 자료는 지워짐)' : '이 백업으로 바꾸기',
+      goSt: 'flex: 2; height: 44px; border-radius: 12px; border: none; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: ' + (B.ask ? '#C0392B' : '#E8770C'),
+      make: () => { this.setState({ bk: Object.assign({}, B, { busy: true, msg: '백업 만드는 중…', bad: false }) });
+        this.bkMake().then(o => this.setState({ bk: Object.assign({}, this.state.bk, { busy: false, msg: '백업 파일을 받았습니다 (원생 ' + (o.tables.students || []).length + '명).' }) }))
+          .catch(e => this.setState({ bk: Object.assign({}, this.state.bk, { busy: false, bad: true, msg: '백업 실패: ' + (e && e.message || e) }) })); },
+      pick: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        f.text().then(txt => { let obj = null; try { obj = JSON.parse(txt); } catch (x) {}
+          if (!obj || obj.app !== 'hyunmusic-academy' || !obj.tables) { this.setState({ bk: { bad: true, msg: '이 프로그램의 백업 파일이 아닙니다.' } }); return; }
+          this.setState({ bk: { file: { name: f.name, obj: obj } } }); }); },
+      cancel: () => this.setState({ bk: {} }),
+      restore: () => { if (!B.ask) { this.setState({ bk: Object.assign({}, B, { ask: true }) }); return; }
+        const A = window.academy; if (!A || !A.backupRestore) { this.setState({ bk: Object.assign({}, B, { bad: true, msg: '로그인한 사이트에서만 됩니다.' }) }); return; }
+        this.setState({ bk: Object.assign({}, B, { busy: true, bad: false, msg: '지금 자료를 먼저 백업하는 중…' }) });
+        this.bkMake('불러오기전').then(() => { this.setState({ bk: Object.assign({}, this.state.bk, { msg: '불러오는 중…' }) }); return A.backupRestore(B.file.obj); })
+          .then(() => { this.setState({ bk: { msg: '불러오기를 마쳤습니다. 화면을 새로 고칩니다.' } }); setTimeout(() => location.reload(), 1200); })
+          .catch(e => this.setState({ bk: Object.assign({}, this.state.bk, { busy: false, ask: false, bad: true, msg: '불러오기 실패: ' + (e && e.message || e) + (/backup_restore/.test(String(e && e.message)) ? ' (015_backup.sql 실행 필요)' : '') }) })); }
+    };
+  }
   canEdit() {
     const A = window.academy;
     return !(A && A.sb) || !!(A.staff && A.staff.role === 'owner');
@@ -1352,6 +1406,7 @@ class Component extends DCLogic {
       ltSaveStyle: 'height: 40px; padding: 0 22px; border-radius: 10px; border: none; font-family: inherit; font-size: 14px; font-weight: 600; ' + (st.ltDraft ? 'background: #00A6AB; color: #FFFFFF; cursor: pointer' : 'background: #E3E8E5; color: #8A949E; cursor: default'),
       ltMsgStyle: 'font-size: 13px; font-weight: 600; color: ' + (st.ltDraft ? '#9A5B00' : '#007E82'),
       viewHol: V === 'holidays', hol: HOL,
+      viewBackup: V === 'backup', bk: this.bkView(),
       viewLT: V === 'ltypes', ltRows: ltRows, ltAdd: () => this.addLT(), ltHead: LTC + '; background: #F7F9F8; border-bottom: 1px solid #E1E6E3',
       lc: { h: 'height: 36px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #5E6873', c: 'display: flex; align-items: center; justify-content: center; padding: 6px 4px; box-sizing: border-box', inp: 'width: 56px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: center; color: #17201C', inpW: 'width: 92px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: right; color: #17201C' },
       subjRows: subjRows, addSubj: () => this.addSubject(), subjKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.addSubject(); } },

@@ -319,6 +319,25 @@
   function sidOfName(name) { var s = A.data && A.data.byName[name]; return s ? s.id : null; }
   function sidOfReg(reg) { var r = A.data && A.data.students.find(function (x) { return x.id === reg; }); return r ? r.dbId : null; }
   // Supabase는 한 번에 최대 1000줄(기본 max rows)만 돌려줌 → 끝까지 나눠서 불러옴. make() = 새 쿼리(정렬 포함), cap = 최대 줄 수
+  // ---------- 백업 (설정 > 데이터 > 백업, 원장님만) ----------
+  // 받기: 서버 표를 모두 읽어 { app, v, at, tables: { 표: [줄] } } 하나로. 불러오기: 015 SQL backup_restore(받은 표를 지우고 그대로 넣음)
+  var BK = [['subjects', 'id'], ['employees', 'id'], ['app_settings', 'key'], ['students', 'id'], ['student_terms', 'id'], ['status_changes', 'id'], ['attendance', 'student_id,date'],
+    ['attendance_cells', 'student_id,ym'], ['payments', 'id'], ['ticket_plans', 'student_id'], ['activity_log', 'id'], ['cell_log', 'id'], ['change_log', 'id'], ['log_notes', 'kind,ym,k1,k2'], ['trials', 'id']];
+  A.backupMake = function () {
+    var out = { app: 'hyunmusic-academy', v: 1, at: new Date().toISOString(), by: A.staff && A.staff.name || '', tables: {} };
+    return BK.reduce(function (p, b) { return p.then(function () {
+      return fetchAll(function () { var q = sb.from(b[0]).select('*'); b[1].split(',').forEach(function (c) { q = q.order(c); }); return q; }).then(function (r) {
+        if (r.error) { if (b[0] === 'attendance' || /does not exist|not find/i.test(r.error.message || '')) return; throw r.error; }
+        out.tables[b[0]] = r.data || []; }); }); }, Promise.resolve()).then(function () { return out; });
+  };
+  A.backupRestore = function (bk) {
+    if (!bk || !bk.tables) return Promise.reject(new Error('백업 파일이 아닙니다'));
+    return sb.from('staff').select('id').then(function (r) {
+      var ids = {}; ((r && r.data) || []).forEach(function (x) { ids[x.id] = 1; });
+      var T = {}; Object.keys(bk.tables).forEach(function (t) { T[t] = (bk.tables[t] || []).map(function (row) { var o = Object.assign({}, row);
+        ['updated_by', 'created_by', 'teacher_id', 'staff_id', 'user_id'].forEach(function (k) { if (o[k] && !ids[o[k]]) o[k] = null; }); return o; }); });
+      return sb.rpc('backup_restore', { data: T }); }).then(function (r) { if (r && r.error) throw r.error; return r.data; });
+  };
   function fetchAll(make, cap) {
     cap = cap || 500000; var out = [];
     function page(from) {
