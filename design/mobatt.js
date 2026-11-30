@@ -112,6 +112,8 @@
     '#mobRoot .ab.mpop{animation:mPop .34s cubic-bezier(.3,1.5,.5,1)}#mobRoot .card.mglow{animation:mGlow .6s ease-out}' +
     'html.mob input,html.mob select,html.mob textarea{font-size:16px!important}' +
     '#mobRoot .st{height:32px!important;padding:0 8px!important;border-radius:10px!important;gap:5px!important}#mobRoot .st strong{font-size:14px!important}#mobRoot .st small{font-size:10px!important}#mobRoot .st.tchs strong{font-size:13px!important}#mobRoot .stats{gap:6px!important}' +
+    '#mobRoot .nl{align-items:center!important}#mobRoot .nl .badge{align-self:center}' +
+    '#mobRoot .chead .tk{flex:1!important;min-width:0}#mobRoot .chead .tk .dl{flex-wrap:nowrap}#mobRoot .chead .tk .tkt{margin-left:auto}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -193,10 +195,10 @@
         if (r.check) bad += '<span class="badge" style="' + esc(r.checkChip) + '">' + esc(r.check) + '</span>';
         var dots = '<span class="dots">' + (r.dotLines || []).map(function (l) { return '<span class="dl">' + l.groups.map(function (g2) { return '<span class="dg">' + g2.dots.map(function (d) { return '<span style="' + esc(d.style) + '"></span>'; }).join('') + '</span>'; }).join('') + '</span>'; }).join('') + '</span>';
         if (r.pool) dots = '<span class="dots">' + r.pool.lines.map(function (l) { return '<span class="dl">' + l.groups.map(function (g2) { return '<span class="dg">' + g2.dots.map(function (d) { return '<span style="' + esc(d.style) + '"></span>'; }).join('') + '</span>'; }).join('') + '</span>'; }).join('') + '</span>';
-        var txt = (r.subParts || []).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
+        var txt = (r.subParts || []).filter(function (p) { return !/\d+\/\d+|D[-+]|^[\s,()]*$/.test(p.t); }).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
         var pro = !!(r.mProOn && r.mProOn(D));
         h += '<article class="card' + (pro ? ' pro' : '') + '" data-card="' + esc(r.mSid) + '"><div class="chead">' +
-          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + '</span>' + (bad || r.stTxt ? '<small>' + bad + (r.stTxt ? '<span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span>' : '') + '</small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
+          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">다른 강사 칸이에요</div>';
         else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + (mk === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
