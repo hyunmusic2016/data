@@ -183,3 +183,43 @@
     }
   };
 })();
+
+// Esc = 맨 위 팝업 닫기 (모든 페이지 공통). 페이지가 Esc를 이미 처리했으면(defaultPrevented 또는 그 창이 이미 사라짐) 아무것도 안 함.
+// 닫는 방법: 그 창 안의 닫기 버튼(aria-label에 '닫기' · 글자 ×/✕/닫기/취소) → 없으면 창 바로 앞의 화면 전체 덮개를 누름.
+(function () {
+  if (window.__escClose) return; window.__escClose = 1;
+  var vis = function (el) { if (!el.isConnected) return false; var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; var cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
+  var zOf = function (el) { var z = 0; for (var n = el; n && n !== document.body; n = n.parentElement) { var v = parseInt(getComputedStyle(n).zIndex, 10); if (!isNaN(v)) z = Math.max(z, v); } return z; };
+  var topDialog = function () {
+    var ds = Array.prototype.slice.call(document.querySelectorAll('[role="dialog"]')).filter(vis);
+    if (!ds.length) return null;
+    var ae = document.activeElement, inAe = ds.filter(function (d) { return ae && d.contains(ae); });
+    if (inAe.length) return inAe[inAe.length - 1];
+    var best = null, bz = -1; ds.forEach(function (d) { var z = zOf(d); if (z >= bz) { bz = z; best = d; } }); return best;
+  };
+  var closer = function (d) {
+    var bs = Array.prototype.slice.call(d.querySelectorAll('button, [role="button"]')).filter(vis);
+    var lab = bs.filter(function (b) { return /닫기/.test(b.getAttribute('aria-label') || ''); });
+    if (lab.length) return lab[0];
+    var txt = function (re) { return bs.filter(function (b) { return re.test((b.textContent || '').replace(/\s+/g, '')); })[0]; };
+    return txt(/^[×✕✖]$/) || txt(/^닫기$/) || txt(/^취소$/) || null;
+  };
+  var scrimOf = function (d) {
+    for (var n = d; n && n !== document.body; n = n.parentElement) {
+      for (var p = n.previousElementSibling; p; p = p.previousElementSibling) {
+        var cs = getComputedStyle(p), r = p.getBoundingClientRect();
+        if ((cs.position === 'fixed' || cs.position === 'absolute') && r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9) return p;
+      }
+    }
+    return null;
+  };
+  var pending = null;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pending = topDialog(); }, true);
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var d = pending; pending = null;
+    if (e.defaultPrevented || !d || !vis(d)) return;
+    var b = closer(d) || scrimOf(d);
+    if (b) { e.preventDefault(); b.click(); }
+  });
+})();
