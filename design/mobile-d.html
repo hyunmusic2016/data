@@ -223,6 +223,7 @@ html,body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-se
 .memo textarea{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .pop{border-radius:24px}
 .d{border-width:1.5px}
+
 </style>
 </head>
 <body>
@@ -283,7 +284,7 @@ function renderTop(){
   +'<div class="st"><small>재원</small><strong>'+ST.length+'</strong></div>'
   +'<div class="st tc"><div class="tch"><span class="av" style="background:'+T.fg+'">'+I.gt.replace(/15/g,'12')+'</span><div><b>'+T.n+'</b></div></div></div></div>';
 }
-function dayBtn(d,inMonth){const w=wdOf(d);return '<button class="dt'+(w==='토'?' sat':'')+(w==='일'?' sun':'')+(d===TODAY?' today':'')+(d===S.date?' on':'')+(inMonth===false?' out':'')+'" data-d="'+d+'" aria-label="'+M+'월 '+d+'일'+(d===TODAY?' 오늘':'')+'">'+w+'<strong>'+d+'</strong></button>';}
+function dayBtn(d,inMonth){const w=wdOf(d);return '<button class="dt'+(w==='토'?' sat':'')+(w==='일'?' sun':'')+(d===TODAY?' today':'')+(d===S.date?' on':'')+(inMonth===false?' out':'')+'" data-d="'+d+'" aria-label="'+M+'월 '+d+'일'+(d===TODAY?' 오늘':'')+'"><strong>'+d+'</strong></button>';}
 function renderDates(){
   const w0=new Date(Y,M-1,S.date).getDay(),mon=S.date-((w0+6)%7);let wk='';
   for(let i=0;i<7;i++){const d=mon+i;wk+=d>=1&&d<=LAST?dayBtn(d):'<span></span>';}

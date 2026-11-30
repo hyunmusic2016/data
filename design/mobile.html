@@ -181,6 +181,7 @@ input[type=date],input[type=text]{height:40px;border:1px solid var(--line);borde
 .ltr b{font-size:20px;font-weight:600;margin-left:auto}
 .toast{position:absolute;left:50%;bottom:60px;transform:translate(-50%,10px);background:#17201C;color:#fff;font-size:13px;padding:9px 14px;border-radius:20px;opacity:0;transition:.2s;z-index:20;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
 </style>
 </head>
 <body>
@@ -241,7 +242,7 @@ function renderTop(){
   +'<div class="st"><small>재원</small><strong>'+ST.length+'</strong></div>'
   +'<div class="st tc"><div class="tch"><span class="av" style="background:'+T.fg+'">'+I.gt.replace(/15/g,'12')+'</span><div><b>'+T.n+'</b></div></div></div></div>';
 }
-function dayBtn(d,inMonth){const w=wdOf(d);return '<button class="dt'+(w==='토'?' sat':'')+(w==='일'?' sun':'')+(d===TODAY?' today':'')+(d===S.date?' on':'')+(inMonth===false?' out':'')+'" data-d="'+d+'" aria-label="'+M+'월 '+d+'일'+(d===TODAY?' 오늘':'')+'">'+w+'<strong>'+d+'</strong></button>';}
+function dayBtn(d,inMonth){const w=wdOf(d);return '<button class="dt'+(w==='토'?' sat':'')+(w==='일'?' sun':'')+(d===TODAY?' today':'')+(d===S.date?' on':'')+(inMonth===false?' out':'')+'" data-d="'+d+'" aria-label="'+M+'월 '+d+'일'+(d===TODAY?' 오늘':'')+'"><strong>'+d+'</strong></button>';}
 function renderDates(){
   const w0=new Date(Y,M-1,S.date).getDay(),mon=S.date-((w0+6)%7);let wk='';
   for(let i=0;i<7;i++){const d=mon+i;wk+=d>=1&&d<=LAST?dayBtn(d):'<span></span>';}
