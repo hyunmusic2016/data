@@ -133,6 +133,7 @@
     '#mobRoot .st strong.mbump{display:inline-block;animation:mBump .45s cubic-bezier(.3,1.6,.5,1)}@keyframes mBump{40%{transform:translateY(-3px) scale(1.15);color:#00A6AB}}' +
     '#mobRoot .card .nm .dot{animation:mDot 1.6s ease-in-out 3}' +
     '#mobRoot .dt.today{animation:mGlow 1.8s ease-out 2}' +
+    '#mobRoot .ab:active,#mobRoot .ab.mpress{transition:none!important;color:#fff!important}#mobRoot .ab.att:active,#mobRoot .ab.att.mpress{background:#00A6AB!important}#mobRoot .card.pro .ab.att:active,#mobRoot .card.pro .ab.att.mpress{background:#7A5FBF!important}#mobRoot .ab.abs:active,#mobRoot .ab.abs.mpress{background:#D92D20!important}#mobRoot .ab.mkup:active,#mobRoot .ab.mkup.mpress{background:#5B86C9!important}#mobRoot .ab.pp:active,#mobRoot .ab.pp.mpress{background:#8A949E!important}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -170,6 +171,7 @@
     root.addEventListener('click', onClick);
     // 누른 자리에서 물결이 퍼짐
     root.addEventListener('pointerdown', function (e) {
+      var ab0 = e.target.closest('.ab'); if (ab0 && !ab0.disabled) { ab0.classList.add('mpress'); var un = function () { setTimeout(function () { ab0.classList.remove('mpress'); }, 250); document.removeEventListener('pointerup', un); document.removeEventListener('pointercancel', un); }; document.addEventListener('pointerup', un); document.addEventListener('pointercancel', un); }
       if (RM) return; var b = e.target.closest('.ab,.cb,.dmain,.dar,.gotd,.st,.btn,.dt'); if (!b || b.disabled) return;
       var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, w = document.createElement('span');
       w.className = 'mrip'; w.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
