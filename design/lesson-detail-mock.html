@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레슨횟수 상세 시안</title>
+<style>
+:root{--teal:#00A6AB;--ink:#17201C;--sub:#5E6873;--mute:#8A949E;--line:#E1E6E3}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EDEB;font-family:'Paperlogy','Paperlogy 4 Regular','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+.cap{text-align:center;font-size:13px;color:var(--sub);padding:18px 16px 0;line-height:1.6}
+.stage{display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:20px 16px 40px}
+.dlg{width:400px;max-width:100%;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(23,32,28,.18);padding:22px;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;align-items:flex-end;gap:8px}
+.hd small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.hd h2{margin:0;font-size:18px;font-weight:600}
+.big{margin-left:auto;font-size:40px;font-weight:600;line-height:1}.big span{font-size:14px;margin-left:2px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#EEF1F0}
+.card{width:100%;border:2px solid transparent;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:10px;text-align:left;transition:transform .1s,box-shadow .15s}
+.card:hover{box-shadow:0 4px 12px rgba(23,32,28,.10)}.card:active{transform:scale(.99)}
+.card.on{border-color:currentColor}
+.card b{display:block;font-size:16px;font-weight:600}
+.card small{display:block;font-size:12px;opacity:.85;margin-top:3px}
+.card .who{font-size:12px;font-weight:600;margin-top:3px}
+.card .n{margin-left:auto;font-size:30px;font-weight:600}.card .n span{font-size:13px;margin-left:2px}
+.card .pc{width:40px;text-align:right;font-size:13px;font-weight:600}
+.card .go{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;flex:none}
+.close{height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600}
+/* 상세 */
+.dlg2{width:640px}
+.d2h{display:flex;align-items:center;gap:10px}
+.back{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.d2h h2{margin:0;font-size:18px;font-weight:600}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600}
+.sum{margin-left:auto;font-size:13px;color:var(--sub)}.sum b{font-size:20px;color:var(--ink);font-weight:600;margin-right:2px}
+.list{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:14px}
+.grp{display:grid;grid-template-columns:52px 1fr}
+.grp+.grp{border-top:6px solid #F3F5F4}
+.wd{display:flex;align-items:flex-start;justify-content:center;padding-top:12px;border-right:1px solid #EEF1F0}
+.wd span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:600}
+.row{display:grid;grid-template-columns:112px 1fr 44px;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #EEF1F0}
+.row:first-child{border-top:0}
+.nm b{font-size:15px;font-weight:600;display:block}.nm small{font-size:11px;color:var(--mute)}
+.ls{display:flex;flex-wrap:wrap;gap:5px}
+.l{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 4px;border-radius:14px;font-size:12px;font-weight:600;border:0;background:#E6F6F6}
+.l i{font-style:normal;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:11px;color:#fff;background:var(--teal)}
+.l em{font-style:normal;font-size:11px}
+.l.abs{background:#FDEBE4}.l.abs i{background:#E0605A}.l.abs em{color:#C2410C}
+.l.pro{background:#EDE6FA}.l.pro i{background:#7A5FBF}
+.l.half{background:#FDE8D2}.l.half i{background:#E08A3C}
+.cnt{text-align:right;font-size:14px;font-weight:600}.cnt small{font-size:11px;color:var(--mute);font-weight:400}
+.foot{display:flex;gap:8px;justify-content:space-between;font-size:12px;color:var(--mute)}
+.note{max-width:1080px;margin:0 auto;background:#fff;border-radius:14px;padding:14px 18px;font-size:13px;line-height:1.7;color:var(--sub)}
+@media (max-width:700px){.row{grid-template-columns:86px 1fr 36px}}
+</style>
+</head>
+<body>
+<div class="cap"><b>레슨횟수 상세 시안</b> · 샘플 원생(실제 정보 아님) · 왼쪽 카드를 누르면 오른쪽 창 내용이 바뀝니다</div>
+<div class="stage">
+  <section class="dlg" role="dialog" aria-label="레슨횟수">
+    <div class="hd"><div><small>2026년 11월 · 김선생</small><h2>레슨횟수</h2></div><div class="big" id="tot">0<span>회</span></div></div>
+    <div class="bar" id="bar"></div>
+    <div id="cards" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="close">닫기</button>
+  </section>
+  <section class="dlg dlg2" role="dialog" aria-label="레슨 내역" id="d2"></section>
+</div>
+<div class="note">
+  <b>이렇게 바뀝니다</b><br>
+  · 레슨횟수 창의 유형 카드(취미 4회·전문 4회·체험 등)가 <b>버튼</b>이 됩니다(마우스 올리면 그림자, 오른쪽 › 표시).<br>
+  · 누르면 그 유형의 <b>레슨 내역 창</b>이 위에 겹쳐 뜹니다(실제로는 레슨횟수 창 위에 한 장 더, ‹ 또는 Esc로 돌아감).<br>
+  · 창 안은 <b>출석부와 같은 순서</b>(요일 묶음 → 시간 → 이름). 원생마다 그 달 그 유형으로 센 수업을 날짜순 칩으로: 번호(회차)·날짜·출석/결석. 오른쪽 끝은 그 원생 횟수.<br>
+  · 칩을 누르면 출석부의 그 칸으로 이동(수강 내역 칩과 같은 기능). 맨 위 합계는 카드의 숫자와 같습니다.
+</div>
+<script>
+const WC={월:['#FCE8D9','#B5622A'],화:['#FBE3E8','#B5475F'],수:['#E3F0DA','#4F7A35'],목:['#DDEBF7','#3B6FC4'],금:['#ECE3F7','#7A5FBF'],토:['#E6E9F2','#4A5A80']};
+const TYPES=[
+ {id:'hob',name:'취미 4회',sub:'회당 40,000원 · 합계 160,000원',bg:'#E6F6F6',fg:'#00797D',bar:'#00A6AB',cls:''},
+ {id:'pro',name:'전문 4회',sub:'회당 62,500원 · 합계 250,000원',bg:'#EDE6FA',fg:'#7A5FBF',bar:'#7A5FBF',cls:'pro'},
+ {id:'half',name:'체험 레슨 50%',sub:'회당 40,000원',bg:'#FDE8D2',fg:'#B45309',bar:'#E08A3C',cls:'half'}];
+// 샘플: [요일, 시간, 이름, 유형, [[날짜, 출결, 회차]...]]
+const D=[
+ ['월','3:30','김하늘','hob',[[2,'수',1],[9,'수',2],[16,'결',3],[23,'수',4],[30,'수',1]]],
+ ['월','5:00','박지우','hob',[[2,'수',3],[9,'수',4],[16,'수',1],[23,'수',2],[30,'결',3]]],
+ ['월','6:30','윤채원','pro',[[2,'수',1],[9,'수',2],[16,'수',3],[23,'수',4]]],
+ ['화','2:00','최민서','hob',[[3,'수',2],[10,'수',3],[17,'수',4],[24,'수',1]]],
+ ['화','4:00','정유나','hob',[[3,'결',1],[10,'수',2],[17,'수',3],[24,'수',4]]],
+ ['수','4:00','한도윤','hob',[[4,'수',1],[11,'수',2],[18,'수',3],[25,'수',4]]],
+ ['목','3:00','오시우','hob',[[5,'수',3],[12,'수',4],[19,'수',1],[26,'결',2]]],
+ ['금','5:00','강예린','hob',[[6,'수',1],[13,'수',2],[20,'수',3],[27,'수',4]]],
+ ['토','2:00','이도현','half',[[21,'수',1]]],
+];
+let cur='hob';
+const cnt=id=>D.filter(r=>r[3]===id).reduce((n,r)=>n+r[4].length,0);
+const WDN=d=>'일월화수목금토'[new Date(2026,10,d).getDay()];
+function draw(){
+ const tot=TYPES.reduce((n,t)=>n+cnt(t.id),0);
+ document.getElementById('tot').innerHTML=tot+'<span>회</span>';
+ document.getElementById('bar').innerHTML=TYPES.map(t=>'<span style="width:'+(cnt(t.id)/tot*100)+'%;background:'+t.bar+'"></span>').join('');
+ document.getElementById('cards').innerHTML=TYPES.map(t=>{const n=cnt(t.id),who=t.id==='hob'?'':D.filter(r=>r[3]===t.id).map(r=>r[2]+(r[4].length>1?' '+r[4].length+'회':'')).join(', ');
+  return '<button class="card'+(cur===t.id?' on':'')+'" data-t="'+t.id+'" style="background:'+t.bg+';color:'+t.fg+'"><span><b>'+t.name+'</b><small>'+t.sub+'</small>'+(who?'<span class="who">'+who+'</span>':'')+'</span><span class="n">'+n+'<span>회</span></span><span class="pc">'+Math.round(n/tot*100)+'%</span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></span></button>';}).join('');
+ const T=TYPES.find(t=>t.id===cur),rows=D.filter(r=>r[3]===cur);
+ let h='<div class="d2h"><button class="back" aria-label="레슨횟수로 돌아가기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><h2>레슨 내역</h2><span class="chip" style="background:'+T.bg+';color:'+T.fg+'">'+T.name+'</span><span class="sum"><b>'+cnt(cur)+'</b>회 · '+rows.length+'명</span></div><div class="list">';
+ ['월','화','수','목','금','토'].forEach(w=>{const rs=rows.filter(r=>r[0]===w);if(!rs.length)return;
+  h+='<div class="grp"><div class="wd"><span style="background:'+WC[w][0]+';color:'+WC[w][1]+'">'+w+'</span></div><div>';
+  rs.forEach(r=>{h+='<div class="row"><div class="nm"><b>'+r[2]+'</b><small>'+r[1]+'</small></div><div class="ls">'+r[4].map(l=>'<button class="l '+(l[1]==='결'?'abs':T.cls)+'" title="출석부 그 칸으로 가기"><i>'+l[2]+'</i>11/'+l[0]+' ('+WDN(l[0])+')<em>'+(l[1]==='결'?'결석':'출석')+'</em></button>').join('')+'</div><div class="cnt">'+r[4].length+'<small>회</small></div></div>';});
+  h+='</div></div>';});
+ h+='</div><div class="foot"><span>칩을 누르면 출석부 그 칸으로 이동</span><span>출석 '+rows.reduce((n,r)=>n+r[4].filter(l=>l[1]==='수').length,0)+' · 결석 '+rows.reduce((n,r)=>n+r[4].filter(l=>l[1]==='결').length,0)+'</span></div>';
+ document.getElementById('d2').innerHTML=h;
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c){cur=c.dataset.t;draw();}});
+draw();
+</script>
+</body>
+</html>
