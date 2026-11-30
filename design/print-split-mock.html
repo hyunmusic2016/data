@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인쇄 나누기 시안</title>
+<style>
+:root{--teal:#00A6AB;--ink:#17201C;--sub:#5E6873;--mute:#8A949E;--line:#E1E6E3}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EDEB;font-family:'Paperlogy','Paperlogy 4 Regular','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+.cap{text-align:center;font-size:13px;color:var(--sub);padding:18px 16px 0;line-height:1.6}
+.wrap{display:flex;justify-content:center;padding:20px 16px 40px}
+.dlg{width:640px;max-width:100%;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(23,32,28,.18);padding:22px;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;align-items:center}.hd h2{margin:0;font-size:18px;font-weight:600}
+.x{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.lbl{font-size:12px;font-weight:600;color:var(--mute)}
+.opts{display:flex;gap:8px}
+.opt{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;font-weight:600}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid #C5CDC9;flex:none}
+.opt.on{border:2px solid var(--teal);background:#F2FBFB}.opt.on i{border:5px solid var(--teal)}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#FAFBFA}
+.bh{display:flex;align-items:center;gap:8px}
+.bh b{font-size:14px;font-weight:600}
+.auto{margin-left:auto;height:30px;padding:0 12px;border-radius:9px;border:1px solid #A9DCDE;background:#fff;color:#007E82;font-size:12px;font-weight:600}
+.strip{display:flex;align-items:stretch;flex-wrap:wrap;row-gap:10px}
+.g{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px}
+.g span{width:40px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:600}
+.g small{font-size:11px;color:var(--mute)}
+.cut{width:22px;display:flex;justify-content:center;border:0;background:none;padding:0}
+.cut em{width:2px;height:34px;border-radius:2px;background:#DDE2DF;position:relative;transition:.15s}
+.cut:hover em{background:#A9DCDE}
+.cut.on em{width:3px;background:#D92D20}
+.cut.on em::after{content:'✂';position:absolute;top:36px;left:50%;transform:translateX(-50%);font-size:11px;color:#D92D20}
+.hint{font-size:12px;color:var(--mute)}
+.pages{display:flex;gap:10px;flex-wrap:wrap}
+.pg{width:150px;aspect-ratio:297/210;border:1px solid #CFD6D2;border-radius:6px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:4px;position:relative}
+.pg .t{font-size:11px;font-weight:600}
+.pg .rows{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.pg .r{height:6px;border-radius:2px;background:#E6EEEB}
+.pg .gl{font-size:10px;color:var(--sub);margin-top:2px}
+.pg .sz{position:absolute;right:6px;bottom:5px;font-size:10px;font-weight:600}
+.btns{display:flex;gap:8px}
+.btn{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600}
+.btn.pri{flex:2;background:var(--teal);color:#fff;border-color:var(--teal)}
+.note{max-width:680px;margin:0 auto 40px;background:#fff;border-radius:14px;padding:14px 18px;font-size:13px;line-height:1.7;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="cap"><b>인쇄 나누기 시안</b> · 샘플(2026년 11월 · 김선생) · 묶음 사이 세로줄을 눌러 장을 나눠 보세요</div>
+<div class="wrap"><section class="dlg" role="dialog" aria-label="인쇄">
+  <div class="hd"><h2>인쇄</h2><button class="x" aria-label="닫기">✕</button></div>
+  <span class="lbl">레이아웃 · A4 가로</span>
+  <div class="opts"><button class="opt" data-l="fit"><i></i>한 장에 모두</button><button class="opt" data-l="split"><i></i>나눠서 인쇄</button></div>
+  <div id="split"></div>
+  <span class="lbl">색상</span>
+  <div class="opts"><button class="opt"><i></i>컬러</button><button class="opt on"><i></i>흑백</button></div>
+  <div class="btns"><button class="btn">취소</button><button class="btn pri" id="go">인쇄하기</button></div>
+</section></div>
+<div class="note">
+<b>이렇게 바뀝니다</b><br>
+· '요일 묶음별로 나누기' → <b>'나눠서 인쇄'</b>. 고르면 아래에 <b>그 달 출석부에 실제로 있는 묶음만</b> 원생 수와 함께 한 줄로 나옵니다(그 달에 없는 체험·휴원·퇴원·이동은 안 나옴).<br>
+· 묶음 사이 세로줄을 누르면 <b>그 자리에서 다음 장</b>(빨간 줄 ✂), 한 번 더 누르면 풀림.<br>
+· 처음엔 <b>자동으로 나눈 상태</b>(한 장에 약 18명까지, 묶음은 자르지 않음). '자동으로 나누기'로 언제든 되돌림.<br>
+· 아래 <b>장 미리보기</b>: 장마다 들어가는 묶음·명수와 글씨 크기(보통 / 작게 / 아주 작게 — 너무 많이 넣으면 빨강).<br>
+· 원장님이 고른 나누기는 <b>강사 탭·달마다 이 컴퓨터에 기억</b>해 두고, 다음에 인쇄할 때 그대로 나옵니다.
+</div>
+<script>
+const G=[['월',4,'#FCE8D9','#B5622A'],['화',4,'#FBE3E8','#B5475F'],['수',4,'#E3F0DA','#4F7A35'],['목',3,'#DDEBF7','#3B6FC4'],['금',5,'#ECE3F7','#7A5FBF'],['토',2,'#E6E9F2','#4A5A80'],['체험',1,'#FFF1C9','#8A6400'],['휴원',2,'#FFF4E0','#9A5B00'],['퇴원',1,'#FCEBEA','#B4332B']];
+const CAP=18;let lay='split',cuts=new Set();
+function auto(){cuts=new Set();let n=0;G.forEach((g,i)=>{if(i&&n+g[1]>CAP){cuts.add(i);n=0;}n+=g[1];});}
+function pages(){const P=[[]];G.forEach((g,i)=>{if(cuts.has(i))P.push([]);P[P.length-1].push(g);});return P;}
+function draw(){
+ document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lay));
+ const el=document.getElementById('split');
+ if(lay!=='split'){el.innerHTML='';document.getElementById('go').textContent='인쇄하기';return;}
+ let st='';G.forEach((g,i)=>{if(i)st+='<button class="cut'+(cuts.has(i)?' on':'')+'" data-c="'+i+'" title="'+(cuts.has(i)?'나누기 풀기':'여기서 다음 장')+'"><em></em></button>';st+='<div class="g"><span style="background:'+g[2]+';color:'+g[3]+'">'+g[0]+'</span><small>'+g[1]+'명</small></div>';});
+ const P=pages();
+ const pv=P.map((p,i)=>{const n=p.reduce((a,g)=>a+g[1],0),sz=n<=CAP?['보통','#007E82']:n<=CAP*1.4?['작게','#B45309']:['아주 작게','#D92D20'];
+  return '<div class="pg"><span class="t">'+(i+1)+'장 · '+n+'명</span><div class="rows">'+Array.from({length:Math.min(n,22)},()=>'<span class="r"></span>').join('')+'</div><span class="gl">'+p.map(g=>g[0]).join(' · ')+'</span><span class="sz" style="color:'+sz[1]+'">'+sz[0]+'</span></div>';}).join('');
+ el.innerHTML='<div class="box"><div class="bh"><b>11월 출석부 묶음</b><span class="hint">· 총 '+G.reduce((a,g)=>a+g[1],0)+'명</span><button class="auto" data-auto>자동으로 나누기</button></div><div class="strip">'+st+'</div><span class="hint">묶음 사이 세로줄을 누르면 그 자리에서 다음 장으로 넘어갑니다.</span><div class="pages">'+pv+'</div></div>';
+ document.getElementById('go').textContent=P.length+'장 인쇄하기';
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-l],[data-c],[data-auto]');if(!t)return;
+ if(t.dataset.l){lay=t.dataset.l;}else if(t.dataset.c){const i=+t.dataset.c;cuts.has(i)?cuts.delete(i):cuts.add(i);}else auto();draw();});
+auto();draw();
+</script>
+</body>
+</html>
