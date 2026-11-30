@@ -47,7 +47,7 @@
     '#mobRoot .gh{display:flex;align-items:center;gap:6px;padding:4px 4px 8px;font-size:13px;font-weight:600;color:#6B7280}' +
     '#mobRoot .grp.hl .gh{color:#00A6AB}' +
     '#mobRoot .wchip{height:20px;min-width:24px;padding:0 6px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#ECEEF1;color:#4B5563}' +
-    '#mobRoot .grp.hl .wchip{background:#00A6AB;color:#fff}' +
+    
     '#mobRoot .sep{margin:26px 16px 0;font-size:12px;font-weight:600;color:#9AA1AB}' +
     '#mobRoot .cards{display:flex;flex-direction:column;gap:10px}' +
     '#mobRoot .card{background:#fff;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.06)}' +
@@ -80,7 +80,7 @@
     '#mobRoot .vsep{width:1px;height:22px;background:#D5DBD8;align-self:center;flex:none}' +
     '#mobRoot .grp{margin:28px 12px 0}#mobRoot .grp:first-child{margin-top:16px}' +
     '#mobRoot .gh{font-size:14px;gap:8px;padding:0 4px 10px;margin-bottom:2px;border-bottom:2px solid #DDE3E0}' +
-    '#mobRoot .grp.hl .gh{border-bottom-color:#00A6AB}' +
+    '#mobRoot .grp.hl .gh{border-bottom-color:#00A6AB!important}' +
     '#mobRoot .wchip{height:28px;min-width:36px;padding:0 10px;border-radius:9px;font-size:15px}' +
     '#mobRoot .cards{padding-top:10px}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
@@ -98,6 +98,8 @@
     '#mobRoot .dt.today::after{content:"오늘";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;background:#fff;color:#00A6AB;border:1px solid #00A6AB;border-radius:6px;padding:0 4px;line-height:13px}';
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // 요일 칩 색 = 데스크탑 출석부 요일 칸과 같음
+  var DCOL = { '월': ['#FDE8E7', '#B4332B'], '화': ['#E3ECFD', '#2952A3'], '수': ['#FCF1C2', '#7A6200'], '목': ['#DFF2E4', '#2F6B43'], '금': ['#FDEBDC', '#9A4A12'], '토': ['#ECE4F8', '#5B4A8B'], 'R': ['#EEF1F0', '#3A4450'], '체험': ['#FFF4C2', '#7A6200'], '휴원': ['#FFF4E0', '#9A5B00'], '퇴원': ['#FCEBEA', '#B4332B'] };
   var KIND = [['수', '출석', 'att'], ['결', '결석', 'abs'], ['보', '보강', 'mkup'], ['연', '연기', 'pp']];
   function kName(k) { for (var i = 0; i < KIND.length; i++) if (KIND[i][0] === k) return KIND[i][1]; return k; }
 
@@ -145,7 +147,7 @@
       var out = ['휴원', '퇴원', '이동'].indexOf(g.key) >= 0;
       if (out && !sepDone) { sepDone = true; h += '<div class="sep">휴원 · 퇴원 · 이동</div>'; }
       var lab = String(g.label || '').replace(/\n/g, ''), hl = lab === wd;
-      h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"><span class="wchip">' + esc(lab) + '</span>' + rows.length + '명' + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
+      h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"' + (DCOL[lab] ? ' style="border-bottom-color:' + DCOL[lab][0] + '"' : '') + '><span class="wchip"' + (DCOL[lab] ? ' style="background:' + DCOL[lab][0] + ';color:' + DCOL[lab][1] + '"' : '') + '>' + esc(lab) + '</span>' + rows.length + '명' + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
       rows.forEach(function (r, i) {
         var R = r.mR, cell = (r.cells || [])[D - 1] || {}, mk = cell.mk || '', locked = !!(hide[R] && hide[R](D));
         var bad = '';
