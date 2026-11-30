@@ -120,6 +120,7 @@
     '#mobRoot.lay2 .cb{min-height:36px}#mobRoot.lay2 .chead .tk{flex:none!important;padding-left:8px}' +
     '#mobRoot.lay2 .acts,#mobRoot.lay2 .lock{grid-column:3;grid-row:1}#mobRoot.lay2 .acts{grid-template-columns:1fr 1fr;gap:2px}#mobRoot.lay2 .ab{height:36px}' +
     '#mobRoot.lay2 .ab:nth-child(3)::before{display:none}#mobRoot.lay2 .lock{margin:0;text-align:center}' +
+    'html.mob #acUser{top:calc(env(safe-area-inset-top) + 13px);right:16px}#mobRoot .st{justify-content:center!important}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -177,7 +178,7 @@
     var h = '';
     h += '<div class="top"><div class="trow"><span class="ticon" style="background:' + esc(tCol[0]) + ';color:' + esc(tCol[1]) + ';box-shadow:0 0 0 1px ' + esc(tCol[1]) + '22,0 4px 12px ' + esc(tCol[1]) + '2E">' + I.logo + '</span><span class="ttl" style="background-image:linear-gradient(transparent 62%,' + esc(tCol[0]) + ' 62%,' + esc(tCol[0]) + ' 92%,transparent 92%);padding:0 2px">현실용음악학원 출석부</span></div>';
     var head = 0; groups.forEach(function (g) { if (['휴원', '퇴원', '이동'].indexOf(g.key) < 0) head += (g.rows || []).length; });
-    h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span><span class="st tchs"><small>담당</small><strong><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</strong></span>' +
+    h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span>' +
       '<span class="tch"><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</span></div></div>';
     h += '<div class="dates"><button class="dar" data-mv="-1" aria-label="전날"' + (D === 1 && sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>' + I.l + '</button>' +
       '<button class="dmain" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
