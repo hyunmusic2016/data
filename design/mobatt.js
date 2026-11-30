@@ -97,6 +97,7 @@
     '#mobRoot .dar{border-radius:50%;width:38px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}' +
     '#mobRoot .dmain{border-radius:19px;height:38px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:16px}' +
     '#mobRoot .gotd{border-radius:19px;height:38px;padding:0 14px;background:#00A6AB;color:#fff}' +
+    '#mobRoot .st{flex-direction:row!important;align-items:center!important;justify-content:center;gap:6px!important;height:40px!important;padding:0 10px!important;white-space:nowrap}#mobRoot .st strong{font-size:17px!important}#mobRoot .st.tchs strong{font-size:14px!important}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
     '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
