@@ -236,5 +236,18 @@
     render: render,
     goCell: function (comp, sid, k, d) { if (!ON) return false; C = comp; S.flash = sid; S.day = d; S.k = k; S.scrollTo = false; return true; }
   };
+  // 휴대폰인데 '데스크탑 화면으로 보기'를 골라 둔 경우: 아래 왼쪽에 '모바일 화면' 버튼
+  (function () {
+    var desk = ''; try { desk = localStorage.getItem('attendance.desk') || ''; } catch (e) {}
+    if (ON || !desk || Q.get('calc') || Q.get('sheetfor') || !(window.matchMedia && matchMedia('(max-width: 760px)').matches)) return;
+    function add() {
+      if (document.getElementById('mobBack')) return;
+      var b = document.createElement('button'); b.id = 'mobBack'; b.type = 'button'; b.className = 'noprint noexp'; b.textContent = '모바일 화면';
+      b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:35;height:40px;padding:0 16px;border-radius:20px;border:0;background:#00A6AB;color:#fff;font:600 14px Paperlogy,"Apple SD Gothic Neo",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+      b.onclick = function () { try { localStorage.removeItem('attendance.desk'); } catch (e) {} location.reload(); };
+      document.body.appendChild(b);
+    }
+    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  })();
   document.addEventListener('keydown', function (e) { if (ON && e.key === 'Escape' && S.pop) { S.pop = null; redraw(); e.stopPropagation(); } }, true);
 })();
