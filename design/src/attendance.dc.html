@@ -36,9 +36,29 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       </div>
       <div style="display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #EEF1F0; gap: 2px"><sc-for list="{{ltInfo.rows}}" as="r" hint-placeholder-count="2"><span style="{{r.bar}}"></span></sc-for></div>
       <div style="display: flex; flex-direction: column; gap: 8px">
-        <sc-for list="{{ltInfo.rows}}" as="r" hint-placeholder-count="2"><div style="{{r.card}}"><span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{r.name}}</span><span style="font-size: 12px; opacity: 0.75">{{r.desc}}</span><sc-if value="{{r.who}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; white-space: normal; word-break: keep-all">{{r.who}}</span></sc-if></span><span style="flex: 1"></span><span style="display: inline-flex; align-items: baseline; gap: 2px"><span style="font-size: 28px; font-weight: 600; line-height: 1">{{r.n}}</span><span style="font-size: 13px; font-weight: 600">회</span></span><span style="width: 44px; text-align: right; font-size: 12px; font-weight: 600; opacity: 0.75">{{r.pct}}</span></div></sc-for>
+        <sc-for list="{{ltInfo.rows}}" as="r" hint-placeholder-count="2"><button type="button" class="ltcard" onClick="{{r.pick}}" title="레슨 내역 보기" style="border: none; width: 100%; text-align: left; font-family: inherit; cursor: pointer; {{r.card}}"><span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{r.name}}</span><span style="font-size: 12px; opacity: 0.75">{{r.desc}}</span><sc-if value="{{r.who}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; white-space: normal; word-break: keep-all">{{r.who}}</span></sc-if></span><span style="flex: 1"></span><span style="display: inline-flex; align-items: baseline; gap: 2px"><span style="font-size: 28px; font-weight: 600; line-height: 1">{{r.n}}</span><span style="font-size: 13px; font-weight: 600">회</span></span><span style="width: 44px; text-align: right; font-size: 12px; font-weight: 600; opacity: 0.75">{{r.pct}}</span><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.75); display: grid; place-items: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"></path></svg></span></button></sc-for>
       </div>
       <button type="button" onClick="{{ltInfo.close}}" style="height: 44px; border-radius: 13px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">닫기</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ltDetail.open}}" hint-placeholder-val="{{ false }}">
+    <div class="noprint" role="dialog" aria-label="레슨 내역" tabIndex="-1" onKeyDown="{{ltDetail.key}}" style="font-family: 'Paperlogy', 'Paperlogy 4 Regular', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-variant-numeric: tabular-nums; color: #17201C; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 46; width: 720px; max-width: calc(100vw - 32px); max-height: calc(100vh - 60px); box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 22px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.25)">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button type="button" onClick="{{ltDetail.back}}" aria-label="닫기" title="레슨횟수로 돌아가기" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; display: grid; place-items: center; cursor: pointer; color: #3A4450"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <span style="font-size: 18px; font-weight: 600">레슨 내역</span><span style="{{ltDetail.chipSt}}">{{ltDetail.name}}</span>
+        <span style="margin-left: auto; font-size: 13px; color: #5E6873"><b style="font-size: 20px; color: #17201C; font-weight: 600; margin-right: 2px">{{ltDetail.n}}</b>회 · {{ltDetail.people}}명</span>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid #E1E6E3; border-radius: 14px">
+        <sc-for list="{{ltDetail.groups}}" as="G" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 52px 1fr; border-bottom: 6px solid #F3F5F4">
+          <div style="display: flex; justify-content: center; padding-top: 6px; border-right: 1px solid #EEF1F0"><span style="{{G.chip}}">{{G.label}}</span></div>
+          <div><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 118px 1fr 34px; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #EEF1F0">
+            <span style="display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden"><b style="font-size: 15px; font-weight: 600">{{r.name}}</b><span style="font-size: 11px; color: #8A949E">{{r.time}}</span></span>
+            <span class="ltscr" style="display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none"><sc-for list="{{r.chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.go}}" title="{{c.title}}" style="{{c.st}}"><span style="{{c.nst}}">{{c.n}}</span>{{c.t}}<sc-if value="{{c.abs}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #C2410C">결석</span></sc-if></button></sc-for></span>
+            <span style="text-align: right; font-size: 14px; font-weight: 600">{{r.n}}<span style="font-size: 11px; color: #8A949E; font-weight: 400">회</span></span>
+          </div></sc-for></div>
+        </div></sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: #8A949E"><span>칩을 누르면 출석부 그 칸으로 이동</span><span>{{ltDetail.foot}}</span></div>
     </div>
   </sc-if>
 <div class="approot shell" style="display: flex; flex-direction: column; min-height: 100vh; font-family: 'Paperlogy', 'Paperlogy 4 Regular', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
@@ -240,7 +260,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.23</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.24</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2771,6 +2791,15 @@ class Component extends DCLogic {
     this.focusSheet();
   }
   // ---------- 수강 내역 (수강 칸을 누르면): 결제마다 최신이 위, 반년(1~6월·7~12월)씩 접기, 최근 6개월 묶음은 펼침 ----------
+  // 출석부 그 원생 줄·그 날 칸으로 가서 고름 (레슨 내역 칩)
+  goCell(sid, m, d) {
+    const si = this.sheetList().findIndex(t => t[1] === m);
+    const patch = { ltInfo: false, ltPick: null, th: null, logView: null, pop: null }; if (si >= 0) patch.sheet = si;
+    this.setState(patch);
+    setTimeout(() => { const R = (this._rowSids || []).findIndex(x => String(x) === String(sid)); if (R < 0) return;
+      this.setState({ sel: { r1: R, c1: d, r2: R, c2: d } });
+      setTimeout(() => { const el = document.querySelector('button[data-cell="' + R + '-' + d + '"]'); if (el) { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); try { el.focus({ preventScroll: true }); } catch (e) {} } }, 30); }, 60);
+  }
   // 수강 내역 수업 칩을 누르면: 창을 닫고 그 달 시트로 가서 그 원생 줄의 그 날 칸을 골라 보여 줌
   goLesson(ymd) {
     const T = this.state.th; if (!T) return;
@@ -3421,7 +3450,7 @@ class Component extends DCLogic {
       days.push({ d: d, wd: '일월화수목금토'[w], cell: c.headDay, bw: (H ? (H.kind === 'normal' ? '' : H.kind) : w === 0 ? 'sun' : w === 6 ? 'sat' : '') + (d === TODAY ? ' today' : ''), tip: H ? '' : '이 날짜 세로줄 표시', hol: H ? H.name + ' · ' + ({ off: '휴일', short: '단축수업', normal: '정상수업' })[H.kind] : '', pick: () => this.setState({ colDay: this.state.colDay === d ? 0 : d }), style: 'cursor: pointer; ' + (d === st.colDay ? 'outline: 2px solid ' + this.dayTint(MON, d)[1] + '; outline-offset: -2px; ' : '') + s + 'background: ' + bgC + '; ' + (d === TODAY && (HC || w === 0 || w === 6) ? 'box-shadow: inset 0 0 0 1px ' + fgC + '; ' : '') + 'color: ' + fgC });
     }
 
-    let lessonCount = 0, lessonHobby = 0, lessonPro = 0; const lessonBy = {};
+    let lessonCount = 0, lessonHobby = 0, lessonPro = 0; const lessonBy = {}, lessonCells = [];
     this._curSnaps = {};
     const PAYS = {};
     // 같은 날 수납이 여러 건이면 받은 순서대로 모두 수강권에 넣는다 (PAYS[이름|날짜] = 첫 건, PAYL = 모든 건)
@@ -3481,7 +3510,7 @@ class Component extends DCLogic {
       // 입금 처리 (날짜 칸 수납, 휴원·퇴원 원생이 다음 달 이후에 낸 미납금액 수납 모두 같은 절차)
       // 혜택 레슨: 색(무료 회색·50% 주황)·레슨횟수 묶음(혜택 무료·혜택 50%)
       const benSt = (kind, ymd) => { const K = this.trialKinds().find(x => x[0] === kind) || this.trialKinds()[0]; const u = this.unitOn(s0, ymd) || this.feeOn(s0, ymd).unit; return { key: 'BN' + kind, name: '재원생 ' + (kind === 'free' ? '무료' : '50%') + ' 레슨', bg: K[2], fg: K[3], dot: K[4], cellBg: kind === 'free' ? K[2] : (h => { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, '0')).join(''); })(K[2]), tBase: u, tFee: u }; };
-      const addCnt = (o, L0) => { const b0 = lessonBy[L0.key] || (lessonBy[L0.key] = { n: 0, name: L0.name, bg: L0.bg, fg: L0.fg }); b0.n++; if (L0.tBase != null) { (b0.tb = b0.tb || []).push(L0.tBase); (b0.tf = b0.tf || []).push(L0.tFee); } if (o) o.cnt = L0.key; if (/^(BN|TR)/.test(L0.key) || L0.pro) (b0.who = b0.who || []).push(s0.name.replace('$', '')); };
+      const addCnt = (o, L0) => { if (o && !o._lc) { o._lc = 1; lessonCells.push({ o: o, s: s0 }); } const b0 = lessonBy[L0.key] || (lessonBy[L0.key] = { n: 0, name: L0.name, bg: L0.bg, fg: L0.fg }); b0.n++; if (L0.tBase != null) { (b0.tb = b0.tb || []).push(L0.tBase); (b0.tf = b0.tf || []).push(L0.tFee); } if (o) o.cnt = L0.key; if (/^(BN|TR)/.test(L0.key) || L0.pro) (b0.who = b0.who || []).push(s0.name.replace('$', '')); };
       const dotOf = (m, dot) => { const i = String(m || '').indexOf('#'); return (i >= 0 ? m.slice(0, i) : (m || '')) + dot; };
       const applyBen = (t, i, ben, arr) => { const L1 = benSt(ben.kind, ymdOf(t.m, t.d)); t.ben = ben.kind; t.benBg = L1.cellBg; t.benDot = L1.dot; if (arr && arr[i]) arr[i] = dotOf(arr[i], L1.dot);
         if (t.cnt && t.cnt !== L1.key) { const b = lessonBy[t.cnt]; if (b) { b.n--; if (b.tb && b.tb.length) { b.tb.pop(); b.tf.pop(); } if (b.who) { const wi = b.who.lastIndexOf(s0.name.replace('$', '')); if (wi >= 0) b.who.splice(wi, 1); } if (b.n <= 0) delete lessonBy[t.cnt]; } addCnt(t, L1); } };
@@ -4550,9 +4579,27 @@ class Component extends DCLogic {
       openSheet: () => this.openSheet(), ltInfoOpen: () => this.setState({ ltInfo: true }),
       // 레슨횟수 칸을 누르면: 이 강사 탭 이번 달에 수업이 있는 유형만, 횟수를 크게
       ltInfo: st.ltInfo ? (() => { const order = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']); const ks = Object.keys(lessonBy).sort((a, b) => order.indexOf(a) - order.indexOf(b)); const tot = ks.reduce((n, k) => n + lessonBy[k].n, 0);
-        return { open: true, close: () => this.setState({ ltInfo: false }), total: tot, sub: this.kLabel(MON) + ' · ' + String(curT[0] || '').replace(' 원장님', ' 원장님'),
+        return { open: true, close: () => this.setState({ ltInfo: false, ltPick: null }), total: tot, sub: this.kLabel(MON) + ' · ' + String(curT[0] || '').replace(' 원장님', ' 원장님'),
           rows: ks.map(k => { const b = lessonBy[k], t = this.lessonTypes().find(x => x.id === k); return { who: b.who && b.who.length ? (() => { const c = {}; b.who.forEach(x => { c[x] = (c[x] || 0) + 1; }); return Object.keys(c).map(x => x + (c[x] > 1 ? ' ' + c[x] + '회' : '')).join(', '); })() : '', name: /^BN/.test(k) ? b.name.replace('재원생 ', '재원생 ' + b.n + '회 ') : b.name, n: b.n, pct: tot ? Math.round(b.n / tot * 100) + '%' : '', desc: t ? '회당 ' + (+t.unit).toLocaleString('ko-KR') + '원 · 합계 ' + (+t.count * +t.unit).toLocaleString('ko-KR') + '원' : b.tb ? (() => { const W = v => (+v).toLocaleString('ko-KR') + '원', u = a => a.filter((x, i) => a.indexOf(x) === i); const bs = u(b.tb), fs = u(b.tf); return '회당 ' + bs.map(W).join(' / '); })() : '설정에 없는 수강료',
-            card: 'display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: ' + b.bg + '; color: ' + b.fg, bar: 'flex: ' + b.n + ' 0 0; background: ' + b.fg }; }) }; })() : { open: false },
+            pick: () => this.setState({ ltPick: k }), card: 'display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: ' + b.bg + '; color: ' + b.fg, bar: 'flex: ' + b.n + ' 0 0; background: ' + b.fg }; }) }; })() : { open: false },
+      // 레슨 내역 (레슨횟수 창 카드를 누르면): 그 유형으로 센 이번 달 수업을 출석부 순서대로, 원생 한 명당 한 줄
+      ltDetail: st.ltInfo && st.ltPick && lessonBy[st.ltPick] ? (() => { const k = st.ltPick, b = lessonBy[k], RS = this._rowSids || [], WD = '일월화수목금토';
+        const seen = new Set(), by = {};
+        lessonCells.forEach(e => { if (e.o.cnt !== k || seen.has(e.o)) return; seen.add(e.o); const id = String(e.s.id); (by[id] = by[id] || { s: e.s, L: [] }).L.push(e.o); });
+        const ri = id => { const i = RS.findIndex(x => String(x) === id); return i < 0 ? 9999 : i; };
+        const list = Object.keys(by).sort((a, c) => ri(a) - ri(c)).map(id => by[id]);
+        const GW = { '월': ['#FCE8D9', '#B5622A'], '화': ['#FBE3E8', '#B5475F'], '수': ['#E3F0DA', '#4F7A35'], '목': ['#DDEBF7', '#3B6FC4'], '금': ['#ECE3F7', '#7A5FBF'], '토': ['#E6E9F2', '#4A5A80'] };
+        const groups = []; list.forEach(x => { const g = x.s.g === '퇴휴' ? (x.s.status || '휴원·퇴원') : (x.s.g || ''); let G = groups[groups.length - 1]; if (!G || G.g !== g) groups.push(G = { g: g, rows: [] });
+          const L = x.L.slice().sort((a, c) => a.d - c.d);
+          G.rows.push({ name: x.s.name.replace('$', ''), time: String(x.s.time || '').replace(/^(\d{1,2})(?=:)/, h => String(+h > 12 ? +h - 12 : +h)), n: L.length, chips: L.map(o => { const ab = o.kind === '결'; return { t: this.kM(o.m) + '/' + o.d, n: String(o.text || '').replace(/[^0-9]/g, '') || '·', abs: ab,
+            go: () => this.goCell(x.s.id, o.m, o.d), title: this.kM(o.m) + '/' + o.d + ' (' + WD[new Date(this.kY(o.m), this.kM(o.m) - 1, o.d).getDay()] + ') ' + (ab ? '결석' : '출석') + ' · 출석부 그 칸으로 가기',
+            st: 'flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px 0 3px; border: none; border-radius: 13px; font-family: inherit; font-size: 12px; font-weight: 600; color: #17201C; white-space: nowrap; cursor: pointer; background: ' + (ab ? '#FDEBE4' : b.bg),
+            nst: 'min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; display: inline-grid; place-items: center; font-size: 11px; color: #FFFFFF; background: ' + (ab ? '#E0605A' : b.fg) }; }) }); });
+        groups.forEach(G => { const c = GW[G.g] || ['#EEF1F0', '#5E6873']; G.chip = 'width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: ' + c[0] + '; color: ' + c[1]; G.label = G.g.length > 2 ? G.g.slice(0, 2) : G.g; });
+        const all = [].concat.apply([], list.map(x => x.L)), nAbs = all.filter(o => o.kind === '결').length;
+        return { open: true, name: b.name, n: all.length, people: list.length, groups: groups, chipSt: 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: ' + b.bg + '; color: ' + b.fg,
+          foot: '출석 ' + (all.length - nAbs) + ' · 결석 ' + nAbs, back: () => this.setState({ ltPick: null }),
+          key: e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.setState({ ltPick: null }); } } }; })() : { open: false },
       // MEMO 위 범례 한 줄 (이번 달 수업이 있는 유형, 인쇄·내보내기에도)
       ltLegend: (() => { const order = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']); const ks = Object.keys(lessonBy).sort((a, b) => order.indexOf(a) - order.indexOf(b)); return { show: ks.length > 0, items: ks.map(k => ({ t: lessonBy[k].name + ' ' + lessonBy[k].n + '회', style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-weight: 600; background: ' + lessonBy[k].bg + '; color: ' + lessonBy[k].fg })) }; })(),
       // 레슨횟수 유형별 칩 (그 달 수업이 있는 유형만, 마우스 올리면 유형 이름)
