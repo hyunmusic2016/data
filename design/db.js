@@ -26,13 +26,9 @@
     '#acUser b{font-weight:600}#acUser button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #D9DEE3;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#5E6873;cursor:pointer}' +
     '@media print{#acLogin,#acUser{display:none!important}}';
 
-  // 한글 아이디 로그인: '@' 없는 아이디는 정해진 가짜 이메일로 바꿔 로그인 (u + 아이디 UTF-8 16진수 @hyunmusic.example.com, 메일은 안 감)
-  var ID_DOM = 'hyunmusic.example.com';
-  function idEmail(v) { v = String(v || '').trim(); if (!v || v.indexOf('@') >= 0) return v.toLowerCase();
-    var b = unescape(encodeURIComponent(v)), h = ''; for (var i = 0; i < b.length; i++) h += ('0' + b.charCodeAt(i).toString(16)).slice(-2); return 'u' + h + '@' + ID_DOM; }
-  function emailId(e) { e = String(e || ''); var m = /^u([0-9a-f]+)@hyunmusic\.example\.com$/.exec(e); if (!m) return e;
-    try { var b = ''; for (var i = 0; i < m[1].length; i += 2) b += String.fromCharCode(parseInt(m[1].slice(i, i + 2), 16)); return decodeURIComponent(escape(b)); } catch (x) { return e; } }
-  A.idEmail = idEmail; A.emailId = emailId;
+  // 한글 아이디 로그인: '@' 없는 아이디는 직원명부 '로그인 아이디'로 이메일을 찾아(016 SQL login_email) 로그인, 이메일도 그대로 됨
+  function loginMail(v) { v = String(v || '').trim(); if (!v || v.indexOf('@') >= 0) return Promise.resolve(v);
+    return sb.rpc('login_email', { lid: v }).then(function (r) { return (r && !r.error && r.data) ? r.data : ''; }); }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 
   function showLogin(msg) {
@@ -49,7 +45,9 @@
         e.preventDefault();
         var btn = document.getElementById('acGo'), err = document.getElementById('acErr');
         btn.disabled = true; btn.textContent = '로그인 중…'; err.textContent = '';
-        sb.auth.signInWithPassword({ email: idEmail(document.getElementById('acEmail').value), password: document.getElementById('acPw').value })
+        loginMail(document.getElementById('acEmail').value).then(function (mail) {
+          if (!mail) return { error: { message: 'no id' } };
+          return sb.auth.signInWithPassword({ email: mail, password: document.getElementById('acPw').value }); })
           .then(function (r) {
             btn.disabled = false; btn.textContent = '로그인';
             if (r.error) { err.textContent = '아이디 또는 비밀번호가 맞지 않습니다.'; return; }
@@ -696,10 +694,10 @@
   // 직원명부·수강과목: 새 줄은 insert(번호를 받아 id를 바꿔 둠), 바뀐 줄은 update, 빠진 줄은 delete
   function idxList(list) { var o = {}; (list || []).forEach(function (e) { o[e.id] = JSON.stringify(e); }); return o; }
   // 관리자 권한(admin)은 화면에서 바꾸지 않고 Supabase에서 직접 켠다. 불러온 값을 그대로 다시 보내 지워지지 않게 함 (006 SQL 전에는 칸이 없어 보내지 않음)
-  var hasAdminCol = false;
+  var hasAdminCol = false, hasLoginCol = false;
   var hasColorCol = false;  // 강사 이름 색(color)은 007 SQL을 실행해야 생긴다
-  function empFromRow(r) { if (r && 'admin' in r) hasAdminCol = true; if (r && 'color' in r) hasColorCol = true; return { id: 'E' + r.id, seq: r.seq, role: r.role, titles: r.titles && r.titles.length ? r.titles : [r.role], name: r.name, phone: r.phone || '', addr: r.addr || '', duty: r.duty || '', email: r.email || '', subjects: r.subjects || [], tab: r.tab !== false, hire: r.hire_date || '', leave: r.leave_date || '', leaveReason: r.leave_reason || '', memo: r.memo || '', admin: !!r.admin, color: r.color || '', linked: !!r.user_id }; }
-  function empToRow(e) { var o = { seq: e.seq, role: e.role, titles: e.titles || [e.role], name: e.name, phone: e.phone || null, addr: e.addr || null, duty: e.duty || null, email: e.email || null, subjects: e.subjects || [], tab: e.tab !== false, hire_date: e.hire || null, leave_date: e.leave || null, leave_reason: e.leaveReason || null, memo: e.memo || null }; if (hasAdminCol) o.admin = !!e.admin; if (hasColorCol) o.color = e.color || null; else if (e.color) toast('강사 이름 색을 저장하려면 Supabase에서 007 SQL을 먼저 실행해 주세요'); return o; }
+  function empFromRow(r) { if (r && 'login_id' in r) hasLoginCol = true; if (r && 'admin' in r) hasAdminCol = true; if (r && 'color' in r) hasColorCol = true; return { id: 'E' + r.id, seq: r.seq, role: r.role, titles: r.titles && r.titles.length ? r.titles : [r.role], name: r.name, phone: r.phone || '', addr: r.addr || '', duty: r.duty || '', email: r.email || '', loginId: r.login_id || '', subjects: r.subjects || [], tab: r.tab !== false, hire: r.hire_date || '', leave: r.leave_date || '', leaveReason: r.leave_reason || '', memo: r.memo || '', admin: !!r.admin, color: r.color || '', linked: !!r.user_id }; }
+  function empToRow(e) { var o = { seq: e.seq, role: e.role, titles: e.titles || [e.role], name: e.name, phone: e.phone || null, addr: e.addr || null, duty: e.duty || null, email: e.email || null, subjects: e.subjects || [], tab: e.tab !== false, hire_date: e.hire || null, leave_date: e.leave || null, leave_reason: e.leaveReason || null, memo: e.memo || null }; if (hasAdminCol) o.admin = !!e.admin; if (hasLoginCol) o.login_id = e.loginId || null; if (hasColorCol) o.color = e.color || null; else if (e.color) toast('강사 이름 색을 저장하려면 Supabase에서 007 SQL을 먼저 실행해 주세요'); return o; }
   var pending = {};
   function syncRows(list, kind, table, P, toRow, key) {
     if (!A.staff || A.staff.role !== 'owner') { toast('원장님만 바꿀 수 있습니다'); return; }
