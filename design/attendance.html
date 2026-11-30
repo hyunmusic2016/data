@@ -246,7 +246,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.15</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.16</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1092,7 +1092,7 @@ class Component extends DCLogic {
         return { name: name, sub: (s.g === '퇴휴' ? (s.origG ? s.origG + ' ' : '') : '') + (s.time ? to12(s.time) : '') + (s.status ? (s.time || s.origG ? ' · ' : '') + s.status : ''),
           ...(() => { const T = this.subjTagOf(s); return { subjTag: T ? T.t : '', subjChip: T ? T.st : '', subjIcon: T ? T.icon : '', sibTip: s.trial ? '' : (() => { const L = this.sibsOf(String(s.name || '').replace('$', '')); return L.length ? '형제: ' + L.join(', ') : ''; })() }; })(),
           openAll: () => this.setState({ clAll: { s: s } }),
-          rowStyle: 'border-top: 1px solid #EEF1F0; background: ' + (s.rowBg ? '#F7F4FD' : '#FFFFFF'), weeks: weeks.filter((x, i) => KEEP[i]), pv: pvOpen ? this.clPrevVals(s, key, m, E) : {} };
+          rowStyle: 'border-top: 1px solid #EEF1F0; background: ' + (s.rowBg ? '#F7F4FD' : '#FFFFFF'), weeks: weeks.filter((x, i) => KEEP[i]), pv: pvOpen ? this.clPrevVals(s, key, m, E, allRows) : {} };
       });
       const isOutG = ['휴원', '퇴원', '이동'].indexOf(G.g) >= 0;
       const sep = isOutG && !this._clSep; if (sep) this._clSep = 1;
@@ -1300,22 +1300,25 @@ class Component extends DCLogic {
     if (this._wlDown) window.addEventListener('mouseup', () => setTimeout(go, 0), { once: true }); else go();
   }
   // 지난 수업 칸: 이 달 전에 마지막으로 출석한 수업 하나(결석·연기는 건너뜀, 6달 전까지 찾음) + 이번 달 첫 출석 칸으로 '가져오기'
-  clPrevVals(s, key, m, E) {
+  clPrevVals(s, key, m, E, allRows) {
     const WD = ['일', '월', '화', '수', '목', '금', '토'], LOG = this.readLog('academy.classLog', {});
     let P = null;
     for (let mm = m - 1; mm >= m - 6 && !P; mm--) { const PE = (this.monthEvents(mm) || {})[s.id] || {}; const ds = Object.keys(PE).filter(k => /^\d+$/.test(k) && PE[k] === '수').map(Number).sort((a, b) => b - a); if (ds.length) P = { m: mm, d: ds[0] }; }
     if (!P) return { has: false, none: true };
     const note = String(((((LOG[this.ymOf(P.m)] || {})[key] || {}).d || {})[P.d]) || '').replace(/\s+$/, '');
-    const first = Object.keys(E || {}).filter(k => /^\d+$/.test(k) && E[k] === '수').map(Number).sort((a, b) => a - b)[0];
+    // 받을 수업: 이번 달 첫 출석, 없으면 다음 수업 넘기기와 같은 규칙(원생 요일에 맞는 출결 없는 다음 날)
+    const first0 = Object.keys(E || {}).filter(k => /^\d+$/.test(k) && E[k] === '수').map(Number).sort((a, b) => a - b)[0];
+    const NX = first0 ? { m: m, d: first0 } : (allRows ? this.clNextLesson(s, allRows, m, 0) : null);
+    const first = NX && NX.d, tm = NX ? NX.m : m;
     const C = this.state.clCopied, at0 = 'pv:' + key;
     return { has: true, none: false, chip: this.kM(P.m) + '/' + P.d + ' (' + WD[new Date(2026, P.m - 1, P.d).getDay()] + ')', note: note || '(적은 내용 없음)',
-      canGet: !!note && !!first, getTitle: first ? this.kM(m) + '/' + first + ' 수업으로 넘기기' : '이번 달 출석이 아직 없어요',
+      canGet: !!note && !!first, getTitle: first ? this.kM(tm) + '/' + first + ' 수업으로 넘기기' : '넘길 다음 수업이 없어요',
       msg: C && C.key === at0 ? C.msg : '', showGet: !!note && !!first && !(C && C.key === at0),
       get: e => { e.preventDefault(); e.stopPropagation(); const srcR = e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : null; const a = document.activeElement; if (a && a.blur && a.tagName === 'TEXTAREA') a.blur();
-        const cur = String(((((this.readLog('academy.classLog', {})[this.ymOf(m)] || {})[key] || {}).d || {})[first]) || '').replace(/\s+$/, '');
+        const cur = String(((((this.readLog('academy.classLog', {})[this.ymOf(tm)] || {})[key] || {}).d || {})[first]) || '').replace(/\s+$/, '');
         const have = cur.split('\n').map(x => x.trim()), add = note.split('\n').filter(x => x.trim() && have.indexOf(x.trim()) < 0), at = Date.now();
-        if (add.length) this.saveClassDay(key, m, first, (cur ? cur + '\n' : '') + add.join('\n'));
-        this.setState({ clCopied: { key: at0, tkey: key, tm: m, td: first, msg: add.length ? this.kM(m) + '/' + first + '로 넘겼어요' : '이미 있어요', at: at } });
+        if (add.length) this.saveClassDay(key, tm, first, (cur ? cur + '\n' : '') + add.join('\n'));
+        this.setState({ clCopied: { key: at0, tkey: key, tm: tm, td: first, msg: add.length ? this.kM(tm) + '/' + first + '로 넘겼어요' : '이미 있어요', at: at } });
         if (add.length) this.flyNote(srcR, add.join('\n'));
         setTimeout(() => { if (this.state.clCopied && this.state.clCopied.at === at) this.setState({ clCopied: null }); }, 2600); } };
   }
