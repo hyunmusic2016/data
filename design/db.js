@@ -24,6 +24,9 @@
     '#acLogin .err{min-height:18px;font-size:13px;font-weight:600;color:#B4332B}' +
     '#acUser{position:fixed;top:10px;right:24px;z-index:900;display:flex;align-items:center;gap:8px;font-size:12px;color:#3A4450}' +
     '#acUser b{font-weight:600}#acUser button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #D9DEE3;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#5E6873;cursor:pointer}' +
+    '#acUser{position:fixed}#acGear{width:28px;padding:0!important;display:grid;place-items:center}#acGear:hover{color:#007E82;border-color:#A9DCDE}' +
+    '#acMenu{position:absolute;top:32px;right:0;display:flex;flex-direction:column;gap:2px;padding:6px;background:#fff;border:1px solid #E1E6E3;border-radius:12px;box-shadow:0 10px 30px rgba(23,32,28,.14);min-width:130px}#acMenu[hidden]{display:none}' +
+    '#acMenu button{border:none!important;height:34px!important;text-align:left;border-radius:8px!important;font-size:13px!important;color:#17201C!important}#acMenu button:hover{background:#F2F5F3}#acMenu #acOut{color:#B4332B!important}' +
     '@media print{#acLogin,#acUser{display:none!important}}';
 
   // 한글 아이디 로그인: '@' 없는 아이디는 직원명부 '로그인 아이디'로 이메일을 찾아(016 SQL login_email) 로그인, 이메일도 그대로 됨
@@ -73,13 +76,13 @@
   function pwDialog() {
     var old = document.getElementById('acPwDlg'); if (old) old.remove();
     var d = el('<div id="acPwDlg" style="position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;background:rgba(23,32,28,.28);font-family:inherit">' +
-      '<form role="dialog" aria-label="비밀번호 바꾸기" style="width:340px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #E1E6E3;border-radius:22px;box-shadow:0 24px 60px rgba(23,32,28,.22)">' +
-      '<b style="font-size:18px;font-weight:600;color:#17201C">비밀번호 바꾸기</b>' +
+      '<form role="dialog" aria-label="비밀번호 변경" style="width:340px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #E1E6E3;border-radius:22px;box-shadow:0 24px 60px rgba(23,32,28,.22)">' +
+      '<b style="font-size:18px;font-weight:600;color:#17201C">비밀번호 변경</b>' +
       '<input id="acPw1" type="password" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)" style="height:44px;padding:0 12px;border:1px solid #DDE2DF;border-radius:11px;font:inherit;font-size:15px">' +
       '<input id="acPw2" type="password" autocomplete="new-password" placeholder="한 번 더" style="height:44px;padding:0 12px;border:1px solid #DDE2DF;border-radius:11px;font:inherit;font-size:15px">' +
       '<div id="acPwErr" style="min-height:18px;font-size:13px;font-weight:600;color:#B4332B"></div>' +
       '<div style="display:flex;gap:8px"><button type="button" id="acPwNo" aria-label="닫기" style="flex:1;height:44px;border-radius:12px;border:1px solid #DDE2DF;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#3A4450;cursor:pointer">취소</button>' +
-      '<button type="submit" id="acPwGo" style="flex:2;height:44px;border-radius:12px;border:none;background:#00A6AB;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer">바꾸기</button></div></form></div>');
+      '<button type="submit" id="acPwGo" style="flex:2;height:44px;border-radius:12px;border:none;background:#00A6AB;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer">변경</button></div></form></div>');
     document.body.appendChild(d);
     var close = function () { d.remove(); };
     document.getElementById('acPwNo').addEventListener('click', close);
@@ -89,18 +92,23 @@
       var a = document.getElementById('acPw1').value, b = document.getElementById('acPw2').value, er = document.getElementById('acPwErr'), go = document.getElementById('acPwGo');
       if (a.length < 6) { er.textContent = '6자 이상으로 넣어 주세요.'; return; }
       if (a !== b) { er.textContent = '두 칸이 서로 다릅니다.'; return; }
-      go.disabled = true; go.textContent = '바꾸는 중…';
-      sb.auth.updateUser({ password: a }).then(function (r) { go.disabled = false; go.textContent = '바꾸기';
+      go.disabled = true; go.textContent = '변경 중…';
+      sb.auth.updateUser({ password: a }).then(function (r) { go.disabled = false; go.textContent = '변경';
         if (r.error) { er.textContent = '바꾸지 못했습니다: ' + r.error.message; return; }
-        er.style.color = '#007E82'; er.textContent = '비밀번호를 바꿨습니다.'; setTimeout(close, 1000); }); });
+        er.style.color = '#007E82'; er.textContent = '비밀번호를 변경했습니다.'; setTimeout(close, 1000); }); });
     setTimeout(function () { var i = document.getElementById('acPw1'); if (i) i.focus(); }, 30);
   }
   function showUser(st) {
     var u = document.getElementById('acUser');
     if (!u) {
-      u = el('<div id="acUser"><span id="acUserName"></span><button type="button" id="acPwBtn">비밀번호 바꾸기</button><button type="button" id="acOut">로그아웃</button></div>');
+      u = el('<div id="acUser"><span id="acUserName"></span><button type="button" id="acGear" aria-label="계정 메뉴" title="계정" aria-haspopup="menu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>' +
+        '<div id="acMenu" role="menu" hidden><button type="button" role="menuitem" id="acPwBtn">비밀번호 변경</button><button type="button" role="menuitem" id="acOut">로그아웃</button></div></div>');
       document.body.appendChild(u);
-      document.getElementById('acPwBtn').addEventListener('click', pwDialog);
+      var menu = document.getElementById('acMenu');
+      document.getElementById('acGear').addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; });
+      document.addEventListener('mousedown', function (e) { if (!menu.hidden && !u.contains(e.target)) menu.hidden = true; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) menu.hidden = true; });
+      document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut().then(function () { location.reload(); }); });
     }
     document.getElementById('acUserName').innerHTML = '<b style="font-weight: 600">' + st.name + '</b> ' + (st.title || '');
