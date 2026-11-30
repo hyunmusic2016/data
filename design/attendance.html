@@ -246,7 +246,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.14</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.15</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1081,7 +1081,7 @@ class Component extends DCLogic {
         Object.keys(E).filter(k => /^\d+$/.test(k) && MK[E[k]]).map(Number).sort((a, b) => a - b).forEach(d => {
           const M = MK[E[d]], att = E[d] === '수', note = att ? (notes[d] || '') : '', raw = notes[d] || '', CC = this.state.clCopied;
           if (note) nNotes++;
-          weeks[Math.floor((d - 1 + off) / 7)].items.push(Object.assign({ label: this.kM(m) + '월 ' + d + '일 ' + M[0], att: att, note: note, empty: att && !note, xnote: att ? '' : raw },
+          weeks[Math.floor((d - 1 + off) / 7)].items.push(Object.assign({ label: this.kM(m) + '월 ' + d + '일 (' + '일월화수목금토'[new Date(this.kY(m), this.kM(m) - 1, d).getDay()] + ') ' + M[0], att: att, note: note, empty: att && !note, xnote: att ? '' : raw },
             this.clCopyVals(s, allRows, key, m, d, raw), { hi: !!(CC && (CC.tkey || CC.key) === key && CC.tm === m && CC.td === d) }, {
             labelStyle: 'display: inline-flex; align-items: center; align-self: flex-start; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 600; ' + (att ? (L0 => 'background: ' + L0.bg + '; color: ' + L0.fg)(this.ltStyle(s, this.ymOf(m) + '-' + String(d).padStart(2, '0'))) : 'background: ' + M[1] + '; color: ' + M[2]),
             style: 'display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; padding: 6px 8px; box-sizing: border-box; border-radius: 9px; border: 1px solid #E8ECEA; transition: background-color .6s ease; background: ' + ((CC && (CC.tkey || CC.key) === key && CC.tm === m && CC.td === d) ? '#E3F4E8' : att ? '#FFFFFF' : '#F7F8F8') + '; font-family: inherit; text-align: left; cursor: ' + (att ? 'text' : 'default'),
