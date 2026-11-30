@@ -169,7 +169,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.24</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.119.25</div>
   <sc-if value="{{colsCfg.isOpen}}" hint-placeholder-val="{{ false }}">
     <div onMouseDown="{{colsCfg.close}}" style="position: fixed; inset: 0; z-index: 40; background: rgba(23, 32, 28, 0.32)"></div>
     <div role="dialog" aria-label="설정" onKeyDown="{{colsCfg.key}}" tabIndex="-1" id="cfgDlg" style="outline: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: 940px; max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); box-sizing: border-box; display: flex; flex-direction: column; background: #F6F8F7; border: 1px solid #DDE2DF; border-radius: 26px; box-shadow: 0 30px 80px rgba(23, 32, 28, 0.28); overflow: hidden">
@@ -411,6 +411,13 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <button type="button" onClick="{{spv.close}}" style="flex: 1; height: 50px; border-radius: 14px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">취소</button>
         <sc-if value="{{spv.notWo}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{spv.go}}" style="flex: 2; height: 50px; border-radius: 14px; border: none; background: #E2C35F; color: #3D2E05; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">수납하기</button></sc-if>
       </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{need.open}}" hint-placeholder-val="{{ false }}">
+    <div onMouseDown="{{need.close}}" style="position: fixed; inset: 0; z-index: 60; background: rgba(23, 32, 28, 0.28)"></div>
+    <div role="dialog" aria-label="입력 확인" onKeyDown="{{need.key}}" tabIndex="-1" id="needDlg" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 61; width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 24px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.25)">
+      <div style="padding: 16px 18px; border-radius: 16px; background: #FDF1EF; border: 1px solid #F4C9C5; font-size: 15px; font-weight: 600; line-height: 1.6; color: #B4332B; text-align: center; word-break: keep-all">{{need.msg}}</div>
+      <button type="button" onClick="{{need.close}}" aria-label="닫기" style="height: 46px; border-radius: 14px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">확인</button>
     </div>
   </sc-if>
   <sc-if value="{{sc.open}}" hint-placeholder-val="{{ false }}">
@@ -1256,7 +1263,7 @@ class Component extends DCLogic {
   }
   openReg() {
     const fee = this.regDefaults('hobby');
-    this.setState({ reg: Object.assign({ cls: 'hobby', name: '', guardian: '', phone: '', gphone: '', birth: '', addr: '', gender: '', age: '학생', teacher: '', part: '', days: [], multiDay: false, times: {}, idVal: null, stick: false, join: (() => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })(), cash: false, cashType: 'person', cashNo: '', note: '', err: '' }, fee) });
+    this.setState({ reg: Object.assign({ cls: 'hobby', name: '', guardian: '', phone: '', gphone: '', birth: '', addr: '', gender: '', age: '', teacher: '', part: '', days: [], multiDay: false, times: {}, idVal: null, stick: false, join: (() => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })(), cash: false, cashType: 'person', cashNo: '', note: '', err: '' }, fee) });
   }
   // 입력칸 도우미: 글자를 칠 때마다 화면을 새로 그리면 커서가 풀리고 한글이 자음·모음으로 따로 들어간다 (맥·윈도우 모두).
   // 그래서 글자 칸은 화면을 다시 그리지 않고 값만 기억하고(quiet), 다른 칸이 같이 바뀌어야 하는 숫자 칸만 다시 그린 뒤 커서 자리를 되살린다(keepCaret).
@@ -1366,7 +1373,8 @@ class Component extends DCLogic {
   }
   saveReg() {
     const r = this.state.reg;
-    if (!r.name.trim()) { this.setReg({ err: '원생 이름을 입력해 주세요.' }); return; }
+    if (!r.name.trim()) { this.setReg({ err: '원생 이름을 입력해 주세요.' }); this.setState({ needMsg: '원생 이름을 입력해 주세요.' }); setTimeout(() => { const d = document.getElementById('needDlg'); if (d) d.focus(); }, 30); return; }
+    if (!r.age) { this.setReg({ err: '연령 구분(학생·성인)을 골라 주세요.' }); this.setState({ needMsg: '연령 구분(학생·성인)을 골라 주세요.' }); setTimeout(() => { const d = document.getElementById('needDlg'); if (d) d.focus(); }, 30); return; }
     // 수납·휴원·형제 기록이 이름으로 이어지므로 같은 이름(재원·휴원·퇴원 모두)은 막음
     { const nm = r.name.trim(), dup = this.baseStudents().concat(this.state.added || []).find(x => x.id !== r.editId && String(x.name || '').replace('$', '').trim() === nm); if (dup) { this.setReg({ err: '같은 이름의 원생(' + nm + ')이 이미 있습니다. 이름 뒤에 구분을 붙여 주세요 (예: ' + nm + '2).' }); return; } }
     const used = this.baseStudents().concat(this.state.added || []).map(x => x.id);
@@ -1996,6 +2004,7 @@ class Component extends DCLogic {
           key: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } }
         };
       })(),
+      need: st.needMsg ? { open: true, msg: st.needMsg, close: () => this.setState({ needMsg: null }), key: e => { e.stopPropagation(); if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); this.setState({ needMsg: null }); } } } : { open: false },
       sc: (() => { const C = st.stConf; if (!C) return { open: false }; const close = () => this.setState({ stConf: null });
         return { open: true, title: C.label + ' 날짜 확인', msg: C.text, close: close, ok: () => { this.setState({ stConf: null }); this.applyStatus(true); }, key: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } } }; })(),
       sd: (() => {
