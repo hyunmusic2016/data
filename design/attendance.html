@@ -106,7 +106,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
 
         <sc-for list="{{groups}}" as="g" hint-placeholder-count="8">
           <sc-if value="{{g.sep}}" hint-placeholder-val="{{ false }}"><div class="grp grpsep" style="{{g.sepStyle}}"><span style="width: 6px; height: 6px; border-radius: 50%; background: #9AA4AD"></span>휴원 · 퇴원 · 이동</div></sc-if>
-          <div class="grp" style="{{g.boxStyle}}">
+          <div class="grp" data-pg="{{g.key}}" style="{{g.boxStyle}}">
             <span style="{{g.dayCell}}"><span style="{{g.dayChip}}">{{g.label}}</span></span>
             <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
               <div class="{{r.rowCls}}" style="display: contents">
@@ -266,7 +266,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.27</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.28</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -636,7 +636,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
   </sc-if>
   <sc-if value="{{pr.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{pr.close}}" style="position: fixed; inset: 0; z-index: 40; background: rgba(23, 32, 28, 0.22)"></div>
-    <div class="noprint" role="dialog" aria-label="인쇄 설정" onKeyDown="{{pr.key}}" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: 380px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 24px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.22)">
+    <div class="noprint" role="dialog" aria-label="인쇄 설정" onKeyDown="{{pr.key}}" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: 620px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 24px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.22)">
       <div style="display: flex; align-items: center; justify-content: space-between">
         <span style="font-size: 18px; font-weight: 600; color: #17201C">인쇄</span>
         <button type="button" onClick="{{pr.close}}" aria-label="닫기" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #5E6873; cursor: pointer; font-size: 16px; line-height: 1">×</button>
@@ -647,6 +647,18 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
           <button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="{{o.radio}}"></span><span style="display: flex; flex-direction: column; gap: 2px; text-align: left"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{o.label}}</span><span style="font-size: 12px; color: #5E6873">{{o.desc}}</span></span></button>
         </sc-for>
       </div>
+      <sc-if value="{{pr.split.show}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid #E1E6E3; border-radius: 16px; background: #FAFBFA">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{pr.split.title}}</span><span style="font-size: 12px; color: #8A949E">· 총 {{pr.split.total}}명</span><button type="button" onClick="{{pr.split.auto}}" style="margin-left: auto; height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid #A9DCDE; background: #FFFFFF; color: #007E82; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">자동으로 나누기</button></div>
+          <div style="display: flex; align-items: stretch; flex-wrap: wrap; row-gap: 10px">
+            <sc-for list="{{pr.split.groups}}" as="g" hint-placeholder-count="4"><sc-if value="{{g.hasCut}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{g.cut}}" title="{{g.cutTitle}}" aria-label="{{g.cutTitle}}" style="width: 22px; display: flex; justify-content: center; border: none; background: none; padding: 0; cursor: pointer"><span style="{{g.cutLine}}"></span></button></sc-if><span style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 46px"><span style="{{g.chip}}">{{g.label}}</span><span style="font-size: 11px; color: #8A949E">{{g.n}}명</span></span></sc-for>
+          </div>
+          <span style="font-size: 12px; color: #8A949E">묶음 사이 세로줄을 누르면 그 자리에서 다음 장으로 넘어갑니다.</span>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <sc-for list="{{pr.split.pages}}" as="pg" hint-placeholder-count="2"><div style="position: relative; width: 140px; aspect-ratio: 297 / 210; border: 1px solid #CFD6D2; border-radius: 6px; background: #FFFFFF; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">{{pg.t}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; overflow: hidden"><sc-for list="{{pg.lines}}" as="ln" hint-placeholder-count="6"><span style="height: 5px; border-radius: 2px; background: #E6EEEB"></span></sc-for></span><span style="font-size: 10px; color: #5E6873">{{pg.groups}}</span><span style="{{pg.szSt}}">{{pg.sz}}</span></div></sc-for>
+          </div>
+        </div>
+      </sc-if>
       <span style="font-size: 12px; font-weight: 600; color: #5E6873">색상</span>
       <div style="display: flex; gap: 8px">
         <sc-for list="{{pr.colors}}" as="o" hint-placeholder-count="2">
@@ -655,7 +667,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       </div>
       <div style="display: flex; gap: 10px; margin-top: 4px">
         <button type="button" class="pbtn" onClick="{{pr.close}}" style="--sh: #D5DBD8; flex: 1; height: 50px; border-radius: 15px; border: 1px solid #DDE2DF; background: linear-gradient(180deg, #FFFFFF 0%, #F4F6F5 55%); color: #3A4450; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 4px">취소</button>
-        <button type="button" class="pbtn" onClick="{{pr.go}}" style="--sh: #8FCFD1; flex: 2; height: 50px; border-radius: 15px; border: 1px solid #A9DCDE; background: linear-gradient(180deg, #FFFFFF 0%, #DDF3F3 55%); color: #007E82; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 4px">인쇄하기</button>
+        <button type="button" class="pbtn" onClick="{{pr.go}}" style="--sh: #8FCFD1; flex: 2; height: 50px; border-radius: 15px; border: 1px solid #A9DCDE; background: linear-gradient(180deg, #FFFFFF 0%, #DDF3F3 55%); color: #007E82; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 4px">{{pr.goLabel}}</button>
       </div>
     </div>
   </sc-if>
@@ -2050,6 +2062,15 @@ class Component extends DCLogic {
     if (m === 11) this.setState({ ev: evAll });
     else { const bm = Object.assign({}, this.state.evByMonth); bm[m] = evAll; this.setState({ evByMonth: bm }); }
   }
+  // 나눠서 인쇄: 장이 시작하는 묶음 키 목록. 강사 탭·달마다 이 브라우저에 기억('attendance.printCuts' {'강사|2026-11': [키]}), 없으면 자동(한 장 약 18줄, 묶음은 자르지 않음)
+  printCutKey() { const c = this.sheetList()[this.state.sheet] || []; return String((this.teacherList()[this.state.teacher || 0] || [''])[0]).replace(' 원장님', '') + '|' + this.ymK(c[1] || 11); }
+  printCuts(G) { let all = {}; try { all = JSON.parse(localStorage.getItem('attendance.printCuts') || '{}') || {}; } catch (e) {}
+    const keys = G.map(g => g.key), v = all[this.printCutKey()];
+    if (Array.isArray(v)) return v.filter(k => keys.indexOf(k) > 0);
+    const out = []; let n = 0; G.forEach((g, i) => { if (i && n + g.rows.length > 18) { out.push(g.key); n = 0; } n += g.rows.length; }); return out; }
+  setPrintCuts(v) { let all = {}; try { all = JSON.parse(localStorage.getItem('attendance.printCuts') || '{}') || {}; } catch (e) {}
+    const k = this.printCutKey(); if (v) all[k] = v; else delete all[k]; try { localStorage.setItem('attendance.printCuts', JSON.stringify(all)); } catch (e) {} this.setState({ prTick: Date.now() }); }
+  printPages(G) { const cuts = this.printCuts(G), P = [[]]; G.forEach((g, i) => { if (i && cuts.indexOf(g.key) >= 0) P.push([]); P[P.length - 1].push(g); }); return P; }
   fitPrint(layout) {
     this.unfitPrint();
     const lgs = document.querySelector('section[aria-label="수업일지"], section[aria-label="업무일지"]');
@@ -2062,23 +2083,18 @@ class Component extends DCLogic {
     const w = inner.scrollWidth, h = inner.scrollHeight + topH;
     const PW = 1065, PH = 735;
     if ((layout || this.state.printLayout) === 'split') {
-      const z = Math.min(1, PW / w) * 0.98;
+      const head = inner.querySelector('.phead'), headH = head ? head.offsetHeight : 0;
+      const els = [...inner.children].filter(el => el.classList.contains('grp') || el.classList.contains('pnote'));
+      const cuts = this._printCutList || [];
+      // 장마다 묶음 나누기(사이 띠 grpsep는 다음 묶음과 같이), 장 높이 재기
+      const pages = [[]]; let skip = false;
+      els.forEach(el => { const sep = el.classList.contains('grpsep'), nx = sep ? el.nextElementSibling : null, k = sep ? (nx && nx.getAttribute('data-pg')) : el.getAttribute('data-pg');
+        if (!skip && k && cuts.indexOf(k) >= 0 && pages[pages.length - 1].length) pages.push([]);
+        skip = sep; pages[pages.length - 1].push(el); });
+      const maxH = Math.max.apply(null, pages.map(pg => pg.reduce((n, el) => n + el.offsetHeight, 0))) + headH + topH;
+      const z = Math.min(1, PW / w, (PH * 0.96) / maxH) * 0.98;
       sec.style.zoom = String(z);
-      const head = inner.querySelector('.phead');
-      const avail = (PH / z) * 0.96;
-      const headH = head ? head.offsetHeight : 0;
-      let used = headH + topH;
-      [...inner.children].filter(el => el.classList.contains('grp') || el.classList.contains('pnote')).forEach(g => {
-        const gh = g.offsetHeight;
-        if (used + gh > avail && used > headH) {
-          const clone = head.cloneNode(true);
-          clone.classList.add('pclone');
-          clone.style.breakBefore = 'page';
-          clone.style.pageBreakBefore = 'always';
-          g.parentNode.insertBefore(clone, g);
-          used = headH + gh;
-        } else used += gh;
-      });
+      pages.slice(1).forEach(pg => { const first = pg[0]; if (!first || !head) return; const clone = head.cloneNode(true); clone.classList.add('pclone'); clone.style.breakBefore = 'page'; clone.style.pageBreakBefore = 'always'; first.parentNode.insertBefore(clone, first); });
     } else {
       const z = Math.min(1, PW / w, PH / h) * 0.97;
       sec.style.zoom = String(z);
@@ -2105,6 +2121,7 @@ class Component extends DCLogic {
   }
   doPrint() {
     const bw = !!this.state.printBW, layout = this.state.printLayout || 'fit';
+    if (layout === 'split') { const G = (this._pgList || []); this._printCutList = this.printCuts(G); }
     this.setState({ printOpen: false });
     setTimeout(() => {
       if (bw) document.documentElement.classList.add('bwp');
@@ -4330,7 +4347,7 @@ class Component extends DCLogic {
       tabs: tabs,
       days: days,
       // 맨 아래 휴원·퇴원·이동 묶음은 위쪽 재원생 묶음과 띄워서 구분 (첫 묶음 앞에 구분 띠)
-      groups: groups.filter(g => g.rows.length).map((g, i, arr) => {
+      groups: (this._pgList = groups.filter(g => g.rows.length)).map((g, i, arr) => {
         const OUTK = ['휴원', '퇴원', '이동'];
         const sep = OUTK.indexOf(g.key) >= 0 && (i === 0 || OUTK.indexOf(arr[i - 1].key) < 0);
         return Object.assign({}, g, { sep: sep, sepStyle: 'display: flex; align-items: center; gap: 8px; height: 30px; margin-top: 18px; padding: 0 16px; background: #F1F3F2; border-top: 2px solid #C6CDC7; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: #5E6873' });
@@ -4580,8 +4597,20 @@ class Component extends DCLogic {
         close: () => this.setState({ printOpen: false }),
         go: () => this.doPrint(),
         key: e => { if (e.key === 'Escape') this.setState({ printOpen: false }); else if (e.key === 'Enter') { e.preventDefault(); this.doPrint(); } },
-        layouts: [['fit', '한 장에 모두', ''], ['split', '요일 묶음별로 나누기', '']].map(o => opt(o, (st.printLayout || 'fit') === o[0], () => this.setState({ printLayout: o[0] }))),
-        colors: [['color', '컬러', ''], ['bw', '흑백', '']].map(o => opt(o, (st.printBW ? 'bw' : 'color') === o[0], () => this.setState({ printBW: o[0] === 'bw' })))
+        layouts: [['fit', '한 장에 모두', ''], ['split', '나눠서 인쇄', '']].map(o => opt(o, (st.printLayout || 'fit') === o[0], () => this.setState({ printLayout: o[0] }))),
+        colors: [['color', '컬러', ''], ['bw', '흑백', '']].map(o => opt(o, (st.printBW ? 'bw' : 'color') === o[0], () => this.setState({ printBW: o[0] === 'bw' }))),
+        goLabel: (st.printLayout || 'fit') === 'split' ? this.printPages(groups.filter(g => g.rows.length)).length + '장 인쇄하기' : '인쇄하기',
+        split: (st.printOpen && (st.printLayout || 'fit') === 'split') ? (() => {
+          const G = groups.filter(g => g.rows.length), cuts = this.printCuts(G), P = this.printPages(G), CAP = 18;
+          const DC = { '월': ['#FDE8E7', '#B4332B'], '화': ['#E3ECFD', '#2952A3'], '수': ['#FCF1C2', '#7A6200'], '목': ['#DFF2E4', '#2F6B43'], '금': ['#FDEBDC', '#9A4A12'], '토': ['#ECE4F8', '#5B4A8B'], '체험': ['#FFF1C9', '#8A6400'], '휴원': ['#FFF4E0', '#9A5B00'], '퇴원': ['#FCEBEA', '#B4332B'], '이동': ['#E3ECFD', '#2952A3'] };
+          return { show: true, title: this.kM(MON) + '월 출석부 묶음', total: G.reduce((n, g) => n + g.rows.length, 0), auto: () => this.setPrintCuts(null),
+            groups: G.map((g, i) => { const on = cuts.indexOf(g.key) >= 0, c = DC[g.key] || ['#EEF1F0', '#5E6873'];
+              return { label: String(g.label).replace(/\n/g, ''), n: g.rows.length, hasCut: i > 0, cutTitle: on ? '나누기 풀기' : '여기서 다음 장',
+                cut: () => this.setPrintCuts((on ? cuts.filter(k => k !== g.key) : cuts.concat([g.key]))),
+                cutLine: 'width: ' + (on ? 3 : 2) + 'px; height: 34px; border-radius: 2px; background: ' + (on ? '#D92D20' : '#DDE2DF'),
+                chip: 'min-width: 40px; height: 34px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 600; white-space: nowrap; background: ' + c[0] + '; color: ' + c[1] }; }),
+            pages: P.map((pg, i) => { const n = pg.reduce((a, g) => a + g.rows.length, 0), sz = n <= CAP ? ['보통', '#007E82'] : n <= CAP * 1.4 ? ['작게', '#B45309'] : ['아주 작게', '#D92D20'];
+              return { t: (i + 1) + '장 · ' + n + '명', groups: pg.map(g => String(g.label).replace(/\n/g, '')).join(' · '), lines: Array.from({ length: Math.min(n, 20) }, () => ({ t: '' })), sz: sz[0], szSt: 'position: absolute; right: 6px; bottom: 5px; font-size: 10px; font-weight: 600; color: ' + sz[1] }; }) }; })() : { show: false }
       },
       lessonCount: lessonCount,
       openSheet: () => this.openSheet(), ltInfoOpen: () => this.setState({ ltInfo: true }),
