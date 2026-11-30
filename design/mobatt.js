@@ -85,6 +85,7 @@
     '#mobRoot .cards{padding-top:10px}' +
     '#mobRoot .ab{position:relative}#mobRoot .ab+.ab::before{content:"";position:absolute;left:0;top:50%;width:1px;height:16px;margin-top:-8px;background:#CDD3D0}' +
     '#mobRoot .ab.on::before,#mobRoot .ab.on+.ab::before{display:none}' +
+    '#mobRoot .card.pro{background:#F7F4FD}#mobRoot .card.pro .ab.on.att{background:#7A5FBF}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
     '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
@@ -159,7 +160,8 @@
         var dots = '<span class="dots">' + (r.dotLines || []).map(function (l) { return '<span class="dl">' + l.groups.map(function (g2) { return '<span class="dg">' + g2.dots.map(function (d) { return '<span style="' + esc(d.style) + '"></span>'; }).join('') + '</span>'; }).join('') + '</span>'; }).join('') + '</span>';
         if (r.pool) dots = '<span class="dots">' + r.pool.lines.map(function (l) { return '<span class="dl">' + l.groups.map(function (g2) { return '<span class="dg">' + g2.dots.map(function (d) { return '<span style="' + esc(d.style) + '"></span>'; }).join('') + '</span>'; }).join('') + '</span>'; }).join('') + '</span>';
         var txt = (r.subParts || []).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
-        h += '<article class="card" data-card="' + esc(r.mSid) + '"><div class="chead">' +
+        var pro = !!(r.mProOn && r.mProOn(D));
+        h += '<article class="card' + (pro ? ' pro' : '') + '" data-card="' + esc(r.mSid) + '"><div class="chead">' +
           '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + '</span>' + (bad || r.stTxt ? '<small>' + bad + (r.stTxt ? '<span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span>' : '') + '</small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">다른 강사 칸이에요</div>';
