@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>모바일 출석부 시안 D</title>
@@ -192,6 +193,36 @@ input[type=date],input[type=text]{height:40px;border:1px solid var(--line);borde
 .chead .nm b{font-size:16px}
 .pro .chead .cbtn{background:transparent !important}
 .chead{padding-bottom:4px;border-bottom:1px solid #EEF1EF;margin-bottom:2px}
+
+/* ── 시안 D: 전체 다듬기 (배치는 그대로) ── */
+:root{--bg:#F5F6F8;--line:#ECEEF1;--ink:#1A1D21;--sub:#6B7280;--mute:#9AA1AB}
+html,body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.01em}
+.top{background:#fff;border-bottom:0;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.ttl{font-size:17px;font-weight:800;letter-spacing:-.02em}.ttl i{opacity:.55}
+.st{border:0;background:#F3F4F6;border-radius:8px}
+.dates{border-bottom:0;background:#fff;padding:6px 12px 10px;box-shadow:0 6px 12px -10px rgba(0,0,0,.18)}
+.dar{border:0;background:#F3F4F6;border-radius:12px}
+.dmain{border:0;box-shadow:none;background:#F3F4F6;border-radius:12px;font-size:17px;font-weight:700}
+.gotd{border:0;border-radius:12px}
+.grp{margin:14px 12px 0;background:transparent;border:0;border-radius:0;overflow:visible}
+.gh{border:0;padding:4px 4px 8px;font-size:13px;color:var(--sub)}
+.grp.hl{border:0;background:transparent;box-shadow:none}
+.grp.hl .gh{background:transparent;color:var(--teal)}
+.grp.hl .gh .wchip{background:var(--teal);color:#fff}
+.wchip{border-radius:7px;font-weight:700}
+.grp .cards,.cards{padding:0;gap:10px}
+.card{border:0;border-radius:18px;padding:12px 12px 12px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.06);gap:10px}
+.grp.hl .card{box-shadow:0 0 0 1.5px rgba(0,166,171,.55),0 6px 18px rgba(0,166,171,.14)}
+.card.pro{background:#fff}.card.pro .nm b::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pro);margin-right:2px}
+.chead{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.badge{border-radius:6px;font-size:10px}
+.acts{gap:0;background:#F3F4F6;border-radius:12px;padding:3px}
+.ab{height:38px;border:0;background:transparent;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub)}
+.ab.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.memo{margin:22px 12px 0;border-top:0}
+.memo textarea{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.pop{border-radius:24px}
+.d{border-width:1.5px}
 </style>
 </head>
 <body>
