@@ -240,7 +240,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.20</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.119.21</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3676,7 +3676,7 @@ class Component extends DCLogic {
     if (starts.length && dd60) {
       if (starts.length > 1) subParts.push({ t: starts.slice(0, -1).join(', ') + ', ', style: 'color: #8A949E' });
       subParts.push({ t: r.firstDate, style: 'color: ' + dd60.c + '; font-weight: 600' });
-      subParts.push({ t: ' ' + dd60.t + (tkUse[0] ? ' ' : ''), style: 'color: ' + dd60.c + '; font-weight: 600' });
+      subParts.push({ t: ' (' + dd60.t + ')' + (tkUse[0] ? ' ' : ''), style: 'color: ' + dd60.c + '; font-weight: 600' });
     } else if (starts.length) subParts.push({ t: starts.join(', ') + (tkUse[0] ? (/\(예정\)$/.test(tkUse[0]) ? ', ' : ' ') : ''), style: 'color: #8A949E' });
     if (tkUse[0]) subParts.push({ t: tkUse[0], style: tkUse[1] });
     // 미납 정리한 휴원·퇴원 원생: 수강 칸에 회색 '미납 정리 (날짜)'
