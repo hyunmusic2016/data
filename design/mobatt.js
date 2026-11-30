@@ -114,6 +114,12 @@
     '#mobRoot .st{height:32px!important;padding:0 8px!important;border-radius:10px!important;gap:5px!important}#mobRoot .st strong{font-size:14px!important}#mobRoot .st small{font-size:10px!important}#mobRoot .st.tchs strong{font-size:13px!important}#mobRoot .stats{gap:6px!important}' +
     '#mobRoot .nl{align-items:center!important}#mobRoot .nl .badge{align-self:center}' +
     '#mobRoot .chead .tk{flex:1!important;min-width:0}#mobRoot .chead .tk .dl{flex-wrap:nowrap}#mobRoot .chead .tk .tkt{margin-left:auto}' +
+    '#mobRoot.lay2 .card{display:grid;grid-template-columns:minmax(0,1fr) 1px 148px;gap:0 10px;align-items:center;padding:8px 10px 8px 6px}' +
+    '#mobRoot.lay2 .card::after{content:"";grid-column:2;grid-row:1;width:1px;height:70%;background:#D5DBD8;align-self:center}' +
+    '#mobRoot.lay2 .chead{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;gap:0}#mobRoot.lay2 .chead .vsep{display:none}' +
+    '#mobRoot.lay2 .cb{min-height:36px}#mobRoot.lay2 .chead .tk{flex:none!important;padding-left:8px}' +
+    '#mobRoot.lay2 .acts,#mobRoot.lay2 .lock{grid-column:3;grid-row:1}#mobRoot.lay2 .acts{grid-template-columns:1fr 1fr;gap:2px}#mobRoot.lay2 .ab{height:36px}' +
+    '#mobRoot.lay2 .ab:nth-child(3)::before{display:none}#mobRoot.lay2 .lock{margin:0;text-align:center}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -147,7 +153,7 @@
     document.documentElement.classList.add('mob');
     // 확대된 채로 시작하지 않게: 휴대폰 화면 폭에 딱 맞춤 (글 칸을 눌러도 저절로 확대 안 됨)
     var vpm = document.querySelector('meta[name=viewport]'); if (vpm) vpm.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
-    root = document.createElement('div'); root.id = 'mobRoot'; document.body.appendChild(root);
+    root = document.createElement('div'); root.id = 'mobRoot'; if (Q.get('lay') === '2') root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
     root.addEventListener('focusout', function (e) { if (e.target && e.target.id === 'mobMemo' && C) { var me = (C.tKey() || '').replace(' 원장님', ''); C.saveAttMemo(me, e.target.value); } });
     return root;
