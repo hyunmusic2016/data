@@ -269,7 +269,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.18</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.19</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3428,6 +3428,13 @@ class Component extends DCLogic {
   }
   renderVals() {
     const st = this.state;
+    // 처음 열 때는 로그인한 사람 자기 강사 탭 (원장·행정도), 직접 탭을 바꾸기 전까지
+    { const A = window.academy, me = A && A.staff && A.staff.name;
+      if (me && this._wantT !== false && !/[?&](sheetfor|calc|t|teacher)=/.test(location.search)) {
+        if (this._seenT != null && (st.teacher || 0) !== this._seenT) this._wantT = false;
+        else { const ti = this.teacherList().findIndex(x => String(x[0] || '').replace(' 원장님', '') === me);
+          if (ti >= 0 && ti !== (st.teacher || 0)) { st.teacher = ti; Object.assign(st, this.sheetFor(ti)); this._seenSheet = null; } }
+        this._seenT = st.teacher || 0; } }
     // 처음 열 때는 항상 오늘이 든 달 시트: 서버에서 불러와 시트 목록(번호)이 바뀌어도, 직접 시트·강사를 바꾸기 전까지 계속 오늘 달로 맞춤
     if (this._wantK == null) this._wantK = /[?&](sheetfor|calc)=/.test(location.search) ? 0 : this.kOf(this.todayYmd());
     if (this._wantK) { if (this._seenSheet != null && st.sheet !== this._seenSheet) this._wantK = 0; else { const ci = this.sheetList().findIndex(x => x[1] === this._wantK); if (ci >= 0) st.sheet = ci; } }
