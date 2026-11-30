@@ -269,7 +269,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.19</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.121.20</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2866,6 +2866,8 @@ class Component extends DCLogic {
       let R = S.findIndex(sid => ids.indexOf(String(sid)) >= 0 && (ev[sid] || {})[d]);
       if (R < 0) R = S.findIndex(sid => ids.indexOf(String(sid)) >= 0);
       if (R < 0) return;
+      // 모바일: 그 날짜로 가서 그 원생 카드를 초록 테두리로
+      if (window.MobAtt && window.MobAtt.on) { const r0 = [].concat(...(this._pgList || []).map(g => g.rows || [])).find(x => x.mR === R); window.MobAtt.goCell(this, r0 ? r0.mSid : S[R], m, d); this.setState({ sel: null }); return; }
       this.setState({ sel: { r1: R, c1: d, r2: R, c2: d } });
       setTimeout(() => { const el = document.querySelector('button[data-cell="' + R + '-' + d + '"]'); if (el) { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); try { el.focus({ preventScroll: true }); } catch (e) {} } }, 30);
     }, 60);
