@@ -227,8 +227,8 @@
       '<span class="tch"><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</span></div></div>';
     h += '<div class="dates"><button class="dar" data-mv="-1" aria-label="전날"' + (D === 1 && sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>' + I.l + '</button>' +
       '<button class="dmain" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
-      '<button class="dar" data-mv="1" aria-label="다음날"' + (D === ND && sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>' + I.r + '</button>' +
-      (isToday ? '' : '<button class="gotd" data-today="1">오늘로</button>') + '</div>';
+      (isToday ? '' : '<button class="gotd" data-today="1">오늘로</button>') +
+      '<button class="dar" data-mv="1" aria-label="다음날"' + (D === ND && sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>' + I.r + '</button></div>';
     h += '<div class="body" id="mobBody">';
     // 이 날 보강 (다른 날 보강으로 정해 둔 수업): 맨 위 알림 줄 + 원래 카드에 '보강' 칩
     var mkList = [];
