@@ -157,6 +157,7 @@
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
     '#mobRoot .tdy{animation:mDot 2.4s ease-in-out infinite}' +
     '#mobRoot .card{transition:box-shadow .3s,background-color .3s}' +
+    '#mobRoot .dmain.nottd{background:#FFF4E0!important;box-shadow:0 0 0 2px #F0B860!important;color:#7A4A00}#mobRoot .dmain.nottd svg{color:#E8770C}' +
     'html.mob .noMob{display:none!important}html.mob .mkfields[data-on="false"]{display:none!important}' +
     '#mobRoot .mkbar{width:calc(100% - 24px);display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:14px;padding:8px 12px;margin:2px 12px 8px;box-shadow:0 0 0 1.5px #5B86C9;flex:none;text-align:left;font-family:inherit;color:#1A1D21}' +
     '#mobRoot .mkic{width:30px;height:30px;border-radius:50%;background:#5B86C9;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}' +
@@ -227,7 +228,7 @@
     h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span>' +
       '<span class="tch"><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</span></div></div>';
     h += '<div class="dates"><button class="dar" data-mv="-1" aria-label="전날"' + (D === 1 && sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>' + I.l + '</button>' +
-      '<button class="dmain" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
+      '<button class="dmain' + (isToday ? '' : ' nottd') + '" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
       (isToday ? '' : '<button class="gotd" data-today="1">오늘로</button>') +
       '<button class="dar" data-mv="1" aria-label="다음날"' + (D === ND && sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>' + I.r + '</button></div>';
     // 이 날 보강 (다른 날 보강으로 정해 둔 수업): 맨 위 알림 줄 + 원래 카드에 '보강' 칩
