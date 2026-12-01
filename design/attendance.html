@@ -269,7 +269,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.10</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.11</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -4159,7 +4159,17 @@ class Component extends DCLogic {
       key: e => { if (e.key === 'Escape') this.setState({ wlEd: null }); },
       cats: this.workCats().map(c => { const on = WE && WE.cat === c[0]; return { label: c[0], on: on ? 'true' : 'false', pick: () => this.setState({ wlEd: Object.assign({}, WE, keepW(), { cat: c[0], err: '' }) }),
         style: 'height: 30px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1.5px solid ' + c[2] + '; background: ' + c[1] + '; color: ' + c[2] : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873') }; }) };
-    const hidden = st.hiddenSheets || [];
+    let hidden = st.hiddenSheets || []; this._seen = null;
+    // 처음 보는 달 시트(이 브라우저·이 강사 탭에서): 이번 달·보고 있는 시트 말고는 숨김으로 시작 ('seen' = 본 적 있는 시트 이름, 예전부터 쓰던 브라우저는 지금 있는 시트를 모두 본 것으로)
+    try {
+      const TK0 = this.tKey(), mem0 = this.sheetMem(), m0 = mem0[TK0];
+      if (TK0 && !this._sheetFor && !/[?&](sheetfor|calc)=/.test(location.search) && sheets.length) {
+        const names = sheets.map(x => x[0]), seen = !m0 ? [] : Array.isArray(m0.seen) ? m0.seen : names.slice(), curK0 = this.kOf(this.todayYmd());
+        const add = sheets.filter((x, i) => seen.indexOf(x[0]) < 0 && x[1] !== curK0 && i !== st.sheet && hidden.indexOf(x[0]) < 0).map(x => x[0]);
+        if (add.length) { hidden = hidden.concat(add); st.hiddenSheets = hidden; }
+        this._seen = seen.concat(names.filter(n => seen.indexOf(n) < 0));
+      }
+    } catch (e) {}
     // 맨 아래 시트 탭: 마우스로 끌어서 순서를 바꾼다 (강사마다 따로, 이 컴퓨터 브라우저에 저장)
     const TK = this.tKey();
     let tabOrder = (st.tabOrderBy || {})[TK];
@@ -4167,8 +4177,8 @@ class Component extends DCLogic {
     // 지금 강사가 보고 있는 시트·숨긴 시트를 기억
     try {
       const mem = this.sheetMem(), curS = (sheets[st.sheet] || [])[0] || '';
-      const now = JSON.stringify({ sheet: curS, hidden: hidden });
-      if (TK && !this._sheetFor && JSON.stringify(mem[TK] || {}) !== now) { mem[TK] = { sheet: curS, hidden: hidden }; localStorage.setItem('attendance.sheetByTeacher', JSON.stringify(mem)); }
+      const now = JSON.stringify({ sheet: curS, hidden: hidden, seen: this._seen || (mem[TK] || {}).seen });
+      if (TK && !this._sheetFor && JSON.stringify(mem[TK] || {}) !== now) { mem[TK] = JSON.parse(now); localStorage.setItem('attendance.sheetByTeacher', JSON.stringify(mem)); }
     } catch (e) {}
     const ordIdx = o => { const k = tabOrder.indexOf(o.t[0]); return k < 0 ? 1000 + o.i : k; };
     const shown = sheets.map((t, i) => ({ t: t, i: i })).filter(o => hidden.indexOf(o.t[0]) < 0);
