@@ -71,7 +71,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; max-width: 1440px; margin: 0 auto; padding: 0 24px 24px">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.3</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.4</span>
 </div>
 <script>
 // 통계 (design/stats.html): 저장된 자료(수납·장부·원생·휴원/퇴원·출석부 칸)로 계산만 함, 따로 저장하는 것 없음
@@ -141,7 +141,51 @@ tr.tot td{font-weight:700;background:#FAFBFA}
   }
   function typeOf(r) { var ex = r.extra || {}, cls = (r.flags || {}).pro ? '전문' : '취미'; return cls + ' ' + (ex.count || 4) + '회'; }
   function hourOf(r, w) { var TM = (r.extra || {}).times || r.times || {}, tm = TM[w] || TM[Object.keys(TM)[0]] || ''; var m = /^(\d{1,2})/.exec(tm); return m ? +m[1] : 0; }
-  function teachers() { var E = jp('academy.employees', []) || []; return E.filter(function (e) { return !e.leave && e.tab !== false; }).map(function (e) { return e.name; }); }
+  // 직원 목록·직원 순서·강사 색은 다른 페이지와 같은 함수(money.html에서 복사)
+  var H = new (class {
+  subjectList() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('academy.subjects') || 'null'); } catch (e) {}
+    if (Array.isArray(v) && v.length) return v;
+    return [['드럼', '#D7EFDD', '#2F6B43'], ['보컬', '#FCF1C2', '#7A6200'], ['기타', '#F9D9D6', '#9A3A31'], ['베이스', '#D6E6F7', '#2E5A8A'], ['피아노', '#E6DFF5', '#5B4A8B'], ['우쿨렐레', '#EADDD0', '#6B4A2E']]
+      .map((s, i) => ({ id: 'S' + (i + 1), name: s[0], bg: s[1], fg: s[2], sort: i + 1, preset: true }));
+  }
+  partColors() {
+    const o = { '원장': ['#F3E6C4', '#7A5C12'] };
+    this.subjectList().forEach(s => { o[s.name] = [s.bg || '#EEF1F0', s.fg || '#3A4450']; });
+    return o;
+  }
+  employeeList() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('academy.employees') || 'null'); } catch (e) {}
+    const A = window.academy;
+    if (Array.isArray(v) && v.length) return v.slice().sort((a, b) => (a.seq || 0) - (b.seq || 0));
+    if (A && A.sb) return [];
+    // 시안(로그인 없는 화면)용 가짜 샘플
+    return [['원장', '김도윤', ['기타', '우쿨렐레']], ['강사', '이하늘', ['보컬']], ['강사', '박서준', ['드럼']], ['강사', '최민재', ['베이스']], ['강사', '정우진', ['피아노']]]
+      .map((e, i) => ({ id: 'X' + (i + 1), seq: i + 1, role: e[0], name: e[1], subjects: e[2], tab: true, hire: '2016-04-04', leave: '', phone: '', addr: '', memo: '', email: '', sample: true }));
+  }
+  isDismissed(e) { const t = new Date(), td = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); return !!(e && e.leave && e.leave <= td); }
+  staffOrdered() {
+    const E = this.employeeList();
+    let cfg = null;
+    try { cfg = JSON.parse(localStorage.getItem('academy.staffOrder') || 'null'); } catch (e) {}
+    const out = [], seen = {};
+    (Array.isArray(cfg) ? cfg : []).forEach(c => { const e = E.find(x => x.id === c.id); if (e && !seen[e.id]) { seen[e.id] = 1; out.push(Object.assign({}, e, { use: c.use !== false })); } });
+    E.forEach(e => { if (!seen[e.id]) out.push(Object.assign({}, e, { use: true })); });
+    return out;
+  }
+  teacherColor(name) {
+    const P = this.partColors();
+    const e = this.employeeList().find(x => x.name === name);
+    if (!e) return ['#EEF1F0', '#3A4450'];
+    const c = String(e.color || '').split('|');
+    if (/^#[0-9A-Fa-f]{6}$/.test(c[0]) && /^#[0-9A-Fa-f]{6}$/.test(c[1] || '')) return c;
+    const own = (Array.isArray(e.titles) && e.titles.length ? e.titles : [e.role]).indexOf('원장') >= 0;
+    return (own ? P['원장'] : P[(e.subjects || [])[0]]) || ['#EEF1F0', '#3A4450'];
+  }
+  })();
+  function teachers() { return H.staffOrdered().filter(function (e) { return e.use !== false && !e.leave && e.tab !== false; }).map(function (e) { return e.name; }); }
 
   // ---------- 그림 ----------
   function svg(w, h, b) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block">' + b + '</svg>'; }
@@ -339,7 +383,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
     var h = '<div class="head"><span class="ic" data-fxc="logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span><span class="ttl" data-fxhl="1">통계</span>' +
       '<div class="seg" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<div class="per"><button data-mv="-1" aria-label="이전">‹</button><b>' + perLabel() + '</b><button data-mv="1" aria-label="다음">›</button></div><span class="sp"></span>' +
-      '<span style="font-size:12px;color:#8A949E">강사</span><button class="chip' + (S.t ? '' : ' on') + '" data-t="">전체</button>' + T.map(function (t) { return '<button class="chip' + (S.t === t ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc(t.replace(' 원장님', '')) + '</button>'; }).join('') + '</div>';
+      '<span style="font-size:12px;color:#8A949E">강사</span><button class="chip' + (S.t ? '' : ' on') + '" data-t="">전체</button>' + T.map(function (t) { var c = H.teacherColor(t), on = S.t === t; return '<button class="chip" data-t="' + esc(t) + '" style="display:inline-flex;align-items:center;gap:6px;' + (on ? 'background:' + c[0] + ';color:' + c[1] + ';border:1.5px solid ' + c[1] : '') + '"><i style="width:9px;height:9px;border-radius:50%;background:' + c[0] + ';box-shadow:inset 0 0 0 1px ' + c[1] + '33"></i>' + esc(t.replace(' 원장님', '')) + '</button>'; }).join('') + '</div>';
     h += '<div class="tabs" role="tablist" aria-label="통계 탭">' + [['sum', '요약'], ['mon', '수입·지출'], ['stu', '원생'], ['les', '수업'], ['pay', '수납·미납']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
     try { h += { sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, pay: tabPay }[S.tab](); } catch (e) { console.error(e); h += '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
     if (S.t && (S.tab === 'mon' || S.tab === 'sum')) h += '<div class="note" style="margin-top:12px">강사를 고르면 수입은 그 강사 원생의 수납만, 지출은 장부 전체예요.</div>';
