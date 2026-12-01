@@ -157,6 +157,12 @@
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
     '#mobRoot .tdy{animation:mDot 2.4s ease-in-out infinite}' +
     '#mobRoot .card{transition:box-shadow .3s,background-color .3s}' +
+    '#mobRoot .mkbar{width:calc(100% - 24px);display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:14px;padding:10px 12px;margin:14px 12px 0;box-shadow:0 0 0 1.5px #5B86C9;text-align:left;font-family:inherit;color:#1A1D21}' +
+    '#mobRoot .mkic{width:30px;height:30px;border-radius:50%;background:#5B86C9;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}' +
+    '#mobRoot .mkw{display:flex;flex-direction:column;gap:2px;min-width:0}#mobRoot .mkw b{font-size:15px;font-weight:700}#mobRoot .mkw small{font-size:13px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#mobRoot .mkgo{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:#2952A3}' +
+    '#mobRoot .mkc{align-self:flex-start;height:20px;padding:0 7px;border-radius:7px;background:#E3ECFD;color:#2952A3;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;margin-top:3px;white-space:nowrap}' +
+    '#mobRoot .card.mkd{box-shadow:0 0 0 2px #5B86C9,0 6px 18px rgba(91,134,201,.2)!important}#mobRoot .card.mkd.flash{box-shadow:0 0 0 2px #3DBE6E,0 6px 18px rgba(61,190,110,.2)!important}' +
     '@media (prefers-reduced-motion:reduce){#mobRoot *{animation:none!important;transition:none!important}}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
@@ -224,6 +230,11 @@
       '<button class="dar" data-mv="1" aria-label="다음날"' + (D === ND && sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>' + I.r + '</button>' +
       (isToday ? '' : '<button class="gotd" data-today="1">오늘로</button>') + '</div>';
     h += '<div class="body" id="mobBody">';
+    // 이 날 보강 (다른 날 보강으로 정해 둔 수업): 맨 위 알림 줄 + 원래 카드에 '보강' 칩
+    var mkList = [];
+    groups.forEach(function (g) { (g.rows || []).forEach(function (r) { var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' && !(hide[r.mR] && hide[r.mR](D))) mkList.push({ sid: r.mSid, name: r.name, tm: /\d/.test(c.text || '') ? c.text : '', st: /· 출석/.test(c.title || '') ? '출석' : /· 결석/.test(c.title || '') ? '결석' : '' }); }); });
+    var mkWord = isToday ? '오늘 보강' : M + '/' + D + ' 보강';
+    if (mkList.length) h += '<button class="mkbar" data-mkgo="' + esc(mkList[0].sid) + '"><span class="mkic">보</span><span class="mkw"><b>' + mkWord + ' ' + mkList.length + '명</b><small>' + mkList.map(function (x) { return esc(x.name) + (x.tm ? ' ' + esc(x.tm) : ''); }).join(' · ') + '</small></span><span class="mkgo">보기 ›</span></button>';
     var any = false, sepDone = false;
     groups.forEach(function (g) {
       var rows = g.rows || [];
@@ -244,8 +255,9 @@
         var txt = (r.subParts || []).filter(function (p) { return !/\d+\/\d+|D[-+]|^[\s,()]*$/.test(p.t); }).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
         var pro = !!(r.mProOn && r.mProOn(D));
         var lc = r.mLtC ? r.mLtC(D) : '';
-        h += '<article class="card' + (pro ? ' pro' : '') + '" data-card="' + esc(r.mSid) + '"' + (lc ? ' style="--lc:' + esc(lc) + '"' : '') + '><div class="chead">' +
-          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
+        var mkc = cell.mk === 'M' && !locked ? '<span class="mkc">' + mkWord + (/\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (/· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
+        h += '<article class="card' + (pro ? ' pro' : '') + (mkc ? ' mkd' : '') + '" data-card="' + esc(r.mSid) + '"' + (lc ? ' style="--lc:' + esc(lc) + '"' : '') + '><div class="chead">' +
+          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + mkc + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">다른 강사 칸이에요</div>';
         else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + (mk === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
@@ -360,6 +372,7 @@
       if (d > nd) { if (sheetIdx(K + 1) >= 0) goDay(K + 1, 1); return; }
       goDay(K, d); return;
     }
+    if (ds.mkgo) { var mc = document.querySelector('#mobRoot [data-card="' + ds.mkgo + '"]'); if (mc) { mc.scrollIntoView({ block: 'center', behavior: 'smooth' }); mc.classList.add('flash'); setTimeout(function () { mc.classList.remove('flash'); }, 1800); } return; }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
