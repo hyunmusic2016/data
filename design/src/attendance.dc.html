@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.5</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.6</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -710,7 +710,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <div class="noprint" role="dialog" aria-label="기타" onKeyDown="{{etcV.key}}" tabIndex="-1" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: 380px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.22); display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; font-size: 18px; font-weight: 600; color: #17201C">기타 <span style="font-size: 13px; font-weight: 500; color: #5E6873">{{etcV.title}}</span></span><button type="button" onClick="{{etcV.close}}" aria-label="닫기" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #5E6873; font-size: 16px; cursor: pointer">×</button></div>
       <sc-if value="{{etcV.isMenu}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 8px">
-        <button type="button" onClick="{{etcV.goAdj}}" style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; color: #17201C; cursor: pointer">회차 맞추기<span style="color: #8A949E">›</span></button>
+        <button type="button" class="noMob" onClick="{{etcV.goAdj}}" style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; color: #17201C; cursor: pointer">회차 맞추기<span style="color: #8A949E">›</span></button>
         <sc-if value="{{etcV.hasSib}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{etcV.goSib}}" style="display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; color: #17201C; cursor: pointer">형제 계산 보기<span style="color: #8A949E">›</span></button></sc-if>
       </div></sc-if>
       <sc-if value="{{etcV.isSib}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px">
@@ -4044,7 +4044,7 @@ class Component extends DCLogic {
     const pop = {
       open: !!P,
       isMain: !!P && P.mode === 'main',
-      showEtc: popCells.length === 1 && !!firstStu && !firstStu.trial,
+      showEtc: popCells.length === 1 && !!firstStu && !firstStu.trial && !(document.documentElement.classList.contains('mob') && !this.sibsOf(String(firstStu.name || '').replace('$', '')).length),
       etc: () => { const r0 = this.monthEvents(MON)[first.sid] || {}; this.setState({ pop: null, etc: { sid: first.sid, m: MON, d: first.d, name: firstStu.name.replace('$', ''), n: +r0['n' + first.d] || 0, mode: r0['nm' + first.d] === 'show' ? 'show' : (r0['n' + first.d] ? 'calc' : 'show'), step: 'menu', v: r0[first.d] || '', err: '' } }); },
       isMk: !!P && P.mode === 'mk',
       isDel: !!P && P.mode === 'del',

@@ -157,6 +157,7 @@
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
     '#mobRoot .tdy{animation:mDot 2.4s ease-in-out infinite}' +
     '#mobRoot .card{transition:box-shadow .3s,background-color .3s}' +
+    'html.mob .noMob{display:none!important}' +
     '#mobRoot .mkbar{width:calc(100% - 24px);display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:14px;padding:10px 12px;margin:14px 12px 0;box-shadow:0 0 0 1.5px #5B86C9;text-align:left;font-family:inherit;color:#1A1D21}' +
     '#mobRoot .mkic{width:30px;height:30px;border-radius:50%;background:#5B86C9;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}' +
     '#mobRoot .mkw{display:flex;flex-direction:column;gap:2px;min-width:0}#mobRoot .mkw b{font-size:15px;font-weight:700}#mobRoot .mkw small{font-size:13px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
