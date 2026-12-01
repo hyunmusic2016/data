@@ -39,7 +39,7 @@
     if (!box) {
       box = el('<div id="acLogin"><form autocomplete="on">' +
         '<div class="t"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"></path></svg></span>현실용음악학원 출석부</div>' +
-        '<label>아이디<input id="acEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
+        '<label>이름<input id="acEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
         '<label>비밀번호<input id="acPw" type="password" autocomplete="current-password" required></label>' +
         '<div class="err" id="acErr"></div>' +
         '<button type="submit" id="acGo">로그인</button></form></div>');
@@ -53,7 +53,7 @@
           return sb.auth.signInWithPassword({ email: mail, password: document.getElementById('acPw').value }); })
           .then(function (r) {
             btn.disabled = false; btn.textContent = '로그인';
-            if (r.error) { err.textContent = r.noId ? '이 아이디를 찾을 수 없습니다. 직원명부의 로그인 아이디를 확인해 주세요.' : '비밀번호가 맞지 않습니다.'; return; }
+            if (r.error) { err.textContent = r.noId ? '이 이름을 찾을 수 없습니다. 직원명부의 로그인 아이디를 확인해 주세요.' : '비밀번호가 맞지 않습니다.'; return; }
             check();
           });
       });
