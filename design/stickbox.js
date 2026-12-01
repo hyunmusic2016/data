@@ -6,7 +6,7 @@
   var past = [], fut = [], drag = null, host = null;
   var FONT = [3, 4, 5, 6, 7, 8].map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w + "00;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-" + w + ['', '', '', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'][w] + ".woff2') format('woff2')}"; }).join('') || "@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}";
   var CARD_CSS = '.sbcard{width:20.8cm;height:15.2cm;flex:none;box-sizing:border-box;background:#fff;padding:.55cm .55cm .35cm;display:flex;flex-direction:column;font-family:Paperlogy,sans-serif;color:#111}' +
-    '.sbframe{flex:1;border:1.5px solid #222;padding:.35cm;display:flex;flex-direction:column;min-height:0}' +
+    '.sbframe{flex:1;border:3px solid #222;padding:.35cm;display:flex;flex-direction:column;min-height:0}' +
     '.sbgrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1.5px solid #222;min-height:0}' +
     '.sbslot{border:1px solid #222;display:flex;flex-direction:column;min-height:0;min-width:0}' +
     '.sbnum{flex:none;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:center;padding:.06cm 0;line-height:1.2;font-size:var(--nsz,17px);font-weight:var(--nwt,600)}' +
@@ -83,8 +83,7 @@
     var issue = function (n) { var s = by[n]; if (!s) return ['bad', '원생 없음']; if (s.stat === 'out') return ['bad', '퇴원']; if (!s.stick) return ['bad', '사용 안 함']; return null; };
     var changed = d.printed !== JSON.stringify(sl), nChg = 0;
     if (changed) { var p0 = []; try { p0 = JSON.parse(d.printed || '[]'); } catch (e) {} var a = {}, b = {}; p0.forEach(function (L, i) { (L || []).forEach(function (n) { a[n] = i; }); }); sl.forEach(function (L, i) { L.forEach(function (n) { b[n] = i; }); }); Object.keys(Object.assign({}, a, b)).forEach(function (n) { if (a[n] !== b[n]) nChg++; }); if (!nChg) nChg = 1; }
-    var h = '<style>' + CSS + '</style><div class="sbwrap"><div class="sbleft"><div class="sbbar">' +
-      (changed ? '<span class="sbchg">' + (d.printed ? '마지막 인쇄 뒤 바뀜 ' + nChg : '아직 인쇄 안 함') + '</span>' : '<span class="sbok">인쇄한 것과 같음</span>') + '</div>' +
+    var h = '<style>' + CSS + '</style><div class="sbwrap"><div class="sbleft">' +
       '<div class="sbcard" id="sbCard" style="' + vars(ST) + '"><div class="sbframe"><div class="sbgrid">';
     sl.forEach(function (L, i) {
       h += '<div class="sbslot" data-i="' + i + '"><div class="sbnum">' + CIR[i] + '</div><div class="sbnames">';
