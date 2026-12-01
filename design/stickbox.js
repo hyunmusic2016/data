@@ -46,9 +46,9 @@
     '#stickHost .sbwi.soft{background:#FFF4E0;color:#7A4A00}' +
     '#stickHost .sbwi button{margin-left:auto;height:26px;padding:0 10px;border-radius:8px;border:0;background:#C8323C;color:#fff;font:600 12px Paperlogy,sans-serif;cursor:pointer}' +
     '#stickHost .sbwi.soft button{background:#B7791F}' +
-    '#stickHost .sbst{display:grid;grid-template-columns:auto auto 92px auto 1fr;gap:8px 8px;align-items:center;font-size:13px;color:#5E6873}#stickHost .sbst .l{font-size:12px;color:#8A949E;white-space:nowrap}#stickHost .sbst-col{width:350px}#stickHost .sbst b{font-weight:600;color:#3A4450}' +
+    '#stickHost .sbst{display:grid;grid-template-columns:auto auto 112px auto 1fr;gap:8px 8px;align-items:center;font-size:13px;color:#5E6873}#stickHost .sbst .l{font-size:12px;color:#8A949E;white-space:nowrap}#stickHost .sbst-col{width:380px}#stickHost .sbst b{font-weight:600;color:#3A4450}' +
     '#stickHost .sbst input,#stickHost .sbst select{height:34px;box-sizing:border-box;border:1px solid #D5DBD8;border-radius:9px;background:#FAFBFA;font:400 14px Paperlogy,sans-serif;color:#17201C;padding:0 8px;min-width:0;width:100%}' +
-    '#stickHost .sbst .full{grid-column:2 / 6}#stickHost .sbst .u{display:flex;align-items:center;gap:4px}#stickHost .sbst .u input{width:62px;flex:none}#stickHost .sbst .u i{font-style:normal;font-size:12px;color:#8A949E}' +
+    '#stickHost .sbst .full{grid-column:2 / 6}#stickHost .sbst .u{display:flex;align-items:center;gap:4px}#stickHost .sbst .u input{width:76px;flex:none}#stickHost .sbst .u i{font-style:normal;font-size:12px;color:#8A949E}' +
     '#stickHost .sbnone{font-size:13px;color:#8A949E;padding:6px 2px}';
 
   function jp(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -57,7 +57,7 @@
   var DEF = { cw: 20.8, ch: 15.2, nsz: 17, nwt: 600, msz: 22, mwt: 600, mls: 0, mlh: 1.25, tsz: 15, twt: 400, tls: 0.3, note: '· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·' };
   function sty(d) { return Object.assign({}, DEF, (d && d.style) || {}); }
   function vars(st) { return '--cw:' + st.cw + 'cm;--ch:' + st.ch + 'cm;--nsz:' + st.nsz + 'px;--nwt:' + st.nwt + ';--msz:' + st.msz + 'px;--mwt:' + st.mwt + ';--mls:' + st.mls + 'px;--mlh:' + st.mlh + ';--tsz:' + st.tsz + 'px;--twt:' + st.twt + ';--tls:' + st.tls + 'px'; }
-  function data() { var d = jp(KEY, {}) || {}; var sl = Array.isArray(d.slots) ? d.slots : []; var out = []; for (var i = 0; i < N; i++) out.push((sl[i] || []).slice()); return { slots: out, printed: d.printed || '', style: d.style || {} }; }
+  function data() { var d = jp(KEY, {}) || {}; var sl = Array.isArray(d.slots) ? d.slots : []; var out = []; for (var i = 0; i < N; i++) out.push((sl[i] || []).slice()); return { slots: out, printed: d.printed || '', style: d.style || {}, styleDef: d.styleDef || null }; }
   function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function setSlots(sl) { var d = data(); past.push(JSON.stringify(d.slots)); if (past.length > 50) past.shift(); fut = []; d.slots = sl; write(d); draw(); }
   function where(sl, n) { for (var i = 0; i < N; i++) if (sl[i].indexOf(n) >= 0) return i; return -1; }
@@ -107,15 +107,16 @@
     var wsel = function (k) { return '<select data-st="' + k + '" aria-label="굵기">' + [[300, '가늘게'], [400, '보통'], [500, '조금 굵게'], [600, '굵게'], [700, '더 굵게'], [800, '아주 굵게']].map(function (o) { return '<option value="' + o[0] + '"' + (+ST[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
     var num = function (k, u, mn, mx, stp) { return '<span class="u"><input type="number" min="' + mn + '" max="' + mx + '" step="' + stp + '" data-st="' + k + '" value="' + ST[k] + '" aria-label="' + k + '"><i>' + u + '</i></span>'; };
     var sz = function (k) { return num(k, 'px', 8, 60, 1); };
-    h += '<div class="sbright sbst-col"><div class="sbbox"><h3>글자</h3><div class="sbst">' +
-      '<b>표 크기</b><span class="l">가로</span>' + num('cw', 'cm', 5, 40, 0.1) + '<span class="l">세로</span>' + num('ch', 'cm', 5, 40, 0.1) +
+    h += '<div class="sbright sbst-col"><div class="sbbox"><h3>표 크기</h3><div class="sbst">' +
+      '<span></span><span class="l">가로</span>' + num('cw', 'cm', 5, 40, 0.1) + '<span class="l">세로</span>' + num('ch', 'cm', 5, 40, 0.1) +
+      '</div><h3 style="margin-top:18px;padding-top:16px;border-top:1px solid #EEF1F0">글자</h3><div class="sbst">' +
       '<b>번호</b><span class="l">크기</span>' + sz('nsz') + '<span class="l">굵기</span>' + wsel('nwt') +
       '<b>이름</b><span class="l">크기</span>' + sz('msz') + '<span class="l">굵기</span>' + wsel('mwt') +
       '<span></span><span class="l">자간</span>' + num('mls', 'px', -5, 20, 0.5) + '<span class="l">행간</span>' + num('mlh', '배', 0.8, 3, 0.05) +
       '<b>아래 글</b><span class="l">크기</span>' + sz('tsz') + '<span class="l">굵기</span>' + wsel('twt') +
       '<span></span><span class="l">자간</span>' + num('tls', 'px', -5, 20, 0.5) + '<span></span><span></span>' +
       '<span></span><input class="full" type="text" data-st="note" value="' + esc(ST.note) + '" aria-label="아래 글" data-noclear>' +
-      '<span></span><button type="button" class="sbbtn full" data-reset="1" style="height:32px;justify-content:center">기본으로</button></div></div></div>';
+      '<span></span><span class="full" style="display:flex;gap:6px"><button type="button" class="sbbtn" data-reset="1" style="flex:1;height:32px;justify-content:center">기본으로</button><button type="button" class="sbbtn" data-setdef="1" style="flex:1;height:32px;justify-content:center">기본으로 저장</button></span></div></div></div>';
     h += '</div>';
     // 칸 안·칸 사이로 옮긴 이름이 미끄러지듯 제자리로 (FLIP, 0.22초, 동작 줄이기면 없음)
     var old = {}; host.querySelectorAll('.sbnm[data-n]').forEach(function (e) { var r = e.getBoundingClientRect(); old[e.getAttribute('data-n')] = [r.left, r.top]; });
@@ -150,7 +151,8 @@
     var n = document.getElementById('sbNote'); if (n) n.textContent = S2.note;
   }
   function onClick(e) {
-    if (e.target.closest('[data-reset]')) { var d0 = data(); d0.style = {}; write(d0); draw(); return; }
+    if (e.target.closest('[data-reset]')) { var d0 = data(); d0.style = d0.styleDef ? JSON.parse(JSON.stringify(d0.styleDef)) : {}; write(d0); draw(); return; }
+    var sd = e.target.closest('[data-setdef]'); if (sd) { var d1 = data(); d1.styleDef = sty(d1); write(d1); sd.textContent = '저장했어요'; setTimeout(function () { draw(); }, 1200); return; }
     var x = e.target.closest && e.target.closest('[data-x]');
     if (x) { var n = x.getAttribute('data-x'), sl = data().slots, w = where(sl, n); if (w >= 0) { sl[w] = sl[w].filter(function (y) { return y !== n; }); setSlots(sl); } return; }
     if (e.target.closest('[data-undo]')) { undo(); return; }
