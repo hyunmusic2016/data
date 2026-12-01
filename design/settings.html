@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.125.19"></script>
+<script src="db.js?v=0.125.20"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -332,7 +332,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.125.19</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.125.20</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -347,7 +347,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <button type="button" onClick="{{ed.close}}" aria-label="닫기" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #5E6873; font-size: 16px; cursor: pointer">×</button>
       </div>
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px">
-        <section aria-label="기본 정보" style="{{ed.card}}">
+        <section aria-label="기본 정보" style="{{ed.card}}; grid-row: span 2">
           <span style="{{ed.secTitle}}">기본 정보</span>
           <label style="{{ed.lbl}}">성명<input id="e_name" type="text" defaultValue="{{ed.name}}" onInput="{{ed.q.name}}" style="{{ed.inp}}"></label>
           <label style="{{ed.lbl}}">전화번호<input id="e_phone" type="tel" inputmode="numeric" maxlength="13" defaultValue="{{ed.phone}}" onInput="{{ed.q.phone}}" style="{{ed.inp}}"></label>
@@ -377,9 +377,9 @@ html.bwp .printonly .pcell{border-color:#000!important}
               <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 6px"><sc-for list="{{ed.colors}}" as="o" hint-placeholder-count="11"><span title="{{o.tip}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0"><button type="button" role="radio" aria-checked="{{o.on}}" aria-label="색 고르기" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button><span style="{{o.usedStyle}}">{{o.used}}&nbsp;</span></span></sc-for></div>
             </div>
           </sc-if>
-          <button type="button" role="checkbox" aria-checked="{{ed.tabOn}}" onClick="{{ed.tabToggle}}" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; margin-top: auto; border-radius: 12px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #3A4450; cursor: pointer"><span style="{{ed.tabBox}}">✓</span>출석부 강사 탭 만들기</button>
+          <button type="button" role="checkbox" aria-checked="{{ed.tabOn}}" onClick="{{ed.tabToggle}}" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; margin-top: 4px; border-radius: 12px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #3A4450; cursor: pointer"><span style="{{ed.tabBox}}">✓</span>출석부 강사 탭 만들기</button>
         </section>
-        <section aria-label="로그인" style="{{ed.card}}; grid-column: 1 / -1">
+        <section aria-label="로그인" style="{{ed.card}}">
           <span style="{{ed.secTitle}}">로그인</span>
           <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px">
             <label style="{{ed.lbl}}">로그인 아이디<input id="e_login" type="text" autocapitalize="off" spellcheck="false" defaultValue="{{ed.loginId}}" aria-label="로그인 아이디" placeholder="한글 아이디" style="{{ed.inp}}"></label>
