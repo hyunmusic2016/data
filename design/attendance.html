@@ -267,9 +267,9 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <button type="button" onClick="{{sm.toggleList}}" aria-label="모든 시트" style="width: 30px; flex: none; border: none; background: none; color: #5E6873; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
     <span style="width: 1px; background: #E1E6E3; margin: 8px 4px"></span>
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
-      <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
+      <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.14</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.15</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2254,7 +2254,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     // 아래 시트 막대에서는 브라우저 오른쪽 클릭 메뉴를 띄우지 않음
-    if (!window.__sheetCtxNo) { window.__sheetCtxNo = 1; window.addEventListener('contextmenu', e => { const t = e.target; if (t && t.closest && (t.closest('nav[aria-label="시트"]') || t.closest('[data-sheetctx]') || this.state.sheetCtx || this.state.sheetList)) e.preventDefault(); }, true); }
+    if (!window.__sheetCtxNo) { window.__sheetCtxNo = 1; window.addEventListener('contextmenu', e => { const t = e.target; if (this.state.sheetCtx || this.state.sheetList) e.preventDefault(); }, true); }
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
     // 수강생대장 수강 칸에서 넘어옴 (?tkh=원생 이름&t=강사): 그 강사 탭으로 가서 그 원생 수강 내역 창을 연다 (불러오기가 끝날 때까지 몇 번 다시 봄)
     { const SP0 = new URLSearchParams(location.search), nm = SP0.get('tkh'), tn = (SP0.get('t') || '').replace(' 원장님', '');
