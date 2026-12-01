@@ -1,36 +1,47 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파비콘 시안</title>
 <style>
-@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}
-@font-face{font-family:'Paperlogy';font-weight:800;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2')}
-*{box-sizing:border-box}body{margin:0;background:#E5E7EB;font-family:Paperlogy,sans-serif;color:#1A1D21;padding:16px}
-h1{font-size:20px;margin:0 0 4px}p.s{margin:0 0 14px;color:#4B5563;font-size:14px}
-.wrap{display:flex;flex-wrap:wrap;gap:16px}
-.opt{width:420px;max-width:100%;background:#fff;border-radius:20px;padding:16px}
-.opt h2{font-size:16px;margin:0 0 2px}.opt small{color:#6B7280;font-size:13px}
-.sizes{display:flex;align-items:flex-end;gap:18px;margin:14px 0}
-.sizes div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#8A949E}
-.tabbar{background:#DEE1E6;border-radius:10px 10px 0 0;padding:6px 6px 0;display:flex;gap:2px}
-.tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:8px 8px 0 0;font-size:12px;width:190px;color:#3C4043}
-.tab.on{background:#fff}
-.tab.dark{background:#35363A;color:#E8EAED}
-.home{display:flex;gap:14px;margin-top:12px;background:linear-gradient(135deg,#5B6CB8,#8C6BB0);border-radius:14px;padding:14px;justify-content:center}
-.home div{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:11px}
-.home svg{border-radius:13px}
+@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2')}
+*{box-sizing:border-box}body{margin:0;background:#F2F3F5;font-family:Paperlogy,sans-serif;color:#1A1D21;padding:28px 20px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}p.s{margin:0 0 22px;color:#6B7280;font-size:14px}
+.wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;max-width:1200px}
+.opt{background:#fff;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
+.hero{display:flex;align-items:center;gap:18px}
+.hero svg{filter:drop-shadow(0 10px 18px rgba(0,80,90,.22))}
+.opt h2{font-size:17px;margin:0 0 4px}.opt small{color:#6B7280;font-size:13px;line-height:1.5;display:block}
+.sizes{display:flex;align-items:flex-end;gap:16px;margin:18px 0 14px;padding:12px 14px;background:#F7F8FA;border-radius:14px}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:#9AA3AD}
+.tabbar{border-radius:10px 10px 0 0;padding:6px 6px 0;display:flex;gap:2px}
+.tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:8px 8px 0 0;font-size:12px;width:200px;white-space:nowrap;overflow:hidden}.tab svg{flex:none}
+.light{background:#DEE1E6}.light .tab.on{background:#fff;color:#3C4043}.light .tab{color:#5F6368}
+.dark{background:#202124;margin-top:6px}.dark .tab.on{background:#35363A;color:#E8EAED}.dark .tab{color:#9AA0A6}
+.home{margin-top:12px;border-radius:16px;padding:16px;display:flex;justify-content:center;gap:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F6D3C5'/%3E%3Cstop offset='1' stop-color='%23B9C7F0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='120' fill='url(%23g)'/%3E%3C/svg%3E") center/cover}
+.home div{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.home .ot{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.55)}
 </style></head><body>
-<h1>파비콘 시안</h1><p class="s">브라우저 탭·휴대폰 홈 화면 아이콘. 크기마다 실제 크기로 보여 줌.</p>
+<h1>파비콘 시안 2</h1><p class="s">음악 + 출석(체크)을 한 모양에. 큰 그림 · 실제 크기(16~64px) · 브라우저 탭(밝은/어두운) · 휴대폰 홈 화면.</p>
 <div class="wrap" id="w"></div>
 <script>
 var I={
-A:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00A6AB"/><text x="32" y="45" text-anchor="middle" font-family="Paperlogy,sans-serif" font-weight="800" font-size="38" fill="#fff">현</text></svg>',
-B:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00A6AB"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="15" width="38" height="36" rx="6"/><path d="M13 26h38M23 10v9M41 10v9"/><path d="M23 38l6 6 12-12"/></g></svg>',
-C:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00A6AB"/><g fill="#fff"><ellipse cx="22" cy="45" rx="8" ry="6.5"/><ellipse cx="44" cy="40" rx="8" ry="6.5"/></g><path d="M29 45V16l22-5v29" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M29 22l22-5" stroke="#fff" stroke-width="5"/></svg>',
-D:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#F3E6C4"/><circle cx="32" cy="32" r="27" fill="#00A6AB"/><text x="32" y="44" text-anchor="middle" font-family="Paperlogy,sans-serif" font-weight="800" font-size="32" fill="#fff">현</text></svg>'
+A:['빔 음표 = H','8분음표 두 개를 잇는 빔이 \'H\'(현)가 되는 모노그램. 청록 그러데이션 스퀘어클.',
+'<svg viewBox="0 0 64 64"><defs><linearGradient id="gID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19C6C1"/><stop offset="1" stop-color="#007E8A"/></linearGradient><linearGradient id="sID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gID)"/><rect width="64" height="64" rx="15" fill="url(#sID)"/><g fill="#fff"><rect x="22" y="14" width="5.5" height="30" rx="2.75"/><rect x="40.5" y="14" width="5.5" height="30" rx="2.75"/><path d="M22 24.5l24-5v7l-24 5z"/><ellipse cx="18.5" cy="45" rx="7.5" ry="5.8" transform="rotate(-20 18.5 45)"/><ellipse cx="37" cy="45" rx="7.5" ry="5.8" transform="rotate(-20 37 45)"/></g></svg>'],
+B:['이퀄라이저 체크','소리 막대가 올라가며 체크(✓)를 그림 — 음악과 출석을 한 번에.',
+'<svg viewBox="0 0 64 64"><defs><linearGradient id="gID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F2937"/><stop offset="1" stop-color="#0B1220"/></linearGradient><linearGradient id="bID" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00A6AB"/><stop offset="1" stop-color="#6FE3D9"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gID)"/><g fill="url(#bID)"><rect x="11" y="33" width="7" height="13" rx="3.5"/><rect x="21" y="38" width="7" height="12" rx="3.5"/><rect x="31" y="28" width="7" height="22" rx="3.5"/><rect x="41" y="19" width="7" height="31" rx="3.5"/><rect x="51" y="11" width="5" height="39" rx="2.5" opacity=".0"/></g><path d="M14 34l10 9 23-27" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/></svg>'],
+C:['LP 레코드','검은 LP, 가운데 청록 라벨에 흰 체크. 홈 화면에서 가장 눈에 띔.',
+'<svg viewBox="0 0 64 64"><defs><radialGradient id="gID" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A2F36"/><stop offset="1" stop-color="#0E1114"/></radialGradient><linearGradient id="lID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BD1C8"/><stop offset="1" stop-color="#008C94"/></linearGradient></defs><circle cx="32" cy="32" r="31" fill="url(#gID)"/><g fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="21"/></g><path d="M12 20a24 24 0 0 1 14-10" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="15" fill="url(#lID)"/><path d="M25 32.5l5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
+D:['오선 위 체크 음표','다섯 줄 오선 위에 체크 모양 음표. 크림 바탕 + 청록, 원장 금색 포인트.',
+'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#FBF6EA"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#E9D9AE" stroke-width="1.5"/><g stroke="#D9C79A" stroke-width="1.6"><path d="M8 20h48M8 27h48M8 34h48M8 41h48M8 48h48"/></g><ellipse cx="22" cy="44" rx="7" ry="5.4" transform="rotate(-22 22 44)" fill="#00A6AB"/><path d="M28 43V14" stroke="#00A6AB" stroke-width="4.5" stroke-linecap="round"/><path d="M28 14c6 3 12 6 12 14" fill="none" stroke="#00A6AB" stroke-width="4.5" stroke-linecap="round"/><path d="M38 40l5 5 10-12" fill="none" stroke="#B8860B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
+E:['ㅎ 사운드홀','\'현\'의 ㅎ을 기타 사운드홀(동그라미)과 줄(가로선)로. 단정한 한 색.',
+'<svg viewBox="0 0 64 64"><defs><linearGradient id="gID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0FB5B4"/><stop offset="1" stop-color="#00939A"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gID)"/><g fill="#fff"><rect x="26" y="9" width="12" height="4.5" rx="2.25"/><rect x="15" y="18" width="34" height="4.5" rx="2.25"/></g><circle cx="32" cy="39" r="13" fill="none" stroke="#fff" stroke-width="4.5"/><circle cx="32" cy="39" r="5.5" fill="#fff"/></svg>'],
+F:['말풍선 음표 (출석 알림)','둥근 말풍선 안 음표 + 초록 점 = 오늘 출석. 휴대폰 앱 같은 느낌.',
+'<svg viewBox="0 0 64 64"><defs><linearGradient id="gID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5BD6CF"/><stop offset=".55" stop-color="#00A6AB"/><stop offset="1" stop-color="#3E6FD1"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gID)"/><path d="M14 18a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H28l-9 8v-8.6A8 8 0 0 1 14 34z" fill="#fff"/><path d="M30 34V18l10-2.5" fill="none" stroke="#00A6AB" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="26.5" cy="34.5" rx="4.6" ry="3.7" fill="#00A6AB"/><circle cx="50" cy="48" r="7.5" fill="#3DDC84" stroke="#fff" stroke-width="3"/></svg>']
 };
-var T={A:['A안 · \'현\' 글자','청록 둥근 네모 + 흰 \'현\''],B:['B안 · 출석부 달력','지금 출석부 제목 아이콘(달력 체크)과 같은 모양'],C:['C안 · 음표','음악학원 느낌, 청록 + 흰 음표'],D:['D안 · 동그라미 \'현\'','청록 동그라미 + 원장 금색 테두리']};
-var h='';Object.keys(I).forEach(function(k){var s=I[k];
-h+='<div class="opt"><h2>'+T[k][0]+'</h2><small>'+T[k][1]+'</small><div class="sizes">'+[16,32,48,96].map(function(n){return '<div>'+s.replace('<svg','<svg width="'+n+'" height="'+n+'"')+n+'px</div>'}).join('')+'</div>'+
-'<div class="tabbar"><div class="tab on">'+s.replace('<svg','<svg width="16" height="16"')+'현실용음악학원 출석부</div><div class="tab">'+s.replace('<svg','<svg width="16" height="16"')+'수강생대장</div></div>'+
-'<div class="tabbar" style="background:#202124;margin-top:6px"><div class="tab dark">'+s.replace('<svg','<svg width="16" height="16"')+'현실용음악학원 출석부</div></div>'+
-'<div class="home"><div>'+s.replace('<svg','<svg width="60" height="60"')+'출석부</div></div></div>';});
+var n=0;function sv(s,w){n++;return s.replace(/ID"/g,n+'"').replace(/\(#(\w)ID\)/g,'(#$1'+n+')').replace('<svg','<svg width="'+w+'" height="'+w+'"');}
+var h='';Object.keys(I).forEach(function(k){var o=I[k],s=o[2];
+h+='<div class="opt"><div class="hero">'+sv(s,88)+'<div><h2>'+k+'안 · '+o[0]+'</h2><small>'+o[1]+'</small></div></div>'+
+'<div class="sizes">'+[16,24,32,48,64].map(function(z){return '<div>'+sv(s,z)+z+'</div>'}).join('')+'</div>'+
+'<div class="tabbar light"><div class="tab on">'+sv(s,16)+'현실용음악학원 출석부</div><div class="tab">'+sv(s,16)+'수강생대장</div></div>'+
+'<div class="tabbar dark"><div class="tab on">'+sv(s,16)+'현실용음악학원 출석부</div><div class="tab">'+sv(s,16)+'수납 안내</div></div>'+
+'<div class="home"><div><span class="ot"></span>메모</div><div>'+sv(s,56)+'출석부</div><div><span class="ot"></span>카메라</div></div></div>';});
 document.getElementById('w').innerHTML=h;
 </script></body></html>
