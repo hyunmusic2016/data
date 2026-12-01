@@ -129,16 +129,43 @@
     });
   }
 
-  function onDragStart(e) { var t = e.target.closest && e.target.closest('[data-n][draggable="true"]'); if (!t) return; drag = t.getAttribute('data-n'); try { e.dataTransfer.setData('text/plain', drag); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} setTimeout(function () { t.classList.add('dragging'); }, 0); }
-  function onDragOver(e) { var s = e.target.closest && e.target.closest('.sbslot'); if (!s || drag == null) return; e.preventDefault(); host.querySelectorAll('.sbslot.over').forEach(function (x) { if (x !== s) x.classList.remove('over'); }); s.classList.add('over'); }
+  var dragEl = null, ghost = null;
+  function flipMove(fn) {
+    var els = [].slice.call(host.querySelectorAll('.sbnm[data-n]')), old = els.map(function (e) { var r = e.getBoundingClientRect(); return [r.left, r.top]; });
+    fn();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    els.forEach(function (e, k) {
+      if (!e.isConnected) return; var r = e.getBoundingClientRect(), dx = old[k][0] - r.left, dy = old[k][1] - r.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      e.style.transition = 'none'; e.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      e.getBoundingClientRect(); e.style.transition = 'transform .18s cubic-bezier(.2,.8,.3,1)'; e.style.transform = '';
+    });
+  }
+  function onDragStart(e) {
+    var t = e.target.closest && e.target.closest('[data-n][draggable="true"]'); if (!t) return;
+    drag = t.getAttribute('data-n'); dragEl = t.classList.contains('sbnm') ? t : null; ghost = null;
+    try { e.dataTransfer.setData('text/plain', drag); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+    setTimeout(function () { t.classList.add('dragging'); }, 0);
+  }
+  // 끄는 동안 놓일 자리로 바로 옮겨 보여 줌 (다른 이름은 미끄러지듯 비켜 줌)
+  function onDragOver(e) {
+    var s = e.target.closest && e.target.closest('.sbslot'); if (!s || drag == null) return; e.preventDefault();
+    host.querySelectorAll('.sbslot.over').forEach(function (x) { if (x !== s) x.classList.remove('over'); }); s.classList.add('over');
+    var box = s.querySelector('.sbnames');
+    var node = dragEl; if (!node) { if (!ghost) { ghost = document.createElement('div'); ghost.className = 'sbnm dragging'; ghost.setAttribute('data-n', drag); ghost.textContent = drag; } node = ghost; }
+    var kids = [].slice.call(box.querySelectorAll('.sbnm')).filter(function (k) { return k !== node; }), pos = kids.length;
+    for (var k = 0; k < kids.length; k++) { var r = kids[k].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { pos = k; break; } }
+    var ref = kids[pos] || null;
+    if (node.parentNode === box && (node.nextElementSibling === ref || (!ref && !node.nextElementSibling))) return;
+    flipMove(function () { var em = box.querySelector('.sbempty'); if (em) em.style.display = 'none'; box.insertBefore(node, ref); });
+  }
   function onDrop(e) {
     var s = e.target.closest && e.target.closest('.sbslot'); host.querySelectorAll('.sbslot.over').forEach(function (x) { x.classList.remove('over'); });
     if (!s || drag == null) return; e.preventDefault();
-    var i = +s.getAttribute('data-i'), sl = data().slots, n = drag; drag = null;
-    var kids = [].slice.call(s.querySelectorAll('.sbnm')).filter(function (k) { return k.getAttribute('data-n') !== n; }), pos = kids.length;
-    for (var k = 0; k < kids.length; k++) { var r = kids[k].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { pos = k; break; } }
-    var names = kids.map(function (k) { return k.getAttribute('data-n'); }); names.splice(pos, 0, n);
-    var w = where(sl, n); if (w >= 0) sl[w] = sl[w].filter(function (x) { return x !== n; });
+    var i = +s.getAttribute('data-i'), sl = data().slots, n = drag; drag = null; dragEl = null; ghost = null;
+    var names = [].slice.call(s.querySelectorAll('.sbnm[data-n]')).map(function (k) { return k.getAttribute('data-n'); }).filter(function (x, q, a) { return a.indexOf(x) === q; });
+    if (names.indexOf(n) < 0) names.push(n);
+    for (var q = 0; q < N; q++) if (q !== i) sl[q] = sl[q].filter(function (x) { return x !== n; });
     sl[i] = names;
     setSlots(sl);
   }
@@ -177,7 +204,7 @@
     if (!h || h === host) return;
     host = h;
     host.addEventListener('dragstart', onDragStart); host.addEventListener('dragover', onDragOver); host.addEventListener('drop', onDrop);
-    host.addEventListener('dragend', function () { drag = null; draw(); }); host.addEventListener('click', onClick); host.addEventListener('input', onStyle); host.addEventListener('change', onStyle);
+    host.addEventListener('dragend', function () { drag = null; dragEl = null; ghost = null; draw(); }); host.addEventListener('click', onClick); host.addEventListener('input', onStyle); host.addEventListener('change', onStyle);
     draw();
   }
   document.addEventListener('keydown', function (e) {
