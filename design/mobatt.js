@@ -136,6 +136,7 @@
     '#mobRoot .ab:active,#mobRoot .ab.mpress{transition:none!important;color:#fff!important}#mobRoot .ab.att:active,#mobRoot .ab.att.mpress{background:#00A6AB!important}#mobRoot .card.pro .ab.att:active,#mobRoot .card.pro .ab.att.mpress{background:#7A5FBF!important}#mobRoot .ab.abs:active,#mobRoot .ab.abs.mpress{background:#D92D20!important}#mobRoot .ab.mkup:active,#mobRoot .ab.mkup.mpress{background:#5B86C9!important}#mobRoot .ab.pp:active,#mobRoot .ab.pp.mpress{background:#8A949E!important}' +
     '#mobToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,140%);z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:10px 10px 10px 18px;border-radius:16px;background:#1F2A27;color:#fff;font:600 14px Paperlogy,"Apple SD Gothic Neo",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.2,1.2,.4,1);white-space:nowrap}' +
     '#mobToast.on{transform:translate(-50%,0)}#mobToast span{overflow:hidden;text-overflow:ellipsis}#mobToast button{flex:none;height:34px;padding:0 14px;border:0;border-radius:10px;background:#00A6AB;color:#fff;font:inherit}' +
+    '#mobRoot .foot{position:relative}#mobRoot .foot .ver{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:11px;color:#9AA1AB}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -240,7 +241,8 @@
     var memo = (C.readAttMemo ? C.readAttMemo()[tName] : '') || '';
     var mEl = document.getElementById('mobMemo'), typing = mEl && document.activeElement === mEl;
     h += '<div class="memo"><label for="mobMemo">MEMO</label><textarea id="mobMemo">' + esc(typing ? mEl.value : memo) + '</textarea></div>';
-    h += '<div class="foot"><button data-desk="1">데스크탑 화면으로 보기</button></div>';
+    if (!S.ver) { var vs = Array.prototype.find.call(document.querySelectorAll('#app span, span'), function (x) { return /^v\d+\.\d+\.\d+$/.test((x.textContent || '').trim()); }); S.ver = vs ? vs.textContent.trim() : ''; }
+    h += '<div class="foot"><button data-desk="1">데스크탑 화면으로 보기</button>' + (S.ver ? '<span class="ver">' + esc(S.ver) + '</span>' : '') + '</div>';
     h += '</div>';
     h += popHtml(Y, M, ND, T, K);
     var body = document.getElementById('mobBody'), top = body ? body.scrollTop : 0;
