@@ -127,7 +127,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.126.6</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.126.7</span>
     </div>
   </main>
 
@@ -442,6 +442,8 @@ class Component extends DCLogic {
     });
   }
   componentDidMount() {
+    // Shift로 여러 개 고른 시트 탭: 탭·시트 메뉴 밖을 누르면 선택 풀림
+    document.addEventListener('mousedown', e => { if (!this.state.tabMulti) return; const t = e.target; if (t && t.closest && (t.closest('nav[aria-label="시트"] button[aria-pressed]') || t.closest('[role=menu]'))) return; this.setState({ tabMulti: null }); }, true);
     // 찾기 칸을 누르면 제목 아이콘과 같은 파랑 (다른 페이지 칸은 청록)
     if (!document.getElementById('money_qfocus')) { const st = document.createElement('style'); st.id = 'money_qfocus'; st.textContent = '#money_q:focus,#money_q:focus-visible{border-color:#5B86C9!important;background:#EAF0FA!important;outline:none!important;box-shadow:0 0 0 3px rgba(91,134,201,0.18)!important}'; document.head.appendChild(st); }
     // 다시 그려도 찾기 그대로 (줄이 새로 그려지면 다시 거름)

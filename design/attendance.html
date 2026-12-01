@@ -270,7 +270,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.126.6</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.126.7</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2256,6 +2256,8 @@ class Component extends DCLogic {
     }, true);
   }
   componentDidMount() {
+    // Shift로 여러 개 고른 시트 탭: 탭·시트 메뉴 밖을 누르면 선택 풀림
+    document.addEventListener('mousedown', e => { if (!this.state.tabMulti) return; const t = e.target; if (t && t.closest && (t.closest('nav[aria-label="시트"] button[aria-pressed]') || t.closest('[role=menu]'))) return; this.setState({ tabMulti: null }); }, true);
     // 아래 시트 막대에서는 브라우저 오른쪽 클릭 메뉴를 띄우지 않음
     if (!window.__sheetCtxNo) { window.__sheetCtxNo = 1; window.addEventListener('contextmenu', e => { const t = e.target; if (this.state.sheetCtx || this.state.sheetList) e.preventDefault(); }, true); }
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
