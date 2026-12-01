@@ -14,7 +14,7 @@
     '.sbnm{font-size:var(--msz,22px);font-weight:var(--mwt,600);line-height:var(--mlh,1.25);letter-spacing:var(--mls,0);padding:1px 10px;border-radius:8px;white-space:nowrap}' +
     '.sbnote{flex:none;text-align:center;font-size:var(--tsz,15px);font-weight:var(--twt,400);padding-top:.25cm;letter-spacing:var(--tls,.3px);line-height:1.3;white-space:pre-wrap}';
   var CSS = CARD_CSS +
-    '#stickHost .sbwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}' +
+    '#stickHost .sbwrap{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}' +
     '#stickHost .sbleft{display:flex;flex-direction:column;gap:10px}' +
     '#stickHost .sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#5E6873}' +
     '#stickHost .sbbar b{color:#17201C;font-weight:600}' +
@@ -32,13 +32,13 @@
     '#stickHost .sbnm .sbtag{position:absolute;top:-6px;right:-34px;font-size:10px;font-weight:600;background:#FCEBEA;color:#B4332B;border-radius:5px;padding:1px 5px;text-decoration:none;display:inline-block;letter-spacing:0;line-height:1.3}' +
     '#stickHost .sbnm.soft .sbtag{background:#FFF4E0;color:#9A5B00}' +
     '#stickHost .sbnm.dragging{opacity:.35}#stickHost .sbempty{font-size:13px;color:#C2C9C5}' +
-    '#stickHost .sbright{width:300px;flex:none;display:flex;flex-direction:column;gap:12px}' +
+    '#stickHost .sbright{width:220px;flex:none;display:flex;flex-direction:column;gap:12px}' +
     '#stickHost .sbbox{background:#fff;border:1px solid #E3E8E5;border-radius:18px;padding:16px}' +
     '#stickHost .sbbox h3{margin:0 0 12px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}' +
     '#stickHost .sbbox h3 small{font-size:12px;font-weight:600;color:#fff;background:#00A6AB;border-radius:999px;padding:1px 8px}' +
     '#stickHost .sbbox p{margin:0 0 10px;font-size:12.5px;color:#8A949E}' +
-    '#stickHost .sbpool{display:flex;flex-direction:column;gap:6px}' +
-    '#stickHost .sbpi{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:11px;border:1px solid #E1E6E3;background:#fff;cursor:grab;font-size:15px;font-weight:600;user-select:none}' +
+    '#stickHost .sbpool{display:flex;flex-direction:column;gap:4px}' +
+    '#stickHost .sbpi{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:9px;border:1px solid #E1E6E3;background:#fff;cursor:grab;font-size:13px;font-weight:600;user-select:none}' +
     '#stickHost .sbpi:hover{border-color:#00A6AB;background:#F2FBFB}#stickHost .sbpi .g{color:#AEB7B2;font-size:13px}' +
     '#stickHost .sbpi .t{margin-left:auto;font-size:12px;font-weight:400;color:#8A949E}' +
     '#stickHost .sbpi.placed{opacity:.5;cursor:default}#stickHost .sbpi.placed .t{color:#00A6AB;font-weight:600}' +
@@ -92,7 +92,7 @@
       h += '</div></div>';
     });
     h += '</div><div class="sbnote" id="sbNote">' + esc(ST.note) + '</div></div></div>' +
-      '<div style="display:flex;gap:8px"><button type="button" class="sbbtn" data-undo="1"' + (past.length ? '' : ' disabled') + '>↶ 되돌리기</button><span style="flex:1"></span><button type="button" class="sbbtn pri" data-print="1">인쇄 (실제 크기)</button></div></div>';
+      '</div>';
     // 오른쪽
     h += '<div class="sbright">';
     var warns = []; sl.forEach(function (L, i) { L.forEach(function (n) { var is = issue(n); if (is) warns.push([n, i, is]); }); });
@@ -178,5 +178,5 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.lessonChanges' || e.key === 'academy.statusChanges' || e.key === 'academy.cache') draw(); });
   document.addEventListener('academy:data', function () { draw(); });
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
-  window.StickBox = { draw: draw };
+  window.StickBox = { draw: draw, print: doPrint };
 })();

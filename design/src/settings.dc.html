@@ -329,7 +329,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.127.4</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.127.5</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -1484,7 +1484,7 @@ class Component extends DCLogic {
       resetMenu: () => { if (!st.resetAsk) { this.setState({ resetAsk: true }); return; } try { localStorage.setItem('academy.menu', 'null'); } catch (e) {} this.setState({ resetAsk: false, tick: Date.now() }); },
       addTab: () => this.addTab(),
       newKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.addTab(); } },
-      printX: () => this.setState({ printOpen: true }),
+      printX: () => { if (V === 'stick' && window.StickBox) { window.StickBox.print(); return; } this.setState({ printOpen: true }); },
       printDate: d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일',
       pr: {
         open: !!st.printOpen,
