@@ -158,7 +158,7 @@
     '#mobRoot .tdy{animation:mDot 2.4s ease-in-out infinite}' +
     '#mobRoot .card{transition:box-shadow .3s,background-color .3s}' +
     'html.mob .noMob{display:none!important}html.mob .mkfields[data-on="false"]{display:none!important}' +
-    '#mobRoot .mkbar{width:calc(100% - 24px);display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:14px;padding:10px 12px;margin:14px 12px 0;box-shadow:0 0 0 1.5px #5B86C9;text-align:left;font-family:inherit;color:#1A1D21}' +
+    '#mobRoot .mkbar{width:calc(100% - 24px);display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:14px;padding:8px 12px;margin:2px 12px 8px;box-shadow:0 0 0 1.5px #5B86C9;flex:none;text-align:left;font-family:inherit;color:#1A1D21}' +
     '#mobRoot .mkic{width:30px;height:30px;border-radius:50%;background:#5B86C9;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}' +
     '#mobRoot .mkw{display:flex;flex-direction:column;gap:2px;min-width:0}#mobRoot .mkw b{font-size:15px;font-weight:700}#mobRoot .mkw small{font-size:13px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#mobRoot .mkgo{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:#2952A3}' +
@@ -230,12 +230,12 @@
       '<button class="dmain" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
       (isToday ? '' : '<button class="gotd" data-today="1">오늘로</button>') +
       '<button class="dar" data-mv="1" aria-label="다음날"' + (D === ND && sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>' + I.r + '</button></div>';
-    h += '<div class="body" id="mobBody">';
     // 이 날 보강 (다른 날 보강으로 정해 둔 수업): 맨 위 알림 줄 + 원래 카드에 '보강' 칩
     var mkList = [];
     groups.forEach(function (g) { (g.rows || []).forEach(function (r) { var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' && !(hide[r.mR] && hide[r.mR](D))) mkList.push({ sid: r.mSid, name: r.name, tm: /\d/.test(c.text || '') ? c.text : '', st: /· 출석/.test(c.title || '') ? '출석' : /· 결석/.test(c.title || '') ? '결석' : '' }); }); });
     var mkWord = isToday ? '오늘 보강' : M + '/' + D + ' 보강';
     if (mkList.length) h += '<button class="mkbar" data-mkgo="' + esc(mkList[0].sid) + '"><span class="mkic">보</span><span class="mkw"><b>' + mkWord + ' ' + mkList.length + '명</b><small>' + mkList.map(function (x) { return esc(x.name) + (x.tm ? ' ' + esc(x.tm) : ''); }).join(' · ') + '</small></span><span class="mkgo">보기 ›</span></button>';
+    h += '<div class="body" id="mobBody">';
     var any = false, sepDone = false;
     groups.forEach(function (g) {
       var rows = g.rows || [];
