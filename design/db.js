@@ -15,7 +15,7 @@
     '#acLogin{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#F3F5F4;font-family:Paperlogy,"Paperlogy 4 Regular","Apple SD Gothic Neo","Malgun Gothic",sans-serif}#acLogin input,#acLogin button{font-family:inherit}' +
     '#acLogin form{width:380px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:32px 28px;display:flex;flex-direction:column;gap:14px;background:#FFFFFF;border:1px solid #E1E6E3;border-radius:24px;box-shadow:0 24px 60px rgba(23,32,28,.12)}' +
     '#acLogin .t{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#17201C;margin-bottom:6px}' +
-    '#acLogin .ic{width:36px;height:36px;border-radius:11px;background:#00A6AB;color:#fff;display:inline-flex;align-items:center;justify-content:center}' +
+    '#acLogin .ic{width:36px;height:36px;border-radius:11px;background:#E6F6F6;color:#00A6AB;display:inline-flex;align-items:center;justify-content:center}' +
     '#acLogin label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5E6873}' +
     '#acLogin input{height:46px;padding:0 14px;box-sizing:border-box;border-radius:12px;border:1px solid #D5DBD8;background:#FAFBFA;font-family:inherit;font-size:16px;color:#17201C;outline:none}' +
     '#acLogin input:focus{border-color:#00A6AB;background:#fff}' +
@@ -38,7 +38,7 @@
     var box = document.getElementById('acLogin');
     if (!box) {
       box = el('<div id="acLogin"><form autocomplete="on">' +
-        '<div class="t"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"></path></svg></span>현실용음악학원 출석부</div>' +
+        '<div class="t"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span>현실용음악학원 출석부</div>' +
         '<label>이름<input id="acEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
         '<label>비밀번호<input id="acPw" type="password" autocomplete="current-password" required></label>' +
         '<div class="err" id="acErr"></div>' +
