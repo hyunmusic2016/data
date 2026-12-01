@@ -117,7 +117,15 @@
       '<span></span><input class="full" type="text" data-st="note" value="' + esc(ST.note) + '" aria-label="아래 글" data-noclear>' +
       '<span></span><button type="button" class="sbbtn full" data-reset="1" style="height:32px;justify-content:center">기본으로</button></div></div></div>';
     h += '</div>';
+    // 칸 안·칸 사이로 옮긴 이름이 미끄러지듯 제자리로 (FLIP, 0.22초, 동작 줄이기면 없음)
+    var old = {}; host.querySelectorAll('.sbnm[data-n]').forEach(function (e) { var r = e.getBoundingClientRect(); old[e.getAttribute('data-n')] = [r.left, r.top]; });
     host.innerHTML = h;
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) host.querySelectorAll('.sbnm[data-n]').forEach(function (e) {
+      var o = old[e.getAttribute('data-n')]; if (!o) return; var r = e.getBoundingClientRect(), dx = o[0] - r.left, dy = o[1] - r.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      e.style.transition = 'none'; e.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; e.style.zIndex = '2';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { e.style.transition = 'transform .22s cubic-bezier(.2,.8,.3,1)'; e.style.transform = ''; setTimeout(function () { e.style.transition = ''; e.style.zIndex = ''; }, 260); }); });
+    });
   }
 
   function onDragStart(e) { var t = e.target.closest && e.target.closest('[data-n][draggable="true"]'); if (!t) return; drag = t.getAttribute('data-n'); try { e.dataTransfer.setData('text/plain', drag); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} setTimeout(function () { t.classList.add('dragging'); }, 0); }
