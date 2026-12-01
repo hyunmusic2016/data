@@ -73,8 +73,8 @@
   function draw() {
     if (!host || !document.body.contains(host)) return;
     var d = data(), sl = d.slots, S = students(), by = {}; S.forEach(function (s) { by[s.name] = s; });
-    var users = S.filter(function (s) { return s.stick && s.stat === 'act'; });
-    var issue = function (n) { var s = by[n]; if (!s) return ['bad', '원생 없음']; if (s.stat === 'out') return ['bad', '퇴원']; if (!s.stick) return ['bad', '사용 안 함']; if (s.stat === 'rest') return ['soft', '휴원']; return null; };
+    var users = S.filter(function (s) { return s.stick && s.stat !== 'out'; });
+    var issue = function (n) { var s = by[n]; if (!s) return ['bad', '원생 없음']; if (s.stat === 'out') return ['bad', '퇴원']; if (!s.stick) return ['bad', '사용 안 함']; return null; };
     var changed = d.printed !== JSON.stringify(sl), nChg = 0;
     if (changed) { var p0 = []; try { p0 = JSON.parse(d.printed || '[]'); } catch (e) {} var a = {}, b = {}; p0.forEach(function (L, i) { (L || []).forEach(function (n) { a[n] = i; }); }); sl.forEach(function (L, i) { L.forEach(function (n) { b[n] = i; }); }); Object.keys(Object.assign({}, a, b)).forEach(function (n) { if (a[n] !== b[n]) nChg++; }); if (!nChg) nChg = 1; }
     var h = '<style>' + CSS + '</style><div class="sbwrap"><div class="sbleft"><div class="sbbar"><span>실제 크기 <b>20.8 × 15.2 cm</b> · 오른쪽 이름을 끌어 칸에 넣기 · 칸 안에서 위아래로 끌어 순서 바꾸기</span>' +
@@ -92,11 +92,11 @@
     h += '<div class="sbright">';
     var warns = []; sl.forEach(function (L, i) { L.forEach(function (n) { var is = issue(n); if (is) warns.push([n, i, is]); }); });
     if (warns.length) { h += '<div class="sbbox"><h3>정리할 사람</h3><p>보관함에 남아 있는데 지금은 쓰지 않는 원생</p>'; warns.forEach(function (w) { h += '<div class="sbwi' + (w[2][0] === 'soft' ? ' soft' : '') + '"><b>' + esc(w[0]) + '</b> ' + w[2][1] + ' · ' + CIR[w[1]] + '번<button type="button" data-x="' + esc(w[0]) + '">빼기</button></div>'; }); h += '</div>'; }
-    h += '<div class="sbbox"><h3>보관함 사용 원생 <small>' + users.length + '</small></h3><p>수강생대장에서 \'드럼스틱 보관함 = 사용\'인 재원생. 끌어서 왼쪽 칸에 놓으세요.</p><div class="sbpool">';
+    h += '<div class="sbbox"><h3>보관함 사용 원생 <small>' + users.length + '</small></h3><p>수강생대장에서 \'드럼스틱 보관함 = 사용\'인 재원생·휴원생. 끌어서 왼쪽 칸에 놓으세요.</p><div class="sbpool">';
     if (!users.length) h += '<div class="sbnone">' + (S.length ? '보관함을 쓰는 재원생이 없어요' : '원생 정보를 불러오는 중이에요') + '</div>';
     users.slice().sort(function (a, b) { return (where(sl, a.name) >= 0) - (where(sl, b.name) >= 0) || a.name.localeCompare(b.name, 'ko'); }).forEach(function (u) {
       var w = where(sl, u.name);
-      h += '<div class="sbpi' + (w >= 0 ? ' placed' : '') + '"' + (w >= 0 ? '' : ' draggable="true"') + ' data-n="' + esc(u.name) + '"><span class="g">⋮⋮</span>' + esc(u.name) + '<span class="t">' + (w >= 0 ? CIR[w] + '번' : esc([u.teacher, u.day].filter(Boolean).join(' · '))) + '</span></div>';
+      h += '<div class="sbpi' + (w >= 0 ? ' placed' : '') + '"' + (w >= 0 ? '' : ' draggable="true"') + ' data-n="' + esc(u.name) + '"><span class="g">⋮⋮</span>' + esc(u.name) + '<span class="t">' + (w >= 0 ? CIR[w] + '번' : esc([u.teacher, u.day].filter(Boolean).join(' · '))) + (u.stat === 'rest' ? ' <b style="font-weight:600;color:#B7791F">휴원</b>' : '') + '</span></div>';
     });
     h += '</div></div></div></div>';
     host.innerHTML = h;
