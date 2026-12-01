@@ -913,7 +913,7 @@
   // ── 다른 컴퓨터·휴대폰에서 넣은 내용을 저절로 다시 불러오기 ──
   // 화면을 보고 있을 때 90초마다, 다른 앱·탭에 갔다가 돌아오면 바로(20초 지났으면). 글자를 치는 중·창(팝업)이 열려 있을 때·방금 저장한 직후(8초)·저장 중에는 미룬다.
   // 수납 안내·수강생대장은 숨은 출석부(아래 calc 창)가 불러오고 계산해 주므로 스스로는 안 불러온다 (내용은 storage 이벤트로 받음).
-  var CALC_HOST = window === window.top && /(notice|notice-list|students)\.html$/.test(location.pathname);
+  var CALC_HOST = window === window.top && /(notice|notice-list|students|stats)\.html$/.test(location.pathname);
   var lastLoad = Date.now(), loadingNow = false;
   function busyNow() {
     if (!A.ready || !A.staff || loadingNow || A.busy) return true;

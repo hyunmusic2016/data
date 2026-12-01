@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통계</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="logpanel.js?v=3"></script>
+<script src="db.js?v=0.128.0"></script>
+<script src="fx.js?v=9"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F2F4F3;font-family:Paperlogy,sans-serif;color:#17201C}
+.menu{display:flex;gap:2px;padding:10px 24px 0;background:#fff;border-bottom:1px solid #DDE2DF;position:sticky;top:0;z-index:20}
+.menu a{height:34px;padding:0 16px;display:flex;align-items:center;font-size:14px;color:#5E6873;border-radius:10px 10px 0 0;text-decoration:none}
+.menu a.on{background:#F2F4F3;color:#17201C;font-weight:600;border:1px solid #DDE2DF;border-bottom:none}
+.page{padding:16px 24px 90px;max-width:1440px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #E3E8E5;border-radius:20px;padding:14px 18px;position:sticky;top:45px;z-index:15;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+.ic{width:36px;height:36px;border-radius:11px;background:#8B6CC9;color:#fff;display:grid;place-items:center}
+.ttl{font-size:24px;font-weight:800;background:linear-gradient(transparent 60%,#DCD1F3 60%,#DCD1F3 92%,transparent 92%);padding:0 2px}
+.seg{display:inline-flex;background:#F1F3F2;border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;height:32px;padding:0 14px;border-radius:9px;font:600 13px Paperlogy,sans-serif;color:#5E6873;cursor:pointer}
+.seg button[aria-selected=true]{background:#fff;color:#17201C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.per{display:inline-flex;align-items:center;gap:6px}
+.per button{width:32px;height:32px;border-radius:10px;border:1px solid #DDE2DF;background:#fff;cursor:pointer;font-size:15px;color:#5E6873}
+.per b{font-size:17px;min-width:120px;text-align:center}
+.sp{flex:1}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #DDE2DF;background:#fff;font:600 12px Paperlogy,sans-serif;color:#3A4450;cursor:pointer}
+.chip.on{border-color:#8B6CC9;background:#F3EFFB;color:#5B4A8B}
+.tabs{display:flex;gap:4px;margin:14px 0 16px;background:#fff;border:1px solid #E3E8E5;border-radius:14px;padding:5px;width:max-content}
+.tabs button{border:0;background:transparent;height:36px;padding:0 18px;border-radius:10px;font:600 14px Paperlogy,sans-serif;color:#5E6873;cursor:pointer}
+.tabs button[aria-selected=true]{background:#8B6CC9;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 16px}
+.kpi{background:#fff;border:1px solid #E3E8E5;border-radius:16px;padding:14px 16px}
+.kpi small{font-size:12px;color:#6B7280;display:block}
+.kpi b{font-size:24px;font-weight:800;display:block;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi i{font-style:normal;font-size:12px;font-weight:600;color:#8A949E}
+.up{color:#1F8A4C!important}.dn{color:#D92D20!important}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:#fff;border:1px solid #E3E8E5;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:15px;font-weight:600}
+.ch .sq{width:10px;height:10px;border-radius:3px}
+.ch small{margin-left:auto;font-size:12px;font-weight:500;color:#8A949E}
+.cb{padding:6px 16px 16px;flex:1;overflow-x:auto}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#5E6873;margin-bottom:6px}
+.leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg text{font-family:Paperlogy,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:600;color:#5E6873;background:#F7F9F8;text-align:center;padding:8px 6px;border-bottom:1px solid #E3E8E5;white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid #EEF1F0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{text-align:left;font-weight:600}
+tr.tot td{font-weight:700;background:#FAFBFA}
+.bar{height:8px;border-radius:4px;background:#F1F3F2;position:relative;min-width:60px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.hb{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}.hb span{width:84px;font-weight:600;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb div{flex:1;height:16px;border-radius:5px;background:#F1F3F2;position:relative}.hb div i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.hb b{width:72px;text-align:right;flex:none}
+.heat{display:grid;grid-template-columns:40px repeat(10,1fr);gap:3px;font-size:11px;color:#5E6873}
+.heat div{height:26px;border-radius:5px;display:grid;place-items:center}
+.empty{font-size:13px;color:#8A949E;padding:16px 0;text-align:center}
+.note{font-size:12px;color:#8A949E;margin-top:6px}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DDE2DF;display:flex;align-items:center;gap:8px;padding:0 16px;height:46px;z-index:20}
+.bottom .btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid #D9DEE3;background:#fff;font:600 13px Paperlogy,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#17201C}
+.ver{font-size:11px;color:#8A949E}
+.noacc{margin:80px auto;text-align:center;color:#5E6873}
+@media print{@page{size:A4 landscape;margin:10mm}.menu,.bottom,.tabs,.head .chip,.head .seg,.per button{display:none!important}.head{position:static;box-shadow:none}.page{padding:0}.card{break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="주 메뉴" id="menu"></nav>
+<div class="page" id="app"></div>
+<div class="bottom noprint">
+  <span class="sp" style="flex:1"></span>
+  <button class="btn" id="bSheet">시트로 보기</button>
+  <button class="btn" id="bPrint">인쇄</button>
+  <span class="ver">v0.128.0</span>
+</div>
+<script>
+// 통계 (design/stats.html): 저장된 자료(수납·장부·원생·휴원/퇴원·출석부 칸)로 계산만 함, 따로 저장하는 것 없음
+(function () {
+  var S = { mode: 'm', ym: '', tab: 'sum', t: '' };
+  try { var sv = JSON.parse(sessionStorage.getItem('stats.ui') || 'null'); if (sv) S = Object.assign(S, sv); } catch (e) {}
+  function jp(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function won(n) { return Math.round(n || 0).toLocaleString('ko-KR'); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  var T0 = new Date(), TODAY = T0.getFullYear() + '-' + pad(T0.getMonth() + 1) + '-' + pad(T0.getDate());
+  if (!S.ym) S.ym = TODAY.slice(0, 7);
+  function addM(ym, n) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1); }
+  function lastDay(ym) { return ym + '-' + pad(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate()); }
+  function mLab(ym) { return (+ym.slice(5, 7)) + '월'; }
+  function ymdOf(v) { var m = /^(\d{2,4})[.\-](\d{1,2})[.\-](\d{1,2})$/.exec(String(v || '').trim()); if (!m) return ''; return (m[1].length === 2 ? '20' + m[1] : m[1]) + '-' + pad(m[2]) + '-' + pad(m[3]); }
+  var W7 = ['일', '월', '화', '수', '목', '금', '토'];
+  function can(k) { var A = window.academy; return !A || !A.can ? true : A.can(k); }
+
+  // ---------- 재료 ----------
+  function students() { var A = window.academy, L = (A && A.data && A.data.students) || []; if (!L.length) { var c = jp('academy.cache', null); L = (c && c.data && c.data.students) || []; } return L; }
+  function statusList() { return (jp('academy.statusChanges', []) || []).filter(Boolean); }
+  // 그 날짜 끝에 원생 상태: 입원 전 = null, 아니면 그 날까지 기록(날짜순·같은 날은 처리순) 마지막
+  function stateOn(r, ymd, SL) {
+    var j = ymdOf(r.join); if (j && j > ymd) return null;
+    var last = 'act'; SL.filter(function (e) { return e.name === r.name && e.date && e.date <= ymd; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (e) { last = e.kind === 'rest' ? 'rest' : e.kind === 'out' ? 'out' : 'act'; });
+    return last;
+  }
+  function inTeacher(r) { return !S.t || r.teacher === S.t; }
+  function payments() { return (jp('academy.payments', []) || []).filter(Boolean); }
+  function ledger() { return jp('academy.ledger', {}) || {}; }
+  function income(ym) {
+    var t = 0, by = { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, cnt = { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, ben = 0;
+    var names = {}; if (S.t) students().forEach(function (r) { if (r.teacher === S.t) names[r.name] = 1; });
+    payments().forEach(function (p) {
+      if (S.t && !names[p.name]) return;
+      if (p.date && p.date.slice(0, 7) === ym) { var a = +p.amount || 0, k = p.kind === 'late' ? 'late' : p.kind === 'trial' ? 'trial' : 'normal'; if (p.kind === 'repay') { by.refund += a; cnt.refund++; } else { by[k] += a; cnt[k]++; } t += a; if (p.ben && p.ben.disc) ben += +p.ben.disc || 0; }
+      if (p.refund && p.refund.date && p.refund.date.slice(0, 7) === ym) { var o = +p.amount || 0; by.refund -= o; t -= o; }
+    });
+    // 차액 수납 (출석부 칸 dp·LD)
+    var AC = jp('academy.attCells', {}) || {}, sidName = {}; students().forEach(function (r) { sidName['D' + r.dbId] = r; });
+    Object.keys(AC).forEach(function (k) { Object.keys(AC[k] || {}).forEach(function (sid) { var r = sidName[sid]; if (S.t && (!r || r.teacher !== S.t)) return; var C = AC[k][sid] || {}; Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {};
+      Object.keys(e).forEach(function (q) { var m; if ((m = /^dp(\d+)$/.exec(q)) && k === ym) { by.diff += +e[q] || 0; cnt.diff++; t += +e[q] || 0; } else if ((m = /^LD(\d{4}-\d{2})-\d{2}$/.exec(q)) && m[1] === ym) { by.diff += +e[q] || 0; cnt.diff++; t += +e[q] || 0; } }); }); }); });
+    if (!S.t) { var L = ledger()[ym] || {}; (L.extra || []).forEach(function (x) { by.extra += +x.amt || 0; cnt.extra++; t += +x.amt || 0; }); }
+    return { total: t, by: by, cnt: cnt, ben: ben };
+  }
+  function expense(ym) {
+    var L = ledger()[ym] || {}, items = jp('academy.ledgerItems', []) || [], nm = {}; items.forEach(function (i) { nm[i.id] = i.name; });
+    var fix = 0, va = 0, parts = {};
+    Object.keys(L.fix || {}).forEach(function (id) { var a = +(L.fix[id] || {}).amt || 0; fix += a; var n = String(nm[id] || id); var g = /^강사월급/.test(n) || /^T:/.test(id) ? '강사월급' : n; parts[g] = (parts[g] || 0) + a; });
+    (L.vars || []).forEach(function (v) { va += +v.amt || 0; }); if (va) parts['변동 지출'] = va;
+    return { total: fix + va, fix: fix, vars: va, parts: parts };
+  }
+  // 출석부 칸 → 수업 (출석·결석·보강·연기)
+  var LT_CACHE = null;
+  function lessons(ym) {
+    var AC = jp('academy.attCells', {}) || {}, M = AC[ym] || {}, out = [], bySid = {}; students().forEach(function (r) { bySid['D' + r.dbId] = r; });
+    Object.keys(M).forEach(function (sid) {
+      var r = bySid[sid]; if (!r) return; var C = M[sid] || {};
+      Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {}, g = row.split('-')[1] || '';
+        Object.keys(e).forEach(function (q) { if (!/^\d+$/.test(q)) return; var v = e[q], kind = v === '수' ? 'att' : v === '결' ? 'abs' : v === '보' ? 'mk' : v === '연' ? 'pp' : v === 'M' ? (e['s' + q] === '수' ? 'att' : e['s' + q] === '결' ? 'abs' : '') : ''; if (!kind) return;
+          var t = e['by' + q] || r.teacher || ''; if (S.t && t !== S.t) return;
+          var ymd = ym + '-' + pad(q), w = W7[new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, +q).getDay()];
+          out.push({ r: r, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
+    });
+    return out;
+  }
+  function typeOf(r) { var ex = r.extra || {}, cls = (r.flags || {}).pro ? '전문' : '취미'; return cls + ' ' + (ex.count || 4) + '회'; }
+  function hourOf(r, w) { var TM = (r.extra || {}).times || r.times || {}, tm = TM[w] || TM[Object.keys(TM)[0]] || ''; var m = /^(\d{1,2})/.exec(tm); return m ? +m[1] : 0; }
+  function teachers() { var E = jp('academy.employees', []) || []; return E.filter(function (e) { return !e.leave && e.tab !== false; }).map(function (e) { return e.name; }); }
+
+  // ---------- 그림 ----------
+  function svg(w, h, b) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block">' + b + '</svg>'; }
+  function bars2(labels, A, B, line, ca, cb, cl, unitDiv, unitTxt) {
+    var W = 760, H = 240, L = 50, Bt = 200, mx = Math.max.apply(null, A.concat(B, [1])) * 1.1, bw = (W - L - 10) / labels.length, b = '';
+    for (var k = 0; k <= 4; k++) { var v = mx * k / 4, y = Bt - v / mx * 170; b += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#EEF1F0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" fill="#8A949E" text-anchor="end">' + Math.round(v / unitDiv) + unitTxt + '</text>'; }
+    var pts = [];
+    labels.forEach(function (lb, i) { var cx = L + bw * i + bw / 2, w = Math.min(16, bw / 3);
+      b += '<rect x="' + (cx - w - 1) + '" y="' + (Bt - A[i] / mx * 170) + '" width="' + w + '" height="' + Math.max(0, A[i] / mx * 170) + '" rx="3" fill="' + ca + '"><title>' + won(A[i]) + '</title></rect>';
+      b += '<rect x="' + (cx + 1) + '" y="' + (Bt - B[i] / mx * 170) + '" width="' + w + '" height="' + Math.max(0, B[i] / mx * 170) + '" rx="3" fill="' + cb + '"><title>' + won(B[i]) + '</title></rect>';
+      b += '<text x="' + cx + '" y="' + (Bt + 16) + '" font-size="11" fill="#5E6873" text-anchor="middle">' + lb + '</text>';
+      if (line) pts.push(cx + ',' + (Bt - Math.max(0, line[i]) / mx * 170)); });
+    if (line) b += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + cl + '" stroke-width="2.5"/>' + pts.map(function (p) { var q = p.split(','); return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.5" fill="#fff" stroke="' + cl + '" stroke-width="2"/>'; }).join('');
+    return svg(W, H, b);
+  }
+  function donut(items, center) {
+    items = items.filter(function (i) { return i[1] > 0; }); var tot = items.reduce(function (a, b) { return a + b[1]; }, 0);
+    if (!tot) return '<div class="empty">자료 없음</div>';
+    var a0 = -Math.PI / 2, b = '', R = 70, r = 44, cx = 90, cy = 90;
+    items.forEach(function (it) { var a1 = a0 + it[1] / tot * Math.PI * 2 - 0.0001, lg = a1 - a0 > Math.PI ? 1 : 0, p = function (a, rr) { return (cx + rr * Math.cos(a)) + ',' + (cy + rr * Math.sin(a)); };
+      b += '<path d="M' + p(a0, R) + ' A' + R + ',' + R + ' 0 ' + lg + ' 1 ' + p(a1, R) + ' L' + p(a1, r) + ' A' + r + ',' + r + ' 0 ' + lg + ' 0 ' + p(a0, r) + 'Z" fill="' + it[2] + '"/>'; a0 = a1; });
+    b += '<text x="90" y="86" text-anchor="middle" font-size="11" fill="#8A949E">' + center[0] + '</text><text x="90" y="104" text-anchor="middle" font-size="16" font-weight="800" fill="#17201C">' + center[1] + '</text>';
+    return '<div style="display:flex;gap:10px;align-items:center"><div style="width:170px;flex:none">' + svg(180, 180, b) + '</div><div style="flex:1;min-width:0">' + items.map(function (it) { return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:4px 0"><i style="width:10px;height:10px;border-radius:3px;background:' + it[2] + ';flex:none"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it[0]) + '</span><span style="margin-left:auto;color:#5E6873">' + Math.round(it[1] / tot * 100) + '%</span></div>'; }).join('') + '</div></div>';
+  }
+  function hbars(rows, unit, mx) { mx = mx || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1])); return rows.length ? rows.map(function (r) { return '<div class="hb"><span>' + esc(r[0]) + '</span><div><i style="width:' + (r[1] / mx * 100) + '%;background:' + (r[2] || '#00A6AB') + '"></i></div><b>' + r[1] + unit + '</b></div>'; }).join('') : '<div class="empty">자료 없음</div>'; }
+  var PAL = ['#7FD4D6', '#C9B8EE', '#FDBA8C', '#8AB4E8', '#F6C77E', '#F2A9A2', '#A8DDB5', '#CDD4D0'];
+  function card(span, color, title, sub, body) { return '<section class="card s' + span + '"><div class="ch"><span class="sq" style="background:' + color + '"></span>' + title + '<small>' + (sub || '') + '</small></div><div class="cb">' + body + '</div></section>'; }
+  function table(head, rows, tot) { return '<table><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + (tot ? '<tr class="tot">' + tot.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>' : '') + '</table>'; }
+
+  // ---------- 기간 ----------
+  function months() { if (S.mode === 'y') { var y = S.ym.slice(0, 4), L = []; for (var i = 1; i <= 12; i++) L.push(y + '-' + pad(i)); return L; } var L2 = []; for (var k = 11; k >= 0; k--) L2.push(addM(S.ym, -k)); return L2; }
+  function focus() { return S.mode === 'y' ? months() : [S.ym]; }
+  function perLabel() { return S.mode === 'y' ? S.ym.slice(0, 4) + '년' : S.ym.slice(0, 4) + '년 ' + (+S.ym.slice(5, 7)) + '월'; }
+  function prevFocus() { return S.mode === 'y' ? months().map(function (m) { return addM(m, -12); }) : [addM(S.ym, -1)]; }
+  function sumInc(L) { return L.reduce(function (a, m) { return a + income(m).total; }, 0); }
+  function sumExp(L) { return L.reduce(function (a, m) { return a + expense(m).total; }, 0); }
+  function moves(L) { var SL = statusList(), o = { nw: 0, back: 0, rest: 0, out: 0, outRea: {} }, set = {}; L.forEach(function (m) { set[m] = 1; });
+    students().forEach(function (r) { if (!inTeacher(r)) return; var j = ymdOf(r.join); if (j && set[j.slice(0, 7)]) o.nw++; });
+    var names = {}; students().forEach(function (r) { if (inTeacher(r)) names[r.name] = 1; });
+    SL.forEach(function (e) { if (!e.date || !set[e.date.slice(0, 7)] || !names[e.name]) return; if (e.kind === 'rest') o.rest++; else if (e.kind === 'out') { o.out++; var rr = (e.reason || '').trim() || '사유 없음'; o.outRea[rr] = (o.outRea[rr] || 0) + 1; } else if (e.kind === 'back') o.back++; });
+    return o; }
+  function activeAt(ymd) { var SL = statusList(); return students().filter(function (r) { return inTeacher(r) && stateOn(r, ymd, SL) === 'act'; }); }
+  function trialsIn(L) { var set = {}; L.forEach(function (m) { set[m] = 1; }); var T = (jp('academy.trials', []) || []).filter(function (t) { return t && t.date && set[t.date.slice(0, 7)] && (!S.t || t.teacher === S.t); }); return { n: T.length, reg: T.filter(function (t) { return t.reg; }).length }; }
+  function pct(a, b) { if (!b) return a ? '' : ''; var d = (a - b) / Math.abs(b) * 100; return (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%'; }
+
+  // ---------- 탭 ----------
+  function kpis() {
+    var F = focus(), P = prevFocus(), inc = sumInc(F), pinc = sumInc(P), ex = sumExp(F), pex = sumExp(P), net = inc - ex, pnet = pinc - pex;
+    var end = lastDay(F[F.length - 1]), act = activeAt(end > TODAY ? TODAY : end).length, pact = activeAt(lastDay(P[P.length - 1])).length;
+    var les = F.reduce(function (a, m) { return a + lessons(m).filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; }).length; }, 0), ples = P.reduce(function (a, m) { return a + lessons(m).filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; }).length; }, 0);
+    var tk = jp('academy.tickets', {}) || {}, due = 0, dueAmt = 0; Object.keys(tk).forEach(function (n) { var x = tk[n] || {}; if (S.t && x.teacher !== S.t) return; if ((+x.n || 0) > 0 || (+x.diffLeft || 0) > 0) { due++; dueAmt += (+x.n || 0) * (+x.unit || 0) + (+x.diffLeft || 0); } });
+    var cmp = S.mode === 'y' ? '작년보다' : '지난달보다';
+    var k = function (lab, v, sub, cls) { return '<div class="kpi"><small>' + lab + '</small><b' + (cls ? ' style="color:' + cls + '"' : '') + '>' + v + '</b><i class="' + (/▲/.test(sub) ? 'up' : /▼/.test(sub) ? 'dn' : '') + '">' + sub + '</i></div>'; };
+    return '<div class="kpis">' + k('수입', won(inc), pct(inc, pinc) && pct(inc, pinc) + ' ' + cmp) + k('지출', won(ex), pct(ex, pex)) + k('순이익', won(net), pct(net, pnet), '#2E5A8A') + k('재원생 (말일)', act + '명', (act - pact >= 0 ? '+' : '') + (act - pact) + '명') + k('레슨 횟수', les + '회', pct(les, ples)) + k('미납 (지금)', due + '명', won(dueAmt) + '원', due ? '#D92D20' : '') + '</div>';
+  }
+  function moneyChart() { var L = months(), A = L.map(function (m) { return income(m).total; }), B = L.map(function (m) { return expense(m).total; }), N = A.map(function (a, i) { return a - B[i]; });
+    return '<div class="leg"><span><i style="background:#8AB4E8"></i>수입</span><span><i style="background:#F2A9A2"></i>지출</span><span><i style="background:#2E5A8A"></i>순이익</span></div>' + bars2(L.map(mLab), A, B, N, '#8AB4E8', '#F2A9A2', '#2E5A8A', 1e4, '만'); }
+  function stuChart() {
+    var L = months(), SL = statusList(), rows = L.map(function (m) { var o = moves([m]); return [o.nw, o.back, o.rest, o.out, activeAt(lastDay(m) > TODAY ? TODAY : lastDay(m)).length]; });
+    var W = 760, H = 250, Lx = 36, mid = 140, bw = (W - Lx - 10) / L.length, u = 7, b = '', pts = [], amx = Math.max.apply(null, rows.map(function (r) { return r[4]; }).concat([1])), amn = Math.min.apply(null, rows.map(function (r) { return r[4]; }));
+    var mxUp = Math.max.apply(null, rows.map(function (r) { return r[0] + r[1]; }).concat([1])), mxDn = Math.max.apply(null, rows.map(function (r) { return r[2] + r[3]; }).concat([1])); u = Math.min(9, 70 / Math.max(mxUp, mxDn));
+    rows.forEach(function (r, i) { var cx = Lx + bw * i + bw / 2, w = Math.min(22, bw * .55);
+      b += '<rect x="' + (cx - w / 2) + '" y="' + (mid - r[0] * u) + '" width="' + w + '" height="' + r[0] * u + '" fill="#00A6AB" rx="2"><title>신규 ' + r[0] + '</title></rect><rect x="' + (cx - w / 2) + '" y="' + (mid - r[0] * u - r[1] * u) + '" width="' + w + '" height="' + r[1] * u + '" fill="#7FD4D6" rx="2"><title>복귀·재등록 ' + r[1] + '</title></rect>';
+      b += '<rect x="' + (cx - w / 2) + '" y="' + mid + '" width="' + w + '" height="' + r[2] * u + '" fill="#F6C77E" rx="2"><title>휴원 ' + r[2] + '</title></rect><rect x="' + (cx - w / 2) + '" y="' + (mid + r[2] * u) + '" width="' + w + '" height="' + r[3] * u + '" fill="#E8766C" rx="2"><title>퇴원 ' + r[3] + '</title></rect>';
+      b += '<text x="' + cx + '" y="' + (H - 10) + '" font-size="11" fill="#5E6873" text-anchor="middle">' + mLab(L[i]) + '</text>';
+      pts.push(cx + ',' + (60 - (amx === amn ? 0 : (r[4] - amn) / (amx - amn) * 45))); });
+    b += '<line x1="' + Lx + '" x2="' + W + '" y1="' + mid + '" y2="' + mid + '" stroke="#AEB7B2"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="#17201C" stroke-width="2"/>' + pts.map(function (p, i) { var q = p.split(','); return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3" fill="#17201C"/><text x="' + q[0] + '" y="' + (q[1] - 7) + '" font-size="10" text-anchor="middle" fill="#17201C">' + rows[i][4] + '</text>'; }).join('');
+    return '<div class="leg"><span><i style="background:#00A6AB"></i>신규</span><span><i style="background:#7FD4D6"></i>복귀·재등록</span><span><i style="background:#F6C77E"></i>휴원</span><span><i style="background:#E8766C"></i>퇴원</span><span><i style="background:#17201C"></i>재원생(말일)</span></div>' + svg(W, H, b);
+  }
+  function tabSum() { return kpis() + '<div class="grid">' + card(6, '#5B86C9', '수입·지출', S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달', moneyChart()) + card(6, '#00A6AB', '원생 변화', S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달', stuChart()) + '</div>'; }
+  function tabMon() {
+    var F = focus(), L = months(), parts = {}; F.forEach(function (m) { var p = expense(m).parts; Object.keys(p).forEach(function (k) { parts[k] = (parts[k] || 0) + p[k]; }); });
+    var pk = Object.keys(parts).sort(function (a, b) { return parts[b] - parts[a]; }), top = pk.slice(0, 6), rest = pk.slice(6).reduce(function (a, k) { return a + parts[k]; }, 0);
+    var items = top.map(function (k, i) { return [k, parts[k], PAL[(i + 5) % PAL.length]]; }); if (rest) items.push(['기타', rest, '#CDD4D0']);
+    var ex = sumExp(F);
+    var unitRows = L.map(function (m) { var n = lessons(m).filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; }).length, inc = income(m).total; return [m, inc, n, n ? Math.round(inc / n) : 0]; });
+    var u = unitRows.map(function (r) { return r[3]; }), last = unitRows.filter(function (r) { return F.indexOf(r[0]) >= 0; }), lu = last.reduce(function (a, r) { return a + r[1]; }, 0) / Math.max(1, last.reduce(function (a, r) { return a + r[2]; }, 0));
+    var mxU = Math.max.apply(null, u.concat([1])), pts = u.map(function (v, i) { return (20 + i * 34) + ',' + (120 - v / mxU * 100); });
+    var unitSvg = svg(420, 150, '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#5B86C9" stroke-width="2.5"/>' + u.map(function (v, i) { return '<text x="' + (20 + i * 34) + '" y="146" font-size="10" text-anchor="middle" fill="#8A949E">' + mLab(L[i]).replace('월', '') + '</text>'; }).join(''));
+    var rows = L.map(function (m) { var i = income(m), e = expense(m), n = unitRows[L.indexOf(m)][2]; return [mLab(m), won(i.total), won(e.fix), won(e.vars), won(i.total - e.total), n, n ? won(i.total / n) : '-']; });
+    var TI = sumInc(L), TE = sumExp(L);
+    return '<div class="grid">' + card(8, '#5B86C9', '수입·지출', S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달', moneyChart()) + card(4, '#E8766C', '지출 구성', perLabel(), donut(items, ['지출', Math.round(ex / 1e4) + '만'])) +
+      card(4, '#5B86C9', '1회당 평균 단가', '수입 ÷ 레슨 횟수', '<div style="font-size:28px;font-weight:800">' + won(lu) + '<span style="font-size:14px">원</span></div>' + unitSvg) +
+      card(8, '#5B86C9', '월별 표', '시트로 보기 = 이 표', table(['월', '수입', '고정 지출', '변동 지출', '순이익', '레슨', '단가'], rows, ['합계', won(TI), '', '', won(TI - TE), '', ''])) + '</div>';
+  }
+  function tabStu() {
+    var F = focus(), o = moves(F), tr = trialsIn(F), SL = statusList(), now = activeAt(TODAY);
+    var mx = Math.max(o.nw, o.back, o.rest, o.out, tr.n, 1);
+    var mv = '<table><tr><th>구분</th><th>명</th><th></th></tr>' + [['신규 등록', o.nw, '#00A6AB'], ['체험 → 등록', tr.reg + ' / ' + tr.n, '#8B6CC9', tr.reg], ['복귀·재등록', o.back, '#7FD4D6'], ['휴원', o.rest, '#F6C77E'], ['퇴원', o.out, '#E8766C']].map(function (r) { var v = r[3] != null ? r[3] : r[1]; return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td style="width:45%"><div class="bar"><i style="width:' + (v / mx * 100) + '%;background:' + r[2] + '"></i></div></td></tr>'; }).join('') +
+      '<tr class="tot"><td>재원 순증</td><td class="' + (o.nw + o.back - o.rest - o.out >= 0 ? 'up' : 'dn') + '">' + (o.nw + o.back - o.rest - o.out >= 0 ? '+' : '') + (o.nw + o.back - o.rest - o.out) + '</td><td></td></tr></table>' +
+      (Object.keys(o.outRea).length ? '<div class="note">퇴원 사유: ' + Object.keys(o.outRea).sort(function (a, b) { return o.outRea[b] - o.outRea[a]; }).map(function (k) { return esc(k) + ' ' + o.outRea[k]; }).join(' · ') + '</div>' : '');
+    // 평균 수강 기간 (퇴원생: 입원 ~ 마지막 퇴원)
+    var durs = []; students().forEach(function (r) { if (!inTeacher(r)) return; var j = ymdOf(r.join); if (!j) return; var outs = SL.filter(function (e) { return e.name === r.name && e.kind === 'out' && e.date; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); if (!outs.length || stateOn(r, TODAY, SL) !== 'out') return;
+      var d = (new Date(outs[outs.length - 1].date) - new Date(j)) / 864e5 / 30.44; durs.push({ r: r, m: Math.max(0, d) }); });
+    var avg = function (L) { return L.length ? Math.round(L.reduce(function (a, x) { return a + x.m; }, 0) / L.length * 10) / 10 : 0; };
+    var dRows = [['전체', avg(durs), '#00A6AB'], ['취미반', avg(durs.filter(function (x) { return !(x.r.flags || {}).pro; })), '#7FD4D6'], ['전문반', avg(durs.filter(function (x) { return (x.r.flags || {}).pro; })), '#C9B8EE']];
+    var parts = {}; durs.forEach(function (x) { var p = x.r.part || '기타'; (parts[p] = parts[p] || []).push(x); }); Object.keys(parts).forEach(function (p) { dRows.push([p, avg(parts[p]), '#E5E9EC']); });
+    // 유지율
+    var ret = [3, 6, 12].map(function (n) { var past = activeAt(lastDay(addM(TODAY.slice(0, 7), -n))), nowN = {}; now.forEach(function (r) { nowN[r.name] = 1; }); var keep = past.filter(function (r) { return nowN[r.name]; }).length; return [n + '달 전', past.length ? Math.round(keep / past.length * 100) : 0, ['#00A6AB', '#3FBDC0', '#7FD4D6'][[3, 6, 12].indexOf(n)]]; });
+    // 구성
+    var sib = {}; (jp('academy.siblings', []) || []).forEach(function (g) { (g || []).forEach(function (n) { sib[n] = 1; }); });
+    var mini = function (t, items) { var tot = items.reduce(function (a, b) { return a + b[1]; }, 0) || 1; return '<div><div style="font-size:13px;font-weight:600;margin-bottom:8px">' + t + '</div><div style="display:flex;height:22px;border-radius:7px;overflow:hidden;background:#F1F3F2">' + items.map(function (i) { return '<i style="width:' + (i[1] / tot * 100) + '%;background:' + i[2] + '"></i>'; }).join('') + '</div>' + items.map(function (i) { return '<div style="display:flex;gap:6px;font-size:12px;margin-top:6px"><i style="width:10px;height:10px;border-radius:3px;background:' + i[2] + '"></i>' + i[0] + '<b style="margin-left:auto">' + i[1] + '명</b></div>'; }).join('') + '</div>'; };
+    var P = {}; now.forEach(function (r) { P[r.part || '없음'] = (P[r.part || '없음'] || 0) + 1; });
+    var comp = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">' + mini('연령', [['학생', now.filter(function (r) { return r.age === '학생'; }).length, '#8AB4E8'], ['성인', now.filter(function (r) { return r.age === '성인'; }).length, '#F6C77E'], ['모름', now.filter(function (r) { return r.age !== '학생' && r.age !== '성인'; }).length, '#E5E9EC']]) +
+      mini('반', [['취미', now.filter(function (r) { return !(r.flags || {}).pro; }).length, '#7FD4D6'], ['전문', now.filter(function (r) { return (r.flags || {}).pro; }).length, '#C9B8EE']]) +
+      mini('형제', [['형제 원생', now.filter(function (r) { return sib[r.name]; }).length, '#F2A9A2'], ['혼자', now.filter(function (r) { return !sib[r.name]; }).length, '#E5E9EC']]) +
+      mini('수강과목', Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }).map(function (k, i) { return [k, P[k], PAL[i % PAL.length]]; })) + '</div>';
+    return '<div class="grid">' + card(8, '#00A6AB', '원생 변화', S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달', stuChart()) + card(4, '#00A6AB', perLabel() + ' 원생 움직임', '', mv) +
+      card(6, '#00A6AB', '평균 수강 기간', '지금 퇴원 상태인 원생 ' + durs.length + '명 기준 (입원 ~ 퇴원)', durs.length ? hbars(dRows, '달') : '<div class="empty">퇴원생이 아직 없어요</div>') +
+      card(6, '#00A6AB', '유지율', 'N달 전 재원생 중 지금도 다니는 비율', hbars(ret, '%', 100)) + card(12, '#00A6AB', '원생 구성', '지금 재원생 ' + now.length + '명', comp) + '</div>';
+  }
+  function tabLes() {
+    var F = focus(), LS = []; F.forEach(function (m) { LS = LS.concat(lessons(m)); });
+    var cnt = LS.filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; });
+    var TT = {}, types = {}; cnt.forEach(function (l) { var ty = typeOf(l.r); types[ty] = (types[ty] || 0) + 1; (TT[l.t] = TT[l.t] || {})[ty] = (TT[l.t][ty] || 0) + 1; });
+    var tyKeys = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k, i) { tCol[k] = PAL[i % PAL.length]; });
+    var order = teachers().filter(function (t) { return TT[t]; }).concat(Object.keys(TT).filter(function (t) { return teachers().indexOf(t) < 0; }));
+    var mx = Math.max.apply(null, order.map(function (t) { return Object.keys(TT[t]).reduce(function (a, k) { return a + TT[t][k]; }, 0); }).concat([1]));
+    var b = ''; order.forEach(function (t, i) { var y = 10 + i * 42, x = 90, s = 0; b += '<text x="0" y="' + (y + 18) + '" font-size="13" font-weight="600" fill="#17201C">' + esc(t) + '</text>';
+      tyKeys.forEach(function (k) { var v = TT[t][k] || 0; if (!v) return; var w = v / mx * 560; b += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="26" fill="' + tCol[k] + '"><title>' + esc(k) + ' ' + v + '</title></rect>' + (w > 26 ? '<text x="' + (x + w / 2) + '" y="' + (y + 17) + '" font-size="11" text-anchor="middle" fill="#17201C">' + v + '</text>' : ''); x += w; s += v; });
+      b += '<text x="' + (x + 8) + '" y="' + (y + 18) + '" font-size="13" font-weight="700" fill="#17201C">' + s + '회</text>'; });
+    var stack = order.length ? '<div class="leg">' + tyKeys.map(function (k) { return '<span><i style="background:' + tCol[k] + '"></i>' + esc(k) + '</span>'; }).join('') + '</div>' + svg(760, Math.max(60, order.length * 42 + 14), b) : '<div class="empty">이 기간 수업 기록이 없어요</div>';
+    // 강사별 표
+    var SL = statusList(), endD = lastDay(F[F.length - 1]); endD = endD > TODAY ? TODAY : endD;
+    var rows = order.map(function (t) { var my = LS.filter(function (l) { return l.t === t; }), at = my.filter(function (l) { return l.kind === 'att'; }).length, ab = my.filter(function (l) { return l.kind === 'abs'; }).length, mk = my.filter(function (l) { return l.kind === 'mk'; }).length;
+      var act = students().filter(function (r) { return r.teacher === t && stateOn(r, endD, SL) === 'act'; }).length; return [esc(t), act, at, ab, at + ab, mk, (at + ab ? (ab / (at + ab) * 100).toFixed(1) : '0') + '%']; });
+    var sum = rows.reduce(function (a, r) { return [a[0] + r[1], a[1] + r[2], a[2] + r[3], a[3] + r[4], a[4] + r[5]]; }, [0, 0, 0, 0, 0]);
+    var absRows = order.map(function (t) { var my = LS.filter(function (l) { return l.t === t; }), at = my.filter(function (l) { return l.kind === 'att'; }).length, ab = my.filter(function (l) { return l.kind === 'abs'; }).length, mk = my.filter(function (l) { return l.kind === 'mk'; }).length, n = at + ab;
+      return '<div style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px"><span style="width:70px;font-weight:600">' + esc(t) + '</span><div style="flex:1"><div style="height:9px;border-radius:4px;background:#E8766C;width:' + (n ? Math.min(100, ab / n * 400) : 0) + '%"></div><div style="height:9px;border-radius:4px;background:#8AB4E8;width:' + (n ? Math.min(100, mk / n * 400) : 0) + '%;margin-top:3px"></div></div><b style="width:110px;text-align:right;font-weight:600">' + (n ? (ab / n * 100).toFixed(1) : 0) + '% · ' + (n ? (mk / n * 100).toFixed(1) : 0) + '%</b></div>'; }).join('');
+    // 결석 잦은 원생 (최근 3달)
+    var A3 = {}; [0, 1, 2].forEach(function (k) { lessons(addM(F[F.length - 1], -k)).forEach(function (l) { if (l.kind !== 'abs') return; var x = A3[l.r.name] = A3[l.r.name] || { n: 0, t: l.t, last: '' }; x.n++; if (l.ymd > x.last) x.last = l.ymd; }); });
+    var aRows = Object.keys(A3).filter(function (n) { return A3[n].n >= 3; }).sort(function (a, b) { return A3[b].n - A3[a].n; }).map(function (n) { return [esc(n), esc(A3[n].t), A3[n].n, (+A3[n].last.slice(5, 7)) + '/' + (+A3[n].last.slice(8))]; });
+    // 요일·시간
+    var H = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9]; cnt.forEach(function (l) { var h = hourOf(l.r, l.w); if (!h) return; H[l.w + h] = (H[l.w + h] || 0) + 1; });
+    var hm = Math.max.apply(null, Object.keys(H).map(function (k) { return H[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
+    Wd.forEach(function (w) { heat += '<div style="font-weight:600">' + w + '</div>' + hrs.map(function (h) { var v = H[w + h] || 0, a = v / hm; return '<div style="background:rgba(0,166,171,' + (0.06 + a * .85) + ');color:' + (a > .55 ? '#fff' : '#3A4450') + '">' + (v || '') + '</div>'; }).join(''); });
+    var tyItems = tyKeys.map(function (k) { return [k, types[k], tCol[k]]; });
+    return '<div class="grid">' + card(8, '#8B6CC9', '강사별 수업 횟수', perLabel() + ' · 출석+결석, 유형별로 쌓음', stack) + card(4, '#8B6CC9', '유형별 비율', '', donut(tyItems, ['레슨', cnt.length + '회'])) +
+      card(12, '#8B6CC9', '강사별 표', perLabel() + ' · 시트로 보기 = 이 표', rows.length ? table(['강사', '재원', '출석', '결석', '레슨 횟수', '보강', '결석률'], rows, ['합계', sum[0], sum[1], sum[2], sum[3], sum[4], (sum[3] ? (sum[2] / sum[3] * 100).toFixed(1) : '0') + '%']) : '<div class="empty">자료 없음</div>') +
+      card(6, '#E8766C', '결석률·보강률', '결석 ÷ 레슨, 보강 ÷ 레슨', order.length ? '<div class="leg"><span><i style="background:#E8766C"></i>결석률</span><span><i style="background:#8AB4E8"></i>보강률</span></div>' + absRows : '<div class="empty">자료 없음</div>') +
+      card(6, '#E8766C', '결석 잦은 원생', '최근 3달 결석 3회 이상', aRows.length ? table(['원생', '강사', '결석', '최근 결석'], aRows) : '<div class="empty">없어요</div>') +
+      card(12, '#00A6AB', '요일·시간 수업 밀도', perLabel() + ' · 진할수록 수업 많음 (원생 수업 시간 기준)', '<div class="heat">' + heat + '</div>') + '</div>';
+  }
+  function tabPay() {
+    var F = focus(), L = months(), I = { by: { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, cnt: { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, ben: 0, total: 0 };
+    F.forEach(function (m) { var x = income(m); Object.keys(I.by).forEach(function (k) { I.by[k] += x.by[k]; I.cnt[k] += x.cnt[k]; }); I.ben += x.ben; I.total += x.total; });
+    var NM = [['normal', '정상 수납'], ['late', '미납 수납 (늦게 냄)'], ['diff', '차액 수납'], ['trial', '체험수업'], ['refund', '환불 (취소−재결제)'], ['extra', '기타 수입']];
+    var pr = NM.filter(function (k) { return I.cnt[k[0]] || I.by[k[0]]; }).map(function (k) { return [k[1], I.cnt[k[0]], '<span class="' + (I.by[k[0]] < 0 ? 'dn' : '') + '">' + won(I.by[k[0]]) + '</span>']; });
+    var tk = jp('academy.tickets', {}) || {}, dn = 0, da = 0, dd = 0, ddA = 0, rest = 0, wo = Object.keys(jp('academy.writeOffs', {}) || {}).length;
+    Object.keys(tk).forEach(function (n) { var x = tk[n] || {}; if (S.t && x.teacher !== S.t) return; if ((+x.n || 0) > 0) { dn++; da += (+x.n || 0) * (+x.unit || 0); } if ((+x.diffLeft || 0) > 0) { dd++; ddA += +x.diffLeft; } if (x.stKind && ((+x.n || 0) > 0 || (+x.diffLeft || 0) > 0)) rest++; });
+    // 미납 흐름: 달마다 늦게 낸 돈(미납 수납) 금액·건수
+    var lateA = L.map(function (m) { return income(m).by.late; }), lateN = L.map(function (m) { return income(m).cnt.late; });
+    var W = 760, b = '', mxA = Math.max.apply(null, lateA.concat([1])), mxN = Math.max.apply(null, lateN.concat([1])), bw = (W - 40) / L.length, pts = [];
+    L.forEach(function (m, i) { var cx = 30 + bw * i + bw / 2; b += '<rect x="' + (cx - 12) + '" y="' + (170 - lateA[i] / mxA * 140) + '" width="24" height="' + lateA[i] / mxA * 140 + '" rx="3" fill="#F2A9A2"><title>' + won(lateA[i]) + '원</title></rect><text x="' + cx + '" y="190" font-size="11" text-anchor="middle" fill="#5E6873">' + mLab(m) + '</text>'; pts.push(cx + ',' + (170 - lateN[i] / mxN * 140)); });
+    b += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#D92D20" stroke-width="2"/>';
+    return '<div class="grid">' + card(6, '#B8860B', '수납', perLabel(), pr.length ? table(['구분', '건', '금액'], pr, ['합계', '', won(I.total)]) + (I.ben ? '<div class="note">혜택(첫 N회 무료·50%)으로 깎아 준 금액: ' + won(I.ben) + '원</div>' : '') : '<div class="empty">이 기간 수납이 없어요</div>') +
+      card(6, '#D92D20', '미납 (지금)', '출석부 계산 기준', table(['구분', '명', '금액'], [['미납 중', dn, won(da)], ['차액 미납', dd, won(ddA)], ['그중 휴원·퇴원생', rest, ''], ['미납 정리한 원생', wo, '']])) +
+      card(12, '#D92D20', '미납 흐름', (S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달') + ' · 막대 = 늦게 낸 미납 금액, 선 = 건수', '<div class="leg"><span><i style="background:#F2A9A2"></i>미납 수납 금액</span><span><i style="background:#D92D20"></i>건수</span></div>' + svg(W, 200, b)) + '</div>';
+  }
+
+  // ---------- 시트로 보기 (지금 탭의 표) ----------
+  function sheetData() {
+    var L = months(), grid = [], title = '통계 · ' + { sum: '요약', mon: '수입·지출', stu: '원생', les: '수업', pay: '수납·미납' }[S.tab], sub = perLabel() + (S.t ? ' · ' + S.t : '');
+    var H = function (a) { return a.map(function (v) { return { v: v, b: 1, bg: '#F3EFFB', al: 'center' }; }); };
+    if (S.tab === 'sum' || S.tab === 'mon') { grid.push(H(['월', '수입', '고정 지출', '변동 지출', '순이익', '레슨 횟수', '1회 단가'])); L.forEach(function (m) { var i = income(m), e = expense(m), n = lessons(m).filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; }).length; grid.push([m, i.total, e.fix, e.vars, i.total - e.total, n, n ? Math.round(i.total / n) : 0]); }); }
+    if (S.tab === 'sum' || S.tab === 'stu') { if (grid.length) grid.push([]); grid.push(H(['월', '신규', '복귀·재등록', '휴원', '퇴원', '재원생(말일)'])); L.forEach(function (m) { var o = moves([m]); grid.push([m, o.nw, o.back, o.rest, o.out, activeAt(lastDay(m) > TODAY ? TODAY : lastDay(m)).length]); }); }
+    if (S.tab === 'les') { grid.push(H(['월', '강사', '출석', '결석', '레슨 횟수', '보강'])); L.forEach(function (m) { var LS = lessons(m), T = {}; LS.forEach(function (l) { var x = T[l.t] = T[l.t] || [0, 0, 0]; if (l.kind === 'att') x[0]++; else if (l.kind === 'abs') x[1]++; else if (l.kind === 'mk') x[2]++; }); Object.keys(T).forEach(function (t) { grid.push([m, t, T[t][0], T[t][1], T[t][0] + T[t][1], T[t][2]]); }); }); }
+    if (S.tab === 'pay') { grid.push(H(['월', '정상 수납', '미납 수납', '차액 수납', '체험수업', '환불', '기타 수입', '합계'])); L.forEach(function (m) { var i = income(m); grid.push([m, i.by.normal, i.by.late, i.by.diff, i.by.trial, i.by.refund, i.by.extra, i.total]); }); }
+    return { title: title, sub: sub, widths: [90, 110, 110, 110, 110, 110, 110, 110], grid: grid };
+  }
+  var shWin = null, shJs = '';
+  function putSheet() { try { var js = JSON.stringify(sheetData()); if (js !== shJs) { shJs = js; localStorage.setItem('sheet.stats', js); } } catch (e) {} }
+  document.getElementById('bSheet').onclick = function () { putSheet(); shWin = window.open('sheet.html?k=stats', '_blank'); clearInterval(window._shT); window._shT = setInterval(function () { if (!shWin || shWin.closed) { clearInterval(window._shT); return; } putSheet(); }, 1500); };
+  document.getElementById('bPrint').onclick = function () { window.print(); };
+
+  // ---------- 그리기 ----------
+  function menu() {
+    var DEF = [['attendance', '출석부', 'attendance.html'], ['students', '수강생대장', 'students.html'], ['notice', '수납 안내', 'notice.html'], ['money', '수입·지출', 'money.html'], ['stats', '통계', 'stats.html'], ['settings', '설정', 'settings.html']];
+    var cfg = jp('academy.menu', null), byId = {}; DEF.forEach(function (d) { byId[d[0]] = d; });
+    var L = (Array.isArray(cfg) ? cfg : []).filter(function (c) { return c && byId[c.id]; }).map(function (c) { return [c.id, c.label || byId[c.id][1], byId[c.id][2], c.hidden && c.id !== 'settings' && c.id !== 'stats']; });
+    DEF.forEach(function (d) { if (!L.some(function (x) { return x[0] === d[0]; })) L.push([d[0], d[1], d[2], false]); });
+    document.getElementById('menu').innerHTML = L.filter(function (x) { return !x[3] && (x[0] === 'stats' || x[0] === 'attendance' || x[0] === 'settings' || can('page.' + x[0])); }).map(function (x) { return '<a href="' + x[2] + '"' + (x[0] === 'stats' ? ' class="on" aria-current="page"' : '') + '>' + esc(x[1]) + '</a>'; }).join('');
+  }
+  function render() {
+    try { sessionStorage.setItem('stats.ui', JSON.stringify(S)); } catch (e) {}
+    menu();
+    var app = document.getElementById('app');
+    if (!can('page.money')) { app.innerHTML = '<div class="noacc">통계는 원장님만 볼 수 있어요</div>'; return; }
+    var y = window.scrollY;
+    var T = teachers();
+    var h = '<div class="head"><span class="ic" data-fxc="logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span><span class="ttl" data-fxhl="1">통계</span>' +
+      '<div class="seg" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="per"><button data-mv="-1" aria-label="이전">‹</button><b>' + perLabel() + '</b><button data-mv="1" aria-label="다음">›</button></div><span class="sp"></span>' +
+      '<span style="font-size:12px;color:#8A949E">강사</span><button class="chip' + (S.t ? '' : ' on') + '" data-t="">전체</button>' + T.map(function (t) { return '<button class="chip' + (S.t === t ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc(t.replace(' 원장님', '')) + '</button>'; }).join('') + '</div>';
+    h += '<div class="tabs" role="tablist" aria-label="통계 탭">' + [['sum', '요약'], ['mon', '수입·지출'], ['stu', '원생'], ['les', '수업'], ['pay', '수납·미납']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    try { h += { sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, pay: tabPay }[S.tab](); } catch (e) { console.error(e); h += '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
+    if (S.t && (S.tab === 'mon' || S.tab === 'sum')) h += '<div class="note" style="margin-top:12px">강사를 고르면 수입은 그 강사 원생의 수납만, 지출은 장부 전체예요.</div>';
+    app.innerHTML = h; window.scrollTo(0, y);
+    if (shWin && !shWin.closed) putSheet();
+  }
+  document.getElementById('app').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) { S.mode = b.dataset.mode; render(); }
+    else if (b.dataset.mv) { S.ym = S.mode === 'y' ? addM(S.ym, 12 * +b.dataset.mv) : addM(S.ym, +b.dataset.mv); render(); }
+    else if (b.dataset.t != null && b.classList.contains('chip')) { S.t = b.dataset.t; render(); }
+    else if (b.dataset.tab) { S.tab = b.dataset.tab; render(); }
+  });
+  var rt = null; function later() { clearTimeout(rt); rt = setTimeout(render, 300); }
+  window.addEventListener('storage', function (e) { if (/^academy\./.test(e.key || '')) later(); });
+  document.addEventListener('academy:data', later);
+  render();
+})();
+</script>
+</body>
+</html>

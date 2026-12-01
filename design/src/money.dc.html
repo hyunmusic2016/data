@@ -127,7 +127,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.127.10</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.0</span>
     </div>
   </main>
 
@@ -280,7 +280,7 @@ class Component extends DCLogic {
     }, true);
   }
   menuItems() {
-    const DEF = [['attendance', '출석부', 'Main.dc.html'], ['students', '수강생대장', 'Students.dc.html'], ['notice', '수납 안내', 'Notice.dc.html'], ['money', '수입·지출', 'Money.dc.html'], ['stats', '통계', '#'], ['settings', '설정', 'Settings.dc.html']];
+    const DEF = [['attendance', '출석부', 'Main.dc.html'], ['students', '수강생대장', 'Students.dc.html'], ['notice', '수납 안내', 'Notice.dc.html'], ['money', '수입·지출', 'Money.dc.html'], ['stats', '통계', 'stats.html'], ['settings', '설정', 'Settings.dc.html']];
     let cfg = null;
     try { cfg = JSON.parse(localStorage.getItem('academy.menu') || 'null'); } catch (e) {}
     const base = {};

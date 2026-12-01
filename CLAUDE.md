@@ -8,7 +8,7 @@
 - **시험**: 글자·색·간격 같은 작은 수정은 시험 없이 바로 올린다. 계산·저장·입력 동작이 바뀌는 수정만 Playwright로 바꾼 부분을 짧게 시험(오프라인: db.js·supabase-js·xlsx 등은 빈 파일로 막고 file:// 로 열기).
 - **토큰 아끼기**: 답은 짧게(바뀐 버전 + 바뀐 내용 몇 줄). 파일은 통째로 읽지 말고 grep으로 필요한 줄만. 원인 찾기가 길어지면 원장님께 먼저 상황을 묻는다.
 - 원장님이 요청을 여러 개 모아 주시면 한 번에 고치고 한 번만 올린다.
-- 버전: 프로그램 전체 하나, 모든 페이지에 표시. 작은 수정은 끝자리, 기능 추가는 가운데 자리. **현재 `v0.127.10`**. db.js를 고치면 네 페이지 head의 `db.js?v=` 숫자도 올린다(GitHub 페이지 캐시 때문).
+- 버전: 프로그램 전체 하나, 모든 페이지에 표시. 작은 수정은 끝자리, 기능 추가는 가운데 자리. **현재 `v0.128.0`**. db.js를 고치면 네 페이지 head의 `db.js?v=` 숫자도 올린다(GitHub 페이지 캐시 때문).
 - 템플릿 `sc-for`는 글자·숫자 목록을 못 그림(undefined) → 항목을 {t} 객체로 감싼다. `<table>` 안에 sc-for를 넣으면 브라우저가 밖으로 빼 버리므로 표는 div(display: table/table-row/table-cell)로 만든다.
 - 페이지 runtime은 `disabled`·`readOnly` 템플릿 값이 true일 때만 속성을 붙임(그 밖의 속성은 글자 그대로).
 - 페이지 runtime의 `setState(p)`는 바로 다시 그리고 **두 번째 인자(콜백)를 부르지 않는다** → 뒤에 할 일은 setState 다음 줄에 쓴다.
@@ -154,6 +154,12 @@
 - 로그인 사이트 출석부 줄 = DB 원생(`dbRows()`, 요일마다 한 줄, 출결 키 'D'+원생번호), 강사 탭·달별로 거름(`monthRows()`).
 - SQL 파일(원장님이 SQL Editor에서 순서대로 실행): schema.sql, 002_app_settings, 003_employees_subjects, 004_employee_duty, 005_employee_titles, 006_employee_admin, 007_employee_color, 008_attendance_save, 009_cell_log, 010_trials, 011_logs, 012_att_patch(칸 합쳐 저장 + 실시간 알림 켜기), 013_staff_seen(마지막 접속), 014_change_log(페이지 변경 기록), 015_backup(백업 불러오기), 016_login_id(한글 로그인 아이디), 017_admin_owner(행정 = 원장 권한), 018_login_id_fix(아이디 NFC 비교·이메일 없으면 계정 이메일).
 - 실제 원생 불러오기 SQL은 GitHub에 올리지 않고 원장님께 파일로만 드린다(지금 DB에는 시험용 실제 명단 75명).
+
+## 통계 (design/stats.html, 원장님만 = page.money 권한)
+- 한 파일(두 벌 아님, 템플릿 runtime 없이 그냥 JS, 시안 design/stats-mock.html). 저장 없음 — 저장된 자료로 계산만: 수입 = payments(amount, repay 포함, refund.date 달에 원래 금액 빼기) + 출석부 칸 dp·LD 차액 + 장부 기타 수입 / 지출 = 장부 fix·vars / 원생 = A.data.students(join·teacher·part·age·flags.pro) + statusChanges(그 날까지 마지막 기록) / 수업 = attCells 칸(수·결·보·연, M+s, 칸 주인 by 없으면 원생 담당 강사, 유형 = 원생 지금 반+횟수) / 미납 = academy.tickets(숨은 출석부 계산, db.js CALC_HOST에 stats).
+- 위쪽 고정 줄: 아이콘(보라 #8B6CC9)·'통계'·[월별][연별]·‹ 기간 ›·강사 칩(전체·강사별). 보조 탭 [요약][수입·지출][원생][수업][수납·미납](state는 sessionStorage 'stats.ui'). 월별 = 그 달 + 최근 12달 그래프, 연별 = 그 해 12달 합계·작년과 비교.
+- 탭: 요약(카드 6 + 수입·지출·원생 변화 그래프) / 수입·지출(12달 그래프·지출 구성 도넛·1회당 단가·월별 표) / 원생(변화·움직임 표·퇴원 사유·평균 수강 기간·유지율 3·6·12달·구성 연령/반/형제/과목) / 수업(강사별 유형 쌓은 막대·유형 도넛·강사별 표·결석률·보강률·결석 잦은 원생(3달 3회↑)·요일×시간 밀도) / 수납·미납(수납 종류별·지금 미납·미납 수납 흐름).
+- 맨 아래: 시트로 보기('sheet.stats', 지금 탭의 월별 표) · 인쇄(window.print). 기록·내보내기는 아직 없음.
 
 ## 아직 안 정한 것 / 다음 할 일
 - 수강생대장 휴원·퇴원 탭 수강권을 DB에서 바로 계산. 수입·지출·통계 페이지. 강사 권한 정리. 원생 등록 창의 '수강 과목'을 '교습과목'으로 통일할지 원장님 확인 필요.
