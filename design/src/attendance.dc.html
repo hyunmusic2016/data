@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.6</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.7</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -815,6 +815,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
             <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><span style="font-size: 14px; font-weight: 600; color: #17201C">보강 일정 정하기</span></span>
             <span style="{{pop.swTrack}}"><span style="{{pop.swKnob}}"></span></span>
           </button>
+          <div class="mkfields" data-on="{{pop.mkOnStr}}" style="display: flex; flex-direction: column; gap: 8px">
           <label for="mkDate" style="{{pop.lblStyle}}">보강 날짜</label>
           <input id="mkDate" type="date" disabled="{{pop.mkDis}}" defaultValue="{{pop.mkDate}}" style="{{pop.inOpacity}}; height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #17201C">
           <span style="{{pop.lblStyle}}">보강 시간</span>
@@ -827,6 +828,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
             <span style="{{pop.unitStyle}}">분</span>
           </div>
           <span style="{{pop.hintStyle}}">시간 기본값은 원생의 수업 시간입니다.</span>
+          </div>
         </div>
         <div style="display: flex; gap: 10px">
           <button type="button" class="mkback" onClick="{{pop.back}}" style="flex: 1; height: 48px; border-radius: 13px; border: 1px solid #D5DBD8; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">뒤로</button>
