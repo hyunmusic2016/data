@@ -230,3 +230,27 @@
     if (b) { e.preventDefault(); b.click(); }
   });
 })();
+
+// 새 버전 알림: 사이트에 새 버전이 올라오면 아래에 '새로고침' 띠 (맨 위 창만, 1분마다·화면으로 돌아올 때 확인)
+(function () {
+  if (window.top !== window || /[?&](calc|sheetfor)=/.test(location.search) || location.protocol === 'file:') return;
+  var RX = />v(\d+\.\d+\.\d+)</, mine = null, shown = false, last = 0;
+  function num(v) { return v.split('.').reduce(function (a, x) { return a * 1000 + (+x); }, 0); }
+  function check() {
+    if (shown || Date.now() - last < 30000) return; last = Date.now();
+    if (!mine) { var m = RX.exec(document.documentElement.outerHTML); if (!m) return; mine = m[1]; }
+    fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = RX.exec(t); if (!m || num(m[1]) <= num(mine)) return;
+      shown = true;
+      var b = document.createElement('div'); b.className = 'noprint noexp'; b.setAttribute('role', 'status');
+      b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:#1F2A2E;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 14px Paperlogy,sans-serif;white-space:nowrap';
+      b.innerHTML = '<span>새 버전이 나왔어요 (v' + m[1] + ')</span><button type="button" style="border:0;border-radius:10px;background:#00A6AB;color:#fff;font:700 14px Paperlogy,sans-serif;padding:8px 14px;cursor:pointer">새로고침</button>';
+      b.querySelector('button').onclick = function () { location.reload(); };
+      document.body.appendChild(b);
+    }).catch(function () {});
+  }
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  setTimeout(check, 5000);
+})();
