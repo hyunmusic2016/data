@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.125.21"></script>
+<script src="db.js?v=0.125.22"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -332,7 +332,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.125.21</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.125.22</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -388,10 +388,22 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </section>
       </div>
       <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{ed.canDelete}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ed.askDelete}}" style="height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid #F2C6C2; background: #FFFFFF; color: #B4332B; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">직원 삭제</button></sc-if>
         <span style="font-size: 13px; font-weight: 600; color: #B4332B">{{ed.err}}</span>
         <span style="flex: 1"></span>
         <button type="button" onClick="{{ed.close}}" style="height: 48px; padding: 0 22px; border-radius: 14px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">취소</button>
         <button type="button" onClick="{{ed.save}}" style="height: 48px; padding: 0 34px; border-radius: 14px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{ed.saveLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ed.delOpen}}" hint-placeholder-val="{{ false }}">
+    <div onMouseDown="{{ed.delCancel}}" style="position: fixed; inset: 0; z-index: 80; background: rgba(23, 32, 28, 0.36)"></div>
+    <div role="alertdialog" aria-label="직원 삭제" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 81; width: 440px; max-width: calc(100vw - 32px); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 2px solid #F2C6C2; border-radius: 22px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.28)">
+      <span style="font-size: 18px; font-weight: 600; color: #B4332B">{{ed.delName}} 직원을 삭제할까요?</span>
+      <div style="padding: 12px 14px; border-radius: 12px; background: #FCEBEA; font-size: 14px; line-height: 1.6; color: #7A1F18">직원명부에서 지워지고 <b style="font-weight: 600">출석부 강사 탭·로그인 연결</b>도 없어져요.<br><b style="font-weight: 600">지운 뒤에는 되돌릴 수 없어요.</b> 그만둔 직원은 삭제 대신 '해임'을 해 주세요.</div>
+      <div style="display: flex; gap: 10px">
+        <button type="button" onClick="{{ed.delCancel}}" aria-label="닫기" style="flex: 1; height: 46px; border-radius: 14px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">취소</button>
+        <button type="button" onClick="{{ed.delGo}}" style="flex: 1; height: 46px; border-radius: 14px; border: none; background: #C8323C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">삭제</button>
       </div>
     </div>
   </sc-if>
@@ -854,7 +866,7 @@ class Component extends DCLogic {
     if (!D) return;
     const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
     const rec = Object.assign({}, D, { duty: v('e_duty').trim(), name: v('e_name').trim(), phone: v('e_phone').replace(/[^0-9]/g, ''), addr: v('e_addr').trim(), memo: v('e_memo'), email: v('e_email').trim(), loginId: v('e_login').normalize('NFC').trim(), hire: v('e_hire') || D.hire });
-    delete rec.colorPop;
+    delete rec.colorPop; delete rec.delOpen;
     if (!rec.name) { this.setState({ ed: Object.assign({}, D, rec, { err: '성명을 입력해 주세요.' }) }); return; }
     if (rec.loginId && this.employeeList().some(x => x.id !== D.id && String(x.loginId || '').toLowerCase() === rec.loginId.toLowerCase())) { this.setState({ ed: Object.assign({}, D, rec, { err: '같은 로그인 아이디가 이미 있습니다.' }) }); return; }
     if (rec.loginId && /@/.test(rec.loginId)) { this.setState({ ed: Object.assign({}, D, rec, { err: '로그인 아이디에는 @를 넣을 수 없습니다.' }) }); return; }
@@ -1358,6 +1370,9 @@ class Component extends DCLogic {
       const upd = p => this.setState({ ed: Object.assign({}, ED, p) });
       const keepTyped = () => { const v = id => { const el = document.getElementById(id); return el ? el.value : undefined; }; const o = {}; [['name', 'e_name'], ['phone', 'e_phone'], ['addr', 'e_addr'], ['duty', 'e_duty'], ['memo', 'e_memo'], ['email', 'e_email'], ['loginId', 'e_login'], ['hire', 'e_hire']].forEach(p => { const x = v(p[1]); if (x !== undefined) o[p[0]] = x; }); return o; };
       return {
+        canDelete: !!(ED.isEdit && ED.id && !(window.academy && window.academy.staff && window.academy.staff.name === ED.name && (ED.titles || []).indexOf('원장') >= 0)),
+        askDelete: () => upd(Object.assign(keepTyped(), { delOpen: true })), delOpen: !!ED.delOpen, delName: ED.name || '', delCancel: () => upd(Object.assign(keepTyped(), { delOpen: false })),
+        delGo: () => { const L = this.employeeList().filter(x => x.id !== ED.id); this.saveEmployees(L); try { const so = JSON.parse(localStorage.getItem('academy.staffOrder') || 'null'); if (Array.isArray(so)) localStorage.setItem('academy.staffOrder', JSON.stringify(so.filter(x => x && x.id !== ED.id))); } catch (e) {} this.setState({ ed: null }); },
         open: true, title: ED.isEdit ? '직원 정보 수정' : '직원 등록', saveLabel: ED.isEdit ? '저장하기' : '등록하기', seq: ED.seq, err: ED.err || '',
         name: ED.name, phone: ED.phone, addr: ED.addr, duty: ED.duty || '', memo: ED.memo, email: ED.email, loginId: ED.loginId || '', hire: ED.hire,
         close: () => this.setState({ ed: null }), save: () => this.saveEmp(),
