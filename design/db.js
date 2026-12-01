@@ -410,7 +410,7 @@
     var cfg = {}; try { cfg = JSON.parse(localStorage.getItem('academy.perms') || '{}') || {}; } catch (e) {}
     var em = []; try { em = JSON.parse(localStorage.getItem('academy.employees') || '[]') || []; } catch (e) {}
     var me = em.filter(function (e) { return e.name === A.staff.name; })[0], T = me && me.titles && me.titles.length ? me.titles : [me && me.role || '강사'];
-    if (T.indexOf('원장') >= 0) return true;
+    if (T.indexOf('원장') >= 0 || T.indexOf('행정') >= 0) return true;
     return T.some(function (t) { var c = cfg[t] || {}; return k in c ? !!c[k] : !!(A.PERM_DEF[t] || {})[k]; });
   };
   // 수입·지출: 바뀐 달·항목만 '대기'에 모아 두고, 서버의 최신 장부를 받아 그 부분만 합쳐 저장 (다른 컴퓨터에서 고친 달을 덮어쓰지 않음)
