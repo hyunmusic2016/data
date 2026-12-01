@@ -11,10 +11,10 @@
     '.sbslot{border:1px solid #222;display:flex;flex-direction:column;min-height:0;min-width:0}' +
     '.sbnum{flex:none;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:center;padding:.06cm 0;line-height:1.2;font-size:var(--nsz,17px);font-weight:var(--nwt,600)}' +
     '.sbnames{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;min-height:0}' +
-    '.sbnm{font-size:var(--msz,22px);font-weight:var(--mwt,600);line-height:1.25;padding:1px 10px;border-radius:8px;white-space:nowrap}' +
-    '.sbnote{flex:none;text-align:center;font-size:var(--tsz,15px);font-weight:var(--twt,400);padding-top:.25cm;letter-spacing:.02em;line-height:1.3;white-space:pre-wrap}';
+    '.sbnm{font-size:var(--msz,22px);font-weight:var(--mwt,600);line-height:var(--mlh,1.25);letter-spacing:var(--mls,0);padding:1px 10px;border-radius:8px;white-space:nowrap}' +
+    '.sbnote{flex:none;text-align:center;font-size:var(--tsz,15px);font-weight:var(--twt,400);padding-top:.25cm;letter-spacing:var(--tls,.3px);line-height:1.3;white-space:pre-wrap}';
   var CSS = CARD_CSS +
-    '#stickHost .sbwrap{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}' +
+    '#stickHost .sbwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}' +
     '#stickHost .sbleft{display:flex;flex-direction:column;gap:10px}' +
     '#stickHost .sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#5E6873}' +
     '#stickHost .sbbar b{color:#17201C;font-weight:600}' +
@@ -29,12 +29,12 @@
     '#stickHost .sbnm:hover .sbx{display:block}' +
     '#stickHost .sbnm.bad{color:#B4332B;text-decoration:line-through;text-decoration-thickness:2px}' +
     '#stickHost .sbnm.soft{color:#B7791F}' +
-    '#stickHost .sbnm .sbtag{position:absolute;top:-6px;right:-34px;font-size:10px;font-weight:600;background:#FCEBEA;color:#B4332B;border-radius:5px;padding:1px 5px;text-decoration:none;display:inline-block}' +
+    '#stickHost .sbnm .sbtag{position:absolute;top:-6px;right:-34px;font-size:10px;font-weight:600;background:#FCEBEA;color:#B4332B;border-radius:5px;padding:1px 5px;text-decoration:none;display:inline-block;letter-spacing:0;line-height:1.3}' +
     '#stickHost .sbnm.soft .sbtag{background:#FFF4E0;color:#9A5B00}' +
     '#stickHost .sbnm.dragging{opacity:.35}#stickHost .sbempty{font-size:13px;color:#C2C9C5}' +
-    '#stickHost .sbright{width:320px;flex:none;display:flex;flex-direction:column;gap:12px}' +
+    '#stickHost .sbright{width:300px;flex:none;display:flex;flex-direction:column;gap:12px}' +
     '#stickHost .sbbox{background:#fff;border:1px solid #E3E8E5;border-radius:18px;padding:16px}' +
-    '#stickHost .sbbox h3{margin:0 0 4px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}' +
+    '#stickHost .sbbox h3{margin:0 0 12px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}' +
     '#stickHost .sbbox h3 small{font-size:12px;font-weight:600;color:#fff;background:#00A6AB;border-radius:999px;padding:1px 8px}' +
     '#stickHost .sbbox p{margin:0 0 10px;font-size:12.5px;color:#8A949E}' +
     '#stickHost .sbpool{display:flex;flex-direction:column;gap:6px}' +
@@ -46,17 +46,17 @@
     '#stickHost .sbwi.soft{background:#FFF4E0;color:#7A4A00}' +
     '#stickHost .sbwi button{margin-left:auto;height:26px;padding:0 10px;border-radius:8px;border:0;background:#C8323C;color:#fff;font:600 12px Paperlogy,sans-serif;cursor:pointer}' +
     '#stickHost .sbwi.soft button{background:#B7791F}' +
-    '#stickHost .sbst{display:grid;grid-template-columns:62px 1fr 1fr;gap:8px 8px;align-items:center;font-size:13px;color:#5E6873}#stickHost .sbst b{font-weight:600;color:#3A4450}' +
+    '#stickHost .sbst{display:grid;grid-template-columns:auto auto 92px auto 1fr;gap:8px 8px;align-items:center;font-size:13px;color:#5E6873}#stickHost .sbst .l{font-size:12px;color:#8A949E;white-space:nowrap}#stickHost .sbst-col{width:350px}#stickHost .sbst b{font-weight:600;color:#3A4450}' +
     '#stickHost .sbst input,#stickHost .sbst select{height:34px;box-sizing:border-box;border:1px solid #D5DBD8;border-radius:9px;background:#FAFBFA;font:400 14px Paperlogy,sans-serif;color:#17201C;padding:0 8px;min-width:0;width:100%}' +
-    '#stickHost .sbst .full{grid-column:2 / 4}#stickHost .sbst .u{position:relative}#stickHost .sbst .u::after{content:"px";position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:#8A949E;pointer-events:none}' +
+    '#stickHost .sbst .full{grid-column:2 / 6}#stickHost .sbst .u{display:flex;align-items:center;gap:4px}#stickHost .sbst .u input{width:62px;flex:none}#stickHost .sbst .u i{font-style:normal;font-size:12px;color:#8A949E}' +
     '#stickHost .sbnone{font-size:13px;color:#8A949E;padding:6px 2px}';
 
   function jp(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
-  var DEF = { nsz: 17, nwt: 600, msz: 22, mwt: 600, tsz: 15, twt: 400, note: '· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·' };
+  var DEF = { nsz: 17, nwt: 600, msz: 22, mwt: 600, mls: 0, mlh: 1.25, tsz: 15, twt: 400, tls: 0.3, note: '· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·' };
   function sty(d) { return Object.assign({}, DEF, (d && d.style) || {}); }
-  function vars(st) { return '--nsz:' + st.nsz + 'px;--nwt:' + st.nwt + ';--msz:' + st.msz + 'px;--mwt:' + st.mwt + ';--tsz:' + st.tsz + 'px;--twt:' + st.twt; }
+  function vars(st) { return '--nsz:' + st.nsz + 'px;--nwt:' + st.nwt + ';--msz:' + st.msz + 'px;--mwt:' + st.mwt + ';--mls:' + st.mls + 'px;--mlh:' + st.mlh + ';--tsz:' + st.tsz + 'px;--twt:' + st.twt + ';--tls:' + st.tls + 'px'; }
   function data() { var d = jp(KEY, {}) || {}; var sl = Array.isArray(d.slots) ? d.slots : []; var out = []; for (var i = 0; i < N; i++) out.push((sl[i] || []).slice()); return { slots: out, printed: d.printed || '', style: d.style || {} }; }
   function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function setSlots(sl) { var d = data(); past.push(JSON.stringify(d.slots)); if (past.length > 50) past.shift(); fut = []; d.slots = sl; write(d); draw(); }
@@ -83,7 +83,7 @@
     var issue = function (n) { var s = by[n]; if (!s) return ['bad', '원생 없음']; if (s.stat === 'out') return ['bad', '퇴원']; if (!s.stick) return ['bad', '사용 안 함']; return null; };
     var changed = d.printed !== JSON.stringify(sl), nChg = 0;
     if (changed) { var p0 = []; try { p0 = JSON.parse(d.printed || '[]'); } catch (e) {} var a = {}, b = {}; p0.forEach(function (L, i) { (L || []).forEach(function (n) { a[n] = i; }); }); sl.forEach(function (L, i) { L.forEach(function (n) { b[n] = i; }); }); Object.keys(Object.assign({}, a, b)).forEach(function (n) { if (a[n] !== b[n]) nChg++; }); if (!nChg) nChg = 1; }
-    var h = '<style>' + CSS + '</style><div class="sbwrap"><div class="sbleft"><div class="sbbar"><span>실제 크기 <b>20.8 × 15.2 cm</b> · 오른쪽 이름을 끌어 칸에 넣기 · 칸 안에서 위아래로 끌어 순서 바꾸기</span>' +
+    var h = '<style>' + CSS + '</style><div class="sbwrap"><div class="sbleft"><div class="sbbar">' +
       (changed ? '<span class="sbchg">' + (d.printed ? '마지막 인쇄 뒤 바뀜 ' + nChg : '아직 인쇄 안 함') + '</span>' : '<span class="sbok">인쇄한 것과 같음</span>') + '</div>' +
       '<div class="sbcard" id="sbCard" style="' + vars(ST) + '"><div class="sbframe"><div class="sbgrid">';
     sl.forEach(function (L, i) {
@@ -96,21 +96,27 @@
       '<div style="display:flex;gap:8px"><button type="button" class="sbbtn" data-undo="1"' + (past.length ? '' : ' disabled') + '>↶ 되돌리기</button><span style="flex:1"></span><button type="button" class="sbbtn pri" data-print="1">인쇄 (실제 크기)</button></div></div>';
     // 오른쪽
     h += '<div class="sbright">';
-    var wsel = function (k) { return '<select data-st="' + k + '" aria-label="굵기">' + [[300, '가늘게'], [400, '보통'], [500, '조금 굵게'], [600, '굵게'], [700, '더 굵게'], [800, '아주 굵게']].map(function (o) { return '<option value="' + o[0] + '"' + (+ST[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
-    var num = function (k) { return '<span class="u"><input type="number" min="8" max="60" step="1" data-st="' + k + '" value="' + ST[k] + '" aria-label="크기"></span>'; };
-    h += '<div class="sbbox"><h3>글자</h3><p>표 크기(20.8 × 15.2cm)는 그대로, 글자만 바뀜</p><div class="sbst"><span></span><span>크기</span><span>굵기</span>' +
-      '<b>번호</b>' + num('nsz') + wsel('nwt') + '<b>이름</b>' + num('msz') + wsel('mwt') + '<b>아래 글</b>' + num('tsz') + wsel('twt') +
-      '<span></span><input class="full" type="text" data-st="note" value="' + esc(ST.note) + '" aria-label="아래 글" data-noclear>' +
-      '<span></span><button type="button" class="sbbtn full" data-reset="1" style="height:32px;justify-content:center">기본으로</button></div></div>';
     var warns = []; sl.forEach(function (L, i) { L.forEach(function (n) { var is = issue(n); if (is) warns.push([n, i, is]); }); });
-    if (warns.length) { h += '<div class="sbbox"><h3>정리할 사람</h3><p>보관함에 남아 있는데 지금은 쓰지 않는 원생</p>'; warns.forEach(function (w) { h += '<div class="sbwi' + (w[2][0] === 'soft' ? ' soft' : '') + '"><b>' + esc(w[0]) + '</b> ' + w[2][1] + ' · ' + CIR[w[1]] + '번<button type="button" data-x="' + esc(w[0]) + '">빼기</button></div>'; }); h += '</div>'; }
-    h += '<div class="sbbox"><h3>보관함 사용 원생 <small>' + users.length + '</small></h3><p>수강생대장에서 \'드럼스틱 보관함 = 사용\'인 재원생·휴원생. 끌어서 왼쪽 칸에 놓으세요.</p><div class="sbpool">';
+    if (warns.length) { h += '<div class="sbbox"><h3>정리할 사람</h3>'; warns.forEach(function (w) { h += '<div class="sbwi' + (w[2][0] === 'soft' ? ' soft' : '') + '"><b>' + esc(w[0]) + '</b> ' + w[2][1] + ' · ' + CIR[w[1]] + '번<button type="button" data-x="' + esc(w[0]) + '">빼기</button></div>'; }); h += '</div>'; }
+    h += '<div class="sbbox"><h3>보관함 사용 원생 <small>' + users.length + '</small></h3><div class="sbpool">';
     if (!users.length) h += '<div class="sbnone">' + (S.length ? '보관함을 쓰는 재원생이 없어요' : '원생 정보를 불러오는 중이에요') + '</div>';
     users.slice().sort(function (a, b) { return (where(sl, a.name) >= 0) - (where(sl, b.name) >= 0) || a.name.localeCompare(b.name, 'ko'); }).forEach(function (u) {
       var w = where(sl, u.name);
       h += '<div class="sbpi' + (w >= 0 ? ' placed' : '') + '"' + (w >= 0 ? '' : ' draggable="true"') + ' data-n="' + esc(u.name) + '"><span class="g">⋮⋮</span>' + esc(u.name) + '<span class="t">' + (w >= 0 ? CIR[w] + '번' : esc([u.teacher, u.day].filter(Boolean).join(' · '))) + (u.stat === 'rest' ? ' <b style="font-weight:600;color:#B7791F">휴원</b>' : '') + '</span></div>';
     });
-    h += '</div></div></div></div>';
+    h += '</div></div></div>';
+    var wsel = function (k) { return '<select data-st="' + k + '" aria-label="굵기">' + [[300, '가늘게'], [400, '보통'], [500, '조금 굵게'], [600, '굵게'], [700, '더 굵게'], [800, '아주 굵게']].map(function (o) { return '<option value="' + o[0] + '"' + (+ST[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+    var num = function (k, u, mn, mx, stp) { return '<span class="u"><input type="number" min="' + mn + '" max="' + mx + '" step="' + stp + '" data-st="' + k + '" value="' + ST[k] + '" aria-label="' + k + '"><i>' + u + '</i></span>'; };
+    var sz = function (k) { return num(k, 'px', 8, 60, 1); };
+    h += '<div class="sbright sbst-col"><div class="sbbox"><h3>글자</h3><div class="sbst">' +
+      '<b>번호</b><span class="l">크기</span>' + sz('nsz') + '<span class="l">굵기</span>' + wsel('nwt') +
+      '<b>이름</b><span class="l">크기</span>' + sz('msz') + '<span class="l">굵기</span>' + wsel('mwt') +
+      '<span></span><span class="l">자간</span>' + num('mls', 'px', -5, 20, 0.5) + '<span class="l">행간</span>' + num('mlh', '배', 0.8, 3, 0.05) +
+      '<b>아래 글</b><span class="l">크기</span>' + sz('tsz') + '<span class="l">굵기</span>' + wsel('twt') +
+      '<span></span><span class="l">자간</span>' + num('tls', 'px', -5, 20, 0.5) + '<span></span><span></span>' +
+      '<span></span><input class="full" type="text" data-st="note" value="' + esc(ST.note) + '" aria-label="아래 글" data-noclear>' +
+      '<span></span><button type="button" class="sbbtn full" data-reset="1" style="height:32px;justify-content:center">기본으로</button></div></div></div>';
+    h += '</div>';
     host.innerHTML = h;
   }
 
@@ -130,7 +136,7 @@
   function onStyle(e) {
     var t = e.target; if (!t || !t.getAttribute || !t.hasAttribute('data-st')) return;
     var k = t.getAttribute('data-st'), d = data(), st = Object.assign({}, d.style);
-    if (k === 'note') st.note = t.value; else { var v = parseInt(t.value, 10); if (!(v > 0)) return; if (/sz$/.test(k)) v = Math.max(8, Math.min(60, v)); st[k] = v; }
+    if (k === 'note') st.note = t.value; else { var v = parseFloat(t.value); if (isNaN(v)) return; if (/sz$/.test(k)) { if (!(v > 0)) return; v = Math.max(8, Math.min(60, Math.round(v))); } else if (/wt$/.test(k)) v = parseInt(v, 10); st[k] = v; }
     d.style = st; if (e.type === 'change') write(d);
     var c = document.getElementById('sbCard'), S2 = sty(d); if (c) c.setAttribute('style', vars(S2));
     var n = document.getElementById('sbNote'); if (n) n.textContent = S2.note;
