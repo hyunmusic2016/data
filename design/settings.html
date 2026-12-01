@@ -334,7 +334,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.127.9</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.127.10</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -1240,8 +1240,9 @@ class Component extends DCLogic {
         total: ((+t.count || 0) * (+t.unit || 0)).toLocaleString('ko-KR') + '원',
         setCount: nb('count', 1), setDur: nb('dur', 10), setUnit: nb('unit', 0),
         key: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } },
-        colors: [['', '']].concat(this.palette()).map(p0 => ({ label: p0[0] ? '색 고르기' : '반 기본색 (취미 청록 · 전문 라벤더)', x: p0[0] ? '' : '기', pick: () => { if (can) this.setLT(t.id, { bg: p0[0], fg: p0[1] }); },
-          style: 'width: 20px; height: 20px; padding: 0; border-radius: 50%; font-family: inherit; font-size: 11px; line-height: 1; color: #8A949E; cursor: ' + (can ? 'pointer' : 'default') + '; background: ' + (p0[0] || (t.cls === 'pro' ? '#EDE6FA' : '#E6F6F6')) + '; border: ' + ((t.bg || '') === p0[0] ? '2px solid ' + (p0[1] || '#5E6873') : '1px solid #DDE2DF') })),
+        colors: (() => { const BASE = { hobby: ['#E6F6F6', '#007E82'], pro: ['#EDE6FA', '#7A5FBF'] }, mine = BASE[t.cls === 'pro' ? 'pro' : 'hobby'], cur = t.bg || mine[0];
+          return [BASE.hobby, BASE.pro].concat(this.palette()).map(p0 => ({ label: '색 고르기', x: '', pick: () => { if (can) this.setLT(t.id, p0[0] === mine[0] ? { bg: '', fg: '' } : { bg: p0[0], fg: p0[1] }); },
+          style: 'width: 20px; height: 20px; padding: 0; border-radius: 50%; font-family: inherit; font-size: 11px; line-height: 1; color: #8A949E; cursor: ' + (can ? 'pointer' : 'default') + '; background: ' + p0[0] + '; border: ' + (cur === p0[0] ? '2px solid ' + p0[1] : '1px solid #DDE2DF') })); })(),
         lockUp: !can || i === 0, lockDown: !can || i === LTS.length - 1,
         arrowStyle: 'width: 30px; height: 30px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; font-size: 11px; cursor: pointer',
         grab: e => { if (can) this.listDrag(e, 'lt', i, to => { const L = this.ltEdit(); const x = L.splice(i, 1)[0]; L.splice(to, 0, x); this.saveLT(L); }); },
