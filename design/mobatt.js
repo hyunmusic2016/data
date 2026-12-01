@@ -156,6 +156,7 @@
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}' +
     '#mobRoot .tdy{animation:mDot 2.4s ease-in-out infinite}' +
     '#mobRoot .card{transition:box-shadow .3s,background-color .3s}' +
+    '#mobRoot,#mobRoot button,#mobToast{touch-action:manipulation}' +
     '#mobRoot .acts .ab,#mobRoot .acts .ab:active{transition:none!important;transform:none!important}' +
     '#mobRoot .dmain.nottd{background:#FFF4E0!important;box-shadow:0 0 0 2px #F0B860!important;color:#7A4A00}#mobRoot .dmain.nottd svg{color:#E8770C}' +
     'html.mob .noMob{display:none!important}html.mob .mkfields[data-on="false"]{display:none!important}' +
