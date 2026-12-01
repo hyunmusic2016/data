@@ -140,6 +140,14 @@
     '#mobRoot .grp.hl .card[style*="--lc"]{box-shadow:0 0 0 1.5px var(--lc),0 6px 18px color-mix(in srgb,var(--lc) 18%,transparent)!important}' +
     '#mobRoot .card[style*="--lc"] .ab.att.on,#mobRoot .card[style*="--lc"] .ab.att.mpress,#mobRoot .card[style*="--lc"] .ab.att:active{background:var(--lc)!important}' +
     'html.mob .mkback{display:none!important}' +
+    '#mobRoot .pop.mcf{position:relative;align-items:center;text-align:center;gap:10px;padding:26px 20px 18px}#mobRoot .mcf .px{position:absolute;top:12px;right:12px}' +
+    '#mobRoot .mcf-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--pc);box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 7%,#fff);font-size:24px}#mobRoot .mcf-ic b{font-weight:800}' +
+    '#mobRoot .mcf-t{font-size:20px;font-weight:700;color:#1A1D21;margin-top:6px}' +
+    '#mobRoot .mcf-who{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:12px;background:#F3F4F6}#mobRoot .mcf-who b{font-size:15px;font-weight:700}#mobRoot .mcf-who span{font-size:13px;color:#6B7280}' +
+    '#mobRoot .mcf-warn{font-size:13px;font-weight:600;color:#9A5B00;background:#FFF4E0;border:1px solid #F0D4A4;padding:5px 12px;border-radius:10px}' +
+    '#mobRoot .mcf-msg{font-size:15px;color:#4B5563;margin:2px 0 6px}#mobRoot .mcf .btnrow{width:100%}#mobRoot .mcf-ok{background:var(--pc)!important;color:#fff!important;flex:1.4}' +
+    '#mobRoot .pop{border-radius:26px}#mobRoot .ph h3{font-size:19px}#mobRoot .px{background:#F3F4F6}' +
+    'html.mob [role=dialog]:not(.pop){border-radius:24px!important;box-shadow:0 24px 60px rgba(23,32,28,.28)!important;width:calc(100vw - 24px)!important;max-width:440px!important;box-sizing:border-box}' +
     '#mobRoot .scrim{animation:mFade .18s ease-out}#mobRoot .scrim .pop{animation:mZoom .24s cubic-bezier(.2,1.2,.4,1)}#mobRoot .scrim.noanim,#mobRoot .scrim.noanim .pop{animation:none}' +
     '#mobRoot .cb,#mobRoot .ab,#mobRoot .dar,#mobRoot .dmain,#mobRoot .gotd,#mobRoot .st,#mobRoot .btn,#mobRoot .dt{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .2s}' +
     '#mobRoot .cb:active,#mobRoot .dar:active,#mobRoot .dmain:active,#mobRoot .gotd:active,#mobRoot .st:active,#mobRoot .btn:active,#mobRoot .dt:active{transform:scale(.95)}#mobRoot .ab:active{transform:scale(.9)}' +
@@ -296,7 +304,17 @@
       for (var d = 1; d <= ND; d++) { var w = new Date(Y, M - 1, d).getDay(); c += '<button class="dt' + (w === 6 ? ' sat' : '') + (w === 0 ? ' sun' : '') + (T.k === K && T.d === d ? ' today' : '') + (d === S.day ? ' on' : '') + '" data-day="' + d + '">' + d + '</button>'; }
       return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="날짜 고르기">' + hd(Y + '년 ' + M + '월') + '<div class="cal">' + c + '</div>' + (T.k === K || sheetIdx(T.k) >= 0 ? '<div class="btnrow"><button class="btn pri" data-today="1">오늘로 가기</button></div>' : '') + '</div></div>';
     }
-    if (P.type === 'cf') return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="확인"><div class="ptx">' + esc(P.text) + '</div><div class="btnrow"><button class="btn" data-close="1">취소</button><button class="btn ' + (P.red ? 'red' : 'pri') + '" data-ok="1">' + esc(P.okTxt || '확인') + '</button></div></div></div>';
+    if (P.type === 'cf') {
+      if (!P.title) return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="확인"><div class="ptx">' + esc(P.text) + '</div><div class="btnrow"><button class="btn" data-close="1">취소</button><button class="btn ' + (P.red ? 'red' : 'pri') + '" data-ok="1">' + esc(P.okTxt || '확인') + '</button></div></div></div>';
+      var col = P.color || '#00A6AB', icon = P.del ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>' : '<b>' + esc(kName(P.mk || '').slice(0, 1)) + '</b>';
+      return '<div class="scrim" data-close="1"><div class="pop mcf" role="dialog" aria-label="' + esc(P.title) + '" style="--pc:' + esc(col) + '">' +
+        '<button class="px" data-close="1" aria-label="닫기">' + I.x + '</button>' +
+        '<div class="mcf-ic">' + icon + '</div><div class="mcf-t">' + esc(P.title) + '</div>' +
+        '<div class="mcf-who"><b>' + esc(P.who) + '</b><span>' + esc(P.when) + '</span></div>' +
+        (P.warn ? '<div class="mcf-warn">오늘이 아닌 날짜예요</div>' : '') +
+        '<div class="mcf-msg">' + esc(P.msg) + '</div>' +
+        '<div class="btnrow"><button class="btn" data-close="1">취소</button><button class="btn mcf-ok" data-ok="1">' + esc(P.okTxt) + '</button></div></div></div>';
+    }
     return '';
   }
 
@@ -347,17 +365,18 @@
       if (ds.a === 'tk') { r.tkClick(); return; }
       var cur = ((r.cells || [])[S.day - 1] || {}).mk || '', v = ds.k, nm = r.name, when = C.kM(curK()) + '/' + S.day;
       var run = function (fn, note) { pick(r); fn(); if (note !== false) toast(nm + ' ' + C.kM(curK()) + '/' + S.day + ' ' + (note || kName(v) + ' 입력')); };
-      // 오늘이 아닌 날짜면 넣기 전에 한 번 묻기 (바꾸기·지우기 확인창에도 같은 안내를 붙임)
+      // 출결은 언제나 확인창을 거쳐 넣음 (오늘이 아닌 날짜면 노란 안내 띠)
       var Tt = today(), notToday = !(Tt.k === curK() && Tt.d === S.day), wdN = W[new Date(C.kY(curK()), C.kM(curK()) - 1, S.day).getDay()];
-      var nt = notToday ? '오늘이 아닌 날짜예요 (' + when + ' ' + wdN + ')\n' : '';
-      var askNew = function (fn) { if (!notToday) { fn(); return; } S.pop = { type: 'cf', text: nt + nm + ' ' + kName(v) + '을(를) 입력하시겠습니까?', okTxt: '입력', ok: fn }; redraw(); };
+      var lc0 = (r.mLtC ? r.mLtC(S.day) : '') || '#00A6AB';
+      var KC = { '수': lc0, '결': '#D92D20', '보': '#5B86C9', '연': '#8A949E' };
+      var ask = function (o) { S.pop = Object.assign({ type: 'cf', who: nm, when: C.kM(curK()) + '월 ' + S.day + '일 (' + wdN + ')', warn: notToday }, o); redraw(); };
       if (v === '보') {
-        if (cur && cur !== '보') { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) 보강으로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }, false); } }; redraw(); return; }
-        askNew(function () { run(function () { C.openPop('mk'); }, false); }); return;
+        if (cur && cur !== '보') { ask({ mk: '보', color: KC['보'], title: kName(cur) + ' → 보강', msg: kName(cur) + '을(를) 보강으로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }, false); } }); return; }
+        ask({ mk: '보', color: KC['보'], title: '보강', msg: '보강 일정을 정할까요?', okTxt: '보강 정하기', ok: function () { run(function () { C.openPop('mk'); }, false); } }); return;
       }
-      if (!cur) { askNew(function () { run(function () { C.applyMark(v); }); }); return; }
-      if (cur === v) { S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(v) + '을(를) 지우시겠습니까?', okTxt: '지우기', red: true, ok: function () { run(function () { C.clearPart('att'); }, kName(v) + ' 지움'); } }; redraw(); return; }
-      S.pop = { type: 'cf', text: nt + nm + ' ' + when + '\n' + kName(cur) + '을(를) ' + kName(v) + '(으)로 바꾸시겠습니까?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }, kName(v) + '(으)로 바꿈'); } }; redraw(); return;
+      if (!cur) { ask({ mk: v, color: KC[v], title: kName(v), msg: kName(v) + '으로 입력할까요?', okTxt: kName(v) + ' 입력', ok: function () { run(function () { C.applyMark(v); }); } }); return; }
+      if (cur === v) { ask({ mk: v, color: '#D92D20', del: true, title: kName(v) + ' 지우기', msg: '입력한 ' + kName(v) + '을(를) 지울까요?', okTxt: '지우기', ok: function () { run(function () { C.clearPart('att'); }, kName(v) + ' 지움'); } }); return; }
+      ask({ mk: v, color: KC[v], title: kName(cur) + ' → ' + kName(v), msg: kName(cur) + '을(를) ' + kName(v) + '(으)로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }, kName(v) + '(으)로 바꿈'); } }); return;
     }
   }
 
