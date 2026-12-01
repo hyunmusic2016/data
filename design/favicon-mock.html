@@ -1,0 +1,36 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파비콘 시안</title>
+<style>
+@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:800;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2')}
+*{box-sizing:border-box}body{margin:0;background:#E5E7EB;font-family:Paperlogy,sans-serif;color:#1A1D21;padding:16px}
+h1{font-size:20px;margin:0 0 4px}p.s{margin:0 0 14px;color:#4B5563;font-size:14px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px}
+.opt{width:420px;max-width:100%;background:#fff;border-radius:20px;padding:16px}
+.opt h2{font-size:16px;margin:0 0 2px}.opt small{color:#6B7280;font-size:13px}
+.sizes{display:flex;align-items:flex-end;gap:18px;margin:14px 0}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#8A949E}
+.tabbar{background:#DEE1E6;border-radius:10px 10px 0 0;padding:6px 6px 0;display:flex;gap:2px}
+.tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:8px 8px 0 0;font-size:12px;width:190px;color:#3C4043}
+.tab.on{background:#fff}
+.tab.dark{background:#35363A;color:#E8EAED}
+.home{display:flex;gap:14px;margin-top:12px;background:linear-gradient(135deg,#5B6CB8,#8C6BB0);border-radius:14px;padding:14px;justify-content:center}
+.home div{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:11px}
+.home svg{border-radius:13px}
+</style></head><body>
+<h1>파비콘 시안</h1><p class="s">브라우저 탭·휴대폰 홈 화면 아이콘. 크기마다 실제 크기로 보여 줌.</p>
+<div class="wrap" id="w"></div>
+<script>
+var I={
+A:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00A6AB"/><text x="32" y="45" text-anchor="middle" font-family="Paperlogy,sans-serif" font-weight="800" font-size="38" fill="#fff">현</text></svg>',
+B:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00A6AB"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="15" width="38" height="36" rx="6"/><path d="M13 26h38M23 10v9M41 10v9"/><path d="M23 38l6 6 12-12"/></g></svg>',
+C:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00A6AB"/><g fill="#fff"><ellipse cx="22" cy="45" rx="8" ry="6.5"/><ellipse cx="44" cy="40" rx="8" ry="6.5"/></g><path d="M29 45V16l22-5v29" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M29 22l22-5" stroke="#fff" stroke-width="5"/></svg>',
+D:'<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#F3E6C4"/><circle cx="32" cy="32" r="27" fill="#00A6AB"/><text x="32" y="44" text-anchor="middle" font-family="Paperlogy,sans-serif" font-weight="800" font-size="32" fill="#fff">현</text></svg>'
+};
+var T={A:['A안 · \'현\' 글자','청록 둥근 네모 + 흰 \'현\''],B:['B안 · 출석부 달력','지금 출석부 제목 아이콘(달력 체크)과 같은 모양'],C:['C안 · 음표','음악학원 느낌, 청록 + 흰 음표'],D:['D안 · 동그라미 \'현\'','청록 동그라미 + 원장 금색 테두리']};
+var h='';Object.keys(I).forEach(function(k){var s=I[k];
+h+='<div class="opt"><h2>'+T[k][0]+'</h2><small>'+T[k][1]+'</small><div class="sizes">'+[16,32,48,96].map(function(n){return '<div>'+s.replace('<svg','<svg width="'+n+'" height="'+n+'"')+n+'px</div>'}).join('')+'</div>'+
+'<div class="tabbar"><div class="tab on">'+s.replace('<svg','<svg width="16" height="16"')+'현실용음악학원 출석부</div><div class="tab">'+s.replace('<svg','<svg width="16" height="16"')+'수강생대장</div></div>'+
+'<div class="tabbar" style="background:#202124;margin-top:6px"><div class="tab dark">'+s.replace('<svg','<svg width="16" height="16"')+'현실용음악학원 출석부</div></div>'+
+'<div class="home"><div>'+s.replace('<svg','<svg width="60" height="60"')+'출석부</div></div></div>';});
+document.getElementById('w').innerHTML=h;
+</script></body></html>
