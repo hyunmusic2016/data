@@ -71,7 +71,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; max-width: 1440px; margin: 0 auto; padding: 0 24px 24px">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.2</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.3</span>
 </div>
 <script>
 // 통계 (design/stats.html): 저장된 자료(수납·장부·원생·휴원/퇴원·출석부 칸)로 계산만 함, 따로 저장하는 것 없음
@@ -343,7 +343,10 @@ tr.tot td{font-weight:700;background:#FAFBFA}
     h += '<div class="tabs" role="tablist" aria-label="통계 탭">' + [['sum', '요약'], ['mon', '수입·지출'], ['stu', '원생'], ['les', '수업'], ['pay', '수납·미납']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
     try { h += { sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, pay: tabPay }[S.tab](); } catch (e) { console.error(e); h += '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
     if (S.t && (S.tab === 'mon' || S.tab === 'sum')) h += '<div class="note" style="margin-top:12px">강사를 고르면 수입은 그 강사 원생의 수납만, 지출은 장부 전체예요.</div>';
+    var FX = window.__fx, cp = { state: { tab: S.tab, mode: S.mode, t: S.t, ym: S.ym } };
+    try { if (FX) FX.before(app, cp); } catch (e) {}
     app.innerHTML = h; window.scrollTo(0, y);
+    try { if (FX) FX.after(app, cp); } catch (e) {}
     if (shWin && !shWin.closed) putSheet();
   }
   document.getElementById('app').addEventListener('click', function (e) {
