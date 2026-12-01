@@ -5,8 +5,8 @@
   var N = 9, CIR = '①②③④⑤⑥⑦⑧⑨', KEY = 'academy.stickBox';
   var past = [], fut = [], drag = null, host = null;
   var FONT = [3, 4, 5, 6, 7, 8].map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w + "00;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-" + w + ['', '', '', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'][w] + ".woff2') format('woff2')}"; }).join('') || "@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}";
-  var CARD_CSS = '.sbcard{width:var(--cw,20.8cm);height:var(--ch,15.2cm);flex:none;box-sizing:border-box;background:#fff;padding:.55cm .55cm .35cm;display:flex;flex-direction:column;font-family:Paperlogy,sans-serif;color:#111}' +
-    '.sbframe{flex:1;border:3px solid #222;padding:.35cm;display:flex;flex-direction:column;min-height:0}' +
+  var CARD_CSS = '.sbcard{width:var(--cw,20.8cm);height:var(--ch,15.2cm);flex:none;box-sizing:border-box;background:#fff;padding:0;display:flex;flex-direction:column;font-family:Paperlogy,sans-serif;color:#111}' +
+    '.sbframe{flex:1;box-sizing:border-box;border:3px solid #222;padding:.35cm;display:flex;flex-direction:column;min-height:0}' +
     '.sbgrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1.5px solid #222;min-height:0}' +
     '.sbslot{border:1px solid #222;display:flex;flex-direction:column;min-height:0;min-width:0}' +
     '.sbnum{flex:none;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:center;padding:.06cm 0;line-height:1.2;font-size:var(--nsz,17px);font-weight:var(--nwt,600)}' +
@@ -193,7 +193,7 @@
     h += '</div><div class="sbnote">' + esc(S3.note) + '</div></div></div>';
     var w = window.open('', '_blank'); if (!w) { alert('팝업이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요.'); return; }
     w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>드럼스틱 보관함</title><style>' + FONT + CARD_CSS +
-      '@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sbcard{outline:1px dashed #bbb}</style></head><body>' + h +
+      '@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sbcard{outline:none}</style></head><body>' + h +
       '<script>(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print();},200);});window.onafterprint=function(){window.close();};<\/script></body></html>');
     w.document.close();
     d.printed = JSON.stringify(d.slots); write(d); draw();
