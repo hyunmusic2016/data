@@ -1036,6 +1036,7 @@
         else if (at0[n] !== at1[n]) L.push('드럼스틱 보관함 · ' + n + ' ' + CIR[at0[n]] + ' → ' + CIR[at1[n]] + '번');
       });
       if (!L.length && JSON.stringify(s0) !== JSON.stringify(s1)) L.push('드럼스틱 보관함 · 칸 안 순서 바꿈');
+      if (JSON.stringify(jp(ov, {}).style || {}) !== JSON.stringify(jp(nv, {}).style || {})) L.push('드럼스틱 보관함 · 글자 크기·굵기·아래 글 바꿈');
       return L;
     }
     if (k === 'academy.perms') {

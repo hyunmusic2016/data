@@ -4,15 +4,15 @@
 (function () {
   var N = 9, CIR = '①②③④⑤⑥⑦⑧⑨', KEY = 'academy.stickBox';
   var past = [], fut = [], drag = null, host = null;
-  var FONT = "@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}";
+  var FONT = [3, 4, 5, 6, 7, 8].map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w + "00;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-" + w + ['', '', '', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'][w] + ".woff2') format('woff2')}"; }).join('') || "@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}";
   var CARD_CSS = '.sbcard{width:20.8cm;height:15.2cm;flex:none;box-sizing:border-box;background:#fff;padding:.55cm .55cm .35cm;display:flex;flex-direction:column;font-family:Paperlogy,sans-serif;color:#111}' +
     '.sbframe{flex:1;border:1.5px solid #222;padding:.35cm;display:flex;flex-direction:column;min-height:0}' +
     '.sbgrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1.5px solid #222;min-height:0}' +
     '.sbslot{border:1px solid #222;display:flex;flex-direction:column;min-height:0;min-width:0}' +
-    '.sbnum{height:.75cm;flex:none;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}' +
+    '.sbnum{flex:none;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:center;padding:.06cm 0;line-height:1.2;font-size:var(--nsz,17px);font-weight:var(--nwt,600)}' +
     '.sbnames{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;min-height:0}' +
-    '.sbnm{font-size:22px;font-weight:600;line-height:1.25;padding:1px 10px;border-radius:8px;white-space:nowrap}' +
-    '.sbnote{flex:none;text-align:center;font-size:15px;padding-top:.25cm;letter-spacing:.02em}';
+    '.sbnm{font-size:var(--msz,22px);font-weight:var(--mwt,600);line-height:1.25;padding:1px 10px;border-radius:8px;white-space:nowrap}' +
+    '.sbnote{flex:none;text-align:center;font-size:var(--tsz,15px);font-weight:var(--twt,400);padding-top:.25cm;letter-spacing:.02em;line-height:1.3;white-space:pre-wrap}';
   var CSS = CARD_CSS +
     '#stickHost .sbwrap{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}' +
     '#stickHost .sbleft{display:flex;flex-direction:column;gap:10px}' +
@@ -46,12 +46,18 @@
     '#stickHost .sbwi.soft{background:#FFF4E0;color:#7A4A00}' +
     '#stickHost .sbwi button{margin-left:auto;height:26px;padding:0 10px;border-radius:8px;border:0;background:#C8323C;color:#fff;font:600 12px Paperlogy,sans-serif;cursor:pointer}' +
     '#stickHost .sbwi.soft button{background:#B7791F}' +
+    '#stickHost .sbst{display:grid;grid-template-columns:62px 1fr 1fr;gap:8px 8px;align-items:center;font-size:13px;color:#5E6873}#stickHost .sbst b{font-weight:600;color:#3A4450}' +
+    '#stickHost .sbst input,#stickHost .sbst select{height:34px;box-sizing:border-box;border:1px solid #D5DBD8;border-radius:9px;background:#FAFBFA;font:400 14px Paperlogy,sans-serif;color:#17201C;padding:0 8px;min-width:0;width:100%}' +
+    '#stickHost .sbst .full{grid-column:2 / 4}#stickHost .sbst .u{position:relative}#stickHost .sbst .u::after{content:"px";position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:#8A949E;pointer-events:none}' +
     '#stickHost .sbnone{font-size:13px;color:#8A949E;padding:6px 2px}';
 
   function jp(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
-  function data() { var d = jp(KEY, {}) || {}; var sl = Array.isArray(d.slots) ? d.slots : []; var out = []; for (var i = 0; i < N; i++) out.push((sl[i] || []).slice()); return { slots: out, printed: d.printed || '' }; }
+  var DEF = { nsz: 17, nwt: 600, msz: 22, mwt: 600, tsz: 15, twt: 400, note: '· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·' };
+  function sty(d) { return Object.assign({}, DEF, (d && d.style) || {}); }
+  function vars(st) { return '--nsz:' + st.nsz + 'px;--nwt:' + st.nwt + ';--msz:' + st.msz + 'px;--mwt:' + st.mwt + ';--tsz:' + st.tsz + 'px;--twt:' + st.twt; }
+  function data() { var d = jp(KEY, {}) || {}; var sl = Array.isArray(d.slots) ? d.slots : []; var out = []; for (var i = 0; i < N; i++) out.push((sl[i] || []).slice()); return { slots: out, printed: d.printed || '', style: d.style || {} }; }
   function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function setSlots(sl) { var d = data(); past.push(JSON.stringify(d.slots)); if (past.length > 50) past.shift(); fut = []; d.slots = sl; write(d); draw(); }
   function where(sl, n) { for (var i = 0; i < N; i++) if (sl[i].indexOf(n) >= 0) return i; return -1; }
@@ -72,24 +78,30 @@
 
   function draw() {
     if (!host || !document.body.contains(host)) return;
-    var d = data(), sl = d.slots, S = students(), by = {}; S.forEach(function (s) { by[s.name] = s; });
+    var d = data(), ST = sty(d), sl = d.slots, S = students(), by = {}; S.forEach(function (s) { by[s.name] = s; });
     var users = S.filter(function (s) { return s.stick && s.stat !== 'out'; });
     var issue = function (n) { var s = by[n]; if (!s) return ['bad', '원생 없음']; if (s.stat === 'out') return ['bad', '퇴원']; if (!s.stick) return ['bad', '사용 안 함']; return null; };
     var changed = d.printed !== JSON.stringify(sl), nChg = 0;
     if (changed) { var p0 = []; try { p0 = JSON.parse(d.printed || '[]'); } catch (e) {} var a = {}, b = {}; p0.forEach(function (L, i) { (L || []).forEach(function (n) { a[n] = i; }); }); sl.forEach(function (L, i) { L.forEach(function (n) { b[n] = i; }); }); Object.keys(Object.assign({}, a, b)).forEach(function (n) { if (a[n] !== b[n]) nChg++; }); if (!nChg) nChg = 1; }
     var h = '<style>' + CSS + '</style><div class="sbwrap"><div class="sbleft"><div class="sbbar"><span>실제 크기 <b>20.8 × 15.2 cm</b> · 오른쪽 이름을 끌어 칸에 넣기 · 칸 안에서 위아래로 끌어 순서 바꾸기</span>' +
       (changed ? '<span class="sbchg">' + (d.printed ? '마지막 인쇄 뒤 바뀜 ' + nChg : '아직 인쇄 안 함') + '</span>' : '<span class="sbok">인쇄한 것과 같음</span>') + '</div>' +
-      '<div class="sbcard"><div class="sbframe"><div class="sbgrid">';
+      '<div class="sbcard" id="sbCard" style="' + vars(ST) + '"><div class="sbframe"><div class="sbgrid">';
     sl.forEach(function (L, i) {
       h += '<div class="sbslot" data-i="' + i + '"><div class="sbnum">' + CIR[i] + '</div><div class="sbnames">';
       if (!L.length) h += '<span class="sbempty">빈 칸</span>';
       L.forEach(function (n) { var is = issue(n); h += '<div class="sbnm' + (is ? ' ' + is[0] : '') + '" draggable="true" data-n="' + esc(n) + '">' + esc(n) + (is ? '<span class="sbtag">' + is[1] + '</span>' : '') + '<button type="button" class="sbx" title="빼기" data-x="' + esc(n) + '">×</button></div>'; });
       h += '</div></div>';
     });
-    h += '</div><div class="sbnote">· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·</div></div></div>' +
+    h += '</div><div class="sbnote" id="sbNote">' + esc(ST.note) + '</div></div></div>' +
       '<div style="display:flex;gap:8px"><button type="button" class="sbbtn" data-undo="1"' + (past.length ? '' : ' disabled') + '>↶ 되돌리기</button><span style="flex:1"></span><button type="button" class="sbbtn pri" data-print="1">인쇄 (실제 크기)</button></div></div>';
     // 오른쪽
     h += '<div class="sbright">';
+    var wsel = function (k) { return '<select data-st="' + k + '" aria-label="굵기">' + [[300, '가늘게'], [400, '보통'], [500, '조금 굵게'], [600, '굵게'], [700, '더 굵게'], [800, '아주 굵게']].map(function (o) { return '<option value="' + o[0] + '"' + (+ST[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+    var num = function (k) { return '<span class="u"><input type="number" min="8" max="60" step="1" data-st="' + k + '" value="' + ST[k] + '" aria-label="크기"></span>'; };
+    h += '<div class="sbbox"><h3>글자</h3><p>표 크기(20.8 × 15.2cm)는 그대로, 글자만 바뀜</p><div class="sbst"><span></span><span>크기</span><span>굵기</span>' +
+      '<b>번호</b>' + num('nsz') + wsel('nwt') + '<b>이름</b>' + num('msz') + wsel('mwt') + '<b>아래 글</b>' + num('tsz') + wsel('twt') +
+      '<span></span><input class="full" type="text" data-st="note" value="' + esc(ST.note) + '" aria-label="아래 글" data-noclear>' +
+      '<span></span><button type="button" class="sbbtn full" data-reset="1" style="height:32px;justify-content:center">기본으로</button></div></div>';
     var warns = []; sl.forEach(function (L, i) { L.forEach(function (n) { var is = issue(n); if (is) warns.push([n, i, is]); }); });
     if (warns.length) { h += '<div class="sbbox"><h3>정리할 사람</h3><p>보관함에 남아 있는데 지금은 쓰지 않는 원생</p>'; warns.forEach(function (w) { h += '<div class="sbwi' + (w[2][0] === 'soft' ? ' soft' : '') + '"><b>' + esc(w[0]) + '</b> ' + w[2][1] + ' · ' + CIR[w[1]] + '번<button type="button" data-x="' + esc(w[0]) + '">빼기</button></div>'; }); h += '</div>'; }
     h += '<div class="sbbox"><h3>보관함 사용 원생 <small>' + users.length + '</small></h3><p>수강생대장에서 \'드럼스틱 보관함 = 사용\'인 재원생·휴원생. 끌어서 왼쪽 칸에 놓으세요.</p><div class="sbpool">';
@@ -115,7 +127,16 @@
     sl[i] = names;
     setSlots(sl);
   }
+  function onStyle(e) {
+    var t = e.target; if (!t || !t.getAttribute || !t.hasAttribute('data-st')) return;
+    var k = t.getAttribute('data-st'), d = data(), st = Object.assign({}, d.style);
+    if (k === 'note') st.note = t.value; else { var v = parseInt(t.value, 10); if (!(v > 0)) return; if (/sz$/.test(k)) v = Math.max(8, Math.min(60, v)); st[k] = v; }
+    d.style = st; if (e.type === 'change') write(d);
+    var c = document.getElementById('sbCard'), S2 = sty(d); if (c) c.setAttribute('style', vars(S2));
+    var n = document.getElementById('sbNote'); if (n) n.textContent = S2.note;
+  }
   function onClick(e) {
+    if (e.target.closest('[data-reset]')) { var d0 = data(); d0.style = {}; write(d0); draw(); return; }
     var x = e.target.closest && e.target.closest('[data-x]');
     if (x) { var n = x.getAttribute('data-x'), sl = data().slots, w = where(sl, n); if (w >= 0) { sl[w] = sl[w].filter(function (y) { return y !== n; }); setSlots(sl); } return; }
     if (e.target.closest('[data-undo]')) { undo(); return; }
@@ -124,9 +145,9 @@
   function undo() { if (!past.length) return; var d = data(); fut.push(JSON.stringify(d.slots)); d.slots = JSON.parse(past.pop()); write(d); draw(); }
   function redo() { if (!fut.length) return; var d = data(); past.push(JSON.stringify(d.slots)); d.slots = JSON.parse(fut.pop()); write(d); draw(); }
   function doPrint() {
-    var d = data(), h = '<div class="sbcard"><div class="sbframe"><div class="sbgrid">';
+    var d = data(), S3 = sty(d), h = '<div class="sbcard" style="' + vars(S3) + '"><div class="sbframe"><div class="sbgrid">';
     d.slots.forEach(function (L, i) { h += '<div class="sbslot"><div class="sbnum">' + CIR[i] + '</div><div class="sbnames">' + L.map(function (n) { return '<div class="sbnm">' + esc(n) + '</div>'; }).join('') + '</div></div>'; });
-    h += '</div><div class="sbnote">· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·</div></div></div>';
+    h += '</div><div class="sbnote">' + esc(S3.note) + '</div></div></div>';
     var w = window.open('', '_blank'); if (!w) { alert('팝업이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요.'); return; }
     w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>드럼스틱 보관함</title><style>' + FONT + CARD_CSS +
       '@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sbcard{outline:1px dashed #bbb}</style></head><body>' + h +
@@ -140,7 +161,7 @@
     if (!h || h === host) return;
     host = h;
     host.addEventListener('dragstart', onDragStart); host.addEventListener('dragover', onDragOver); host.addEventListener('drop', onDrop);
-    host.addEventListener('dragend', function () { drag = null; draw(); }); host.addEventListener('click', onClick);
+    host.addEventListener('dragend', function () { drag = null; draw(); }); host.addEventListener('click', onClick); host.addEventListener('input', onStyle); host.addEventListener('change', onStyle);
     draw();
   }
   document.addEventListener('keydown', function (e) {
