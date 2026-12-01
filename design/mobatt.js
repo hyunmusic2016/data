@@ -145,7 +145,7 @@
     '#mobRoot .mcf-t{font-size:20px;font-weight:700;color:#1A1D21;margin-top:6px}' +
     '#mobRoot .mcf-who{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:12px;background:#F3F4F6}#mobRoot .mcf-who b{font-size:15px;font-weight:700}#mobRoot .mcf-who span{font-size:13px;color:#6B7280}' +
     '#mobRoot .mcf-warn{font-size:13px;font-weight:600;color:#9A5B00;background:#FFF4E0;border:1px solid #F0D4A4;padding:5px 12px;border-radius:10px}' +
-    '#mobRoot .mcf-msg{font-size:15px;color:#4B5563;margin:2px 0 6px}#mobRoot .mcf .btnrow{width:100%}#mobRoot .mcf-ok{background:var(--pc)!important;color:#fff!important;flex:1.4}' +
+    '#mobRoot .mcf-msg{font-size:15px;color:#4B5563;margin:2px 0 6px}#mobRoot .mcf .btnrow{width:100%}#mobRoot .mcf-ok{background:var(--pc)!important;color:#fff!important;flex:1.4}#mobRoot .mcf-alt{background:#E3ECFD!important;color:#2952A3!important;flex:1.4}' +
     '#mobRoot .pop{border-radius:26px}#mobRoot .ph h3{font-size:19px}#mobRoot .px{background:#F3F4F6}' +
     'html.mob [role=dialog]:not(.pop){border-radius:24px!important;box-shadow:0 24px 60px rgba(23,32,28,.28)!important;width:calc(100vw - 24px)!important;max-width:440px!important;box-sizing:border-box}' +
     '#mobRoot .mcf-ic{position:relative;animation:mIcIn .5s cubic-bezier(.3,1.6,.5,1) .08s both}' +
@@ -329,7 +329,7 @@
         '<div class="mcf-who"><b>' + esc(P.who) + '</b><span>' + esc(P.when) + '</span></div>' +
         (P.warn ? '<div class="mcf-warn">오늘이 아닌 날짜예요</div>' : '') +
         '<div class="mcf-msg">' + esc(P.msg) + '</div>' +
-        '<div class="btnrow"><button class="btn" data-close="1">취소</button><button class="btn mcf-ok" data-ok="1">' + esc(P.okTxt) + '</button></div></div></div>';
+        '<div class="btnrow"><button class="btn" data-close="1">취소</button>' + (P.alt ? '<button class="btn mcf-alt" data-alt="1">' + esc(P.alt) + '</button>' : '') + '<button class="btn mcf-ok" data-ok="1">' + esc(P.okTxt) + '</button></div></div></div>';
     }
     return '';
   }
@@ -362,6 +362,7 @@
     if (!t || !C) return;
     var ds = t.dataset;
     if (ds.close !== undefined && (t.tagName === 'BUTTON' || e.target === t)) { S.pop = null; redraw(); return; }
+    if (ds.alt) { var fa = S.pop && S.pop.altFn; S.pop = null; redraw(); if (fa) fa(); return; }
     if (ds.ok) { var f = S.pop && S.pop.ok; S.pop = null; redraw(); if (f) f(); return; }
     if (ds.cal) { S.pop = { type: 'cal' }; redraw(); return; }
     if (ds.day) { S.pop = null; goDay(curK(), +ds.day); return; }
@@ -400,7 +401,7 @@
       var ask = function (o) { S.pop = Object.assign({ type: 'cf', who: nm, when: C.kM(curK()) + '월 ' + S.day + '일 (' + wdN + ')', warn: notToday }, o); redraw(); };
       if (v === '보') {
         if (cur && cur !== '보') { ask({ mk: '보', color: KC['보'], title: kName(cur) + ' → 보강', msg: kName(cur) + '을(를) 보강으로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }, false); } }); return; }
-        if (cur === '보') { ask({ mk: '보', color: '#D92D20', del: true, title: '보강 지우기', msg: '입력한 보강을 지울까요?', okTxt: '지우기', ok: function () { run(function () { mkDel(); }, '보강 지움'); } }); return; }
+        if (cur === '보') { ask({ mk: '보', color: '#D92D20', del: true, title: '보강 지우기', msg: '보강을 지우거나 수정할까요?', okTxt: '지우기', ok: function () { run(function () { mkDel(); }, '보강 지움'); }, alt: '보강 수정', altFn: function () { run(function () { C.openPop('mk'); }, false); } }); return; }
         ask({ mk: '보', color: KC['보'], title: '보강', msg: '보강 일정을 정할까요?', okTxt: '보강 정하기', ok: function () { run(function () { C.openPop('mk'); }, false); } }); return;
       }
       if (!cur) { ask({ mk: v, color: KC[v], title: kName(v), msg: kName(v) + '으로 입력할까요?', okTxt: kName(v) + ' 입력', ok: function () { run(function () { C.applyMark(v); }); } }); return; }

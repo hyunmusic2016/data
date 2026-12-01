@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.2</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.3</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3030,10 +3030,22 @@ class Component extends DCLogic {
     this.delBoth = !this.delAttOnly && this.selCells().some(c => { const r = cur[c.sid] || {}; const att = r[c.d] && r[c.d] !== 'V'; return att && (r['p' + c.d] || false); });
     this.openPop('del');
   }
+  // 보강 다시 정할 때: 예전 보강 날짜 칸 'M'(아직 출결 없음)·시간·연결을 지울 목록
+  mkOld(cells, curM) {
+    const links = Object.assign({}, this.state.mkLinks), times = Object.assign({}, this.state.mkTimes), items = [];
+    cells.forEach(c => {
+      const lk = curM + '-' + c.d + '-' + c.sid, mm = links[lk] && /^(\d+)\/(\d+)/.exec(links[lk]);
+      if (mm) { const tm = +mm[1], td = +mm[2], ev = (this.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
+      delete links[lk];
+    });
+    return { items, times, links };
+  }
   saveMakeup() {
     if (!(this.state.pop && this.state.pop.mkOn)) {
       const curM0 = this.sheetList()[this.state.sheet][1] || 11;
-      const patch0 = this.writeCells(this.selCells().map(c => ({ m: curM0, sid: c.sid, d: c.d })), '보');
+      const old0 = this.mkOld(this.selCells(), curM0);
+      const patch0 = this.writeCells(old0.items.concat(this.selCells().map(c => ({ m: curM0, sid: c.sid, d: c.d, v: '보' }))), '');
+      patch0.mkTimes = old0.times; patch0.mkLinks = old0.links;
       patch0.pop = null;
       this.commit(patch0);
       this.focusSheet();
@@ -3049,10 +3061,11 @@ class Component extends DCLogic {
     const curM = this.sheetList()[this.state.sheet][1] || 11;
     const cells = this.selCells();
     const sids = [...new Set(cells.map(c => c.sid))];
-    const items = cells.map(c => ({ m: curM, sid: c.sid, d: c.d, v: '보' })).concat(sids.map(sid => ({ m: m, sid: sid, d: d, v: 'M' })));
+    const old = this.mkOld(cells, curM);
+    const items = old.items.concat(cells.map(c => ({ m: curM, sid: c.sid, d: c.d, v: '보' }))).concat(sids.map(sid => ({ m: m, sid: sid, d: d, v: 'M' })));
     const patch = this.writeCells(items, '');
-    const times = Object.assign({}, this.state.mkTimes);
-    const links = Object.assign({}, this.state.mkLinks);
+    const times = old.times;
+    const links = old.links;
     sids.forEach(sid => { times[m + '-' + d + '-' + sid] = tv; });
     cells.forEach(c => { links[curM + '-' + c.d + '-' + c.sid] = this.kM(m) + '/' + d + (tv ? ' ' + tv : ''); });
     patch.mkTimes = times;
