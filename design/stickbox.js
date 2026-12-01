@@ -5,7 +5,7 @@
   var N = 9, CIR = '①②③④⑤⑥⑦⑧⑨', KEY = 'academy.stickBox';
   var past = [], fut = [], drag = null, host = null;
   var FONT = [3, 4, 5, 6, 7, 8].map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w + "00;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-" + w + ['', '', '', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'][w] + ".woff2') format('woff2')}"; }).join('') || "@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}";
-  var CARD_CSS = '.sbcard{width:20.8cm;height:15.2cm;flex:none;box-sizing:border-box;background:#fff;padding:.55cm .55cm .35cm;display:flex;flex-direction:column;font-family:Paperlogy,sans-serif;color:#111}' +
+  var CARD_CSS = '.sbcard{width:var(--cw,20.8cm);height:var(--ch,15.2cm);flex:none;box-sizing:border-box;background:#fff;padding:.55cm .55cm .35cm;display:flex;flex-direction:column;font-family:Paperlogy,sans-serif;color:#111}' +
     '.sbframe{flex:1;border:3px solid #222;padding:.35cm;display:flex;flex-direction:column;min-height:0}' +
     '.sbgrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1.5px solid #222;min-height:0}' +
     '.sbslot{border:1px solid #222;display:flex;flex-direction:column;min-height:0;min-width:0}' +
@@ -54,9 +54,9 @@
   function jp(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
-  var DEF = { nsz: 17, nwt: 600, msz: 22, mwt: 600, mls: 0, mlh: 1.25, tsz: 15, twt: 400, tls: 0.3, note: '· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·' };
+  var DEF = { cw: 20.8, ch: 15.2, nsz: 17, nwt: 600, msz: 22, mwt: 600, mls: 0, mlh: 1.25, tsz: 15, twt: 400, tls: 0.3, note: '· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·' };
   function sty(d) { return Object.assign({}, DEF, (d && d.style) || {}); }
-  function vars(st) { return '--nsz:' + st.nsz + 'px;--nwt:' + st.nwt + ';--msz:' + st.msz + 'px;--mwt:' + st.mwt + ';--mls:' + st.mls + 'px;--mlh:' + st.mlh + ';--tsz:' + st.tsz + 'px;--twt:' + st.twt + ';--tls:' + st.tls + 'px'; }
+  function vars(st) { return '--cw:' + st.cw + 'cm;--ch:' + st.ch + 'cm;--nsz:' + st.nsz + 'px;--nwt:' + st.nwt + ';--msz:' + st.msz + 'px;--mwt:' + st.mwt + ';--mls:' + st.mls + 'px;--mlh:' + st.mlh + ';--tsz:' + st.tsz + 'px;--twt:' + st.twt + ';--tls:' + st.tls + 'px'; }
   function data() { var d = jp(KEY, {}) || {}; var sl = Array.isArray(d.slots) ? d.slots : []; var out = []; for (var i = 0; i < N; i++) out.push((sl[i] || []).slice()); return { slots: out, printed: d.printed || '', style: d.style || {} }; }
   function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function setSlots(sl) { var d = data(); past.push(JSON.stringify(d.slots)); if (past.length > 50) past.shift(); fut = []; d.slots = sl; write(d); draw(); }
@@ -108,6 +108,7 @@
     var num = function (k, u, mn, mx, stp) { return '<span class="u"><input type="number" min="' + mn + '" max="' + mx + '" step="' + stp + '" data-st="' + k + '" value="' + ST[k] + '" aria-label="' + k + '"><i>' + u + '</i></span>'; };
     var sz = function (k) { return num(k, 'px', 8, 60, 1); };
     h += '<div class="sbright sbst-col"><div class="sbbox"><h3>글자</h3><div class="sbst">' +
+      '<b>표 크기</b><span class="l">가로</span>' + num('cw', 'cm', 5, 40, 0.1) + '<span class="l">세로</span>' + num('ch', 'cm', 5, 40, 0.1) +
       '<b>번호</b><span class="l">크기</span>' + sz('nsz') + '<span class="l">굵기</span>' + wsel('nwt') +
       '<b>이름</b><span class="l">크기</span>' + sz('msz') + '<span class="l">굵기</span>' + wsel('mwt') +
       '<span></span><span class="l">자간</span>' + num('mls', 'px', -5, 20, 0.5) + '<span class="l">행간</span>' + num('mlh', '배', 0.8, 3, 0.05) +
@@ -135,7 +136,7 @@
   function onStyle(e) {
     var t = e.target; if (!t || !t.getAttribute || !t.hasAttribute('data-st')) return;
     var k = t.getAttribute('data-st'), d = data(), st = Object.assign({}, d.style);
-    if (k === 'note') st.note = t.value; else { var v = parseFloat(t.value); if (isNaN(v)) return; if (/sz$/.test(k)) { if (!(v > 0)) return; v = Math.max(8, Math.min(60, Math.round(v))); } else if (/wt$/.test(k)) v = parseInt(v, 10); st[k] = v; }
+    if (k === 'note') st.note = t.value; else { var v = parseFloat(t.value); if (isNaN(v)) return; if (k === 'cw' || k === 'ch') { if (!(v >= 5)) return; v = Math.min(40, Math.round(v * 10) / 10); } else if (/sz$/.test(k)) { if (!(v > 0)) return; v = Math.max(8, Math.min(60, Math.round(v))); } else if (/wt$/.test(k)) v = parseInt(v, 10); st[k] = v; }
     d.style = st; if (e.type === 'change') write(d);
     var c = document.getElementById('sbCard'), S2 = sty(d); if (c) c.setAttribute('style', vars(S2));
     var n = document.getElementById('sbNote'); if (n) n.textContent = S2.note;
