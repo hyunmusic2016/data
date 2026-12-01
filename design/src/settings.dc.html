@@ -71,6 +71,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
             <sc-for list="{{perms.rows}}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 1fr 90px 90px; align-items: center; min-height: 44px; padding: 0 18px; border-bottom: 1px solid #EEF1F0"><span style="font-size: 14px">{{r.label}}</span><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2"><span style="display: flex; justify-content: center"><button type="button" role="checkbox" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.toggle}}" style="{{c.st}}">{{c.mark}}</button></span></sc-for></div></sc-for>
           </div>
         </sc-if>
+        <sc-if value="{{viewStick}}" hint-placeholder-val="{{ false }}"><div id="stickHost" class="noexp" style="min-height: 400px"></div></sc-if>
         <sc-if value="{{viewBackup}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 14px; max-width: 620px; padding: 20px 22px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E3E8E5">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
@@ -328,7 +329,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.126.7</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.127.0</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -661,7 +662,7 @@ class Component extends DCLogic {
   features() {
     return [
       { title: '화면·메뉴', items: this.can('page.settings') ? [{ id: 'menu', label: '메뉴 탭', ready: true }] : [] },
-      { title: '수업', items: this.can('page.settings') ? [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }] : [] },
+      { title: '수업', items: this.can('page.settings') ? [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }, { id: 'stick', label: '드럼스틱 보관함', ready: true }] : [] },
       // 직원명부는 원장님만 (강사 계정에는 보이지 않음)
       { title: '직원', items: this.isTeacherUser() ? [] : [{ id: 'staff', label: '직원명부', ready: true }] },
       { title: '데이터', items: this.isTeacherUser() ? [] : [{ id: 'backup', label: '백업', ready: true }] }
@@ -1467,7 +1468,7 @@ class Component extends DCLogic {
       ltSaveStyle: 'height: 40px; padding: 0 22px; border-radius: 10px; border: none; font-family: inherit; font-size: 14px; font-weight: 600; ' + (st.ltDraft ? 'background: #00A6AB; color: #FFFFFF; cursor: pointer' : 'background: #E3E8E5; color: #8A949E; cursor: default'),
       ltMsgStyle: 'font-size: 13px; font-weight: 600; color: ' + (st.ltDraft ? '#9A5B00' : '#007E82'),
       viewHol: V === 'holidays', hol: HOL,
-      viewBackup: V === 'backup', bk: this.bkView(), viewPerms: false, perms: this.permView(),
+      viewStick: V === 'stick', viewBackup: V === 'backup', bk: this.bkView(), viewPerms: false, perms: this.permView(),
       viewLT: V === 'ltypes', ltRows: ltRows, ltAdd: () => this.addLT(), ltHead: LTC + '; background: #F7F9F8; border-bottom: 1px solid #E1E6E3',
       lc: { h: 'height: 36px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #5E6873', c: 'display: flex; align-items: center; justify-content: center; padding: 6px 4px; box-sizing: border-box', inp: 'width: 56px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: center; color: #17201C', inpW: 'width: 92px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: right; color: #17201C' },
       subjRows: subjRows, addSubj: () => this.addSubject(), subjKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.addSubject(); } },
