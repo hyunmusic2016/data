@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>드럼스틱 보관함 시안</title>
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<style>
+@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:800;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F4F3;font-family:Paperlogy,sans-serif;color:#17201C}
+.head{display:flex;align-items:center;gap:12px;padding:18px 24px;background:#fff;border-bottom:1px solid #E3E8E5}
+.head .ic{width:34px;height:34px;border-radius:10px;background:#00A6AB;color:#fff;display:grid;place-items:center}
+.head h1{margin:0;font-size:22px;font-weight:800}.head .crumb{color:#8A949E;font-size:14px}
+.head .sp{flex:1}
+.btn{height:38px;padding:0 16px;border-radius:11px;border:1px solid #DDE2DF;background:#fff;font:600 14px Paperlogy,sans-serif;color:#3A4450;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:#00A6AB;border-color:#00A6AB;color:#fff}
+.main{display:flex;gap:22px;padding:22px 24px;align-items:flex-start}
+.left{display:flex;flex-direction:column;gap:10px}
+.cap{font-size:13px;color:#5E6873;display:flex;gap:10px;align-items:center}
+.cap b{color:#17201C}
+.chg{font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:#FFF4E0;color:#9A5B00}
+/* 실제 크기 카드: 20.8cm × 15.2cm (절대 안 바뀜) */
+.card{width:20.8cm;height:15.2cm;flex:none;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.08);padding:.55cm .55cm .35cm;display:flex;flex-direction:column}
+.frame{flex:1;border:1.5px solid #222;padding:.35cm;display:flex;flex-direction:column}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1.5px solid #222}
+.slot{border:1px solid #222;display:flex;flex-direction:column;min-height:0;position:relative}
+.num{height:.75cm;flex:none;border-bottom:1px solid #222;display:grid;place-items:center;font-size:17px;font-weight:600}
+.names{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;transition:background .15s}
+.slot.over .names{background:#E6F6F6}
+.nm{font-size:22px;font-weight:600;line-height:1.25;padding:1px 10px;border-radius:8px;cursor:grab;position:relative;user-select:none}
+.nm:hover{background:#F1F4F2}
+.nm .x{display:none;position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:0;background:#E5484D;color:#fff;font-size:12px;cursor:pointer;line-height:20px;padding:0}
+.nm:hover .x{display:block}
+.nm.out{color:#B4332B;text-decoration:line-through;text-decoration-thickness:2px}
+.nm.out::after{content:'퇴원';position:absolute;top:-6px;right:-30px;font-size:10px;font-weight:600;text-decoration:none;background:#FCEBEA;color:#B4332B;border-radius:5px;padding:1px 5px}
+.nm.dragging{opacity:.35}
+.empty{font-size:13px;color:#C2C9C5}
+.note{flex:none;text-align:center;font-size:15px;padding-top:.25cm;letter-spacing:.02em}
+.right{width:330px;flex:none;display:flex;flex-direction:column;gap:12px}
+.box{background:#fff;border:1px solid #E3E8E5;border-radius:18px;padding:16px}
+.box h2{margin:0 0 4px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.box h2 small{font-size:12px;font-weight:600;color:#fff;background:#00A6AB;border-radius:999px;padding:1px 8px}
+.box p{margin:0 0 10px;font-size:12.5px;color:#8A949E}
+.pool{display:flex;flex-direction:column;gap:6px;min-height:40px}
+.pi{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:11px;border:1px solid #E1E6E3;background:#fff;cursor:grab;font-size:15px;font-weight:600;user-select:none}
+.pi:hover{border-color:#00A6AB;background:#F2FBFB}
+.pi .grip{color:#AEB7B2;font-size:14px}
+.pi .t{margin-left:auto;font-size:12px;font-weight:400;color:#8A949E}
+.pi.placed{opacity:.5;cursor:default}
+.pi.placed .t{color:#00A6AB;font-weight:600}
+.warn{display:flex;flex-direction:column;gap:6px}
+.wi{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:#FCEBEA;color:#7A1F18}
+.wi button{margin-left:auto;height:26px;padding:0 10px;border-radius:8px;border:0;background:#C8323C;color:#fff;font:600 12px Paperlogy,sans-serif;cursor:pointer}
+.idea{font-size:13px;line-height:1.7;color:#3A4450}
+.idea li{margin-bottom:4px}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}.head,.right,.cap{display:none!important}
+  .main{padding:0;justify-content:center;align-items:center;height:100vh}
+  .card{box-shadow:none;outline:1px dashed #bbb}
+  .nm .x{display:none!important}.nm.out{display:none}
+}
+</style></head><body>
+<div class="head">
+  <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20L17 7M7 21L20 8"/><circle cx="18.5" cy="5.5" r="2"/><circle cx="21" cy="7" r="1"/></svg></span>
+  <h1>드럼스틱 보관함</h1><span class="crumb">설정 › 수업 › 드럼스틱 보관함</span>
+  <span class="sp"></span>
+  <button class="btn" id="undo">↶ 되돌리기</button>
+  <button class="btn pri" onclick="print()">🖨 인쇄 (실제 크기)</button>
+</div>
+<div class="main">
+  <div class="left">
+    <div class="cap"><span>실제 크기 <b>20.8 × 15.2 cm</b> · 이름을 끌어 칸에 넣기 · 칸 안에서 위아래로 끌어 순서 바꾸기 · 다른 칸으로도 끌기</span><span class="chg" id="chg">마지막 인쇄 뒤 바뀜 2</span></div>
+    <div class="card"><div class="frame">
+      <div class="grid" id="grid"></div>
+      <div class="note">· 보관함 사용을 원하시면 원장 선생님께 문의 바랍니다 ·</div>
+    </div></div>
+  </div>
+  <div class="right">
+    <div class="box warn" id="warnBox"><h2>정리할 사람</h2><p>퇴원·사용 안 함인데 보관함에 남아 있음</p><div class="warn" id="warn"></div></div>
+    <div class="box"><h2>보관함 사용 원생 <small id="cnt">0</small></h2><p>수강생대장에서 '드럼스틱 보관함 = 사용'인 재원생. 끌어서 왼쪽 칸에 놓으세요.</p><div class="pool" id="pool"></div></div>
+    <div class="box"><h2>아이디어</h2><ul class="idea">
+      <li><b>정리할 사람 알림</b>: 퇴원하거나 '사용 안 함'으로 바뀐 원생은 표에 빨간 줄 + '퇴원' 표시, 오른쪽 위에 모아서 [빼기] 한 번에.</li>
+      <li><b>다시 인쇄 알림</b>: 마지막 인쇄 뒤에 바뀐 게 있으면 '바뀜 N' 표시 → 언제 다시 뽑아야 할지 알 수 있음.</li>
+      <li><b>인쇄는 항상 20.8×15.2cm 그대로</b> (A4에 가운데, 자르는 선 점선).</li>
+      <li><b>빈 칸 표시</b>: 칸이 비면 '빈 칸' → 새 원생 들어올 자리 바로 보임.</li>
+      <li>수강생대장 원생 창에서 '보관함 번호'도 보이게 (나중에).</li>
+    </ul></div>
+  </div>
+</div>
+<script>
+// 샘플 원생 (실제 정보 아님)
+var STU=[['김하늘','수 4:00'],['박서준','월 3:00'],['이도윤','화 5:30'],['최민재','목 6:00'],['정우진','금 4:30'],['한지우','토 1:00'],['윤가람','수 5:00'],['오세린','화 7:00'],['강태오','월 6:30'],['서다온','금 3:00'],['임하율','목 4:00'],['조은찬','토 2:00']];
+var OUT=['문지호']; // 퇴원했는데 표에 남은 예
+var slots=[['김하늘','박서준'],['이도윤'],['최민재'],['정우진'],['문지호'],['한지우','윤가람'],['오세린'],['강태오'],[]];
+var past=[];
+function save(){past.push(JSON.stringify(slots));if(past.length>50)past.shift();}
+function where(n){for(var i=0;i<9;i++)if(slots[i].indexOf(n)>=0)return i;return -1;}
+var drag=null;
+function render(){
+  var g=document.getElementById('grid');g.innerHTML='';
+  slots.forEach(function(L,i){
+    var s=document.createElement('div');s.className='slot';s.dataset.i=i;
+    s.innerHTML='<div class="num">'+'①②③④⑤⑥⑦⑧⑨'[i]+'</div><div class="names"></div>';
+    var box=s.querySelector('.names');
+    if(!L.length)box.innerHTML='<span class="empty">빈 칸</span>';
+    L.forEach(function(n,j){var e=document.createElement('div');e.className='nm'+(OUT.indexOf(n)>=0?' out':'');e.draggable=true;e.dataset.n=n;e.textContent=n;
+      var x=document.createElement('button');x.className='x';x.textContent='×';x.title='빼기';x.onclick=function(ev){ev.stopPropagation();save();L.splice(j,1);render();};e.appendChild(x);
+      e.ondragstart=function(ev){drag={n:n,from:i};ev.dataTransfer.setData('text','x');setTimeout(function(){e.classList.add('dragging')});};
+      e.ondragend=function(){e.classList.remove('dragging');};
+      box.appendChild(e);});
+    s.ondragover=function(ev){ev.preventDefault();s.classList.add('over');};
+    s.ondragleave=function(){s.classList.remove('over');};
+    s.ondrop=function(ev){ev.preventDefault();s.classList.remove('over');if(!drag)return;save();
+      var w=where(drag.n);if(w>=0)slots[w].splice(slots[w].indexOf(drag.n),1);
+      // 놓은 높이로 칸 안 순서 정함
+      var kids=[].slice.call(box.querySelectorAll('.nm')).filter(function(k){return k.dataset.n!==drag.n;}),pos=kids.length;
+      for(var k=0;k<kids.length;k++){var r=kids[k].getBoundingClientRect();if(ev.clientY<r.top+r.height/2){pos=k;break;}}
+      var arr=slots[i];var names=kids.map(function(k){return k.dataset.n;});names.splice(pos,0,drag.n);slots[i]=names;drag=null;render();};
+    g.appendChild(s);});
+  var pool=document.getElementById('pool');pool.innerHTML='';
+  STU.slice().sort(function(a,b){return (where(a[0])>=0)-(where(b[0])>=0);}).forEach(function(p){var w=where(p[0]);var e=document.createElement('div');e.className='pi'+(w>=0?' placed':'');e.draggable=w<0;
+    e.innerHTML='<span class="grip">⋮⋮</span>'+p[0]+'<span class="t">'+(w>=0?'①②③④⑤⑥⑦⑧⑨'[w]+' 칸':p[1])+'</span>';
+    e.ondragstart=function(ev){drag={n:p[0],from:-1};ev.dataTransfer.setData('text','x');};pool.appendChild(e);});
+  document.getElementById('cnt').textContent=STU.length;
+  var ws=document.getElementById('warn');ws.innerHTML='';var any=0;
+  OUT.forEach(function(n){var w=where(n);if(w<0)return;any=1;var d=document.createElement('div');d.className='wi';d.innerHTML='<b>'+n+'</b> 퇴원 · '+'①②③④⑤⑥⑦⑧⑨'[w]+' 칸<button>빼기</button>';d.querySelector('button').onclick=function(){save();slots[w].splice(slots[w].indexOf(n),1);render();};ws.appendChild(d);});
+  document.getElementById('warnBox').style.display=any?'':'none';
+}
+document.getElementById('undo').onclick=function(){if(past.length){slots=JSON.parse(past.pop());render();}};
+render();
+</script>
+</body></html>
