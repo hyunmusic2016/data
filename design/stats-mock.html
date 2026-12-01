@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통계 시안</title>
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<style>
+@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:500;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:800;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F4F3;font-family:Paperlogy,sans-serif;color:#17201C}
+.menu{display:flex;gap:2px;padding:10px 24px 0;background:#fff;border-bottom:1px solid #DDE2DF}
+.menu span{height:34px;padding:0 16px;display:flex;align-items:center;font-size:14px;color:#5E6873;border-radius:10px 10px 0 0}
+.menu span.on{background:#F2F4F3;color:#17201C;font-weight:600;border:1px solid #DDE2DF;border-bottom:none}
+.page{padding:18px 24px 80px;max-width:1440px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #E3E8E5;border-radius:20px;padding:14px 18px;position:sticky;top:0;z-index:5;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+.ic{width:36px;height:36px;border-radius:11px;background:#8B6CC9;color:#fff;display:grid;place-items:center}
+.ttl{font-size:24px;font-weight:800;background:linear-gradient(transparent 60%,#DCD1F3 60%,#DCD1F3 92%,transparent 92%);padding:0 2px}
+.seg{display:inline-flex;background:#F1F3F2;border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;height:32px;padding:0 14px;border-radius:9px;font:600 13px Paperlogy,sans-serif;color:#5E6873;cursor:pointer}
+.seg button.on{background:#fff;color:#17201C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.per{display:inline-flex;align-items:center;gap:6px}
+.per button{width:32px;height:32px;border-radius:10px;border:1px solid #DDE2DF;background:#fff;cursor:pointer;font-size:15px;color:#5E6873}
+.per b{font-size:17px;min-width:120px;text-align:center}
+.sp{flex:1}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #DDE2DF;background:#fff;font:600 12px Paperlogy,sans-serif;color:#3A4450;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip.on{border-color:#8B6CC9;background:#F3EFFB;color:#5B4A8B}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin:14px 2px}
+.toc a{font-size:13px;color:#5E6873;text-decoration:none;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #E3E8E5}
+.toc a:hover{border-color:#8B6CC9;color:#5B4A8B}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:4px 0 16px}
+.kpi{background:#fff;border:1px solid #E3E8E5;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.kpi small{font-size:12px;color:#6B7280;display:block}
+.kpi b{font-size:24px;font-weight:800;display:block;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:12px;font-weight:600}
+.up{color:#1F8A4C}.dn{color:#D92D20}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:#fff;border:1px solid #E3E8E5;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);overflow:hidden;display:flex;flex-direction:column}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:15px;font-weight:600}
+.ch .sq{width:10px;height:10px;border-radius:3px}
+.ch small{margin-left:auto;font-size:12px;font-weight:500;color:#8A949E}
+.cb{padding:6px 16px 16px;flex:1}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#5E6873;margin-bottom:6px}
+.leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg text{font-family:Paperlogy,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:600;color:#5E6873;background:#F7F9F8;text-align:center;padding:8px 6px;border-bottom:1px solid #E3E8E5}
+td{padding:7px 6px;border-bottom:1px solid #EEF1F0;text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{text-align:left;font-weight:600}
+tr.tot td{font-weight:700;background:#FAFBFA}
+.bar{height:8px;border-radius:4px;background:#E6F6F6;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#00A6AB}
+.heat{display:grid;grid-template-columns:40px repeat(9,1fr);gap:3px;font-size:11px;color:#5E6873}
+.heat div{height:26px;border-radius:5px;display:grid;place-items:center}
+.idea{background:#FFFDF5;border:1px dashed #E8D9A8}
+.idea li{font-size:13px;line-height:1.75;color:#3A4450}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #DDE2DF;display:flex;align-items:center;gap:8px;padding:0 16px;height:44px}
+.bottom .tab{height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:12px;color:#5E6873;border-top:2px solid transparent}
+.bottom .tab.on{background:#F3EFFB;color:#17201C;font-weight:600;border-top-color:#8B6CC9}
+.bottom .tab i{width:8px;height:8px;border-radius:50%;background:#B9A6E3;display:inline-block}
+.bottom .btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid #D9DEE3;background:#fff;font:600 13px Paperlogy,sans-serif;display:inline-flex;align-items:center;gap:6px}
+.note{font-size:12px;color:#8A949E;margin-top:4px}
+</style></head><body>
+<div class="menu"><span>출석부</span><span>수강생대장</span><span>수납 안내</span><span>수입·지출</span><span class="on">통계</span><span>설정</span></div>
+<div class="page">
+  <div class="head">
+    <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>
+    <span class="ttl">통계</span>
+    <div class="seg" id="mode"><button class="on" data-m="m">월별</button><button data-m="y">연별</button><button data-m="r">기간</button></div>
+    <div class="per"><button>‹</button><b id="perLab">2026년 12월</b><button>›</button></div>
+    <span class="sp"></span>
+    <span style="font-size:12px;color:#8A949E">강사</span>
+    <button class="chip on">전체</button><button class="chip">김도윤</button><button class="chip">이하늘</button><button class="chip">박서준</button>
+  </div>
+  <div class="toc"><a href="#s1">요약</a><a href="#s2">수입·지출</a><a href="#s3">원생 변화</a><a href="#s4">수업 횟수</a><a href="#s5">수납·미납</a><a href="#s6">요일·시간</a><a href="#s7">더 넣으면 좋을 것</a></div>
+
+  <div class="kpis" id="s1">
+    <div class="kpi"><small>수입</small><b>8,420,000</b><i class="up">▲ 6.2% 지난달보다</i></div>
+    <div class="kpi"><small>지출</small><b>5,130,000</b><i class="dn">▲ 2.1%</i></div>
+    <div class="kpi"><small>순이익</small><b style="color:#2E5A8A">3,290,000</b><i class="up">▲ 13.4%</i></div>
+    <div class="kpi"><small>재원생 (말일)</small><b>74명</b><i class="up">+3명</i></div>
+    <div class="kpi"><small>레슨 횟수</small><b>612회</b><i class="up">▲ 4.0%</i></div>
+    <div class="kpi"><small>미납</small><b style="color:#D92D20">5명</b><i>620,000원</i></div>
+  </div>
+
+  <div class="grid">
+    <section class="card s8" id="s2"><div class="ch"><span class="sq" style="background:#5B86C9"></span>수입·지출 (최근 12달)<small>막대 = 수입·지출, 선 = 순이익</small></div>
+      <div class="cb"><div class="leg"><span><i style="background:#8AB4E8"></i>수입</span><span><i style="background:#F2A9A2"></i>지출</span><span><i style="background:#2E5A8A"></i>순이익</span></div><div id="c1"></div></div></section>
+    <section class="card s4"><div class="ch"><span class="sq" style="background:#E8766C"></span>지출 구성 (12월)</div><div class="cb" id="c2"></div></section>
+
+    <section class="card s8" id="s3"><div class="ch"><span class="sq" style="background:#00A6AB"></span>원생 변화 (최근 12달)<small>막대 = 신규·복귀/휴원·퇴원, 선 = 재원생</small></div>
+      <div class="cb"><div class="leg"><span><i style="background:#00A6AB"></i>신규</span><span><i style="background:#7FD4D6"></i>복귀·재등록</span><span><i style="background:#F6C77E"></i>휴원</span><span><i style="background:#E8766C"></i>퇴원</span><span><i style="background:#17201C"></i>재원생</span></div><div id="c3"></div></div></section>
+    <section class="card s4"><div class="ch"><span class="sq" style="background:#00A6AB"></span>12월 원생 움직임</div><div class="cb">
+      <table><tr><th>구분</th><th>명</th><th></th></tr>
+      <tr><td>신규 등록</td><td>6</td><td style="width:45%"><div class="bar"><i style="width:60%"></i></div></td></tr>
+      <tr><td>체험 → 등록</td><td>4 / 7</td><td><div class="bar"><i style="width:57%;background:#8B6CC9"></i></div></td></tr>
+      <tr><td>복귀·재등록</td><td>2</td><td><div class="bar"><i style="width:20%;background:#7FD4D6"></i></div></td></tr>
+      <tr><td>휴원</td><td>3</td><td><div class="bar"><i style="width:30%;background:#F6C77E"></i></div></td></tr>
+      <tr><td>퇴원</td><td>2</td><td><div class="bar"><i style="width:20%;background:#E8766C"></i></div></td></tr>
+      <tr class="tot"><td>재원 순증</td><td class="up">+3</td><td></td></tr></table>
+      <div class="note">퇴원 사유 상위: 이사 1 · 시간 안 맞음 1</div></div></section>
+
+    <section class="card s8" id="s4"><div class="ch"><span class="sq" style="background:#8B6CC9"></span>강사별 수업 횟수 (12월)<small>유형별로 쌓음</small></div>
+      <div class="cb"><div class="leg"><span><i style="background:#7FD4D6"></i>취미 4회</span><span><i style="background:#C9B8EE"></i>전문 4회</span><span><i style="background:#FDBA8C"></i>취미 8회</span><span><i style="background:#CDD4D0"></i>체험·혜택</span></div><div id="c4"></div></div></section>
+    <section class="card s4"><div class="ch"><span class="sq" style="background:#8B6CC9"></span>유형별 비율</div><div class="cb" id="c5"></div></section>
+
+    <section class="card s12"><div class="ch"><span class="sq" style="background:#8B6CC9"></span>강사별 표 (12월)<small>시트로 보기에서도 이 표 그대로</small></div><div class="cb">
+      <table><tr><th>강사</th><th>재원</th><th>신규</th><th>휴원</th><th>퇴원</th><th>출석</th><th>결석</th><th>레슨 횟수</th><th>보강</th><th>수입</th><th>1인당 수입</th></tr>
+      <tr><td>김도윤</td><td>18</td><td>2</td><td>0</td><td>1</td><td>142</td><td>6</td><td>148</td><td>4</td><td>2,180,000</td><td>121,111</td></tr>
+      <tr><td>이하늘</td><td>21</td><td>2</td><td>1</td><td>0</td><td>168</td><td>9</td><td>177</td><td>6</td><td>2,460,000</td><td>117,143</td></tr>
+      <tr><td>박서준</td><td>19</td><td>1</td><td>1</td><td>1</td><td>150</td><td>7</td><td>157</td><td>3</td><td>2,030,000</td><td>106,842</td></tr>
+      <tr><td>최민재</td><td>16</td><td>1</td><td>1</td><td>0</td><td>124</td><td>6</td><td>130</td><td>2</td><td>1,750,000</td><td>109,375</td></tr>
+      <tr class="tot"><td>합계</td><td>74</td><td>6</td><td>3</td><td>2</td><td>584</td><td>28</td><td>612</td><td>15</td><td>8,420,000</td><td>113,784</td></tr></table></div></section>
+
+    <section class="card s6" id="s5"><div class="ch"><span class="sq" style="background:#B8860B"></span>수납 (12월)</div><div class="cb">
+      <table><tr><th>구분</th><th>건</th><th>금액</th></tr>
+      <tr><td>정상 수납</td><td>58</td><td>7,820,000</td></tr><tr><td>미납 수납</td><td>4</td><td>480,000</td></tr><tr><td>차액 수납</td><td>2</td><td>45,000</td></tr><tr><td>체험수업</td><td>5</td><td>75,000</td></tr><tr><td>환불(취소−재결제)</td><td>1</td><td class="dn">−120,000</td></tr>
+      <tr class="tot"><td>합계</td><td>70</td><td>8,300,000</td></tr></table>
+      <div class="note">혜택(첫 N회 무료·50%)으로 깎아 준 금액: 140,000원</div></div></section>
+    <section class="card s6"><div class="ch"><span class="sq" style="background:#D92D20"></span>미납·기한 (지금)</div><div class="cb">
+      <table><tr><th>구분</th><th>명</th><th>금액</th></tr>
+      <tr><td>미납 중</td><td>5</td><td>620,000</td></tr><tr><td>차액 미납</td><td>1</td><td>22,500</td></tr><tr><td>기한 75% 지남 (D-)</td><td>8</td><td></td></tr><tr><td>기한 넘음 (D+)</td><td>2</td><td></td></tr><tr><td>미납 정리</td><td>1</td><td>160,000</td></tr></table></div></section>
+
+    <section class="card s8" id="s6"><div class="ch"><span class="sq" style="background:#00A6AB"></span>요일·시간 수업 밀도 (12월)<small>진할수록 수업 많음 → 빈 시간 찾기</small></div><div class="cb" id="c6"></div></section>
+    <section class="card s4"><div class="ch"><span class="sq" style="background:#00A6AB"></span>수강과목별 재원</div><div class="cb" id="c7"></div></section>
+
+    <section class="card s12 idea" id="s7"><div class="ch">💡 더 넣으면 좋을 것 (아이디어)</div><div class="cb"><ul style="margin:0;padding-left:18px">
+      <li><b>연별 보기</b>: 같은 카드를 12달 합계로 + 작년과 나란히 (막대 2개: 올해·작년).</li>
+      <li><b>평균 수강 기간</b>: 퇴원생이 등록부터 퇴원까지 몇 달 다녔는지 → 강사별·과목별.</li>
+      <li><b>유지율</b>: 3달 전 재원생 중 지금도 다니는 비율.</li>
+      <li><b>체험 전환율</b>: 체험레슨 → 원생 등록 비율 (강사별).</li>
+      <li><b>결석률·보강률</b>: 강사별·원생별, 결석 많은 원생 미리 챙기기.</li>
+      <li><b>1회당 평균 단가</b>: 수입 ÷ 레슨 횟수 → 혜택·전문반 비중 확인.</li>
+      <li><b>강사 월급 계산 자료</b>: 강사별 레슨 횟수 × 유형 단가 (나중에 월급 자동 계산과 연결).</li>
+      <li><b>연령(학생/성인)·형제 비율</b>.</li>
+    </ul></div></section>
+  </div>
+</div>
+<div class="bottom">
+  <span style="font-size:16px;color:#5E6873">+</span><span style="font-size:16px;color:#5E6873">≡</span><span style="width:1px;height:24px;background:#E1E6E3"></span>
+  <span class="tab on"><i></i>26' 12월 통계</span><span class="tab"><i></i>26' 11월 통계</span><span class="tab"><i></i>2026년 통계</span>
+  <span class="sp"></span>
+  <span class="btn">기록</span><span class="btn">시트로 보기</span><span class="btn">인쇄</span><span class="btn">내보내기 ⌃</span><span style="font-size:11px;color:#8A949E">시안</span>
+</div>
+<script>
+function svg(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="display:block">'+body+'</svg>';}
+var M=['1','2','3','4','5','6','7','8','9','10','11','12'];
+// 1. 수입·지출
+(function(){var inc=[6.8,7.1,7.4,7.2,7.6,7.9,7.5,7.3,7.8,8.0,7.93,8.42],exp=[4.6,4.7,4.8,4.7,4.9,5.0,4.9,4.8,5.0,5.0,5.02,5.13];
+var W=760,H=240,L=40,B=200,mx=9,bw=(W-L-10)/12;var b='';
+for(var v=0;v<=8;v+=2){var y=B-v/mx*170;b+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#EEF1F0"/><text x="'+(L-6)+'" y="'+(y+4)+'" font-size="10" fill="#8A949E" text-anchor="end">'+v+'백만</text>';}
+var pts=[];inc.forEach(function(x,i){var cx=L+bw*i+bw/2;b+='<rect x="'+(cx-15)+'" y="'+(B-x/mx*170)+'" width="14" height="'+(x/mx*170)+'" rx="3" fill="#8AB4E8"/><rect x="'+(cx+1)+'" y="'+(B-exp[i]/mx*170)+'" width="14" height="'+(exp[i]/mx*170)+'" rx="3" fill="#F2A9A2"/><text x="'+cx+'" y="'+(B+16)+'" font-size="11" fill="#5E6873" text-anchor="middle">'+M[i]+'월</text>';pts.push(cx+','+(B-(x-exp[i])/mx*170));});
+b+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2E5A8A" stroke-width="2.5"/>'+pts.map(function(p){var q=p.split(',');return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#fff" stroke="#2E5A8A" stroke-width="2"/>'}).join('');
+document.getElementById('c1').innerHTML=svg(W,H,b);})();
+// 2. 지출 구성 도넛
+function donut(el,items,center){var tot=items.reduce(function(a,b){return a+b[1]},0),a0=-Math.PI/2,b='',R=70,r=44,cx=90,cy=90;
+items.forEach(function(it){var a1=a0+it[1]/tot*Math.PI*2,lg=a1-a0>Math.PI?1:0;var p=function(a,rr){return (cx+rr*Math.cos(a))+','+(cy+rr*Math.sin(a))};
+b+='<path d="M'+p(a0,R)+' A'+R+','+R+' 0 '+lg+' 1 '+p(a1,R)+' L'+p(a1,r)+' A'+r+','+r+' 0 '+lg+' 0 '+p(a0,r)+'Z" fill="'+it[2]+'"/>';a0=a1;});
+b+='<text x="90" y="86" text-anchor="middle" font-size="11" fill="#8A949E">'+center[0]+'</text><text x="90" y="104" text-anchor="middle" font-size="16" font-weight="800" fill="#17201C">'+center[1]+'</text>';
+var lg2=items.map(function(it){return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0"><i style="width:10px;height:10px;border-radius:3px;background:'+it[2]+'"></i>'+it[0]+'<span style="margin-left:auto;color:#5E6873">'+Math.round(it[1]/tot*100)+'%</span></div>'}).join('');
+document.getElementById(el).innerHTML='<div style="display:flex;gap:10px;align-items:center"><div style="width:180px;flex:none">'+svg(180,180,b)+'</div><div style="flex:1">'+lg2+'</div></div>';}
+donut('c2',[['강사월급',2900000,'#F2A9A2'],['월세',1200000,'#F6C77E'],['세금·보험',520000,'#C9B8EE'],['공과금',260000,'#8AB4E8'],['변동 지출',250000,'#CDD4D0']],['지출','513만']);
+donut('c5',[['취미 4회',388,'#7FD4D6'],['전문 4회',142,'#C9B8EE'],['취미 8회',62,'#FDBA8C'],['체험·혜택',20,'#CDD4D0']],['레슨','612회']);
+// 3. 원생 변화
+(function(){var nw=[5,4,6,3,5,4,3,4,6,5,4,6],bk=[1,0,1,2,0,1,1,0,1,2,1,2],rs=[2,1,2,3,1,2,4,2,1,2,3,3],ot=[1,2,1,2,2,1,2,1,2,1,2,2],act=[58,59,63,63,65,67,65,66,70,74,71,74];
+var W=760,H=250,L=36,B=200,bw=(W-L-10)/12,b='',pts=[];
+b+='<line x1="'+L+'" x2="'+W+'" y1="'+(B-60)+'" y2="'+(B-60)+'" stroke="#EEF1F0"/>';
+nw.forEach(function(x,i){var cx=L+bw*i+bw/2,u=7;var y=140;
+b+='<rect x="'+(cx-11)+'" y="'+(y-x*u)+'" width="22" height="'+x*u+'" fill="#00A6AB" rx="2"/><rect x="'+(cx-11)+'" y="'+(y-x*u-bk[i]*u)+'" width="22" height="'+bk[i]*u+'" fill="#7FD4D6" rx="2"/>';
+b+='<rect x="'+(cx-11)+'" y="'+y+'" width="22" height="'+rs[i]*u+'" fill="#F6C77E" rx="2"/><rect x="'+(cx-11)+'" y="'+(y+rs[i]*u)+'" width="22" height="'+ot[i]*u+'" fill="#E8766C" rx="2"/>';
+b+='<text x="'+cx+'" y="'+(B+36)+'" font-size="11" fill="#5E6873" text-anchor="middle">'+M[i]+'월</text>';pts.push(cx+','+(130-(act[i]-55)*4.5));});
+b+='<line x1="'+L+'" x2="'+W+'" y1="140" y2="140" stroke="#AEB7B2"/>';
+b+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#17201C" stroke-width="2"/>'+pts.map(function(p,i){var q=p.split(',');return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#17201C"/>'+(i%3==2||i==11?'<text x="'+q[0]+'" y="'+(q[1]-8)+'" font-size="10" text-anchor="middle" fill="#17201C">'+act[i]+'</text>':'')}).join('');
+document.getElementById('c3').innerHTML=svg(W,H,b);})();
+// 4. 강사별 쌓은 가로 막대
+(function(){var T=[['김도윤',[90,38,12,8]],['이하늘',[112,40,20,5]],['박서준',[98,36,18,5]],['최민재',[88,28,12,2]]],C=['#7FD4D6','#C9B8EE','#FDBA8C','#CDD4D0'];
+var W=760,b='',mx=180;T.forEach(function(t,i){var y=14+i*46,x=80;b+='<text x="0" y="'+(y+18)+'" font-size="13" font-weight="600" fill="#17201C">'+t[0]+'</text>';var s=0;
+t[1].forEach(function(v,k){var w=v/mx*620;b+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="26" fill="'+C[k]+'"'+(k==0?' rx="5"':'')+'/>'+(w>30?'<text x="'+(x+w/2)+'" y="'+(y+17)+'" font-size="11" text-anchor="middle" fill="#17201C">'+v+'</text>':'');x+=w;s+=v;});
+b+='<text x="'+(x+8)+'" y="'+(y+18)+'" font-size="13" font-weight="700" fill="#17201C">'+s+'회</text>';});
+document.getElementById('c4').innerHTML=svg(W,200,b);})();
+// 6. 히트맵
+(function(){var D=['월','화','수','목','금','토'],h='<div></div>';for(var t=1;t<=9;t++)h+='<div>'+t+'시</div>';
+D.forEach(function(d,i){h+='<div style="font-weight:600">'+d+'</div>';for(var t=1;t<=9;t++){var v=Math.max(0,Math.round((Math.sin(i*1.3+t*.7)+1)*4+(t>3&&t<8?3:0)-(i==5&&t>5?6:0)));var a=Math.min(1,v/11);h+='<div style="background:rgba(0,166,171,'+(0.08+a*.85)+');color:'+(a>.55?'#fff':'#3A4450')+'">'+v+'</div>';}});
+document.getElementById('c6').innerHTML='<div class="heat">'+h+'</div>';})();
+// 7. 과목별
+(function(){var S=[['드럼',24,'#D7EFDD'],['기타',18,'#F9D9D6'],['보컬',14,'#FCF1C2'],['피아노',9,'#D6E6F7'],['베이스',6,'#E6DFF5'],['우쿨렐레',3,'#EADDD0']],h='';
+S.forEach(function(s){h+='<div style="display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px"><span style="width:60px;font-weight:600">'+s[0]+'</span><div style="flex:1;height:16px;border-radius:5px;background:#F1F3F2;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:'+(s[1]/24*100)+'%;background:'+s[2]+';border-radius:5px"></i></div><b style="width:30px;text-align:right">'+s[1]+'</b></div>';});
+document.getElementById('c7').innerHTML=h;})();
+document.querySelectorAll('#mode button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#mode button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');document.getElementById('perLab').textContent={m:'2026년 12월',y:'2026년',r:'2026.07 ~ 2026.12'}[b.dataset.m];};});
+</script>
+</body></html>
