@@ -328,7 +328,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.125.22</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.126.0</div>
 
   <sc-if value="{{ed.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ed.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.32)"></div>
@@ -373,7 +373,10 @@ html.bwp .printonly .pcell{border-color:#000!important}
               <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 6px"><sc-for list="{{ed.colors}}" as="o" hint-placeholder-count="11"><span title="{{o.tip}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0"><button type="button" role="radio" aria-checked="{{o.on}}" aria-label="색 고르기" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button><span style="{{o.usedStyle}}">{{o.used}}&nbsp;</span></span></sc-for></div>
             </div>
           </sc-if>
-          <button type="button" role="checkbox" aria-checked="{{ed.tabOn}}" onClick="{{ed.tabToggle}}" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; margin-top: 4px; border-radius: 12px; border: 1px solid #E1E6E3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; color: #3A4450; cursor: pointer"><span style="{{ed.tabBox}}">✓</span>출석부 강사 탭 만들기</button>
+          <span style="font-size: 13px; font-weight: 600; color: #5E6873; margin-top: 4px">만들기</span>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">
+            <sc-for list="{{ed.mk}}" as="o" hint-placeholder-count="3"><button type="button" role="checkbox" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="{{o.chk}}">✓</span><span style="{{o.ic}}"><sc-if value="{{o.isCal}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"/></svg></sc-if><sc-if value="{{o.isBook}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></sc-if><sc-if value="{{o.isWork}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></sc-if></span>{{o.label}}<span style="{{o.offStyle}}">꺼짐</span></button></sc-for>
+          </div>
         </section>
         <section aria-label="로그인" style="{{ed.card}}">
           <span style="{{ed.secTitle}}">로그인</span>
@@ -853,14 +856,21 @@ class Component extends DCLogic {
     const E = this.employeeList();
     const seq = e ? e.seq : (E.reduce((m, x) => Math.max(m, x.seq || 0), 0) + 1);
     const d = e ? Object.assign(JSON.parse(JSON.stringify(e)), { titles: this.titlesOf(e) }) : { id: 'e' + Date.now(), seq: seq, role: '강사', titles: ['강사'], name: '', phone: '', addr: '', duty: '', email: '', subjects: [], tab: true, admin: false, color: '', hire: this.todayYmd(), leave: '', leaveReason: '', memo: '' };
-    this.setState({ ed: Object.assign(d, { isEdit: !!e, err: '', origEmail: e ? (e.email || '') : '' }) });
+    const lg = this.staffLogs(d.name, d.titles);
+    this.setState({ ed: Object.assign(d, { isEdit: !!e, err: '', origEmail: e ? (e.email || '') : '', clsOn: lg.cls, workOn: lg.work }) });
+  }
+  // 수업일지·업무일지 만들기 (직원 이름마다, 'academy.staffLogs' {이름: {cls, work}} / app_settings 'staffLogs'). 없으면 기본: 수업일지 = 원장, 업무일지 = 원장·행정
+  staffLogs(name, titles) {
+    let m = {}; try { m = JSON.parse(localStorage.getItem('academy.staffLogs') || '{}') || {}; } catch (e) {}
+    const t = titles || [], o = m[name];
+    return o ? { cls: !!o.cls, work: !!o.work } : { cls: t.indexOf('원장') >= 0, work: t.indexOf('원장') >= 0 || t.indexOf('행정') >= 0 };
   }
   saveEmp() {
     const D = this.state.ed;
     if (!D) return;
     const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
     const rec = Object.assign({}, D, { duty: v('e_duty').trim(), name: v('e_name').trim(), phone: v('e_phone').replace(/[^0-9]/g, ''), addr: v('e_addr').trim(), memo: v('e_memo'), email: v('e_email').trim(), loginId: v('e_login').normalize('NFC').trim(), hire: v('e_hire') || D.hire });
-    delete rec.colorPop; delete rec.delOpen;
+    delete rec.colorPop; delete rec.delOpen; delete rec.clsOn; delete rec.workOn;
     if (!rec.name) { this.setState({ ed: Object.assign({}, D, rec, { err: '성명을 입력해 주세요.' }) }); return; }
     if (rec.loginId && this.employeeList().some(x => x.id !== D.id && String(x.loginId || '').toLowerCase() === rec.loginId.toLowerCase())) { this.setState({ ed: Object.assign({}, D, rec, { err: '같은 로그인 아이디가 이미 있습니다.' }) }); return; }
     if (rec.loginId && /@/.test(rec.loginId)) { this.setState({ ed: Object.assign({}, D, rec, { err: '로그인 아이디에는 @를 넣을 수 없습니다.' }) }); return; }
@@ -875,6 +885,7 @@ class Component extends DCLogic {
     if (i >= 0) list[i] = clean; else list.push(clean);
     this._flash = D.id; clearTimeout(this._ft); this._ft = setTimeout(() => { this._flash = null; this.setState({}); }, 1600);
     this.saveEmployees(list);
+    try { const m = JSON.parse(localStorage.getItem('academy.staffLogs') || '{}') || {}; if (D.isEdit && D.name && D.name !== clean.name) delete m[D.name]; m[clean.name] = { cls: !!D.clsOn, work: !!D.workOn }; localStorage.setItem('academy.staffLogs', JSON.stringify(m)); } catch (e) {}
     this.setState({ ed: null, toast: '' });
     // 로그인 계정 연결 (이메일이 바뀌었을 때, 로그인한 사이트에서)
     if (A && A.linkAccount && clean.email && (clean.email !== D.origEmail || !D.linked)) {
@@ -1392,6 +1403,12 @@ class Component extends DCLogic {
         colors: [['#F3E6C4', '#7A5C12']].concat(this.palette()).map(p => { const v = p[0] + '|' + p[1], on = ED.color === v; const used = this.employeeList().filter(x => !x.leave && x.id !== ED.id && String(this.teacherColor(x.name)[0]).toUpperCase() === p[0].toUpperCase()).map(x => x.name).join(', '); return { used: used, usedStyle: 'max-width: 64px; font-size: 10.5px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (used ? p[1] : 'transparent'), tip: used ? '사용 중: ' + used : '', label: on ? '✓' : '', on: on ? 'true' : 'false', pick: () => upd(Object.assign(keepTyped(), { color: v })),
           style: 'width: 28px; height: 28px; padding: 0; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: ' + p[0] + '; color: ' + p[1] + '; border: ' + (on ? '2px solid ' + p[1] : '1px solid rgba(0, 0, 0, 0.08)') }; }),
         colorPop: !!ED.colorPop, colorOpen: () => upd(Object.assign(keepTyped(), { colorPop: true })), colorClose: () => upd(Object.assign(keepTyped(), { colorPop: false })),
+        mk: [['tab', '출석부', '#00A6AB', '#F2FBFB', 'cal'], ['cls', '수업일지', '#5B86C9', '#F4F7FD', 'book'], ['work', '업무일지', '#8B6CC9', '#F7F4FD', 'work']].map(m => { const on = m[0] === 'tab' ? ED.tab !== false : !!ED[m[0] + 'On']; return { label: m[1], on: on ? 'true' : 'false', isCal: m[4] === 'cal', isBook: m[4] === 'book', isWork: m[4] === 'work',
+          pick: () => upd(Object.assign(keepTyped(), m[0] === 'tab' ? { tab: ED.tab === false } : { [m[0] + 'On']: !on })),
+          style: 'position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1.5px solid ' + m[2] + '; background: ' + m[3] + '; color: #17201C' : 'border: 1.5px solid #E1E6E3; background: #FFFFFF; color: #8A949E'),
+          chk: 'position: absolute; top: 6px; right: 9px; font-size: 12px; color: ' + (on ? m[2] : 'transparent'),
+          ic: 'width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; ' + (on ? 'background: ' + m[2] + '; color: #FFFFFF' : 'background: #F1F3F2; color: #AEB7B2'),
+          offStyle: 'font-size: 11px; font-weight: 400; color: #8A949E; ' + (on ? 'display: none' : '') }; }),
         tabOn: ED.tab !== false ? 'true' : 'false',
         tabToggle: () => upd(Object.assign(keepTyped(), { tab: ED.tab === false })),
         tabBox: 'width: 20px; height: 20px; flex: none; box-sizing: border-box; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; ' + (ED.tab !== false ? 'background: #00A6AB; color: #FFFFFF' : 'background: #FFFFFF; color: transparent; border: 1.5px solid #CDD4D0'),
