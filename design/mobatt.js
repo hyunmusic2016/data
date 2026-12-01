@@ -386,9 +386,21 @@
       var Tt = today(), notToday = !(Tt.k === curK() && Tt.d === S.day), wdN = W[new Date(C.kY(curK()), C.kM(curK()) - 1, S.day).getDay()];
       var lc0 = (r.mLtC ? r.mLtC(S.day) : '') || '#00A6AB';
       var KC = { '수': lc0, '결': '#D92D20', '보': '#5B86C9', '연': '#8A949E' };
+      // 보강 지우기: 이 칸 '보' + (아직 출결 없는) 보강 날짜 칸 'M'·보강 시간·연결도 같이 지움
+      var mkDel = function () {
+        var st = C.state, cells = C.selCells(), curM = C.sheetList()[st.sheet][1] || 11, items = [], links = Object.assign({}, st.mkLinks), times = Object.assign({}, st.mkTimes);
+        cells.forEach(function (c) {
+          items.push({ m: curM, sid: c.sid, d: c.d, v: '' });
+          var lk = curM + '-' + c.d + '-' + c.sid, L = links[lk], mm = L && /^(\d+)\/(\d+)/.exec(L);
+          if (mm) { var tm = +mm[1], td = +mm[2], ev = (C.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
+          delete links[lk];
+        });
+        var p = C.writeCells(items, ''); p.mkTimes = times; p.mkLinks = links; p.pop = null; C.commit(p);
+      };
       var ask = function (o) { S.pop = Object.assign({ type: 'cf', who: nm, when: C.kM(curK()) + '월 ' + S.day + '일 (' + wdN + ')', warn: notToday }, o); redraw(); };
       if (v === '보') {
         if (cur && cur !== '보') { ask({ mk: '보', color: KC['보'], title: kName(cur) + ' → 보강', msg: kName(cur) + '을(를) 보강으로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }, false); } }); return; }
+        if (cur === '보') { ask({ mk: '보', color: '#D92D20', del: true, title: '보강 지우기', msg: '입력한 보강을 지울까요?', okTxt: '지우기', ok: function () { run(function () { mkDel(); }, '보강 지움'); } }); return; }
         ask({ mk: '보', color: KC['보'], title: '보강', msg: '보강 일정을 정할까요?', okTxt: '보강 정하기', ok: function () { run(function () { C.openPop('mk'); }, false); } }); return;
       }
       if (!cur) { ask({ mk: v, color: KC[v], title: kName(v), msg: kName(v) + '으로 입력할까요?', okTxt: kName(v) + ' 입력', ok: function () { run(function () { C.applyMark(v); }); } }); return; }
