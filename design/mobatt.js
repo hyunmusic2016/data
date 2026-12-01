@@ -141,7 +141,7 @@
     '#mobRoot .card[style*="--lc"] .ab.att.on,#mobRoot .card[style*="--lc"] .ab.att.mpress,#mobRoot .card[style*="--lc"] .ab.att:active{background:var(--lc)!important}' +
     'html.mob .mkback{display:none!important}' +
     '#mobRoot .pop.mcf{position:relative;align-items:center;text-align:center;gap:10px;padding:26px 20px 18px}#mobRoot .mcf .px{position:absolute;top:12px;right:12px}' +
-    '#mobRoot .mcf-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--pc);box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 7%,#fff);font-size:24px}#mobRoot .mcf-ic b{font-weight:800}' +
+    '#mobRoot .mcf-ic{width:66px;height:66px;margin-bottom:4px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--pc);box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 7%,#fff);font-size:24px}#mobRoot .mcf-ic b{font-weight:700;font-size:17px;letter-spacing:-.02em}' +
     '#mobRoot .mcf-t{font-size:20px;font-weight:700;color:#1A1D21;margin-top:6px}' +
     '#mobRoot .mcf-who{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:12px;background:#F3F4F6}#mobRoot .mcf-who b{font-size:15px;font-weight:700}#mobRoot .mcf-who span{font-size:13px;color:#6B7280}' +
     '#mobRoot .mcf-warn{font-size:13px;font-weight:600;color:#9A5B00;background:#FFF4E0;border:1px solid #F0D4A4;padding:5px 12px;border-radius:10px}' +
@@ -306,10 +306,10 @@
     }
     if (P.type === 'cf') {
       if (!P.title) return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="확인"><div class="ptx">' + esc(P.text) + '</div><div class="btnrow"><button class="btn" data-close="1">취소</button><button class="btn ' + (P.red ? 'red' : 'pri') + '" data-ok="1">' + esc(P.okTxt || '확인') + '</button></div></div></div>';
-      var col = P.color || '#00A6AB', icon = P.del ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>' : '<b>' + esc(kName(P.mk || '').slice(0, 1)) + '</b>';
+      var col = P.color || '#00A6AB', icon = P.del ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>' : '<b>' + esc(kName(P.mk || '')) + '</b>';
       return '<div class="scrim" data-close="1"><div class="pop mcf" role="dialog" aria-label="' + esc(P.title) + '" style="--pc:' + esc(col) + '">' +
         '<button class="px" data-close="1" aria-label="닫기">' + I.x + '</button>' +
-        '<div class="mcf-ic">' + icon + '</div><div class="mcf-t">' + esc(P.title) + '</div>' +
+        '<div class="mcf-ic">' + icon + '</div>' +
         '<div class="mcf-who"><b>' + esc(P.who) + '</b><span>' + esc(P.when) + '</span></div>' +
         (P.warn ? '<div class="mcf-warn">오늘이 아닌 날짜예요</div>' : '') +
         '<div class="mcf-msg">' + esc(P.msg) + '</div>' +
