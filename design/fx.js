@@ -242,6 +242,16 @@
     fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       var m = RX.exec(t); if (!m || num(m[1]) <= num(mine)) return;
       shown = true;
+      // 모바일: 띠 없이 저절로 새로고침 (창·글 입력·저장 중·못 보낸 저장·되돌리기 안내가 없을 때까지 기다림)
+      if (document.documentElement.classList.contains('mob')) {
+        var tryIt = function () {
+          var A = window.academy || {}, ae = document.activeElement, ts = document.getElementById('mobToast');
+          var busy = document.querySelector('[role=dialog], #mobRoot .scrim') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) || A.busy || (A.unsentCount && A.unsentCount()) || Date.now() - (A.lastWrite || 0) < 6000 || (ts && ts.offsetParent);
+          if (busy) { setTimeout(tryIt, 3000); return; }
+          location.reload();
+        };
+        tryIt(); return;
+      }
       var b = document.createElement('div'); b.className = 'noprint noexp'; b.setAttribute('role', 'status');
       b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:#1F2A2E;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 14px Paperlogy,sans-serif;white-space:nowrap';
       b.innerHTML = '<span>새 버전이 나왔어요 (v' + m[1] + ')</span><button type="button" style="border:0;border-radius:10px;background:#00A6AB;color:#fff;font:700 14px Paperlogy,sans-serif;padding:8px 14px;cursor:pointer">새로고침</button>';
