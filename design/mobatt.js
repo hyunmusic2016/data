@@ -400,9 +400,9 @@
       };
       var ask = function (o) { S.pop = Object.assign({ type: 'cf', who: nm, when: C.kM(curK()) + '월 ' + S.day + '일 (' + wdN + ')', warn: notToday }, o); redraw(); };
       if (v === '보') {
-        if (cur && cur !== '보') { ask({ mk: '보', color: KC['보'], title: kName(cur) + ' → 보강', msg: kName(cur) + '을(를) 보강으로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); }, false); } }); return; }
-        if (cur === '보') { ask({ mk: '보', color: '#D92D20', del: true, title: '보강 지우기', msg: '보강을 지우거나 수정할까요?', okTxt: '지우기', ok: function () { run(function () { mkDel(); }, '보강 지움'); }, alt: '보강 수정', altFn: function () { run(function () { C.openPop('mk'); }, false); } }); return; }
-        ask({ mk: '보', color: KC['보'], title: '보강', msg: '보강 일정을 정할까요?', okTxt: '보강 정하기', ok: function () { run(function () { C.openPop('mk'); }, false); } }); return;
+        if (cur && cur !== '보') { ask({ mk: '보', color: KC['보'], title: kName(cur) + ' → 보강', msg: kName(cur) + '을(를) 보강으로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.clearPart('att'); pick(r); C.openPop('mk'); if (C.state.pop) C.setState({ pop: Object.assign({}, C.state.pop, { mkOn: true }) }); }, false); } }); return; }
+        if (cur === '보') { ask({ mk: '보', color: '#D92D20', del: true, title: '보강 지우기', msg: '보강을 지우거나 수정할까요?', okTxt: '지우기', ok: function () { run(function () { mkDel(); }, '보강 지움'); }, alt: '보강 수정', altFn: function () { run(function () { C.openPop('mk'); if (C.state.pop) C.setState({ pop: Object.assign({}, C.state.pop, { mkOn: true }) }); }, false); } }); return; }
+        ask({ mk: '보', color: KC['보'], title: '보강', msg: '보강 일정을 정할까요?', okTxt: '보강 정하기', ok: function () { run(function () { C.openPop('mk'); if (C.state.pop) C.setState({ pop: Object.assign({}, C.state.pop, { mkOn: true }) }); }, false); } }); return;
       }
       if (!cur) { ask({ mk: v, color: KC[v], title: kName(v), msg: kName(v) + '으로 입력할까요?', okTxt: kName(v) + ' 입력', ok: function () { run(function () { C.applyMark(v); }); } }); return; }
       if (cur === v) { ask({ mk: v, color: '#D92D20', del: true, title: kName(v) + ' 지우기', msg: '입력한 ' + kName(v) + '을(를) 지울까요?', okTxt: '지우기', ok: function () { run(function () { C.clearPart('att'); }, kName(v) + ' 지움'); } }); return; }
