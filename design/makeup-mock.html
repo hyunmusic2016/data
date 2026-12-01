@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 보강 시안</title>
+<style>
+@font-face{font-family:'Paperlogy';font-weight:400;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:800;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#E5E7EB;font-family:Paperlogy,sans-serif;color:#1A1D21}
+.top{max-width:1300px;margin:0 auto;padding:20px 16px 4px}
+.top h1{font-size:22px;font-weight:800;margin:0 0 6px}
+.top p{margin:0;color:#4B5563;font-size:14px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:16px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lab{font-size:17px;font-weight:700}.lab small{display:block;font-size:13px;font-weight:400;color:#6B7280;text-align:center;margin-top:2px}
+.ph{width:390px;max-width:calc(100vw - 32px);height:760px;background:#F2F3F7;border-radius:34px;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.18);padding:18px 14px 30px;border:8px solid #111}
+.hd{display:flex;align-items:center;gap:8px;padding:4px 10px 10px}
+.hd i{width:30px;height:30px;border-radius:10px;background:#E8DFC4;display:inline-block}
+.hd b{font-size:19px;font-weight:800;background:linear-gradient(transparent 55%,#F3E6C4 55%,#F3E6C4 92%,transparent 92%)}
+.dl{display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 14px}
+.dar{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;color:#6B7280;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pill{height:38px;padding:0 18px;border-radius:19px;background:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pill em{font-style:normal;font-size:12px;background:#00A6AB;color:#fff;border-radius:8px;padding:2px 7px}
+.grp{margin-bottom:18px}
+.gh{display:flex;align-items:center;gap:8px;padding:0 4px 10px;margin-bottom:10px;border-bottom:2px solid #DDE3E0;font-size:14px;font-weight:600;color:#6B7280}
+.wchip{height:28px;min-width:36px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) 1px 148px;gap:0 10px;align-items:center;padding:8px 10px 8px 6px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.06);position:relative}
+.grp.hl .card{box-shadow:0 0 0 1.5px rgba(0,166,171,.55),0 6px 18px rgba(0,166,171,.14)}
+.lft{display:flex;flex-direction:column;gap:4px;padding-left:6px;min-width:0}
+.nl{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nl b{font-size:16px}.tm{font-size:13px;color:#6B7280}
+.dots{display:flex;align-items:center;gap:6px;font-size:12px;color:#6B7280}
+.dots span{display:inline-flex;gap:3px}.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid #00A6AB;display:inline-block}.dots i.f{background:#00A6AB}
+.vs{width:1px;height:70%;background:#D5DBD8}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ab{height:38px;border:0;border-radius:10px;background:#F3F4F6;font:600 14px Paperlogy;color:#6B7280}
+.ab.on.mk{background:#5B86C9;color:#fff}
+.ab.on.att{background:#00A6AB;color:#fff}
+/* 보강 표시 */
+.bchip{height:20px;padding:0 7px;border-radius:7px;background:#E3ECFD;color:#2952A3;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.bsub{font-size:12px;color:#5B86C9;font-weight:600}
+.card.bk{box-shadow:0 0 0 2px #5B86C9,0 6px 18px rgba(91,134,201,.2)!important}
+.bgh{border-bottom-color:#5B86C9;color:#2952A3}
+.bgh .wchip{background:#5B86C9;color:#fff}
+.ribbon{position:absolute;top:-9px;left:14px;height:19px;padding:0 8px;border-radius:7px;background:#5B86C9;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center}
+.card.rb{margin-top:6px}
+.bar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 12px;margin:0 0 14px;box-shadow:0 0 0 1.5px #5B86C9}
+.bar .ic{width:28px;height:28px;border-radius:50%;background:#5B86C9;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.bar b{font-size:14px}.bar span{font-size:13px;color:#6B7280}
+.bar .go{margin-left:auto;font-size:13px;color:#2952A3;font-weight:700}
+.note{max-width:390px;font-size:13px;color:#4B5563;line-height:1.55;background:#fff;border-radius:12px;padding:10px 12px}
+</style></head><body>
+<div class="top"><h1>오늘 보강 표시 시안</h1>
+<p>상황: 12월 1일 (화) 김하늘 원생 수업을 <b>보강</b>으로 하고 보강 일정을 <b>12월 4일 (금) 4:30</b>으로 정함 → 휴대폰에서 <b>12월 4일</b>을 열었을 때 모습. (샘플 이름, 저장 없음)</p></div>
+<div class="row">
+
+<!-- A안 -->
+<div class="col"><div class="lab">A안 · 맨 위 '오늘 보강' 묶음<small>그날 보강 원생만 따로 맨 위에</small></div>
+<div class="ph">
+ <div class="hd"><i></i><b>현실용음악학원 출석부</b></div>
+ <div class="dl"><span class="dar">‹</span><span class="pill">12월 4일 (금) <em>오늘</em></span><span class="dar">›</span></div>
+ <section class="grp"><div class="gh bgh"><span class="wchip">보강</span>1명 · 오늘 보강</div><div class="cards">
+  <article class="card bk"><div class="lft"><div class="nl"><b>김하늘</b><span class="tm">4:30</span></div><div class="bsub">12/1 (화) 수업 보강</div><div class="dots"><span><i class="f"></i><i class="f"></i><i></i><i></i></span>2/4회</div></div><span class="vs"></span>
+   <div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+ <section class="grp hl"><div class="gh" style="border-bottom-color:#FDEBDC"><span class="wchip" style="background:#FDEBDC;color:#9A4A12">금</span>2명 · 12/4 수업</div><div class="cards">
+  <article class="card"><div class="lft"><div class="nl"><b>박서준</b><span class="tm">3:00</span></div><div class="dots"><span><i class="f"></i><i></i><i></i><i></i></span>1/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+  <article class="card"><div class="lft"><div class="nl"><b>이도윤</b><span class="tm">6:00</span></div><div class="dots"><span><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>3/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+ <section class="grp"><div class="gh" style="border-bottom-color:#E3ECFD"><span class="wchip" style="background:#E3ECFD;color:#2952A3">화</span>1명</div><div class="cards">
+  <article class="card"><div class="lft"><div class="nl"><b>김하늘</b><span class="tm">4:30</span></div><div class="dots"><span><i class="f"></i><i class="f"></i><i></i><i></i></span>2/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+</div>
+<div class="note">보강 원생이 맨 위에 모여 있어 바로 보임. 출결 버튼을 누르면 12/4 칸에 입력(보강 출석). 원래 화요일 묶음에도 그대로 있음.</div></div>
+
+<!-- B안 -->
+<div class="col"><div class="lab">B안 · 그날 요일 묶음에 끼워 넣기<small>금요일 묶음 안에 시간 순서대로, 파랑 띠</small></div>
+<div class="ph">
+ <div class="hd"><i></i><b>현실용음악학원 출석부</b></div>
+ <div class="dl"><span class="dar">‹</span><span class="pill">12월 4일 (금) <em>오늘</em></span><span class="dar">›</span></div>
+ <section class="grp hl"><div class="gh" style="border-bottom-color:#FDEBDC"><span class="wchip" style="background:#FDEBDC;color:#9A4A12">금</span>3명 · 12/4 수업 (보강 1)</div><div class="cards">
+  <article class="card"><div class="lft"><div class="nl"><b>박서준</b><span class="tm">3:00</span></div><div class="dots"><span><i class="f"></i><i></i><i></i><i></i></span>1/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+  <article class="card bk rb"><span class="ribbon">오늘 보강</span><div class="lft"><div class="nl"><b>김하늘</b><span class="tm">4:30</span></div><div class="bsub">12/1 (화) 수업 보강</div></div><span class="vs"></span>
+   <div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+  <article class="card"><div class="lft"><div class="nl"><b>이도윤</b><span class="tm">6:00</span></div><div class="dots"><span><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>3/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+ <section class="grp"><div class="gh" style="border-bottom-color:#E3ECFD"><span class="wchip" style="background:#E3ECFD;color:#2952A3">화</span>1명</div><div class="cards">
+  <article class="card"><div class="lft"><div class="nl"><b>김하늘</b><span class="tm">4:30</span></div><div class="dots"><span><i class="f"></i><i class="f"></i><i></i><i></i></span>2/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+</div>
+<div class="note">그날 수업 순서(시간순) 안에서 보강 원생을 같이 봄. 파랑 테두리 + '오늘 보강' 띠로 구분.</div></div>
+
+<!-- C안 -->
+<div class="col"><div class="lab">C안 · 위에 알림 줄 + 원래 카드에 칩<small>자리는 그대로, 눈에 띄는 표시만</small></div>
+<div class="ph">
+ <div class="hd"><i></i><b>현실용음악학원 출석부</b></div>
+ <div class="dl"><span class="dar">‹</span><span class="pill">12월 4일 (금) <em>오늘</em></span><span class="dar">›</span></div>
+ <div class="bar"><span class="ic">보</span><div><b>오늘 보강 1명</b><br><span>김하늘 4:30</span></div><span class="go">보기 ›</span></div>
+ <section class="grp hl"><div class="gh" style="border-bottom-color:#FDEBDC"><span class="wchip" style="background:#FDEBDC;color:#9A4A12">금</span>2명 · 12/4 수업</div><div class="cards">
+  <article class="card"><div class="lft"><div class="nl"><b>박서준</b><span class="tm">3:00</span></div><div class="dots"><span><i class="f"></i><i></i><i></i><i></i></span>1/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+  <article class="card"><div class="lft"><div class="nl"><b>이도윤</b><span class="tm">6:00</span></div><div class="dots"><span><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>3/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+ <section class="grp"><div class="gh" style="border-bottom-color:#E3ECFD"><span class="wchip" style="background:#E3ECFD;color:#2952A3">화</span>1명</div><div class="cards">
+  <article class="card bk"><div class="lft"><div class="nl"><b>김하늘</b><span class="tm">4:30</span></div><div><span class="bchip">오늘 보강 4:30</span></div><div class="dots"><span><i class="f"></i><i class="f"></i><i></i><i></i></span>2/4회</div></div><span class="vs"></span><div class="acts"><button class="ab">출석</button><button class="ab">결석</button><button class="ab">보강</button><button class="ab">연기</button></div></article>
+ </div></section>
+</div>
+<div class="note">'보기 ›'를 누르면 그 원생 카드로 스크롤. 카드는 원래 요일 묶음에 있고 파랑 테두리 + '오늘 보강' 칩.</div></div>
+
+</div></body></html>
