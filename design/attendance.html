@@ -269,7 +269,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" onContextMenu="{{t.ctx}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.13</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.125.14</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -4223,7 +4223,8 @@ class Component extends DCLogic {
         cls: st.tabFlash === t[0] ? 'tabdrop' : '',
         name: t[0], on: on ? 'true' : 'false',
         // Shift+누르기 = 마지막으로 누른 탭부터 이 탭까지 여러 개 선택(한 번에 숨기기용), 그냥 누르면 선택 풀림
-        pick: e => { if (e && e.shiftKey && this._tabAnchor) { const names = tabsOrd.map(x => x.t[0]), a = names.indexOf(this._tabAnchor), b = names.indexOf(t[0]); if (a >= 0 && b >= 0) { this.setState({ tabMulti: names.slice(Math.min(a, b), Math.max(a, b) + 1), sheetCtx: null, sheetList: false }); return; } } this._tabAnchor = t[0]; this.setState({ sheet: i, tabMulti: null, sheetCtx: null, sheetList: false, logView: null }); },
+        // 보고 있는 탭(또는 Shift로 고른 탭)을 한 번 더 누르면 '시트 숨기기' 메뉴 (다시 누르면 닫힘)
+        pick: e => { if (e && !e.shiftKey && (st.tabMulti ? st.tabMulti.indexOf(t[0]) >= 0 : on)) { if (st.sheetCtx && st.sheetCtx.i === i) { this.setState({ sheetCtx: null }); return; } this.setState({ sheetCtx: { i: i, x: e.clientX, y: e.clientY }, sheetList: false }); return; } if (e && e.shiftKey && this._tabAnchor) { const names = tabsOrd.map(x => x.t[0]), a = names.indexOf(this._tabAnchor), b = names.indexOf(t[0]); if (a >= 0 && b >= 0) { this.setState({ tabMulti: names.slice(Math.min(a, b), Math.max(a, b) + 1), sheetCtx: null, sheetList: false }); return; } } this._tabAnchor = t[0]; this.setState({ sheet: i, tabMulti: null, sheetCtx: null, sheetList: false, logView: null }); },
         ctx: e => { if (e && e.preventDefault) e.preventDefault(); this.setState({ sheetCtx: { i: i, x: e.clientX, y: e.clientY }, sheetList: false }); },
         dot: tOk ? 'width: 9px; height: 9px; border-radius: 50%; flex: none; background: ' + tcol[0] : 'width: 6px; height: 6px; border-radius: 50%; flex: none; background: ' + col,
         style: 'display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 11px; border: none; border-top: 2px solid ' + (on ? col : 'transparent') + '; font-size: 12px; cursor: pointer; white-space: nowrap; ' +
