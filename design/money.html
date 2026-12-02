@@ -132,7 +132,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.8</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.9</span>
     </div>
   </main>
 
@@ -498,9 +498,11 @@ class Component extends DCLogic {
         if (this._enterDone === el.id) { this._enterDone = null; vert(1); return; }
         startEdit(el); return;
       }
-      if (!editing && e.key.length === 1) { e.preventDefault(); this.flash('고치려면 칸을 두 번 누르거나 Enter를 누르세요'); }
+      if (!editing && e.key.length === 1 && !e.ctrlKey && !e.metaKey) { e.preventDefault(); this.flash('고치려면 칸을 두 번 누르거나 Enter를 누르세요'); }
     };
     document.addEventListener('keydown', this._nav, true);
+    this._ukey = e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = (e.key || '').toLowerCase(); if (k !== 'z' && k !== 'y') return; const t = document.activeElement; if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !t.readOnly) return; if (document.querySelector('[role=dialog]')) return; e.preventDefault(); if (t && t.blur) t.blur(); this._step(k === 'z' && !e.shiftKey); };
+    document.addEventListener('keydown', this._ukey);
   }
   todayYmd() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   ymShift(ym, k) { const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + k; const d = new Date(y, m, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -509,7 +511,10 @@ class Component extends DCLogic {
   ledger() { const v = this.rd('academy.ledger', {}); return v && typeof v === 'object' ? v : {}; }
   month(ym) { const L = this.ledger(), m = L[ym] || {}; return { fix: Object.assign({}, m.fix || {}), vars: (m.vars || []).slice(), extra: (m.extra || []).slice(), incMemo: Object.assign({}, m.incMemo || {}), incOrder: (m.incOrder || []).slice() }; }
   // 저장은 바로, 화면 다시 그리기는 한 박자 뒤 (칸을 나가 다른 칸으로 옮겨 간 뒤에 그려야 커서가 새 칸에 남음)
-  saveMonth(ym, m) { const L = this.ledger(); L[ym] = m; try { localStorage.setItem('academy.ledger', JSON.stringify(L)); } catch (e) {} clearTimeout(this._smT); this._smT = setTimeout(() => this.setState({ tick: Date.now() }), 0); }
+  // 되돌리기(Ctrl+Z)·다시 하기(Ctrl+Y): 장부·고정 지출 항목 쓰기마다 앞·뒤 값 기억(화면을 연 동안만)
+  _rec(key, after) { if (this._undoing) return; const before = localStorage.getItem(key); if (before === after) return; (this._past = this._past || []).push({ key, before, after, ym: this.state.ym }); if (this._past.length > 100) this._past.shift(); this._fut = []; }
+  _step(back) { const A = back ? (this._past || []) : (this._fut || []); const h = A.pop(); if (!h) { this.flash(back ? '되돌릴 것이 없습니다' : '다시 할 것이 없습니다'); return; } (back ? (this._fut = this._fut || []) : this._past).push(h); this._undoing = true; try { const v = back ? h.before : h.after; if (v == null) localStorage.removeItem(h.key); else localStorage.setItem(h.key, v); } catch (e) {} this._undoing = false; this.setState({ ym: h.ym, tick: Date.now() }); this.flash(back ? '되돌렸습니다' : '다시 했습니다'); }
+  saveMonth(ym, m) { const L = this.ledger(); L[ym] = m; try { const v = JSON.stringify(L); this._rec('academy.ledger', v); localStorage.setItem('academy.ledger', v); } catch (e) {} clearTimeout(this._smT); this._smT = setTimeout(() => this.setState({ tick: Date.now() }), 0); }
   // 고정 지출 항목 'academy.ledgerItems' = [{ id, name, hidden }] (app_settings 'ledgerItems'). 강사월급은 직원명부에서 저절로
   fixItems() {
     const v = this.rd('academy.ledgerItems', null);
@@ -518,7 +523,7 @@ class Component extends DCLogic {
     if (!base.some(x => /^강사월급/.test(x.name || '')) && !(v && v.some && v.some(x => x && x.tSeeded))) return this.teacherRows().map(t => ({ id: t.id, name: t.name, hidden: false, tSeeded: 1 })).concat(base);
     return base;
   }
-  saveItems(list) { try { localStorage.setItem('academy.ledgerItems', JSON.stringify(list)); } catch (e) {} this.setState({ tick: Date.now() }); }
+  saveItems(list) { try { const v = JSON.stringify(list); this._rec('academy.ledgerItems', v); localStorage.setItem('academy.ledgerItems', v); } catch (e) {} this.setState({ tick: Date.now() }); }
   // 강사월급 줄: 직원명부에서 직명에 강사가 있고 해임 안 된 직원 (직원 순서)
   teacherRows() {
     return this.staffOrdered().filter(e => e.use !== false && !this.isDismissed(e) && (Array.isArray(e.titles) && e.titles.length ? e.titles : [e.role]).some(t => t === '강사')).map(e => ({ id: 'T:' + e.name, name: '강사월급 : ' + e.name }));
