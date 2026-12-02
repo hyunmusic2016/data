@@ -433,4 +433,20 @@
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   })();
   document.addEventListener('keydown', function (e) { if (ON && e.key === 'Escape' && S.pop) { S.pop = null; redraw(); e.stopPropagation(); } }, true);
+  // 휴대폰 '뒤로' 버튼 = 열린 창 닫기: 창이 열리면 기록 한 칸을 쌓고, 뒤로 가면 페이지 대신 맨 위 창을 닫음(Esc와 같음)
+  (function () {
+    var held = false, skip = false, t = 0;
+    var open = function () { return !!(S.pop || document.querySelector('[role=dialog]')); };
+    var sync = function () { t = 0; if (!ON) return; var o = open();
+      if (o && !held) { held = true; try { history.pushState({ mobPop: 1 }, ''); } catch (x) {} }
+      else if (!o && held) { held = false; if (history.state && history.state.mobPop) { skip = true; history.back(); } } };
+    var later = function () { if (!t) t = setTimeout(sync, 30); };
+    window.addEventListener('popstate', function () {
+      if (skip) { skip = false; return; }
+      if (!held) return; held = false;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      later(); });
+    var go = function () { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  })();
 })();
