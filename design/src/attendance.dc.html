@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.12</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.13</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1217,11 +1217,16 @@ class Component extends DCLogic {
   }
   // 업무일지 한 줄 = 할 일 하나. 줄 앞 '✓ ' = 끝남(회색 취소선), '! ' = 중요(빨강). 글로 칠 때는 'v '·'!'로 시작해도 됨
   wlParse(text) {
-    return String(text || '').split('\n').map(raw => { let t = raw, done = false, imp = false;
+    // 두 칸 띄어 시작하는 줄(Shift+Enter) = 앞 할 일에 이어 쓴 줄(체크 네모 없음)
+    const out = [];
+    String(text || '').split('\n').forEach(raw => { const pv = out[out.length - 1];
+      if (pv && pv.t.trim() && /^ {2}/.test(raw)) { pv.t += '\n' + raw.slice(2); return; }
+      let t = raw, done = false, imp = false;
       for (let i = 0; i < 2; i++) { if (/^\s*(✓|[vV])\s+/.test(t)) { done = true; t = t.replace(/^\s*(✓|[vV])\s+/, ''); } else if (/^\s*!/.test(t)) { imp = true; t = t.replace(/^\s*!\s*/, ''); } }
-      return { done: done, imp: imp, t: t }; });
+      out.push({ done: done, imp: imp, t: t }); });
+    return out;
   }
-  wlJoin(L) { return L.map(x => x.t.trim() || x.done || x.imp ? (x.done ? '✓ ' : '') + (x.imp ? '! ' : '') + x.t : x.t).join('\n'); }
+  wlJoin(L) { return L.map(x => { const t = String(x.t).replace(/\n/g, '\n  '); return x.t.trim() || x.done || x.imp ? (x.done ? '✓ ' : '') + (x.imp ? '! ' : '') + t : t; }).join('\n'); }
   wlNorm(text) { return this.wlJoin(this.wlParse(text)); }
   // 날짜 칸 → 다음 날로 복사 (일요일은 건너뜀, 마지막 날이면 다음 달 첫 날). 다음 날에 이미 있는 줄은 다시 안 붙임
   // 다음으로 넘기기 효과: 보내는 버튼 → 받는 칸(연초록 #E3F4E8)으로 빛줄기 + 날아가는 글 카드, 도착하면 받는 칸이 반짝이며 살짝 올라옴
@@ -1273,7 +1278,7 @@ class Component extends DCLogic {
   }
   // 보기 화면 값: 줄마다 체크 네모·글·'!' (누르면 글 칸으로 바뀜)
   wlView(text, key, id, save) {
-    if (!this._wlTrack) { this._wlTrack = 1; window.addEventListener('mousedown', () => { this._wlDown = true; }, true); window.addEventListener('mouseup', () => { this._wlDown = false; }, true); }
+    if (!this._wlTrack) { this._wlTrack = 1; document.addEventListener('keydown', e => { const t = e.target; if (e.key !== 'Enter' || !e.shiftKey || e.isComposing || !t || t.tagName !== 'TEXTAREA' || !/^wl_/.test(t.id || '')) return; e.preventDefault(); try { t.setRangeText('\n  ', t.selectionStart, t.selectionEnd, 'end'); } catch (x) {} t.dispatchEvent(new Event('input', { bubbles: true })); }, true); window.addEventListener('mousedown', () => { this._wlDown = true; }, true); window.addEventListener('mouseup', () => { this._wlDown = false; }, true); }
     const L = this.wlParse(text);
     const put = (i, k) => e => { e.preventDefault(); e.stopPropagation(); const a = document.activeElement; if (a && a.blur && a.tagName === 'TEXTAREA') a.blur(); const N = this.wlParse(text); N[i][k] = !N[i][k]; save(this.wlJoin(N)); this.setState({ wlTick: Date.now() }); };
     return {
