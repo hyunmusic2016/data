@@ -77,7 +77,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-if value="{{showTTabs}}" hint-placeholder-val="{{ true }}">
     <div role="tablist" aria-label="강사" class="noprint" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0 10px; border-bottom: 1px solid #DDE2DF">
       <sc-for list="{{teacherTabs}}" as="tt" hint-placeholder-count="5">
-        <button type="button" role="tab" aria-selected="{{tt.on}}" onClick="{{tt.pick}}" style="{{tt.style}}"><span style="{{tt.chip}}">{{tt.part}}</span>{{tt.name}}</button>
+        <button type="button" role="tab" aria-selected="{{tt.on}}" onClick="{{tt.pick}}" style="{{tt.style}}"><span style="{{tt.chip}}">{{tt.part}}</span>{{tt.name}}<span class="noexp" title="{{tt.onTip}}" style="{{tt.onDot}}"></span></button>
       </sc-for>
     </div>
     </sc-if>
@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.15</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.16</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -4292,11 +4292,13 @@ class Component extends DCLogic {
     const TEACHERS = this.teacherList();
     const teacherTabs = TEACHERS.map((t, i) => {
       const on = i === st.teacher, c = t[3] || PART[t[1]] || ['#EEF1F0', '#3A4450'];
+      const ob = this.onlineBadge(String(t[0]).replace(' 원장님', ''));
       return {
         name: t[0] + (t[2] ? ' (해임)' : ''), part: t[1], on: on ? 'true' : 'false',
         pick: () => this.pickTeacher(i),
+        onDot: ob.label === '접속 중' ? 'position: absolute; top: -2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #3DBE6E; border: 2px solid #FFFFFF; box-sizing: border-box; pointer-events: auto' : 'display: none', onTip: ob.tip || '',
         chip: 'display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: ' + (on ? '#FFFFFF' : c[0]) + '; color: ' + c[1],
-        style: 'display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; font-size: 14px; cursor: pointer; ' +
+        style: 'position: relative; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; font-size: 14px; cursor: pointer; ' +
           (on ? 'background: ' + c[0] + '; border: 1px solid ' + c[1] + '33; color: ' + c[1] + '; font-weight: 600' : 'background: #FFFFFF; border: 1px solid #E1E6E3; color: #5E6873; font-weight: 500') + (t[2] && !on ? '; opacity: 0.55' : '')
       };
     });
