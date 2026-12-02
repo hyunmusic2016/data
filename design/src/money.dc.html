@@ -127,7 +127,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.9</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.10</span>
     </div>
   </main>
 
@@ -466,7 +466,7 @@ class Component extends DCLogic {
     document.addEventListener('focusin', e => { if (!inMoney(e.target)) return; if (this._dirty !== e.target.id) this._dirty = null; if (e.target.value === '') this._edit = e.target.id; e.target.readOnly = this._edit !== e.target.id; }, true);
     // 칸은 평소 잠김(누르면 고르기만). 두 번 누르기·Enter·F2 = 고치기 시작(커서는 글 끝), 고친 뒤 Enter = 확정하고 다시 잠김
     const startEdit = el => { this._edit = el.id; el.readOnly = false; el.focus(); const end = () => { try { const L = el.value.length; el.setSelectionRange(L, L); } catch (x) {} }; end(); [0, 30, 80].forEach(t => setTimeout(end, t)); };
-    document.addEventListener('dblclick', e => { if (inMoney(e.target) && !this.state.reorder) startEdit(e.target); }, true);
+    document.addEventListener('click', e => { if (inMoney(e.target) && !this.state.reorder) startEdit(e.target); }, true);
     document.addEventListener('focusout', e => { if (inMoney(e.target) && this._edit === e.target.id) this._edit = null; }, true);
     document.addEventListener('paste', e => { if (inMoney(e.target) && e.target.readOnly) e.preventDefault(); }, true);
     this._nav = e => {
@@ -509,6 +509,8 @@ class Component extends DCLogic {
   _step(back) { const A = back ? (this._past || []) : (this._fut || []); const h = A.pop(); if (!h) { this.flash(back ? '되돌릴 것이 없습니다' : '다시 할 것이 없습니다'); return; } (back ? (this._fut = this._fut || []) : this._past).push(h); this._undoing = true; try { const v = back ? h.before : h.after; if (v == null) localStorage.removeItem(h.key); else localStorage.setItem(h.key, v); } catch (e) {} this._undoing = false; this.setState({ ym: h.ym, tick: Date.now() }); this.flash(back ? '되돌렸습니다' : '다시 했습니다'); }
   saveMonth(ym, m) { const L = this.ledger(); L[ym] = m; try { const v = JSON.stringify(L); this._rec('academy.ledger', v); localStorage.setItem('academy.ledger', v); } catch (e) {} clearTimeout(this._smT); this._smT = setTimeout(() => this.setState({ tick: Date.now() }), 0); }
   // 고정 지출 항목 'academy.ledgerItems' = [{ id, name, hidden }] (app_settings 'ledgerItems'). 강사월급은 직원명부에서 저절로
+  // 항목 이름은 달마다: names {달: 이름} = 그 달부터 바뀐 이름(그 전 달은 그대로)
+  nameAt(x, ym) { let n = x.name; const N = x.names || {}; Object.keys(N).sort().forEach(k => { if (k <= ym) n = N[k]; }); return n; }
   fixItems() {
     const v = this.rd('academy.ledgerItems', null);
     const base = Array.isArray(v) && v.length ? v.slice() : ['전기요금', '월세', '카드 단말기', '인터넷', '정수기렌탈', '세무대행', '사업소득세', '근로소득세', '지방세', '건강보험'].map((n, i) => ({ id: 'F' + (i + 1), name: n, hidden: false }));
@@ -669,13 +671,13 @@ class Component extends DCLogic {
     const incSum = auto.filter(r => !r.orphan).reduce((n, r) => n + r.amt, 0) + M.extra.reduce((n, r) => n + (+r.amt || 0), 0);
     // 고정 지출
     // 그 달에 보이는 항목: 추가한 달(from)부터, 삭제한 달(until) 전까지 (지난 달 기록은 그대로)
-    let items = this.fixItems().filter(x => (!x.from || x.from <= ym) && (!x.until || ym < x.until) && (!x.hidden || (M.fix[x.id] && +M.fix[x.id].amt)));
+    let items = this.fixItems().filter(x => (!x.from || x.from <= ym) && (!x.until || ym < x.until) && (!x.hidden || (M.fix[x.id] && +M.fix[x.id].amt))); items = items.map(x => Object.assign({}, x, { name: this.nameAt(x, ym) }));
     items = this.dragOrder('fx', items, x => x.id);
     const saveFx = o => { const L = this.fixItems(), vis = {}; o.forEach(k => { vis[k] = 1; }); let q = 0; this.saveItems(L.map(x => { if (!vis[x.id]) return x; const id = o[q++]; return L.find(y => y.id === id) || x; })); };
     const fix = items.map(it => { const f = M.fix[it.id] || {};
       const set = k => e => put(m => { const x = Object.assign({}, m.fix[it.id] || {}); x[k] = k === 'amt' ? this.num(e.target.value) : k === 'd' ? dOk(e.target.value) : e.target.value.trim(); m.fix[it.id] = x; });
       const key = it.id.replace(/[^A-Za-z0-9가-힣]/g, '_');
-      return { fid: it.id, grab: e => this.rowDrag('fx', it.id, e, saveFx), item: it.name, d: f.d || '', amtTxt: this.won(+f.amt || 0), memo: f.memo || '', row: ROWF + this.dragStyle('fx', it.id), amtLabel: it.name + ' 금액', idD: 'mf_d_' + key, idA: 'mf_a_' + key, idM: 'mf_m_' + key, idI: 'mf_i_' + it.id, setI: e => { const nm = String(e.target.value || '').trim(); if (!nm || nm === it.name) { e.target.value = it.name; return; } const L = this.fixItems(); if (L.some(x => x.id !== it.id && x.name === nm && (!x.until || ym < x.until))) { e.target.value = it.name; this.flash('같은 항목이 있습니다'); return; } this.saveItems(L.map(x => x.id === it.id ? Object.assign({}, x, { name: nm }) : x)); }, setD: set('d'), setA: set('amt'), setM: set('memo'),
+      return { fid: it.id, grab: e => this.rowDrag('fx', it.id, e, saveFx), item: it.name, d: f.d || '', amtTxt: this.won(+f.amt || 0), memo: f.memo || '', row: ROWF + this.dragStyle('fx', it.id), amtLabel: it.name + ' 금액', idD: 'mf_d_' + key, idA: 'mf_a_' + key, idM: 'mf_m_' + key, idI: 'mf_i_' + it.id, setI: e => { const nm = String(e.target.value || '').trim(); if (!nm || nm === it.name) { e.target.value = it.name; return; } const L = this.fixItems(); if (L.some(x => x.id !== it.id && x.name === nm && (!x.until || ym < x.until))) { e.target.value = it.name; this.flash('같은 항목이 있습니다'); return; } this.saveItems(L.map(x => { if (x.id !== it.id) return x; const N = {}; Object.keys(x.names || {}).forEach(k => { if (k < ym) N[k] = x.names[k]; }); N[ym] = nm; return Object.assign({}, x, { names: N }); })); }, setD: set('d'), setA: set('amt'), setM: set('memo'),
         del: () => this.setState({ ask: { text: "'" + it.name + "' 항목을 " + (+ym.slice(5, 7)) + '월부터 고정 지출에서 뺍니다. 지난 달 기록은 그대로 남습니다.', ok: () => { this.saveItems(this.fixItems().map(x => x.id === it.id ? Object.assign({}, x, { until: ym }) : x)); put(m => { delete m.fix[it.id]; }); this.setState({ ask: null }); } } }) }; });
     const fixSum = items.reduce((n, it) => n + (+((M.fix[it.id] || {}).amt) || 0), 0);
     const addFix = () => { const el = document.getElementById('mo_newfix'); const nm = ((el && el.value) || '').trim(); if (!nm) return; const L = this.fixItems(); if (L.some(x => x.name === nm && (!x.until || ym < x.until))) { this.flash('같은 항목이 있습니다'); return; } L.push({ id: 'F' + Date.now(), name: nm, hidden: false, from: ym }); if (el) el.value = ''; this.saveItems(L); };

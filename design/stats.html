@@ -73,7 +73,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.9</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.10</span>
 </div>
 </main>
 </div>
@@ -123,7 +123,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
     return { total: t, by: by, cnt: cnt, ben: ben };
   }
   function expense(ym) {
-    var L = ledger()[ym] || {}, items = jp('academy.ledgerItems', []) || [], nm = {}; items.forEach(function (i) { nm[i.id] = i.name; });
+    var L = ledger()[ym] || {}, items = jp('academy.ledgerItems', []) || [], nm = {}; items.forEach(function (i) { var n = i.name, N = i.names || {}; Object.keys(N).sort().forEach(function (k) { if (k <= ym) n = N[k]; }); nm[i.id] = n; });
     var fix = 0, va = 0, parts = {};
     Object.keys(L.fix || {}).forEach(function (id) { var a = +(L.fix[id] || {}).amt || 0; fix += a; var n = String(nm[id] || id); var g = /^강사월급/.test(n) || /^T:/.test(id) ? '강사월급' : n; parts[g] = (parts[g] || 0) + a; });
     (L.vars || []).forEach(function (v) { va += +v.amt || 0; }); if (va) parts['변동 지출'] = va;
