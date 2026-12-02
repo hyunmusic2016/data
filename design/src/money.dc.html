@@ -127,7 +127,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.11</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.128.12</span>
     </div>
   </main>
 
@@ -466,7 +466,8 @@ class Component extends DCLogic {
     document.addEventListener('focusin', e => { if (!inMoney(e.target)) return; if (this._dirty !== e.target.id) this._dirty = null; if (e.target.value === '') this._edit = e.target.id; e.target.readOnly = this._edit !== e.target.id; }, true);
     // 칸은 평소 잠김(누르면 고르기만). 두 번 누르기·Enter·F2 = 고치기 시작(커서는 글 끝), 고친 뒤 Enter = 확정하고 다시 잠김
     const startEdit = el => { this._edit = el.id; el.readOnly = false; el.focus(); const end = () => { try { const L = el.value.length; el.setSelectionRange(L, L); } catch (x) {} }; end(); [0, 30, 80].forEach(t => setTimeout(end, t)); };
-    document.addEventListener('click', e => { if (inMoney(e.target) && !this.state.reorder) startEdit(e.target); }, true);
+    document.addEventListener('click', e => { if (inMoney(e.target) && !this.state.reorder && e.detail < 2 && e.target.readOnly) startEdit(e.target); }, true);
+    document.addEventListener('dblclick', e => { const el = e.target; if (!inMoney(el) || this.state.reorder) return; this._edit = el.id; el.readOnly = false; [0, 100].forEach(t => setTimeout(() => { try { el.select(); } catch (x) {} }, t)); }, true);
     document.addEventListener('focusout', e => { if (inMoney(e.target) && this._edit === e.target.id) this._edit = null; }, true);
     document.addEventListener('paste', e => { if (inMoney(e.target) && e.target.readOnly) e.preventDefault(); }, true);
     this._nav = e => {
