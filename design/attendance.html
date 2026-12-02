@@ -272,7 +272,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.21</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.22</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3342,6 +3342,8 @@ class Component extends DCLogic {
     const all = this.readCellLog().concat(out).slice(-4000);   // 이 브라우저엔 최근 4천 줄만 (저장 공간), 서버 cell_log엔 모두
     try { localStorage.setItem('academy.cellLog', JSON.stringify(all)); } catch (e) {}
   }
+  // 보강 시간·날짜 기록(_mk/_ml): 칸 이름이 '날짜-줄 id' → 원생 이름·날짜로
+  histMk(e) { if (e.rid !== '_mk' && e.rid !== '_ml') return null; const m = /^(\d+)-(.+)$/.exec(String(e.k || '')); if (!m) return null; const sid = m[2].replace(/^\d+-/, ''); const s = this.students().find(x => String(x.id) === sid || String(x.id) === m[2]); return { d: m[1], who: s ? s.name.replace('$', '') : e.name, lab: e.rid === '_mk' ? '보강 시간' : '보강 날짜' }; }
   cellWhat(k, v) {
     if (!v || v === 'false') return '빈칸';
     const pre = (/^([a-zA-Z]*)/.exec(k) || [])[1] || '';
@@ -3352,7 +3354,7 @@ class Component extends DCLogic {
     if (pre === 'nm') return v === 'show' ? '숫자만 바꾸기' : v;
     if (pre === 'dp' || pre === 'LD') return '차액 수납 ' + (+v || 0).toLocaleString('ko-KR') + '원';
     if (pre) return v === 'true' ? '표시' : v;
-    return ({ '수': '출석', '결': '결석', '보': '보강', '연': '연기', 'V': '수납' })[v] || v;
+    return ({ '수': '출석', '결': '결석', '보': '보강', '연': '연기', 'V': '수납', 'M': '보강 수업' })[v] || v;
   }
   histVersions() {
     const H = this.state.hist || {}, scope = H.scope || 'me', MON = this.sheetList()[this.state.sheet][1] || 11, ym = this.ymK(MON), tab = this.tKey() || '';
@@ -3361,7 +3363,7 @@ class Component extends DCLogic {
     if (scope === 'me') L = L.filter(e => tn(e.tab) === tn(tab) && e.ym === ym);
     else if (scope === 'all') L = L.filter(e => e.ym === ym);
     else L = L.filter(e => H.stu && e.name === H.stu);
-    L = L.slice().sort((x, y) => x.at - y.at);
+    L = L.filter(e => !/^by/.test(e.k || '')).slice().sort((x, y) => x.at - y.at);   // 칸 주인(by)은 저절로 붙는 표시라 기록에서 숨김
     const V = [];
     L.forEach(e => { const last = V[V.length - 1];
       if (last && last.who === e.who && tn(last.tab) === tn(e.tab) && last.ym === e.ym && e.at - last.end < 3 * 60 * 1000) { last.list.push(e); last.end = e.at; }
@@ -3389,7 +3391,7 @@ class Component extends DCLogic {
     let lastDay = '';
     const items = V.slice(0, 300).map(v => { const d = new Date(v.start), day = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + '요일';
       const showDay = day !== lastDay; lastDay = day; const on = H.sel === v.id;
-      const lines = v.list.slice(0, on ? 50 : 3).map(e => { if (e.k === 'EV') return e.name + '  ' + e.b; const dd = (/(\d+)$/.exec(e.k) || [])[1]; return e.name + ' ' + (+e.ym.slice(5)) + '/' + dd + '  ' + this.cellWhat(e.k, e.a) + ' → ' + this.cellWhat(e.k, e.b); });
+      const lines = v.list.slice(0, on ? 50 : 3).map(e => { if (e.k === 'EV') return e.name + '  ' + e.b; const hm = this.histMk(e), dd = hm ? hm.d : (/(\d+)$/.exec(e.k) || [])[1]; return (hm ? hm.who : e.name) + ' ' + (+e.ym.slice(5)) + '/' + dd + '  ' + this.cellWhat(e.k, e.a) + ' → ' + this.cellWhat(e.k, e.b); });
       if (!on && v.list.length > 3) lines.push('… 외 ' + (v.list.length - 3) + '칸');
       return { day: showDay ? day : '', time: ((d.getHours() % 12) || 12) + ':' + p2(d.getMinutes()), who: v.who, count: v.list.every(e => e.k === 'EV') ? '' : '칸 ' + v.list.filter(e => e.k !== 'EV').length + '개',
         where: (H.scope || 'me') !== 'me' ? v.tab.replace(' 원장님', '') + ' 탭 · ' + this.kLabel(this.kOf(v.ym + '-01')) : '', lines: lines,
@@ -3398,7 +3400,7 @@ class Component extends DCLogic {
     // 공통 '변경 기록' 칸(logpanel.js, 모든 페이지 같은 디자인)으로 그림. 없으면(캔버스) 아래 예전 칸
     if (window.LogPanel) {
       const groups = V.slice(0, 300).map(v => { const on = H.sel === v.id, cells = v.list.filter(e => e.k !== 'EV').length;
-        const lines = v.list.slice(0, on ? 50 : 3).map(e => { if (e.k === 'EV') return { who: e.name, head: e.b, add: true }; const dd = (/(\d+)$/.exec(e.k) || [])[1]; return { who: e.name, head: (+e.ym.slice(5)) + '/' + dd, a: this.cellWhat(e.k, e.a) || '빈칸', b: this.cellWhat(e.k, e.b) || '빈칸', bad: !e.b, add: !!e.b }; });
+        const lines = v.list.slice(0, on ? 50 : 3).map(e => { if (e.k === 'EV') return { who: e.name, head: e.b, add: true }; const hm = this.histMk(e), dd = hm ? hm.d : (/(\d+)$/.exec(e.k) || [])[1]; return { who: hm ? hm.who : e.name, head: (+e.ym.slice(5)) + '/' + dd + (hm ? ' ' + hm.lab : ''), a: this.cellWhat(e.k, e.a) || '빈칸', b: this.cellWhat(e.k, e.b) || '빈칸', bad: !e.b, add: !!e.b }; });
         if (!on && v.list.length > 3) lines.push('… 외 ' + (v.list.length - 3) + '칸 (누르면 모두)');
         return { at: v.start, who: v.who, sel: on, n: v.list.length, count: cells ? '칸 ' + cells + '개' : v.list.length + '건', where: (H.scope || 'me') !== 'me' ? v.tab.replace(' 원장님', '') + ' 탭 · ' + this.kLabel(this.kOf(v.ym + '-01')) : '', lines: lines }; });
       const sc = (H.scope || 'me');
