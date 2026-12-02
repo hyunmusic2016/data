@@ -262,7 +262,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.14</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.128.15</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2282,7 +2282,7 @@ class Component extends DCLogic {
     this.installPopupDrag();
     this.installTextInputs();
     window.addEventListener('mousedown', () => { this._wlDown = true; }, true); window.addEventListener('mouseup', () => { this._wlDown = false; }, true); this._wlTrack = 1;
-    document.addEventListener('keydown', e => { const t = e.target; if (e.key !== 'Enter' || !e.shiftKey || e.isComposing || !t || t.tagName !== 'TEXTAREA' || !/^wl_/.test(t.id || '')) return; e.preventDefault(); try { t.setRangeText('\n  ', t.selectionStart, t.selectionEnd, 'end'); } catch (x) {} t.dispatchEvent(new Event('input', { bubbles: true })); }, true);
+    document.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Escape' && !e.isComposing && t && t.tagName === 'TEXTAREA' && /^wl_/.test(t.id || '')) { e.preventDefault(); e.stopPropagation(); t.blur(); return; } if (e.key !== 'Enter' || !e.shiftKey || e.isComposing || !t || t.tagName !== 'TEXTAREA' || !/^wl_/.test(t.id || '')) return; e.preventDefault(); try { t.setRangeText('\n  ', t.selectionStart, t.selectionEnd, 'end'); } catch (x) {} t.dispatchEvent(new Event('input', { bubbles: true })); }, true);
     document.addEventListener('keydown', e => {
       if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || !this.state.logView) return;
       const t = e.target; if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
