@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.13"></script>
+<script src="db.js?v=0.137.0"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -100,7 +100,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.13</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.137.0</span>
 </div>
 </main>
 </div>
@@ -431,6 +431,13 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       card(6, '#E8766C', '결석 잦은 원생', '최근 3달 결석 3회 이상', aRows.length ? table(['원생', '강사', '결석', '최근 결석'], aRows) : '<div class="empty">없어요</div>') +
       card(12, '#00A6AB', '요일·시간 수업 밀도', perLabel() + ' · 진할수록 수업 많음 (원생 수업 시간 기준)', '<div class="heat">' + heat + '</div>') + '</div>';
   }
+  // 달 고르기 창 (출석부·수입·지출과 같은 모양)
+  var MP = null;
+  function mpHtml(PC, BTN) { if (!MP) return ''; var yv = S.mode === 'y', b = MP.y, cy = +S.ym.slice(0, 4), cm = +S.ym.slice(5, 7), ty = +TODAY.slice(0, 4), tm = +TODAY.slice(5, 7);
+    var cell = function (t, on, now, v) { return '<button type="button" data-mpgo="' + v + '" style="height: 38px; border-radius: 10px; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: ' + PC + '; color: #FFFFFF; border: 1px solid ' + PC + '; font-weight: 600' : 'background: #FFFFFF; color: #17201C; border: ' + (now ? '2px solid ' + PC : '1px solid #E3E8E6') + '; font-weight: ' + (now ? '600' : '500')) + '">' + t + '</button>'; };
+    var items = ''; for (var x = 0; x < 12; x++) items += yv ? cell((b + x) + '년', b + x === cy, b + x === ty, (b + x) + '-' + pad(cm)) : cell((x + 1) + '월', b === cy && x + 1 === cm, b === ty && x + 1 === tm, b + '-' + pad(x + 1));
+    var F = 'height: 30px; padding: 0 12px; border: 1px solid #DDE2DF; border-radius: 8px; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #3A4450; cursor: pointer';
+    return '<span class="noexp" data-mpx="1" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp" role="dialog" aria-label="달 고르기" style="position: absolute; top: 40px; left: 0; z-index: 61; width: 260px; padding: 14px; background: #FFFFFF; border: 1px solid #E3E8E6; border-radius: 16px; box-shadow: 0 12px 32px rgba(23,32,28,0.16); font-size: 14px; font-weight: 500"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" data-mpy="-1" style="' + BTN + '">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">' + (yv ? b + '~' + (b + 11) + '년' : b + '년') + '</b><button type="button" aria-label="다음 해" data-mpy="1" style="' + BTN + '">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">' + items + '</div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" data-mpgo="' + ty + '-' + pad(yv ? cm : tm) + '" style="' + F + '">' + (yv ? '올해' : '이번 달') + '</button><button type="button" aria-label="닫기" data-mpx="1" style="' + F + '">닫기</button></div></div>'; }
   var CNT_SHEET = null;
   function tabCnt() {
     var tg = '<div class="noexp" style="display:flex;margin-bottom:14px"><div class="tabs" role="tablist" aria-label="수업 나누기" style="margin:0">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
@@ -523,7 +530,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var h = '<div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 2px solid ' + PC + '">' +
       '<span style="display: inline-flex; align-items: center; gap: 14px"><span data-fxc="logo" style="width: 32px; height: 32px; flex: none; border-radius: 10px; background: #8B6CC9; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(139, 108, 201, 0.32)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>' +
       '<span data-fxhl="hl" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, #DCD1F3 62%, #DCD1F3 92%, transparent 92%)">통계</span></span>' +
-      '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600; color: ' + PC + '">' + perLabel() + '</span><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button></span>' +
+      '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; position: relative"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><button type="button" class="noexp" data-mpo="1" title="달 고르기" style="min-width: 120px; height: 32px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; font-family: inherit; font-size: 18px; font-weight: 600; color: ' + PC + '; cursor: pointer">' + perLabel() + '</button><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button>' + mpHtml(PC, BTN) + '</span>' +
       '<div class="seg noexp" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span>' +
       '<div class="seg main noexp" role="tablist" aria-label="통계 탭">' + [['cnt', '수업'], ['stu', '원생']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
@@ -539,7 +546,12 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     if (shWin && !shWin.closed) putSheet();
   }
   document.getElementById('app').addEventListener('click', function (e) {
+    if (e.target.dataset && e.target.dataset.mpx && e.target.tagName !== 'BUTTON') { MP = null; render(); return; }
     var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mpo) { var cy0 = +S.ym.slice(0, 4); MP = MP ? null : { y: S.mode === 'y' ? cy0 - (cy0 - 2026) % 12 : cy0 }; render(); return; }
+    if (b.dataset.mpy) { MP.y += (S.mode === 'y' ? 12 : 1) * +b.dataset.mpy; render(); return; }
+    if (b.dataset.mpgo) { S.ym = b.dataset.mpgo; MP = null; render(); return; }
+    if (b.dataset.mpx) { MP = null; render(); return; }
     if (b.dataset.mode) { S.mode = b.dataset.mode; render(); }
     else if (b.dataset.mv) { S.ym = S.mode === 'y' ? addM(S.ym, 12 * +b.dataset.mv) : addM(S.ym, +b.dataset.mv); render(); }
     else if (b.dataset.t != null && b.classList.contains('chip')) { S.t = b.dataset.t; render(); }

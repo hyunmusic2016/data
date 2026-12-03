@@ -51,10 +51,10 @@ html.bwp .printonly .pcell{border-color:#000!important}
           <span data-fxc="logo" style="width: 32px; height: 32px; flex: none; border-radius: 10px; background: #5B86C9; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(91, 134, 201, 0.32)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3z"></path><path d="M3 11h18M7 15h4"></path><path d="M6 7V5h12v2"></path></svg></span>
           <span data-fxhl="hl" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, #D6E6F7 62%, #D6E6F7 92%, transparent 92%)">수입·지출</span>
         </span>
-        <span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; position: relative">
           <button type="button" class="noexp" onClick="{{prevM}}" aria-label="이전 달" style="{{navBtn}}">‹</button>
-          <span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600; color: {{pc}}">{{monthLabel}}</span>
-          <button type="button" class="noexp" onClick="{{nextM}}" aria-label="다음 달" style="{{navBtn}}">›</button>
+          <button type="button" onClick="{{mp.open}}" title="달 고르기" style="{{mp.lab}}">{{monthLabel}}</button>
+          <button type="button" class="noexp" onClick="{{nextM}}" aria-label="다음 달" style="{{navBtn}}">›</button><sc-if value="{{mp.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mp.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mp.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mp.yPrev}}" style="{{navBtn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mp.head}}</b><button type="button" aria-label="다음 해" onClick="{{mp.yNext}}" style="{{navBtn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mp.items}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mp.today}}" style="{{mp.foot}}">{{mp.todayT}}</button><button type="button" aria-label="닫기" onClick="{{mp.close}}" style="{{mp.foot}}">닫기</button></div></div></sc-if>
         </span>
         <span class="noexp" role="tablist" aria-label="보기" style="display: inline-flex; background: #F1F3F2; border: 1px solid #F1F3F2; border-radius: 10px; padding: 3px; gap: 2px"><button type="button" role="tab" aria-selected="{{vm.mSel}}" onClick="{{vm.m}}" style="{{vm.mS}}">월별</button><button type="button" role="tab" aria-selected="{{vm.ySel}}" onClick="{{vm.y}}" style="{{vm.yS}}">연별</button></span>
         <span style="flex: 1"></span>
@@ -149,7 +149,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.13</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.137.0</span>
     </div>
   </main>
 
@@ -776,6 +776,15 @@ class Component extends DCLogic {
       tabs: this.menuTabs('money'),
       sheetHref: this.state.view === 'y' ? 'sheet.html?k=moneyYear' : 'money-sheet.html',
       monthLabel: this.state.view === 'y' ? ym.slice(0, 4) + '년' : ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월',
+      mp: (() => { const yv = this.state.view === 'y', P = this.state.mPick, PC = yv ? '#E08A3C' : '#5B86C9', cy = +ym.slice(0, 4), cm = +ym.slice(5, 7), td = this.todayYmd(), ty = +td.slice(0, 4), tm = +td.slice(5, 7), go = (y, m) => { this.setState({ mPick: null, ym: y + '-' + String(m).padStart(2, '0') }); };
+        const base = P ? P.y : 0, cell = (t, on, now, f) => ({ t: t, go: f, style: 'height: 38px; border-radius: 10px; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: ' + PC + '; color: #FFFFFF; border: 1px solid ' + PC + '; font-weight: 600' : 'background: #FFFFFF; color: #17201C; border: ' + (now ? '2px solid ' + PC : '1px solid #E3E8E6') + '; font-weight: ' + (now ? '600' : '500')) });
+        return { pick: !!P, open: () => this.setState({ mPick: P ? null : { y: yv ? cy - (cy - 2026) % 12 : cy } }), close: () => this.setState({ mPick: null }),
+          lab: 'min-width: 120px; height: 32px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; font-family: inherit; font-size: 18px; font-weight: 600; color: ' + PC + '; cursor: pointer; text-align: center',
+          box: 'position: absolute; top: 40px; left: 0; z-index: 61; width: 260px; padding: 14px; background: #FFFFFF; border: 1px solid #E3E8E6; border-radius: 16px; box-shadow: 0 12px 32px rgba(23,32,28,0.16); font-size: 14px; font-weight: 500',
+          foot: 'height: 30px; padding: 0 12px; border: 1px solid #DDE2DF; border-radius: 8px; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #3A4450; cursor: pointer',
+          head: !P ? '' : yv ? base + '~' + (base + 11) + '년' : base + '년', todayT: yv ? '올해' : '이번 달',
+          yPrev: () => this.setState({ mPick: { y: base - (yv ? 12 : 1) } }), yNext: () => this.setState({ mPick: { y: base + (yv ? 12 : 1) } }), today: () => go(ty, yv ? cm : tm),
+          items: !P ? [] : Array.from({ length: 12 }, (_, x) => yv ? cell((base + x) + '년', base + x === cy, base + x === ty, () => go(base + x, cm)) : cell((x + 1) + '월', base === cy && x + 1 === cm, base === ty && x + 1 === tm, () => go(base, x + 1))) }; })(),
       prevM: () => this.setState({ ym: this.ymShift(ym, this.state.view === 'y' ? -12 : -1) }), nextM: () => this.setState({ ym: this.ymShift(ym, this.state.view === 'y' ? 12 : 1) }),
       vm: (() => { const y = this.state.view === 'y', sv = v => { try { sessionStorage.setItem('money.view', v); } catch (e) {} this.setState({ view: v }); }, S = (on, c) => 'height: 30px; padding: 0 14px; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'background: ' + c + '; color: #FFFFFF; box-shadow: 0 2px 6px ' + c + '59' : 'background: transparent; color: #5E6873');
         return { mSel: String(!y), ySel: String(y), m: () => sv('m'), y: () => sv('y'), mS: S(!y, '#5B86C9'), yS: S(y, '#E08A3C') }; })(),
