@@ -22,7 +22,7 @@
     '#acLogin button{height:50px;border:none;border-radius:14px;background:#00A6AB;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px}' +
     '#acLogin button[disabled]{opacity:.6;cursor:default}' +
     '#acLogin .row{display:flex;flex-direction:column;gap:14px}#acLogin .row label{flex:1;min-width:0}#acLogin .row input{width:100%}' +
-    '@media (max-width:760px){#acLogin{align-items:flex-start;padding-top:max(24px,env(safe-area-inset-top))}#acLogin .row{flex-direction:row;gap:10px}#acLogin .row input{padding:0 12px}}' +
+    '@media (max-width:760px){#acLogin{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 8px)}#acLogin .row{gap:10px}#acLogin .row input{padding:0 12px}}' +
     '#acLogin .err{min-height:18px;font-size:13px;font-weight:600;color:#B4332B}' +
     '#acUser{position:fixed;top:10px;right:24px;z-index:35;font-family:Paperlogy,"Paperlogy 4 Regular","Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;align-items:center;gap:8px;font-size:12px;color:#3A4450}' +
     '#acUser b{font-weight:600}#acUser button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #D9DEE3;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#5E6873;cursor:pointer}' +
