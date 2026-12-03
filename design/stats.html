@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.139.0"></script>
+<script src="db.js?v=0.140.0"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:#F3F5F4;font-family:Paperlogy,sans-ser
 .ch .sq{width:10px;height:10px;border-radius:3px}
 .ch small{margin-left:auto;font-size:12px;font-weight:500;color:#8A949E}
 .cb{padding:6px 16px 16px;flex:1;overflow-x:auto}
+.rz{position:absolute;top:0;right:0;width:12px;bottom:0;cursor:ew-resize;z-index:2}.rz:hover::after{content:'';position:absolute;left:4px;top:30%;bottom:30%;width:4px;border-radius:2px;background:#00A6AB}
 .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#5E6873;margin-bottom:6px}
 .leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -110,7 +111,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.139.0</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.140.0</span>
 </div>
 </main>
 </div>
@@ -562,6 +563,38 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
         (cur ? 'background: #F3F5F4; color: #17201C; font-weight: 600; border: 1px solid #C6CDC7; border-bottom: 1px solid #F3F5F4' : t.id === 'settings' ? 'background: #E6F6F6; color: #007E82; font-weight: 600; border: 1px solid #BFE3E4' : 'color: #66716A; font-weight: 500; border: 1px solid transparent');
       return '<a href="' + t.href + '" style="' + st + '"' + (cur ? ' aria-current="page"' : '') + '>' + (t.id === 'settings' ? '⚙ ' : '') + esc(t.label) + '</a>'; }).join('');
   }
+
+  // ---------- 원생 탭 배치 바꾸기 (제목 줄을 끌어 순서, 오른쪽 끝을 끌어 폭, 이 브라우저에 기억) ----------
+  var LKEY = 'stats.stuLayout';
+  function lyGet() { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch (e) { return {}; } }
+  function lySet(o) { try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {} }
+  function stuLayout(sc) {
+    var grid = sc.querySelector('.grid'); if (!grid) return; var L = lyGet(), SP = L.span || {}, OR = L.order || [];
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(':scope > .card'));
+    cards.forEach(function (c, i) { var h = c.querySelector('.ch'), t = ''; if (h) h.childNodes.forEach(function (n) { if (n.nodeType === 3) t += n.textContent; }); c.dataset.k = t.replace(/^\d{4}년 /, '').trim(); c.dataset.i = i;
+      var m = /\bs(\d+)\b/.exec(c.className); c.dataset.sp = m ? m[1] : 12; if (SP[c.dataset.k]) c.style.gridColumn = 'span ' + SP[c.dataset.k]; });
+    cards.sort(function (a, b) { var x = OR.indexOf(a.dataset.k), y = OR.indexOf(b.dataset.k); return (x < 0 ? 1000 + +a.dataset.i : x) - (y < 0 ? 1000 + +b.dataset.i : y); }).forEach(function (c) { grid.appendChild(c); });
+    var save = function () { var o = lyGet(); o.order = Array.prototype.map.call(grid.querySelectorAll(':scope > .card'), function (c) { return c.dataset.k; }); lySet(o); };
+    var drag = null;
+    cards.forEach(function (c) {
+      c.style.position = 'relative'; var h = c.querySelector('.ch'); if (h) { h.style.cursor = 'grab'; h.title = '끌어서 자리 옮기기'; }
+      if (h) h.addEventListener('mousedown', function () { c.draggable = true; });
+      c.addEventListener('dragstart', function (e) { drag = c; c.style.opacity = '.45'; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.k); } catch (x) {} });
+      c.addEventListener('dragend', function () { c.style.opacity = ''; c.draggable = false; drag = null; save(); });
+      c.addEventListener('dragover', function (e) { if (!drag || drag === c) return; e.preventDefault(); var r = c.getBoundingClientRect(), after = (e.clientX - r.left) > r.width / 2;
+        var tgt = after ? c.nextSibling : c; if (tgt !== drag && tgt !== drag.nextSibling) grid.insertBefore(drag, tgt); });
+      var rz = document.createElement('div'); rz.className = 'rz noexp noprint'; rz.title = '끌어서 폭 바꾸기 · 두 번 누르면 원래대로'; c.appendChild(rz);
+      rz.addEventListener('mousedown', function (e) { e.preventDefault(); e.stopPropagation(); var x0 = e.clientX, gw = grid.getBoundingClientRect().width, col = (gw + 16) / 12, cur = /span (\d+)/.exec(c.style.gridColumn), s0 = cur ? +cur[1] : +c.dataset.sp, n = s0;
+        document.body.style.cursor = 'ew-resize';
+        var mv = function (ev) { n = Math.max(3, Math.min(12, Math.round(s0 + (ev.clientX - x0) / col))); c.style.gridColumn = 'span ' + n; };
+        var up = function () { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); document.body.style.cursor = ''; var o = lyGet(); o.span = o.span || {}; o.span[c.dataset.k] = n; lySet(o); };
+        document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); });
+      rz.addEventListener('dblclick', function () { var o = lyGet(); if (o.span) delete o.span[c.dataset.k]; lySet(o); c.style.gridColumn = ''; });
+    });
+    var rb = document.createElement('div'); rb.className = 'noexp noprint'; rb.style.cssText = 'grid-column: span 12; text-align: right';
+    rb.innerHTML = '<button type="button" style="height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid #DDE2DF; background: #fff; color: #5E6873; font-family: inherit; font-size: 12px; cursor: pointer">배치 처음대로</button>';
+    rb.firstChild.onclick = function () { try { localStorage.removeItem(LKEY); } catch (e) {} render(); }; grid.appendChild(rb);
+  }
   function render() {
     if (S.tab === 'les') S.tab = 'cnt'; if (S.tab === 'sub') { S.tab = 'cnt'; S.by = 'sub'; } if (['stu', 'cnt'].indexOf(S.tab) < 0) S.tab = 'cnt';
     if (S.tab === 'stu') { if (S.mode !== 'y') { S.cm = S.mode; S.mode = 'y'; } } else if (S.cm) { S.mode = S.cm; delete S.cm; }   // 원생 탭은 연별만
@@ -588,6 +621,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var FX = window.__fx, cp = { state: { tab: S.tab, mode: S.mode, t: S.t, ym: S.ym } };
     try { if (FX) FX.before(app, cp); } catch (e) {}
     sec.innerHTML = h; var sc1 = document.getElementById('scr'); if (sc1) sc1.scrollTop = y;
+    if (S.tab === 'stu' && sc1) stuLayout(sc1);
     try { if (FX) FX.after(app, cp); } catch (e) {}
     if (shWin && !shWin.closed) putSheet();
   }
