@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;padding:24px;background:#F4F6F5;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#17201C}
+h2{font-size:17px;margin:26px 0 10px}h2 span{font-size:12px;color:#8A949E;font-weight:500;margin-left:8px}
+.box{background:#fff;border:1px solid #E3E8E6;border-radius:16px;padding:18px 20px;box-shadow:0 1px 3px #0000000a}
+.leg{display:flex;gap:14px;font-size:12px;color:#5E6873;margin-bottom:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cd{border:1px solid #E3E8E6;border-radius:14px;padding:14px}
+.nm{display:flex;align-items:center;gap:8px;font-weight:600}.dot{width:10px;height:10px;border-radius:50%}
+.big{font-size:30px;font-weight:700;margin:8px 0 2px}.big small{font-size:13px;color:#8A949E;font-weight:500}
+.sub{font-size:12px;color:#5E6873}.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 8px;background:#EEF1EF}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:3px 8px;border-radius:999px}
+.row{display:grid;grid-template-columns:90px 1fr 60px;align-items:center;gap:12px;margin:10px 0;font-size:13px}
+.row .bar{height:24px;margin:0;border-radius:6px}.row .bar div{display:grid;place-items:center;font-size:11px}
+.row b{text-align:right}.tot{border-top:1px solid #E3E8E6;padding-top:10px;margin-top:4px}
+.grid{display:grid;grid-template-columns:110px repeat(3,1fr);gap:6px;font-size:13px}
+.grid .h{color:#8A949E;font-size:12px;text-align:center}.grid .t{font-weight:600;display:flex;align-items:center;gap:6px}
+.cell{border-radius:10px;height:44px;display:grid;place-items:center;font-weight:700;font-size:16px}
+</style>
+<h2>A안 · 강사 카드<span>강사마다 카드 한 장: 큰 숫자 + 유형 비율 막대 + 유형 칩</span></h2>
+<div class="box"><div class="cards" id="A"></div></div>
+<h2>B안 · 가로 막대<span>강사마다 한 줄, 유형별로 이어 붙인 막대 + 오른쪽 합계</span></h2>
+<div class="box"><div class="leg" id="BL"></div><div id="B"></div></div>
+<h2>C안 · 색 칸<span>강사 × 유형 칸, 많을수록 진한 색</span></h2>
+<div class="box"><div class="grid" id="C"></div></div>
+<script>
+var T=[['원장','#E8C77A',[12,6,0]],['강사 A','#E8A0A0',[20,0,4]],['강사 B','#9DBEE8',[18,8,0]],['강사 C','#8FD3A8',[22,4,2]],['강사 D','#F0D77A',[10,12,0]],['강사 E','#F2B98A',[16,0,0]]];
+var Y=[['취미 4회','#7FD3D5','#0E6E71'],['전문 4회','#C9B6EE','#5B45A0'],['취미 8회','#F6C99A','#9A5A16']];
+var A='',B='',C='<div></div>'+Y.map(function(y){return '<div class="h">'+y[0]+'</div>'}).join('');
+var mx=Math.max.apply(null,T.map(function(t){return t[2].reduce(function(a,b){return a+b},0)})),cm=Math.max.apply(null,[].concat.apply([],T.map(function(t){return t[2]})));
+T.forEach(function(t){var s=t[2].reduce(function(a,b){return a+b},0);
+A+='<div class="cd"><div class="nm"><span class="dot" style="background:'+t[1]+'"></span>'+t[0]+'</div><div class="big">'+s+'<small> 회</small></div><div class="sub">재원 '+(8+s%7)+'명</div><div class="bar">'+t[2].map(function(v,i){return v?'<div style="width:'+v/s*100+'%;background:'+Y[i][1]+'"></div>':''}).join('')+'</div><div class="chips">'+t[2].map(function(v,i){return v?'<span class="chip" style="background:'+Y[i][1]+'55;color:'+Y[i][2]+'">'+Y[i][0]+' '+v+'</span>':''}).join('')+'</div></div>';
+B+='<div class="row"><span class="nm"><span class="dot" style="background:'+t[1]+'"></span>'+t[0]+'</span><div class="bar" style="width:'+s/mx*100+'%">'+t[2].map(function(v,i){return v?'<div style="width:'+v/s*100+'%;background:'+Y[i][1]+'">'+v+'</div>':''}).join('')+'</div><b>'+s+'회</b></div>';
+C+='<div class="t"><span class="dot" style="background:'+t[1]+'"></span>'+t[0]+'</div>'+t[2].map(function(v,i){return '<div class="cell" style="background:'+(v?Y[i][1]+Math.round(40+v/cm*215).toString(16).padStart(2,'0'):'#F4F6F5')+';color:'+(v?Y[i][2]:'#C4CBC8')+'">'+(v||'-')+'</div>'}).join('');});
+document.getElementById('A').innerHTML=A;document.getElementById('B').innerHTML=B+'<div class="row tot"><b style="text-align:left">합계</b><span></span><b>134회</b></div>';
+document.getElementById('BL').innerHTML=Y.map(function(y){return '<span><i style="background:'+y[1]+'"></i>'+y[0]+'</span>'}).join('');document.getElementById('C').innerHTML=C;
+</script>
