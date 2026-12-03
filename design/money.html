@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.132.0"></script>
+<script src="db.js?v=0.132.1"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -63,21 +63,21 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </span>
         <span class="noexp" role="tablist" aria-label="보기" style="display: inline-flex; background: #F2F3F7; border-radius: 10px; padding: 3px; gap: 2px"><button type="button" role="tab" aria-selected="{{vm.mSel}}" onClick="{{vm.m}}" style="{{vm.mS}}">월별</button><button type="button" role="tab" aria-selected="{{vm.ySel}}" onClick="{{vm.y}}" style="{{vm.yS}}">연별</button></span>
         <span style="flex: 1"></span>
-        <span class="noexp noprint" style="position: relative; display: inline-flex; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 11px; pointer-events: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="money_q" type="text" placeholder="찾기 (항목·이름·비고·금액)" aria-label="찾기" onInput="{{qIn}}" style="width: 220px; height: 38px; padding: 0 30px 0 32px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #17201C"></span>
+        <sc-if value="{{yv.off}}" hint-placeholder-val="{{ true }}">        <span class="noexp noprint" style="position: relative; display: inline-flex; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 11px; pointer-events: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="money_q" type="text" placeholder="찾기 (항목·이름·비고·금액)" aria-label="찾기" onInput="{{qIn}}" style="width: 220px; height: 38px; padding: 0 30px 0 32px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #17201C"></span>
         <sc-if value="{{reOn}}" hint-placeholder-val="{{ false }}"><span class="noexp" style="font-size: 13px; font-weight: 600; color: #007E82">줄을 누른 채 위아래로 끌어 순서를 바꾸세요</span></sc-if>
-        <button type="button" class="noexp" onClick="{{reToggle}}" aria-pressed="{{reOnStr}}" style="{{reBtn}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>{{reLabel}}</button>
+        <button type="button" class="noexp" onClick="{{reToggle}}" aria-pressed="{{reOnStr}}" style="{{reBtn}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>{{reLabel}}</button></sc-if>
       </div>
 
       <div id="mo_scroll" class="shellscroll" style="padding: 18px 22px 22px">
         <sc-if value="{{yv.on}}" hint-placeholder-val="{{ false }}">
-          <div style="display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap">
-            <sc-for list="{{yv.boxes}}" as="b" hint-placeholder-count="4"><div style="{{box}}; width: {{b.w}}px">
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 14px; align-items: start; max-width: 1240px">
+            <sc-for list="{{yv.boxes}}" as="b" hint-placeholder-count="4"><div style="{{box}}">
               <div style="{{boxHead}}; background: {{b.bg}}"><span style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: {{b.c}}"></span><span style="color: {{b.c}}">{{b.name}}</span><span style="flex: 1"></span><span style="font-size: 15px; font-weight: 600; color: {{b.c}}">{{b.tot}}</span></div>
-              <div style="{{yv.hrow}}"><span>월</span><span>{{b.col}}</span></div>
-              <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="12"><button type="button" onClick="{{r.go}}" title="{{r.tip}}" style="{{r.style}}"><span>{{r.m}}</span><span style="{{r.vs}}">{{r.v}}</span></button></sc-for>
+                            <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="12"><button type="button" onClick="{{r.go}}" title="{{r.tip}}" style="{{r.style}}"><span>{{r.m}}</span><span style="{{r.vs}}">{{r.v}}</span></button></sc-for>
+              <div style="{{yv.totRow}}; background: {{b.bg}}; color: {{b.c}}"><span>합계</span><span style="text-align: right">{{b.tot}}</span></div>
             </div></sc-for>
           </div>
-          <div style="{{box}}; margin-top: 14px; width: fit-content; max-width: 100%">
+          <div style="{{box}}; margin-top: 18px; max-width: 1240px">
             <div style="{{boxHead}}; background: #F9D9D6"><span style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #9A3A31"></span><span style="color: #9A3A31">고정 지출 · 항목별</span><span style="flex: 1"></span><span style="font-size: 15px; font-weight: 600; color: #9A3A31">{{yv.fxTot}}</span></div>
             <div style="overflow-x: auto"><div style="{{yv.itGrid}}"><sc-for list="{{yv.itHead}}" as="h" hint-placeholder-count="14"><span style="{{h.s}}">{{h.t}}</span></sc-for><sc-for list="{{yv.itCells}}" as="c" hint-placeholder-count="28"><span style="{{c.s}}">{{c.t}}</span></sc-for></div></div>
             <sc-if value="{{yv.itEmpty}}" hint-placeholder-val="{{ false }}"><div style="{{empty}}">이 해 고정 지출이 없습니다</div></sc-if>
@@ -149,7 +149,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.132.0</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.132.1</span>
     </div>
   </main>
 
@@ -741,16 +741,16 @@ class Component extends DCLogic {
         return { mSel: String(!y), ySel: String(y), m: () => sv('m'), y: () => sv('y'), mS: S(!y), yS: S(y) }; })(),
       yv: (() => { const on = this.state.view === 'y'; if (!on) return { on: false, off: true };
         const Y = ym.slice(0, 4), D = this.yearData(Y), W = n => (this.won(n) || '0'), go = m => () => { try { sessionStorage.setItem('money.view', 'm'); } catch (e) {} this.setState({ view: 'm', ym: m.ym }); };
-        const rowS = 'display: grid; grid-template-columns: 56px 1fr; align-items: center; height: 34px; padding: 0 16px; border: none; border-bottom: 1px solid #F1F3F2; background: #FFFFFF; font-family: inherit; font-size: 14px; color: #17201C; cursor: pointer; text-align: left; width: 100%';
-        const mk = (name, c, bg, col, f, w, neg) => { const tot = D.mons.reduce((n, m) => n + f(m), 0); return { name: name, c: c, bg: bg, col: col, w: w, tot: (tot < 0 ? '' : '') + W(tot) + '원', rows: D.mons.map(m => { const v = f(m), show = m.has || v; return { m: m.i + '월', v: show && (v || neg) ? W(v) : '', vs: 'text-align: right; font-variant-numeric: tabular-nums' + (v < 0 ? '; color: #D92D20' : ''), style: rowS, go: go(m), tip: Y + '년 ' + m.i + '월 수입·지출 보기' }; }).concat([]) }; };
+        const curM = this.todayYmd().slice(0, 7), rowS = m => 'display: grid; grid-template-columns: 48px 1fr; align-items: center; height: 32px; padding: 0 16px; border: none; border-bottom: 1px solid #F1F3F2; background: ' + (m.ym === curM ? '#F3F8FD' : '#FFFFFF') + '; font-family: inherit; font-size: 14px; color: ' + (m.has ? '#17201C' : '#AEB7B2') + '; cursor: pointer; text-align: left; width: 100%' + (m.ym === curM ? '; font-weight: 600' : '');
+        const mk = (name, c, bg, col, f, w, neg) => { const tot = D.mons.reduce((n, m) => n + f(m), 0); return { name: name, c: c, bg: bg, col: col, w: w, tot: (tot < 0 ? '' : '') + W(tot) + '원', rows: D.mons.map(m => { const v = f(m), show = m.has || v; return { m: m.i + '월', v: show && (v || neg) ? W(v) : '–', vs: 'text-align: right; font-variant-numeric: tabular-nums' + (v < 0 ? '; color: #D92D20' : '') + (show && (v || neg) ? '' : '; color: #C9CFCC'), style: rowS(m), go: go(m), tip: Y + '년 ' + m.i + '월 수입·지출 보기' }; }).concat([]) }; };
         const boxes = [mk('수입', '#2E5A8A', '#D6E6F7', '수입', m => m.inc, 240), mk('고정 지출', '#9A3A31', '#F9D9D6', '고정 지출', m => m.fx, 240), mk('변동 지출', '#9A3A31', '#F9D9D6', '변동 지출', m => m.va, 240), mk('합계', '#3A4450', '#EEF1F0', '수입 − 지출', m => m.inc - m.fx - m.va, 260, true)];
         const cs = 'padding: 7px 12px; border-bottom: 1px solid #F1F3F2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap', hs = 'padding: 8px 12px; border-bottom: 1px solid #EEF1F0; font-size: 12px; font-weight: 600; color: #5E6873; text-align: center; background: #FAFBFA; white-space: nowrap';
         const itHead = [{ t: '항목', s: hs }].concat(D.mons.map(m => ({ t: m.i + '월', s: hs }))).concat([{ t: '합계', s: hs }]);
         const itCells = []; let fxTot = 0;
-        D.items.forEach(it => { let t = 0; itCells.push({ t: it.name, s: cs + '; text-align: left; font-weight: 600' }); D.mons.forEach(m => { const v = it.m[m.i] || 0; t += v; itCells.push({ t: v ? W(v) : '', s: cs }); }); fxTot += t; itCells.push({ t: W(t), s: cs + '; font-weight: 700; background: #FCF1F0' }); });
+        D.items.forEach((it, ii) => { let t = 0; const zb = ii % 2 ? '; background: #FAFBFA' : ''; itCells.push({ t: it.name, s: cs + '; text-align: left; font-weight: 600; position: sticky; left: 0; background: ' + (ii % 2 ? '#FAFBFA' : '#FFFFFF') }); D.mons.forEach(m => { const v = it.m[m.i] || 0; t += v; itCells.push({ t: v ? W(v) : '–', s: cs + zb + (v ? '' : '; color: #C9CFCC') }); }); fxTot += t; itCells.push({ t: W(t), s: cs + '; font-weight: 700; background: #FCF1F0' }); });
         if (D.items.length) { itCells.push({ t: '합계', s: cs + '; text-align: left; font-weight: 700; background: #F4F6F5' }); D.mons.forEach(m => itCells.push({ t: m.fx ? W(m.fx) : '', s: cs + '; font-weight: 700; background: #F4F6F5' })); itCells.push({ t: W(fxTot), s: cs + '; font-weight: 700; background: #F9D9D6' }); }
-        return { on: true, off: false, boxes: boxes, hrow: 'display: grid; grid-template-columns: 56px 1fr; padding: 8px 16px; font-size: 12px; font-weight: 600; color: #5E6873; background: #FAFBFA; border-bottom: 1px solid #EEF1F0; text-align: center',
-          itHead: itHead, itCells: itCells, itGrid: 'display: grid; grid-template-columns: minmax(140px, auto) repeat(12, minmax(64px, auto)) minmax(84px, auto)', fxTot: W(fxTot) + '원', itEmpty: !D.items.length }; })(),
+        return { on: true, off: false, boxes: boxes, totRow: 'display: grid; grid-template-columns: 48px 1fr; align-items: center; height: 38px; padding: 0 16px; font-size: 14px; font-weight: 700', hrow: 'display: grid; grid-template-columns: 56px 1fr; padding: 8px 16px; font-size: 12px; font-weight: 600; color: #5E6873; background: #FAFBFA; border-bottom: 1px solid #EEF1F0; text-align: center',
+          itHead: itHead, itCells: itCells, itGrid: 'display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(12, minmax(68px, 1fr)) minmax(96px, 1.2fr)', fxTot: W(fxTot) + '원', itEmpty: !D.items.length }; })(),
       navBtn: 'width: 32px; height: 32px; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 16px; cursor: pointer',
       canCopy: Object.keys(prev.fix).some(k => +(prev.fix[k] || {}).amt),
       copyPrev: () => { let n = 0; put(m => { Object.keys(prev.fix).forEach(k => { const p = prev.fix[k] || {}; if (!+p.amt) return; const cur = m.fix[k] || {}; if (+cur.amt) return; m.fix[k] = Object.assign({}, cur, { amt: +p.amt, d: cur.d || p.d || '' }); n++; }); }); this.flash(n ? '고정 지출 ' + n + '줄을 지난달 금액으로 채웠습니다' : '채울 빈 칸이 없습니다'); },
