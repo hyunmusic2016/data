@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;padding:24px;background:#F4F6F5;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#17201C;width:960px}
+h2{font-size:16px;margin:24px 0 10px}h2 span{font-size:12px;color:#8A949E;font-weight:500;margin-left:8px}
+.box{background:#fff;border:1px solid #E3E8E6;border-radius:16px;padding:18px 20px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cd{border:1px solid #E3E8E6;border-radius:14px;padding:14px 16px;background:#fff}
+.nm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}.dot{width:10px;height:10px;border-radius:50%}
+.big{font-size:30px;font-weight:700;margin:8px 0 2px}.big small{font-size:13px;color:#8A949E;font-weight:500}
+.amt{font-size:17px;font-weight:700;color:#5B45A0}.amt small{font-size:12px;color:#8A949E;font-weight:500}
+.sub{font-size:12px;color:#5E6873}.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 8px;background:#EEF1EF}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:3px 8px;border-radius:999px;color:#17201C}
+.wide{display:flex;align-items:center;gap:24px;background:#F6F2FD;border-radius:14px;padding:16px 20px;margin-bottom:12px}
+.ty{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}.ty td{padding:3px 0}.ty td:nth-child(n+2){text-align:right}
+.two{display:flex;gap:18px;align-items:flex-end;margin:8px 0 2px}.two div{display:flex;flex-direction:column}.two b{font-size:26px}.two span{font-size:11px;color:#8A949E}
+table.sh{border-collapse:collapse;font-size:12px;background:#fff}table.sh td,table.sh th{border:1px solid #DADFDC;padding:4px 8px;text-align:right}table.sh th{background:#F3EFFB}table.sh td:first-child,table.sh td:nth-child(2){text-align:left}
+.st{background:#F4F6F5;font-weight:700}
+</style>
+<h2>A안 · 횟수 아래 금액 한 줄 + 칩에 금액<span>지금 카드 모양 그대로, 보라 금액 줄만 더함</span></h2>
+<div class="box">
+<div class="wide"><div><div class="nm"><span class="dot" style="background:#8B6CC9"></span>합계</div><div class="sub" style="margin-top:4px">재원 62명</div></div><div><div style="font-size:38px;font-weight:700">112<small style="font-size:13px;color:#8A949E;font-weight:500"> 회</small></div><div class="amt">5,155,000<small> 원</small></div></div><div class="bar" style="flex:1;height:14px;margin:0"><div style="width:73%;background:#7FD4D6"></div><div style="width:27%;background:#C9B8EE"></div></div><div class="chips"><span class="chip" style="background:#7FD4D6">취미 4회 82회 · 3,280,000원</span><span class="chip" style="background:#C9B8EE">전문 4회 30회 · 1,875,000원</span></div></div>
+<div class="cards">
+<div class="cd"><div class="nm"><span class="dot" style="background:#E8C77A"></span>원장</div><div class="big">18<small> 회</small></div><div class="amt">855,000<small> 원</small></div><div class="sub">재원 10명</div><div class="bar"><div style="width:67%;background:#7FD4D6"></div><div style="width:33%;background:#C9B8EE"></div></div><div class="chips"><span class="chip" style="background:#7FD4D6">취미 4회 12 · 480,000</span><span class="chip" style="background:#C9B8EE">전문 4회 6 · 375,000</span></div></div>
+<div class="cd"><div class="nm"><span class="dot" style="background:#E8A0A0"></span>강사 A</div><div class="big">20<small> 회</small></div><div class="amt">800,000<small> 원</small></div><div class="sub">재원 11명</div><div class="bar"><div style="width:100%;background:#7FD4D6"></div></div><div class="chips"><span class="chip" style="background:#7FD4D6">취미 4회 20 · 800,000</span></div></div>
+<div class="cd"><div class="nm"><span class="dot" style="background:#9DBEE8"></span>강사 B</div><div class="big">26<small> 회</small></div><div class="amt">1,220,000<small> 원</small></div><div class="sub">재원 12명</div><div class="bar"><div style="width:69%;background:#7FD4D6"></div><div style="width:31%;background:#C9B8EE"></div></div><div class="chips"><span class="chip" style="background:#7FD4D6">취미 4회 18 · 720,000</span><span class="chip" style="background:#C9B8EE">전문 4회 8 · 500,000</span></div></div>
+</div></div>
+
+<h2>B안 · 횟수와 금액을 나란히 + 유형별 작은 표<span>카드 안에 유형 줄마다 횟수·회당·금액</span></h2>
+<div class="box"><div class="cards">
+<div class="cd"><div class="nm"><span class="dot" style="background:#E8C77A"></span>원장 <span class="sub" style="font-weight:500;margin-left:auto">재원 10명</span></div><div class="two"><div><b>18</b><span>레슨 횟수</span></div><div><b style="color:#5B45A0">855,000</b><span>금액 (원)</span></div></div>
+<table class="ty"><tr><td><span class="chip" style="background:#7FD4D6">취미 4회</span></td><td>12회</td><td>× 40,000</td><td><b>480,000</b></td></tr><tr><td><span class="chip" style="background:#C9B8EE">전문 4회</span></td><td>6회</td><td>× 62,500</td><td><b>375,000</b></td></tr></table></div>
+<div class="cd"><div class="nm"><span class="dot" style="background:#E8A0A0"></span>강사 A <span class="sub" style="font-weight:500;margin-left:auto">재원 11명</span></div><div class="two"><div><b>20</b><span>레슨 횟수</span></div><div><b style="color:#5B45A0">800,000</b><span>금액 (원)</span></div></div>
+<table class="ty"><tr><td><span class="chip" style="background:#7FD4D6">취미 4회</span></td><td>20회</td><td>× 40,000</td><td><b>800,000</b></td></tr></table></div>
+<div class="cd"><div class="nm"><span class="dot" style="background:#9DBEE8"></span>강사 B <span class="sub" style="font-weight:500;margin-left:auto">재원 12명</span></div><div class="two"><div><b>26</b><span>레슨 횟수</span></div><div><b style="color:#5B45A0">1,220,000</b><span>금액 (원)</span></div></div>
+<table class="ty"><tr><td><span class="chip" style="background:#7FD4D6">취미 4회</span></td><td>18회</td><td>× 40,000</td><td><b>720,000</b></td></tr><tr><td><span class="chip" style="background:#C9B8EE">전문 4회</span></td><td>8회</td><td>× 62,500</td><td><b>500,000</b></td></tr></table></div>
+</div></div>
+
+<h2>시트 (두 안 같음)<span>유형마다 '횟수'·'금액' 두 칸, 끝에 레슨 횟수·금액 합계</span></h2>
+<table class="sh"><tr><th>강사</th><th>월</th><th>재원</th><th>취미 4회</th><th>취미 4회 금액</th><th>전문 4회</th><th>전문 4회 금액</th><th>레슨 횟수</th><th>금액</th></tr>
+<tr><td>원장</td><td>1월</td><td>10</td><td>12</td><td>480,000</td><td>6</td><td>375,000</td><td>18</td><td>855,000</td></tr>
+<tr><td>원장</td><td>2월</td><td>10</td><td>14</td><td>560,000</td><td>4</td><td>250,000</td><td>18</td><td>810,000</td></tr>
+<tr class="st"><td>원장 합계</td><td></td><td></td><td>26</td><td>1,040,000</td><td>10</td><td>625,000</td><td>36</td><td>1,665,000</td></tr>
+<tr><td colspan="9" style="border:none;height:14px;background:#fff"></td></tr>
+<tr><td>강사 A</td><td>1월</td><td>11</td><td>20</td><td>800,000</td><td></td><td></td><td>20</td><td>800,000</td></tr>
+</table>
+<p style="font-size:12px;color:#5E6873">금액 = 그 유형 레슨 횟수 × 설정 › 레슨 유형의 회당 금액 (출석+결석). 체험·혜택 수업은 정상 회당 금액으로 셈 — 다르게 셀지 정해 주세요.</p>
