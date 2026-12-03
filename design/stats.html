@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.141.1"></script>
+<script src="db.js?v=0.141.2"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -112,7 +112,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.1</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.2</span>
 </div>
 </main>
 </div>
@@ -262,14 +262,14 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     if (line) b += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + cl + '" stroke-width="2.5"/>' + pts.map(function (p) { var q = p.split(','); return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.5" fill="#fff" stroke="' + cl + '" stroke-width="2"/>'; }).join('');
     return svg(W, H, b);
   }
-  function donut(items, center) {
+  function donut(items, center, unit) {
     items = items.filter(function (i) { return i[1] > 0; }); var tot = items.reduce(function (a, b) { return a + b[1]; }, 0);
     if (!tot) return '<div class="empty">자료 없음</div>';
     var a0 = -Math.PI / 2, b = '', R = 70, r = 44, cx = 90, cy = 90;
     items.forEach(function (it) { var a1 = a0 + it[1] / tot * Math.PI * 2 - 0.0001, lg = a1 - a0 > Math.PI ? 1 : 0, p = function (a, rr) { return (cx + rr * Math.cos(a)) + ',' + (cy + rr * Math.sin(a)); };
       b += '<path d="M' + p(a0, R) + ' A' + R + ',' + R + ' 0 ' + lg + ' 1 ' + p(a1, R) + ' L' + p(a1, r) + ' A' + r + ',' + r + ' 0 ' + lg + ' 0 ' + p(a0, r) + 'Z" fill="' + it[2] + '"/>'; a0 = a1; });
     b += '<text x="90" y="86" text-anchor="middle" font-size="11" fill="#8A949E">' + center[0] + '</text><text x="90" y="104" text-anchor="middle" font-size="16" font-weight="800" fill="#17201C">' + center[1] + '</text>';
-    return '<div style="display:flex;gap:16px;align-items:center;justify-content:center"><div style="width:150px;flex:none">' + svg(180, 180, b) + '</div><div style="flex:0 1 180px;min-width:110px">' + items.map(function (it) { return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:4px 0"><i style="width:10px;height:10px;border-radius:3px;background:' + it[2] + ';flex:none"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it[0]) + '</span><span style="margin-left:auto;color:#5E6873">' + Math.round(it[1] / tot * 100) + '%</span></div>'; }).join('') + '</div></div>';
+    return '<div style="display:flex;gap:16px;align-items:center;justify-content:center"><div style="width:150px;flex:none">' + svg(180, 180, b) + '</div><div style="flex:0 1 180px;min-width:110px">' + items.map(function (it) { return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:4px 0"><i style="width:10px;height:10px;border-radius:3px;background:' + it[2] + ';flex:none"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it[0]) + '</span><span style="' + (unit ? 'margin-left:8px;font-weight:600;color:#17201C' : 'margin-left:auto;color:#5E6873') + '">' + (unit ? it[1] + unit : Math.round(it[1] / tot * 100) + '%') + '</span></div>'; }).join('') + '</div></div>';
   }
   function hbars(rows, unit, mx) { mx = mx || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1])); return rows.length ? rows.map(function (r) { return '<div class="hb"><span>' + esc(r[0]) + '</span><div><i style="width:' + (r[1] / mx * 100) + '%;background:' + (r[2] || '#00A6AB') + '"></i></div><b>' + r[1] + unit + '</b></div>'; }).join('') : '<div class="empty">자료 없음</div>'; }
   // 유형 이름('취미 4회') → 회당 금액 (설정 › 레슨 유형, 같은 이름 첫 번째)
@@ -370,7 +370,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var ret = [3, 6, 12].map(function (n) { var past = activeAt(lastDay(addM(END.slice(0, 7), -n))), nowN = {}; now.forEach(function (r) { nowN[r.name] = 1; }); var keep = past.filter(function (r) { return nowN[r.name]; }).length; return [n + '달 전', past.length ? Math.round(keep / past.length * 100) : 0, ['#00A6AB', '#3FBDC0', '#7FD4D6'][[3, 6, 12].indexOf(n)]]; });
     // 구성
     var sib = {}; (jp('academy.siblings', []) || []).forEach(function (g) { (g || []).forEach(function (n) { sib[n] = 1; }); });
-    var mini = function (t, items) { var tot = items.reduce(function (a, b) { return a + b[1]; }, 0); return '<div><div style="font-size:13px;font-weight:600;margin-bottom:4px;text-align:center">' + t + '</div>' + donut(items, [t, tot + '명']) + '</div>'; };
+    var mini = function (t, items) { var tot = items.reduce(function (a, b) { return a + b[1]; }, 0); return '<div><div style="font-size:13px;font-weight:600;margin-bottom:4px;text-align:center">' + t + '</div>' + donut(items, [t, tot + '명'], '명') + '</div>'; };
     var P = {}; now.forEach(function (r) { P[r.part || '없음'] = (P[r.part || '없음'] || 0) + 1; });
     var comp = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">' + mini('연령', [['학생', now.filter(function (r) { return r.age === '학생'; }).length, '#8AB4E8'], ['성인', now.filter(function (r) { return r.age === '성인'; }).length, '#F6C77E'], ['모름', now.filter(function (r) { return r.age !== '학생' && r.age !== '성인'; }).length, '#E5E9EC']]) +
       mini('반', [['취미', now.filter(function (r) { return !(r.flags || {}).pro; }).length, '#7FD4D6'], ['전문', now.filter(function (r) { return (r.flags || {}).pro; }).length, '#C9B8EE']]) +
