@@ -135,7 +135,7 @@
     '#mobRoot .dt.today{animation:mGlow 1.8s ease-out 2}' +
     '#mobToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,140%);z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:10px 10px 10px 18px;border-radius:16px;background:#1F2A27;color:#fff;font:600 14px Paperlogy,"Apple SD Gothic Neo",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.2,1.2,.4,1);white-space:nowrap}' +
     '#mobToast.on{transform:translate(-50%,0)}#mobToast span{overflow:hidden;text-overflow:ellipsis}#mobToast button{flex:none;height:34px;padding:0 14px;border:0;border-radius:10px;background:#00A6AB;color:#fff;font:inherit}' +
-    '#mobRoot .foot{position:relative}#mobRoot .foot .ver{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:11px;color:#9AA1AB}' +
+    '#mobRoot .inst{display:flex;justify-content:center;margin:22px 0 0}#mobRoot .inst button{display:flex;align-items:center;gap:8px;border:1.5px solid #00A6AB;background:#E6F6F6;color:#00777B;font:inherit;font-size:15px;font-weight:600;border-radius:999px;padding:10px 22px}#instBox{position:fixed;inset:0;z-index:60;background:rgba(20,30,30,.45);display:flex;align-items:center;justify-content:center;font-family:Paperlogy,sans-serif}#instBox .bx{background:#fff;border-radius:24px;width:calc(100vw - 24px);max-width:400px;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}#instBox h3{margin:0 0 14px;font-size:18px;font-weight:700}#instBox ol{margin:0;padding-left:22px;font-size:15px;line-height:1.9;color:#333}#instBox b{color:#00777B}#instBox .cl{display:block;margin:18px 0 0 auto;border:0;background:#00A6AB;color:#fff;font:inherit;font-size:15px;font-weight:600;border-radius:12px;padding:10px 26px}#mobRoot .foot{position:relative}#mobRoot .foot .ver{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:11px;color:#9AA1AB}' +
     '#mobRoot .grp.hl .card[style*="--lc"]{box-shadow:0 0 0 1.5px var(--lc),0 6px 18px color-mix(in srgb,var(--lc) 18%,transparent)!important}' +
     '#mobRoot .card[style*="--lc"] .ab.att.on{background:var(--lc)!important}' +
     'html.mob .mkback{display:none!important}' +
@@ -272,6 +272,7 @@
     var mEl = document.getElementById('mobMemo'), typing = mEl && document.activeElement === mEl;
     h += '<div class="memo"><label for="mobMemo">MEMO</label><textarea id="mobMemo">' + esc(typing ? mEl.value : memo) + '</textarea></div>';
     if (!S.ver) { var vs = Array.prototype.find.call(document.querySelectorAll('#app span, span'), function (x) { return /^v\d+\.\d+\.\d+$/.test((x.textContent || '').trim()); }); S.ver = vs ? vs.textContent.trim() : ''; }
+    if (!instDone()) h += '<div class="inst"><button data-inst="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>앱으로 설치</button></div>';
     h += '<div class="foot"><button data-desk="1">데스크탑 화면으로 보기</button>' + (S.ver ? '<span class="ver">' + esc(S.ver) + '</span>' : '') + '</div>';
     h += '</div>';
     h += popHtml(Y, M, ND, T, K);
@@ -377,6 +378,7 @@
     }
     if (ds.mkgo) { var mc = document.querySelector('#mobRoot [data-card="' + ds.mkgo + '"]'); if (mc) { mc.scrollIntoView({ block: 'center', behavior: 'smooth' }); mc.classList.add('flash'); setTimeout(function () { mc.classList.remove('flash'); }, 1800); } return; }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
+    if (ds.inst) { instGo(); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
     if (ds.a || ds.k) {
@@ -450,3 +452,24 @@
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
   })();
 })();
+
+// 앱으로 설치 버튼: 안드로이드는 설치 창, 아이폰은 안내창
+var _instEv = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); _instEv = e; });
+window.addEventListener('appinstalled', function () { _instEv = null; var b = document.querySelector('#mobRoot .inst'); if (b) b.remove(); });
+function instDone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function instGo() {
+  if (_instEv) { var ev = _instEv; ev.prompt(); ev.userChoice.then(function (r) { if (r && r.outcome === 'accepted') _instEv = null; }); return; }
+  var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var safari = ios && !/CriOS|FxiOS|EdgiOS|NAVER|KAKAOTALK|Instagram|FBAN|Line\//.test(ua);
+  var share = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F7BF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
+  var body = ios && safari
+    ? '<ol><li>화면 아래(또는 위) ' + share + ' <b>공유</b> 버튼을 눌러요.</li><li>목록을 올려 <b>홈 화면에 추가</b>를 눌러요.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>'
+    : ios
+    ? '<ol><li>이 주소를 <b>사파리</b>로 열어 주세요.</li><li>' + share + ' <b>공유</b> → <b>홈 화면에 추가</b>를 눌러요.</li></ol>'
+    : '<ol><li>오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>) 메뉴를 눌러요.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요.</li></ol><div style="margin-top:10px;font-size:13px;color:#888">메뉴에 없으면 크롬이나 삼성 인터넷으로 열어 주세요.</div>';
+  var d = document.createElement('div'); d.id = 'instBox';
+  d.innerHTML = '<div class="bx" role="dialog" aria-label="앱으로 설치"><h3>앱으로 설치하기</h3>' + body + '<button class="cl" aria-label="닫기">확인</button></div>';
+  d.onclick = function (e) { if (e.target === d || e.target.closest('.cl')) d.remove(); };
+  document.body.appendChild(d);
+}
