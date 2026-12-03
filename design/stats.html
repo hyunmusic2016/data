@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.3"></script>
+<script src="db.js?v=0.136.4"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.3</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.4</span>
 </div>
 </main>
 </div>
@@ -263,6 +263,12 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function lsAdd(map, rec) { map._a = map._a || {}; map._o = map._o || {}; Object.keys(rec.by || {}).forEach(function (k) { var b = rec.by[k], nm = b.name.replace(/ 레슨$/, ''); map[nm] = (map[nm] || 0) + b.n; map._a[nm] = (map._a[nm] || 0) + (b.amt || 0); map._o[nm] = b.o; LCOL[nm] = [b.bg, b.fg, b.fg]; }); }
   function akm(by, k) { return by && by._a ? (by._a[k] || 0) : (by[k] || 0) * unitOf(k); }
   function aUnit(by, k) { return by && by._a ? Math.round((by._a[k] || 0) / ((by[k] || 1))) : unitOf(k); }
+  // 출석부가 센 수업(lessonStats who)을 원생 수강과목별로: {과목: {달: {유형: 횟수, _a: 금액, _o}}}, 금액 = 그 강사·달·유형 평균 회당
+  function lsBySub(recs) { var P = {}, TS = {}, out = {}; students().forEach(function (r) { P[String(r.name || '').replace('$', '')] = r.part || '기타'; }); (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.name) TS[t.name] = t.subject || '기타'; });
+    recs.forEach(function (rec) { var U = {}; Object.keys(rec.by || {}).forEach(function (k) { var b = rec.by[k], nm = b.name.replace(/ 레슨$/, ''); U[nm] = { u: b.n ? (b.amt || 0) / b.n : 0, b: b }; LCOL[nm] = [b.bg, b.fg, b.fg]; });
+      (rec.who || []).forEach(function (w) { var u = U[w.y]; if (!u) return; var sj = w.tr ? (TS[w.n] || '기타') : (P[w.n] || '기타'), m = ((out[sj] = out[sj] || {})[rec.ym] = out[sj][rec.ym] || { _a: {}, _o: {} }); m[w.y] = (m[w.y] || 0) + 1; m._a[w.y] = (m._a[w.y] || 0) + u.u; m._o[w.y] = u.b.o; }); });
+    Object.keys(out).forEach(function (sj) { Object.keys(out[sj]).forEach(function (ym) { var m = out[sj][ym]; Object.keys(m._a).forEach(function (k) { m._a[k] = Math.round(m._a[k]); }); }); }); return out; }
+  function lsMrg(d, m) { d._a = d._a || {}; d._o = d._o || {}; tyKeysOf(m).forEach(function (k) { d[k] = (d[k] || 0) + m[k]; d._a[k] = (d._a[k] || 0) + (m._a[k] || 0); d._o[k] = m._o[k]; }); }
   function tyKeysOf(m) { return Object.keys(m).filter(function (k) { return k[0] !== '_'; }); }
   function amtOf(by) { if (by && by._a) return tyKeysOf(by._a).reduce(function (a, k) { return a + (by._a[k] || 0); }, 0); return Object.keys(by || {}).reduce(function (a, k) { return k[0] === '_' ? a : a + (by[k] || 0) * unitOf(k); }, 0); }
   // 유형 색 = 설정 › 레슨 유형 색 (없으면 반 기본색), 체험·혜택 = 출석부 체험 요금 색 → [바탕, 글자, 막대]
@@ -364,6 +370,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var LTO = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; }), lto = function (k) { var i = LTO.indexOf(k); return i < 0 ? 999 : i; };
     var RECS = tabLes._cnt && !SUB ? lsRecs(F) : null, ACT = {};
     if (RECS) { TT = {}; types = {}; RECS.forEach(function (r) { if (!r.n) return; lsAdd(TT[r.t] = TT[r.t] || {}, r); lsAdd(types, r); }); var lastM = F[F.length - 1]; RECS.forEach(function (r) { if (r.ym === lastM) ACT[r.t] = r.act; }); lto = function (k) { return types._o && types._o[k] != null ? types._o[k] : 999; }; }
+    var SR = tabLes._cnt && SUB ? lsRecs(F) : null; if (SR) { var BS = lsBySub(SR); TT = {}; types = {}; Object.keys(BS).forEach(function (sj) { Object.keys(BS[sj]).forEach(function (ym) { lsMrg(TT[sj] = TT[sj] || {}, BS[sj][ym]); lsMrg(types, BS[sj][ym]); }); }); lto = function (k) { return types._o && types._o[k] != null ? types._o[k] : 999; }; }
     var tyKeys = tyKeysOf(types).sort(function (a, b) { return lto(a) - lto(b) || types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k) { tCol[k] = tyCol(k)[2]; });
     var GL = SUB ? H.subjectList().map(function (x) { return x.name; }) : teachers(), order = GL.filter(function (t) { return TT[t]; }).concat(Object.keys(TT).filter(function (t) { return GL.indexOf(t) < 0; }));
     var mx = Math.max.apply(null, order.map(function (t) { return Object.keys(TT[t]).reduce(function (a, k) { return a + TT[t][k]; }, 0); }).concat([1]));
@@ -376,6 +383,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var rows = order.map(function (t) { var my = LS.filter(function (l) { return gk(l) === t; }), at = my.filter(function (l) { return l.kind === 'att'; }).length, ab = my.filter(function (l) { return l.kind === 'abs'; }).length, mk = my.filter(function (l) { return l.kind === 'mk'; }).length;
       var act = students().filter(function (r) { return (SUB ? (r.part || '기타') : r.teacher) === t && stateOn(r, endD, SL) === 'act'; }).length; return [esc(t), act, at, ab, at + ab, mk, (at + ab ? (ab / (at + ab) * 100).toFixed(1) : '0') + '%']; });
     if (RECS) rows = order.map(function (t, i) { var n = tyKeysOf(TT[t]).reduce(function (a, k) { return a + TT[t][k]; }, 0); return [rows[i][0], ACT[t] != null ? ACT[t] : rows[i][1], 0, 0, n, 0, '']; });
+    if (SR) rows = order.map(function (t, i) { var r = rows[i].slice(); r[4] = tyKeysOf(TT[t]).reduce(function (a, k) { return a + TT[t][k]; }, 0); return r; });
     var sum = rows.reduce(function (a, r) { return [a[0] + r[1], a[1] + r[2], a[2] + r[3], a[3] + r[4], a[4] + r[5]]; }, [0, 0, 0, 0, 0]);
     var absRows = order.map(function (t) { var my = LS.filter(function (l) { return gk(l) === t; }), at = my.filter(function (l) { return l.kind === 'att'; }).length, ab = my.filter(function (l) { return l.kind === 'abs'; }).length, mk = my.filter(function (l) { return l.kind === 'mk'; }).length, n = at + ab;
       return '<div style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px"><span style="width:70px;font-weight:600">' + esc(t) + '</span><div style="flex:1"><div style="height:9px;border-radius:4px;background:#E8766C;width:' + (n ? Math.min(100, ab / n * 400) : 0) + '%"></div><div style="height:9px;border-radius:4px;background:#8AB4E8;width:' + (n ? Math.min(100, mk / n * 400) : 0) + '%;margin-top:3px"></div></div><b style="width:110px;text-align:right;font-weight:600">' + (n ? (ab / n * 100).toFixed(1) : 0) + '% · ' + (n ? (mk / n * 100).toFixed(1) : 0) + '%</b></div>'; }).join('');
@@ -401,6 +409,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       WHO = {}; cnt.forEach(function (l) { var k = l.r.name + '|' + (l.r.trial ? '체험' : l.g), g = gk(l); if (SUB) k = l.t + '\u0001' + k; var x = ((WHO[g] = WHO[g] || {})[k] = WHO[g][k] || []); x.push(l); });
       // 출석부가 센 원생별 수업이 있으면 그것으로 (상자 숫자와 같게)
       if (RECS) { WHO = {}; RECS.forEach(function (r) { (r.who || []).forEach(function (w) { var g = w.tr ? '체험' : w.g, k = w.n + '|' + g, tm = {}; tm[g] = w.tm; ((WHO[r.t] = WHO[r.t] || {})[k] = WHO[r.t][k] || []).push({ r: { name: w.n, extra: { times: tm }, trial: w.tr ? {} : null }, g: g, ymd: r.ym + '-' + pad(w.d), kind: w.k === '결' ? 'abs' : 'att', makeup: !!w.mk, _y: w.y }); }); }); }
+      if (SR) { WHO = {}; SR.forEach(function (r) { var Pn = {}; students().forEach(function (x) { Pn[String(x.name || '').replace('$', '')] = x.part || '기타'; }); (r.who || []).forEach(function (w) { var g = w.tr ? '체험' : w.g, sj = w.tr ? '기타' : (Pn[w.n] || '기타'), k = r.t + '\u0001' + w.n + '|' + g, tm = {}; tm[g] = w.tm; ((WHO[sj] = WHO[sj] || {})[k] = WHO[sj][k] || []).push({ r: { name: w.n, extra: { times: tm }, trial: w.tr ? {} : null }, g: g, ymd: r.ym + '-' + pad(w.d), kind: w.k === '결' ? 'abs' : 'att', makeup: !!w.mk, _y: w.y }); }); }); }
       var cards = order.map(function (t, i) { var c = SUB ? (H.partColors()[t] || ['#CDD4D0'])[1] : H.teacherColor(t); TT[t]._t = t; var o = cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); delete TT[t]._t; return o; }).join('');
       // 합계 = 맨 위 넓은 띠 (시안 cnt-total-mock C안) + 점선으로 강사 카드와 나눔
       if (order.length > 1) { var T3 = sum[3] || 1;
@@ -453,7 +462,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var SL2 = statusList(), LTO2 = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; });
       var D = {}, TY2 = {}; F2.forEach(function (m) { lessons(m, 1).forEach(function (l) { if (l.kind !== 'att' && l.kind !== 'abs') return; var k = lessonType(l); TY2[k] = 1; var x = ((D[gk2(l)] = D[gk2(l)] || {})[m] = D[gk2(l)][m] || {}); x[k] = (x[k] || 0) + 1; }); });
       var REC2 = SB ? null : lsRecs(F2), ACT2 = {}, O2 = {};
-      if (REC2) { D = {}; TY2 = {}; REC2.forEach(function (r) { ACT2[r.t + '|' + r.ym] = r.act; if (!r.n) return; var x = (D[r.t] = D[r.t] || {})[r.ym] = {}; lsAdd(x, r); tyKeysOf(x).forEach(function (k) { TY2[k] = 1; O2[k] = x._o[k]; }); }); }
+      if (SB) { REC2 = lsRecs(F2); if (REC2) { D = lsBySub(REC2); TY2 = {}; Object.keys(D).forEach(function (sj) { Object.keys(D[sj]).forEach(function (ym) { tyKeysOf(D[sj][ym]).forEach(function (k) { TY2[k] = 1; O2[k] = D[sj][ym]._o[k]; }); }); }); } }
+      else if (REC2) { D = {}; TY2 = {}; REC2.forEach(function (r) { ACT2[r.t + '|' + r.ym] = r.act; if (!r.n) return; var x = (D[r.t] = D[r.t] || {})[r.ym] = {}; lsAdd(x, r); tyKeysOf(x).forEach(function (k) { TY2[k] = 1; O2[k] = x._o[k]; }); }); }
       var tk2 = Object.keys(TY2).sort(function (a, b) { if (REC2) return O2[a] - O2[b]; var i = LTO2.indexOf(a), j = LTO2.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
       var GL2 = SB ? H.subjectList().map(function (x) { return x.name; }) : teachers(), ord2 = GL2.filter(function (t) { return D[t]; }).concat(Object.keys(D).filter(function (t) { return GL2.indexOf(t) < 0; }));
       grid.push([{ v: yy + '년', b: 1, al: 'left' }]); grid.push([]);
