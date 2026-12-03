@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.131.3"></script>
+<script src="db.js?v=0.131.4"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.131.3</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.131.4</span>
 </div>
 </main>
 </div>
@@ -437,7 +437,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   }
 
   // ---------- 시트로 보기 (지금 탭의 표) ----------
-  function sheetData() {
+  var CNT_W = null;
+  function sheetData() { CNT_W = null;
     var L = months(), grid = [], title = '통계 · ' + { sum: '요약', mon: '수입·지출', stu: '원생', les: '수업', cnt: '수업' }[S.tab], sub = perLabel() + (S.t ? ' · ' + S.t : '');
     var H = function (a) { return a.map(function (v) { return { v: v, b: 1, bg: '#F3EFFB', al: 'center' }; }); };
     if (S.tab === 'sum' || S.tab === 'mon') { grid.push(H(['월', '수입', '고정 지출', '변동 지출', '순이익', '레슨 횟수', '1회 단가'])); L.forEach(function (m) { var i = income(m), e = expense(m), n = lessons(m).filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; }).length; grid.push([m, i.total, e.fix, e.vars, i.total - e.total, n, n ? Math.round(i.total / n) : 0]); }); }
@@ -453,20 +454,24 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var ord2 = teachers().filter(function (t) { return D[t]; }).concat(Object.keys(D).filter(function (t) { return teachers().indexOf(t) < 0; }));
       grid.push([{ v: yy + '년', b: 1, al: 'left' }]); grid.push([]);
       var GR = '#EEF0EF', tc2 = {}; tk2.forEach(function (k) { tc2[k] = tyCol(k)[0]; });
-      grid.push(['강사', '월', '재원'].map(function (v) { return { v: v, b: 1, bg: GR, al: 'center' }; }).concat([].concat.apply([], tk2.map(function (k) { return [{ v: k, b: 1, bg: tc2[k], al: 'center' }, { v: k + ' 금액', b: 1, bg: tc2[k], al: 'center' }]; }))).concat([{ v: '레슨 횟수', b: 1, bg: GR, al: 'center' }, { v: '금액', b: 1, bg: GR, al: 'center' }]));
+      var HD = ['강사', '월', '재원'].map(function (v) { return { v: v, b: 1, bg: GR, al: 'center' }; }).concat([].concat.apply([], tk2.map(function (k) { return [{ v: k, b: 1, bg: tc2[k], al: 'center' }, { v: k + ' 금액', b: 1, bg: tc2[k], al: 'center' }]; }))).concat([{ v: '레슨 횟수', b: 1, bg: GR, al: 'center' }, { v: '금액', b: 1, bg: GR, al: 'center' }]);
       var Y = '#FFF6D6';
       var all = {}, allN = 0, B = { b: 1, bg: '#F4F6F5' };
-      ord2.forEach(function (t, ti) { var tt = {}, tn = 0; if (ti) grid.push([]);
+      ord2.forEach(function (t, ti) { var tt = {}, tn = 0; if (ti) grid.push([]); grid.push(HD.slice());
         F2.forEach(function (m) { var x = D[t][m] || {}, n = 0, ed = lastDay(m); ed = ed > TODAY ? TODAY : ed; var act = ACT2[t + '|' + m] != null ? ACT2[t + '|' + m] : students().filter(function (r) { return r.teacher === t && stateOn(r, ed, SL2) === 'act'; }).length;
           grid.push([t, (+m.slice(5)) + '월', act].concat([].concat.apply([], tk2.map(function (k) { var v = x[k] || 0, a = akm(x, k); n += v; tt[k] = (tt[k] || 0) + v; tt._a = tt._a || {}; tt._a[k] = (tt._a[k] || 0) + a; return [{ v: v || '', bg: tc2[k] + '99' }, { v: v ? a : '', bg: tc2[k] + '99' }]; }))).concat([n, amtOf(x)])); tn += n; });
         grid.push([{ v: t + ' 합계', b: 1, bg: '#F4F6F5' }, Object.assign({ v: '' }, B), Object.assign({ v: '' }, B)].concat([].concat.apply([], tk2.map(function (k) { all[k] = (all[k] || 0) + (tt[k] || 0); all._a = all._a || {}; all._a[k] = (all._a[k] || 0) + ((tt._a || {})[k] || 0); return [{ v: tt[k] || '', b: 1, bg: tc2[k] }, { v: tt[k] ? (tt._a || {})[k] || 0 : '', b: 1, bg: tc2[k] }]; }))).concat([Object.assign({ v: tn }, B), Object.assign({ v: amtOf(tt) }, B)])); allN += tn; });
       if (ord2.length > 1) grid.push([]);
       if (ord2.length > 1) grid.push([{ v: '전체 합계', b: 1, bg: Y }, { v: '', bg: Y }, { v: '', bg: Y }].concat([].concat.apply([], tk2.map(function (k) { return [{ v: all[k] || '', b: 1, bg: Y }, { v: all[k] ? (all._a || {})[k] || 0 : '', b: 1, bg: Y }]; }))).concat([{ v: allN, b: 1, bg: Y }, { v: amtOf(all), b: 1, bg: Y }]));
       S.t = tSave;
+      // 모두 가운데 정렬, 칸 폭 = 가장 긴 글자에 맞춰 짧게
+      var CW = [];
+      grid.forEach(function (row, ri) { if (ri < 2) return; row.forEach(function (c, ci) { if (c == null) return; var o = typeof c === 'object' ? c : { v: c }; o.al = 'c'; row[ci] = o; var tx = typeof o.v === 'number' ? o.v.toLocaleString('ko-KR') : String(o.v == null ? '' : o.v), w = 0; for (var i = 0; i < tx.length; i++) w += tx.charCodeAt(i) > 255 ? 13 : 7.5; CW[ci] = Math.max(CW[ci] || 0, Math.ceil(w + 18)); }); });
+      CNT_W = CW.map(function (w) { return Math.max(44, Math.min(160, w)); });
     }
     else if (S.tab === 'cnt') { if (!CNT_SHEET) tabCnt(); var C = CNT_SHEET || { hd: ['강사', '레슨 횟수'], rows: [] }; grid.push(H(C.hd)); C.rows.forEach(function (r) { grid.push(r); }); if (C.ft) grid.push(C.ft.map(function (v) { return { v: v, b: 1, bg: '#F4F6F5' }; })); }
     else if (S.tab === 'les') { grid.push(H(['월', '강사', '출석', '결석', '레슨 횟수', '보강'])); L.forEach(function (m) { var LS = lessons(m), T = {}; LS.forEach(function (l) { var x = T[l.t] = T[l.t] || [0, 0, 0]; if (l.kind === 'att') x[0]++; else if (l.kind === 'abs') x[1]++; else if (l.kind === 'mk') x[2]++; }); Object.keys(T).forEach(function (t) { grid.push([m, t, T[t][0], T[t][1], T[t][0] + T[t][1], T[t][2]]); }); }); if (S.tab === 'cnt') { grid.push([]); grid.push(H(['월', '유형', '출석', '결석', '레슨 횟수', '보강'])); L.forEach(function (m) { var Y = {}; lessons(m).forEach(function (l) { var x = Y[typeOf(l.r, l.ymd)] = Y[typeOf(l.r, l.ymd)] || [0, 0, 0]; if (l.kind === 'att') x[0]++; else if (l.kind === 'abs') x[1]++; else if (l.kind === 'mk') x[2]++; }); Object.keys(Y).forEach(function (k) { grid.push([m, k, Y[k][0], Y[k][1], Y[k][0] + Y[k][1], Y[k][2]]); }); }); } }
-    return { title: title, sub: sub, widths: [90, 110, 110, 110, 110, 110, 110, 110], grid: grid };
+    return { title: title, sub: sub, widths: (S.tab === 'cnt' && CNT_W && CNT_W.length) ? CNT_W : [90, 110, 110, 110, 110, 110, 110, 110], grid: grid };
   }
   var shWin = null, shJs = '';
   function putSheet() { try { var js = JSON.stringify(sheetData()); if (js !== shJs) { shJs = js; localStorage.setItem('sheet.stats', js); } } catch (e) {} }
