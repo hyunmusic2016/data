@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.135.3"></script>
+<script src="db.js?v=0.135.4"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -153,7 +153,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.3</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.4</span>
     </div>
   </main>
 
@@ -801,7 +801,7 @@ class Component extends DCLogic {
           D.mons.forEach((m, mi) => { const zb = mi % 2 ? '; background: #FAFBFA' : ''; let rt = 0; const line = [m.i + '월']; itCells.push({ t: m.i + '월', s: cs + '; text-align: center; font-weight: 600; position: sticky; left: 0; background: ' + (mi % 2 ? '#FAFBFA' : '#FFFFFF'), cp: () => {}, tip: '' });
             L.forEach((it, ii) => { const v = it.m[m.i] || 0; rt += v; colT[ii] += v; line.push(v || ''); itCells.push({ t: v ? W(v) : '–', s: cs + zb + '; cursor: copy' + (v ? '' : '; color: #C9CFCC'), cp: cp(v), tip: '누르면 복사' }); });
             tt += rt; line.push(rt || ''); tsv.push(line); itCells.push({ t: rt ? W(rt) : '–', s: cs + '; font-weight: 700; cursor: copy; background: ' + P[5] + (rt ? '' : '; color: #C9CFCC'), cp: cp(rt), tip: '누르면 복사' }); });
-          if (L.length) { itCells.push({ t: '합계', s: cs + '; text-align: center; font-weight: 700; background: #F4F6F5; position: sticky; left: 0', cp: () => {}, tip: '' }); colT.forEach(v => itCells.push({ t: W(v), s: cs + '; font-weight: 700; cursor: copy; background: #F4F6F5', cp: cp(v), tip: '누르면 복사' })); itCells.push({ t: W(tt), s: cs + '; font-weight: 700; cursor: copy; background: ' + P[2], cp: cp(tt), tip: '누르면 복사' }); tsv.push(['합계'].concat(colT).concat([tt])); }
+          if (L.length) { tsv.push(['합계'].concat(colT).concat([tt])); itCells.push({ t: '합계', s: cs + '; text-align: center; font-weight: 700; background: #F4F6F5; position: sticky; left: 0', cp: () => {}, tip: '' }); colT.forEach(v => itCells.push({ t: W(v), s: cs + '; font-weight: 700; cursor: copy; background: #F4F6F5', cp: cp(v), tip: '누르면 복사' })); itCells.push({ t: W(tt), s: cs + '; font-weight: 700; cursor: copy; background: ' + P[2], cp: cp(tt), tip: '누르면 복사' }); tsv.push(['합계'].concat(colT).concat([tt])); }
           const head = [{ t: '월', s: hs + '; position: sticky; left: 0' }].concat(L.map(x => ({ t: x.name, s: hs }))).concat([{ t: '합계', s: hs }]);
           pop = { open: true, title: Y + '년 · ' + P[0] + ' 항목별', c: P[1], bg: P[2], tot: W(tt) + '원', head: head, cells: itCells, empty: !L.length, close: () => this.setState({ yIt: null }),
             grid: 'display: grid; grid-template-columns: 64px repeat(' + L.length + ', minmax(120px, 1fr)) 130px',
