@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.130.15"></script>
+<script src="db.js?v=0.130.16"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.15</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.16</span>
 </div>
 </main>
 </div>
@@ -164,7 +164,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     Object.keys(M).forEach(function (sid) {
       var r = bySid[sid]; if (!r) return; var C = M[sid] || {};
       Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {}, g = row.split('-')[1] || '';
-        Object.keys(e).forEach(function (q) { if (!/^\d+$/.test(q)) return; var v = e[q], kind = v === '수' ? 'att' : v === '결' ? 'abs' : v === '보' ? 'mk' : v === '연' ? 'pp' : v === 'M' ? 'mkd' : ''; if (!kind) return;
+        Object.keys(e).forEach(function (q) { if (!/^\d+$/.test(q)) return; var v = e[q], kind = v === '수' ? 'att' : v === '결' ? 'abs' : v === '보' ? 'mk' : v === '연' ? 'pp' : v === 'M' ? (e['s' + q] === '수' ? 'att' : e['s' + q] === '결' ? 'abs' : '') : ''; if (!kind) return;
           var t = e['by' + q] || (MV[r.name] ? MV[r.name].prev.teacher : '') || r.teacher || ''; if (S.t && t !== S.t) return;
           var ymd = ym + '-' + pad(q), w = W7[new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, +q).getDay()];
           out.push({ r: r, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
