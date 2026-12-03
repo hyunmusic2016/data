@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.135.4"></script>
+<script src="db.js?v=0.135.5"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -153,7 +153,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.4</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.5</span>
     </div>
   </main>
 
@@ -183,8 +183,8 @@ html.bwp .printonly .pcell{border-color:#000!important}
     <div class="noprint" role="dialog" aria-label="항목별 보기" data-dragbar="1" style="cursor: default; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45; width: max-content; min-width: 560px; max-width: calc(100vw - 32px); max-height: 86vh; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.2)">
       <div data-bar="1" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: move; background: {{yv.pop.bg}}"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{yv.pop.c}}"></span><span style="font-size: 16px; font-weight: 700; color: {{yv.pop.c}}">{{yv.pop.title}}</span>
         <span role="group" aria-label="항목별" style="display: inline-flex; gap: 2px; padding: 3px; margin-left: 8px; border-radius: 10px; background: rgba(255,255,255,0.6)"><sc-for list="{{yv.pop.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="{{t.s}}">{{t.name}}</button></sc-for></span>
-        <span style="flex: 1"></span><button type="button" onClick="{{yv.pop.copy}}" title="구글 시트 칸에 붙여 넣을 수 있게 표 전체를 복사" style="height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); background: #FFFFFF; color: {{yv.pop.c}}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">표 복사</button><span style="font-size: 15px; font-weight: 600; color: {{yv.pop.c}}">{{yv.pop.tot}}</span><button type="button" onClick="{{yv.pop.close}}" aria-label="닫기" style="width: 28px; height: 28px; border: none; border-radius: 8px; background: rgba(255,255,255,0.7); font-size: 15px; cursor: pointer">×</button></div>
-      <div style="overflow: auto; user-select: text"><div style="{{yv.pop.grid}}"><sc-for list="{{yv.pop.head}}" as="h" hint-placeholder-count="4"><span style="{{h.s}}">{{h.t}}</span></sc-for><sc-for list="{{yv.pop.cells}}" as="c" hint-placeholder-count="28"><span onClick="{{c.cp}}" title="{{c.tip}}" style="{{c.s}}">{{c.t}}</span></sc-for></div>
+        <span style="flex: 1"></span><span style="font-size: 15px; font-weight: 600; color: {{yv.pop.c}}">{{yv.pop.tot}}</span><button type="button" onClick="{{yv.pop.close}}" aria-label="닫기" style="width: 28px; height: 28px; border: none; border-radius: 8px; background: rgba(255,255,255,0.7); font-size: 15px; cursor: pointer">×</button></div>
+      <div style="overflow: auto"><div style="{{yv.pop.grid}}"><sc-for list="{{yv.pop.head}}" as="h" hint-placeholder-count="4"><span style="{{h.s}}">{{h.t}}</span></sc-for><sc-for list="{{yv.pop.cells}}" as="c" hint-placeholder-count="28"><span style="{{c.s}}">{{c.t}}</span></sc-for></div>
         <sc-if value="{{yv.pop.empty}}" hint-placeholder-val="{{ false }}"><div style="{{empty}}">이 해 기록이 없습니다</div></sc-if></div>
     </div>
   </sc-if>
@@ -796,12 +796,12 @@ class Component extends DCLogic {
         const PK = { tc: ['강사월급', '#9A5A1E', '#FBE3CC', D.tcItems, m => m.tc, '#FDF1E4'], fx: ['고정 지출', '#9A3A31', '#F9D9D6', D.items, m => m.fx, '#FCF1F0'], va: ['변동 지출', '#9A3A31', '#F9D9D6', D.vaItems, m => m.va, '#FCF1F0'] };
         const pk = st.yIt && st.yIt !== 'va' && PK[st.yIt] ? st.yIt : null; let pop = { open: false };
         if (pk) { const P = PK[pk], L = P[3].filter(x => D.XF[pk].indexOf(x.id) < 0), itCells = [], tsv = [['월'].concat(L.map(x => x.name)).concat(['합계'])]; let tt = 0;
-          const cp = v => () => { const t = String(v || ''); try { navigator.clipboard.writeText(t); } catch (e) {} this.flash(t ? t + ' 복사했어요' : '빈 칸'); };
+          const cp = v => () => {};
           const colT = L.map(() => 0);
           D.mons.forEach((m, mi) => { const zb = mi % 2 ? '; background: #FAFBFA' : ''; let rt = 0; const line = [m.i + '월']; itCells.push({ t: m.i + '월', s: cs + '; text-align: center; font-weight: 600; position: sticky; left: 0; background: ' + (mi % 2 ? '#FAFBFA' : '#FFFFFF'), cp: () => {}, tip: '' });
-            L.forEach((it, ii) => { const v = it.m[m.i] || 0; rt += v; colT[ii] += v; line.push(v || ''); itCells.push({ t: v ? W(v) : '–', s: cs + zb + '; cursor: copy' + (v ? '' : '; color: #C9CFCC'), cp: cp(v), tip: '누르면 복사' }); });
-            tt += rt; line.push(rt || ''); tsv.push(line); itCells.push({ t: rt ? W(rt) : '–', s: cs + '; font-weight: 700; cursor: copy; background: ' + P[5] + (rt ? '' : '; color: #C9CFCC'), cp: cp(rt), tip: '누르면 복사' }); });
-          if (L.length) { tsv.push(['합계'].concat(colT).concat([tt])); itCells.push({ t: '합계', s: cs + '; text-align: center; font-weight: 700; background: #F4F6F5; position: sticky; left: 0', cp: () => {}, tip: '' }); colT.forEach(v => itCells.push({ t: W(v), s: cs + '; font-weight: 700; cursor: copy; background: #F4F6F5', cp: cp(v), tip: '누르면 복사' })); itCells.push({ t: W(tt), s: cs + '; font-weight: 700; cursor: copy; background: ' + P[2], cp: cp(tt), tip: '누르면 복사' }); tsv.push(['합계'].concat(colT).concat([tt])); }
+            L.forEach((it, ii) => { const v = it.m[m.i] || 0; rt += v; colT[ii] += v; line.push(v || ''); itCells.push({ t: v ? W(v) : '–', s: cs + zb + '' + (v ? '' : '; color: #C9CFCC'), cp: cp(v), tip: '' }); });
+            tt += rt; line.push(rt || ''); tsv.push(line); itCells.push({ t: rt ? W(rt) : '–', s: cs + '; font-weight: 700; background: ' + P[5] + (rt ? '' : '; color: #C9CFCC'), cp: cp(rt), tip: '' }); });
+          if (L.length) { tsv.push(['합계'].concat(colT).concat([tt])); itCells.push({ t: '합계', s: cs + '; text-align: center; font-weight: 700; background: #F4F6F5; position: sticky; left: 0', cp: () => {}, tip: '' }); colT.forEach(v => itCells.push({ t: W(v), s: cs + '; font-weight: 700; background: #F4F6F5', cp: cp(v), tip: '' })); itCells.push({ t: W(tt), s: cs + '; font-weight: 700; background: ' + P[2], cp: cp(tt), tip: '' }); tsv.push(['합계'].concat(colT).concat([tt])); }
           const head = [{ t: '월', s: hs + '; position: sticky; left: 0' }].concat(L.map(x => ({ t: x.name, s: hs }))).concat([{ t: '합계', s: hs }]);
           pop = { open: true, title: Y + '년 · ' + P[0] + ' 항목별', c: P[1], bg: P[2], tot: W(tt) + '원', head: head, cells: itCells, empty: !L.length, close: () => this.setState({ yIt: null }),
             grid: 'display: grid; grid-template-columns: 64px repeat(' + L.length + ', minmax(120px, 1fr)) 130px',
