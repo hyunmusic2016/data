@@ -149,7 +149,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.10</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.11</span>
     </div>
   </main>
 
@@ -590,7 +590,7 @@ class Component extends DCLogic {
     const D = this.yearData(y), box = (key, title, f) => { const raw = D.mons.map(m => [m.i + '월', f(m)]); raw.push(['합계', D.mons.reduce((n, m) => n + f(m), 0)]); return { key: key, title: title, span: 2, noNo: 1, head: ['월', '금액'], raw: raw }; };
     const itb = (key, title, list, f) => { const o = { key: key, title: title, span: list.length + 2, noNo: 1, head: ['월'].concat(list.map(x => x.name)).concat(['합계']), raw: D.mons.map(m => [m.i + '월'].concat(list.map(x => x.m[m.i] || '')).concat([f(m) || ''])) }; o.raw.push(['합계'].concat(list.map(x => D.mons.reduce((n, m) => n + (x.m[m.i] || 0), 0))).concat([D.mons.reduce((n, m) => n + f(m), 0)])); if (!list.length) o.raw = []; return o; };
     const it = itb('it', '고정 지출 · 항목별', D.items, m => m.fx), itT = itb('itT', '강사월급 · 항목별', D.tcItems, m => m.tc);
-    return [box('in', '수입', m => m.inc), box('tc', '강사월급', m => m.tc), box('fx', '고정 지출', m => m.fx), box('va', '변동 지출', m => m.va), box('sum', '합계 (수입−지출)', m => m.inc - m.tc - m.fx - m.va), itT, it].filter(b => !/^it/.test(b.key) || b.raw.length);
+    return [box('in', '수입', m => m.inc), box('tc', '강사월급', m => m.tc), box('fx', '고정 지출', m => m.fx), box('va', '변동 지출', m => m.va), (() => { const o = m => m.tc + m.fx + m.va, raw = D.mons.map(m => [m.i + '월', m.inc, o(m), m.inc - o(m)]), sm = f => D.mons.reduce((n, m) => n + f(m), 0); raw.push(['합계', sm(m => m.inc), sm(o), sm(m => m.inc - o(m))]); return { key: 'sum', title: '합계', span: 4, noNo: 1, head: ['월', '수입', '지출', '합계'], raw: raw }; })(), itT, it].filter(b => !/^it/.test(b.key) || b.raw.length);
   }
   incomeAuto(ym) {
     const out = [];
@@ -933,11 +933,11 @@ class Component extends DCLogic {
     };
     // 연별 '시트로 보기' = sheet.html?k=moneyYear (공통 시트 창)
     if (this.state.view === 'y') try { const bx = V.printBoxes, g = [[{ v: V.monthLabel + ' 수입·지출 (연별)', b: 1 }], []], BG = { in: '#D6E6F7', tc: '#FBE3CC', fx: '#F9D9D6', va: '#F9D9D6', sum: '#EEF1F0', it: '#F9D9D6' };
-      const four = bx.filter(b => !/^it/.test(b.key)); g.push([].concat.apply([], four.map((b, i) => [{ v: b.title, b: 1, bg: BG[b.key], span: 2 }].concat(i < four.length - 1 ? [''] : []))));
-      g.push([].concat.apply([], four.map((b, i) => [{ v: '월', b: 1, al: 'c', bg: '#F7F9F8' }, { v: '금액', b: 1, al: 'c', bg: '#F7F9F8' }].concat(i < four.length - 1 ? [''] : []))));
-      for (let r = 0; r < 13; r++) g.push([].concat.apply([], four.map((b, i) => { const x = b.raw[r] || ['', '']; const tot = r === 12; return [{ v: x[0], al: 'c', b: tot ? 1 : 0, bg: tot ? BG[b.key] : '' }, { v: x[1] || (tot ? 0 : ''), b: tot ? 1 : 0, bg: tot ? BG[b.key] : '' }].concat(i < four.length - 1 ? [''] : []); })));
+      const four = bx.filter(b => !/^it/.test(b.key)); g.push([].concat.apply([], four.map((b, i) => [{ v: b.title, b: 1, bg: BG[b.key], span: b.head.length }].concat(b.head.slice(2).map(() => '')).concat(i < four.length - 1 ? [''] : []))));
+      g.push([].concat.apply([], four.map((b, i) => b.head.map(h => ({ v: h, b: 1, al: 'c', bg: '#F7F9F8' })).concat(i < four.length - 1 ? [''] : []))));
+      for (let r = 0; r < 13; r++) g.push([].concat.apply([], four.map((b, i) => { const x = b.raw[r] || b.head.map(() => ''); const tot = r === 12; return x.map((v, k) => k ? { v: v || (tot ? 0 : ''), b: tot ? 1 : 0, bg: tot ? BG[b.key] : '' } : { v: v, al: 'c', b: tot ? 1 : 0, bg: tot ? BG[b.key] : '' }).concat(i < four.length - 1 ? [''] : []); })));
       bx.filter(b => /^it/.test(b.key)).forEach(it => { if (it && it.raw.length) { g.push([]); g.push([{ v: it.title, b: 1, bg: BG.it, span: it.head.length }]); g.push(it.head.map(h => ({ v: h, b: 1, al: 'c', bg: '#F7F9F8' }))); it.raw.forEach((row, ri) => { const tot = ri === it.raw.length - 1 && row[0] === '합계'; g.push(row.map((v, k) => ({ v: v, b: tot || k === row.length - 1 ? 1 : 0, al: k ? '' : 'c', bg: tot ? '#F4F6F5' : '' }))); }); } });
-      const js = JSON.stringify({ title: '수입·지출 · 연별', sub: V.monthLabel, widths: [90, 100, 90, 90, 100, 90, 90, 100, 90, 90, 110, 90, 90, 90, 100], grid: g }); if (js !== this._ySheet) { this._ySheet = js; localStorage.setItem('sheet.moneyYear', js); } } catch (e) {}
+      const js = JSON.stringify({ title: '수입·지출 · 연별', sub: V.monthLabel, widths: [60, 100, 24, 60, 100, 24, 60, 100, 24, 60, 100, 24, 60, 100, 100, 100], grid: g }); if (js !== this._ySheet) { this._ySheet = js; localStorage.setItem('sheet.moneyYear', js); } } catch (e) {}
     // '시트로 보기' 새 창(money-sheet.html)이 읽는 표 내용 (보기 전용, 이 브라우저에만)
     try { const js = JSON.stringify({ bar: this._bar, month: V.monthLabel, boxes: V.printBoxes.map(b => ({ key: b.key, head: b.head, raw: b.raw })) }); if (js !== this._sheetJs) { this._sheetJs = js; localStorage.setItem(this._sheetKey || 'money.sheet', js); } } catch (e) {}
     return V;
