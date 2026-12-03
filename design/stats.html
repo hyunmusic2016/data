@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.138.3"></script>
+<script src="db.js?v=0.138.4"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -57,6 +57,7 @@ th{font-weight:600;color:#5E6873;background:#F7F9F8;text-align:center;padding:8p
 td{padding:7px 6px;border-bottom:1px solid #EEF1F0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td:first-child{text-align:left;font-weight:600}
 tr.tot td{font-weight:700;background:#FAFBFA}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}.tgc{border:1px solid #EEF1F0;border-radius:12px;padding:12px 14px}.tgh{display:flex;align-items:center;gap:8px;font-size:14px}.tgh i{width:10px;height:10px;border-radius:50%}.tgh small{font-size:12px;color:#8A949E;margin-left:2px}.tgh em{font-style:normal;font-size:12px;width:62px;text-align:right}.tgb{display:flex;gap:4px;height:84px;margin-top:10px;align-items:flex-end}.tgb>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;padding-bottom:16px}.tgb i{width:100%;border-radius:4px 4px 2px 2px;opacity:.85;transform-origin:bottom}.tgb span{font-size:10px;color:#5E6873;order:-1}.tgb small{position:absolute;bottom:0;font-size:10px;color:#8A949E}.sub2{font-size:12px;color:#8A949E;font-weight:600;margin:12px 0 -2px}.lr{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13px}.lr em{font-style:normal;width:22px;height:22px;border-radius:50%;background:#F1F3F2;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}.lr em.top{background:#00A6AB;color:#fff}.lr b{font-weight:600}.lr small{color:#8A949E;font-size:11px}.lb{height:6px;border-radius:3px;background:#F1F3F2;margin-top:4px}.lb i{display:block;height:100%;border-radius:3px;background:#7FD4D6}
 .rk{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 14px}.rk>div{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #EEF1F0;border-radius:10px;font-size:13px}.rk b{font-weight:600}.rk small{color:#8A949E;font-size:12px}.rk span{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.rk em{font-style:normal;padding:2px 8px;border-radius:10px;background:#FDEEEE;color:#C0392B;font-size:12px;white-space:nowrap}
 .tl th,.tl td,.tl td:first-child{text-align:center}.tl.rl th:last-child,.tl.rl td:last-child{text-align:left;width:60%;white-space:normal}.tl td b{font-weight:600}
 .bar{height:8px;border-radius:4px;background:#F1F3F2;position:relative;min-width:60px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
@@ -109,7 +110,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.3</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.4</span>
 </div>
 </main>
 </div>
@@ -354,8 +355,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function tabStu() {
     var F = focus(), o = moves(F), tr = trialsIn(F), SL = statusList(), now = activeAt(TODAY);
     var mx = Math.max(o.nw, o.back, o.rest, o.out, tr.n, 1);
-    var mv = '<table><tr><th>구분</th><th>명</th><th></th></tr>' + [['신규 등록', o.nw, '#00A6AB'], ['체험 → 등록', tr.reg + ' / ' + tr.n, '#8B6CC9', tr.reg], ['복귀·재등록', o.back, '#7FD4D6'], ['휴원', o.rest, '#F6C77E'], ['퇴원', o.out, '#E8766C']].map(function (r) { var v = r[3] != null ? r[3] : r[1]; return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td style="width:45%"><div class="bar"><i style="width:' + (v / mx * 100) + '%;background:' + r[2] + '"></i></div></td></tr>'; }).join('') +
-      '<tr class="tot"><td>재원 순증</td><td class="' + (o.nw + o.back - o.rest - o.out >= 0 ? 'up' : 'dn') + '">' + (o.nw + o.back - o.rest - o.out >= 0 ? '+' : '') + (o.nw + o.back - o.rest - o.out) + '</td><td></td></tr></table>' +
+    var mvR = [['신규 등록', o.nw, '#00A6AB'], ['체험 → 등록', tr.reg, '#8B6CC9', tr.reg + ' / ' + tr.n + '명'], ['복귀·재등록', o.back, '#7FD4D6'], ['휴원', o.rest, '#F6C77E'], ['퇴원', o.out, '#E8766C']], net = o.nw + o.back - o.rest - o.out;
+    var mv = mvR.map(function (r) { return hb2(r[0], r[3] || r[1] + '명', r[1] / mx * 100, r[2]); }).join('') + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:#F7F9F8;font-size:13px"><span style="font-weight:600">재원 순증</span><b style="font-size:20px" class="' + (net >= 0 ? 'up' : 'dn') + '">' + (net > 0 ? '+' : '') + net + '명</b></div>' +
       (Object.keys(o.outRea).length ? '<div class="note">퇴원 사유: ' + Object.keys(o.outRea).sort(function (a, b) { return o.outRea[b] - o.outRea[a]; }).map(function (k) { return esc(k) + ' ' + o.outRea[k]; }).join(' · ') + '</div>' : '');
     // 평균 수강 기간 (퇴원생: 입원 ~ 마지막 퇴원)
     var durs = []; students().forEach(function (r) { if (!inTeacher(r)) return; var j = ymdOf(r.join); if (!j) return; var outs = SL.filter(function (e) { return e.name === r.name && e.kind === 'out' && e.date; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); if (!outs.length || stateOn(r, TODAY, SL) !== 'out') return;
@@ -379,20 +380,21 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   }
   // 원생 탭 추가 카드 6개
   function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); return t; }
+  function hb2(lb, txt, w, c) { return '<div class="hb"><span>' + esc(lb) + '</span><div><i style="width:' + Math.min(100, w) + '%;background:' + c + '"></i></div><b style="width:auto;min-width:72px">' + txt + '</b></div>'; }
   function md(d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
   function stuMore(F, SL, now, durs, compCard) {
     var MS = months(), TL = teachers(), all = students();
     // 1. 강사별 재원생 수 변화
     var tc = {}; MS.forEach(function (m) { var e = lastDay(m); if (e > TODAY) e = TODAY; if (m > TODAY.slice(0, 7)) return; all.forEach(function (r) { if (stateOn(r, e, SL) !== 'act') return; var t = tAt(r, e); if (S.t && t !== S.t) return; ((tc[t] = tc[t] || {})[m] = (tc[t][m] || 0) + 1); }); });
     var tOrd = TL.filter(function (t) { return tc[t]; }).concat(Object.keys(tc).filter(function (t) { return TL.indexOf(t) < 0; }));
-    var t1 = tOrd.length ? table(['강사'].concat(MS.map(function (m) { return (+m.slice(5, 7)) + '월'; })).concat(['변화']), tOrd.map(function (t) { var v = MS.map(function (m) { return tc[t][m] || 0; }), fst = v.filter(function (x, i) { return MS[i] <= TODAY.slice(0, 7); }), d = fst.length ? fst[fst.length - 1] - fst[0] : 0;
-      return ['<b>' + esc(t) + '</b>'].concat(MS.map(function (m) { return m > TODAY.slice(0, 7) ? '' : (tc[t][m] || 0); })).concat(['<span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '</span>']); })) : '<div class="empty">자료가 없어요</div>';
+    var tmx = 1; tOrd.forEach(function (t) { MS.forEach(function (m) { tmx = Math.max(tmx, tc[t][m] || 0); }); });
+    var t1 = tOrd.length ? '<div class="tg">' + tOrd.map(function (t) { var past = MS.filter(function (m) { return m <= TODAY.slice(0, 7); }), v = past.map(function (m) { return tc[t][m] || 0; }), d = v.length ? v[v.length - 1] - v[0] : 0, c = H.teacherColor(t); c = Array.isArray(c) ? c : [c, '#17201C'];
+      return '<div class="tgc"><div class="tgh"><i style="background:' + c[0] + '"></i><b>' + esc(t) + '</b><span style="margin-left:auto;font-size:22px;font-weight:700">' + (v[v.length - 1] || 0) + '<small>명</small></span><em class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '변화 없음') + '</em></div><div class="tgb">' + MS.map(function (m) { var on = m <= TODAY.slice(0, 7), n = tc[t][m] || 0; return '<div title="' + (+m.slice(5, 7)) + '월 ' + n + '명"><i style="height:' + (on ? Math.max(4, n / tmx * 100) : 0) + '%;background:' + c[0] + '"></i><span>' + (on ? n : '') + '</span><small>' + (+m.slice(5, 7)) + '</small></div>'; }).join('') + '</div></div>'; }).join('') + '</div>' : '<div class="empty">자료가 없어요</div>';
     // 2. 체험 → 등록
     var set = {}; F.forEach(function (m) { set[m] = 1; }); var T = (jp('academy.trials', []) || []).filter(function (t) { return t && t.date && set[t.date.slice(0, 7)] && (!S.t || t.teacher === S.t); });
-    var grp = function (key) { var G = {}; T.forEach(function (t) { var k = t[key] || '기타', g = G[k] = G[k] || [0, 0]; g[0]++; if (t.reg) g[1]++; }); return Object.keys(G).sort(function (a, b) { return G[b][0] - G[a][0]; }).map(function (k) { return [esc(k), G[k][0], G[k][1], '<b>' + Math.round(G[k][1] / G[k][0] * 100) + '%</b>']; }); };
+    var grp = function (key) { var G = {}; T.forEach(function (t) { var k = t[key] || '기타', g = G[k] = G[k] || [0, 0]; g[0]++; if (t.reg) g[1]++; }); return Object.keys(G).sort(function (a, b) { return G[b][0] - G[a][0]; }).map(function (k) { return hb2(k, G[k][1] + '/' + G[k][0] + ' · ' + Math.round(G[k][1] / G[k][0] * 100) + '%', G[k][1] / G[k][0] * 100, '#B9A6EA'); }).join(''); };
     var regN = T.filter(function (t) { return t.reg; }).length;
-    var t2 = T.length ? '<div style="font-size:30px;font-weight:700;color:#8B6CC9">' + Math.round(regN / T.length * 100) + '%<small style="font-size:13px;color:#8A949E;font-weight:500;margin-left:8px">체험 ' + T.length + '명 중 ' + regN + '명 등록</small></div>' +
-      '<div style="display:grid;display:grid;gap:12px;margin-top:10px">' + table(['강사', '체험', '등록', '비율'], grp('teacher')) + table(['과목', '체험', '등록', '비율'], grp('subject')) + '</div>' : '<div class="empty">이 기간 체험레슨이 없어요</div>';
+    var t2 = T.length ? '<div style="font-size:30px;font-weight:700;color:#8B6CC9">' + Math.round(regN / T.length * 100) + '%<small style="font-size:13px;color:#8A949E;font-weight:500;margin-left:8px">체험 ' + T.length + '명 중 ' + regN + '명 등록</small></div><div class="sub2">강사별</div>' + grp('teacher') + '<div class="sub2">과목별</div>' + grp('subject') : '<div class="empty">이 기간 체험레슨이 없어요</div>';
     // 3. 요일·시간대 분포 (지금 재원생 수업 시간)
     var HT = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9]; now.forEach(function (r) { var TM = (r.extra || {}).times || r.times || {}; Object.keys(TM).forEach(function (w) { var h = hourOf(r, w); if (h) HT[w + h] = (HT[w + h] || 0) + 1; }); });
     var hm = Math.max.apply(null, Object.keys(HT).map(function (k) { return HT[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
@@ -400,7 +402,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     // 4. 오래 다닌 원생
     var lg = now.map(function (r) { var j = ymdOf(r.join); return j ? { r: r, m: (new Date(TODAY) - new Date(j)) / 864e5 / 30.44, j: j } : null; }).filter(Boolean).sort(function (a, b) { return b.m - a.m; });
     var yr = lg.filter(function (x) { return x.m >= 12; }).length;
-    var t4 = lg.length ? '<div class="note" style="margin:0 0 8px">1년 넘게 다닌 원생 <b style="color:#00A6AB">' + yr + '명</b> · 2년 넘게 ' + lg.filter(function (x) { return x.m >= 24; }).length + '명</div>' + table(['순위', '이름', '강사', '입원', '기간'], lg.slice(0, 10).map(function (x, i) { var y = Math.floor(x.m / 12), mm = Math.floor(x.m % 12); return [i + 1, '<b>' + esc(x.r.name) + '</b>', esc(x.r.teacher || ''), x.j.replace(/-/g, '.'), (y ? y + '년 ' : '') + mm + '달']; })) : '<div class="empty">자료가 없어요</div>';
+    var lmx = lg.length ? lg[0].m : 1;
+    var t4 = lg.length ? '<div class="note" style="margin:0 0 8px">1년 넘게 다닌 원생 <b style="color:#00A6AB">' + yr + '명</b> · 2년 넘게 ' + lg.filter(function (x) { return x.m >= 24; }).length + '명</div>' + lg.slice(0, 10).map(function (x, i) { var y = Math.floor(x.m / 12), mm = Math.floor(x.m % 12); return '<div class="lr"><em' + (i < 3 ? ' class="top"' : '') + '>' + (i + 1) + '</em><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:baseline"><b>' + esc(x.r.name) + '</b><small>' + esc(x.r.teacher || '') + ' · ' + x.j.replace(/-/g, '.') + '</small><span style="margin-left:auto;font-weight:600">' + (y ? y + '년 ' : '') + mm + '달</span></div><div class="lb"><i style="width:' + (x.m / lmx * 100) + '%"></i></div></div></div>'; }).join('') : '<div class="empty">자료가 없어요</div>';
     // 5. 곧 그만둘 수 있는 원생
     var LS = []; [0, 1, 2].forEach(function (k) { LS = LS.concat(lessons(addM(TODAY.slice(0, 7), -k))); });
     var d60 = new Date(TODAY); d60.setDate(d60.getDate() - 60); var c60 = d60.getFullYear() + '-' + pad(d60.getMonth() + 1) + '-' + pad(d60.getDate());
@@ -417,9 +420,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     // 6. 퇴원생 수강 기간 분포
     var BK = [['3달 안', 0, 3], ['3~6달', 3, 6], ['6달~1년', 6, 12], ['1~2년', 12, 24], ['2년 넘게', 24, 1e9]], bc = ['#F2A9A2', '#FDBA8C', '#F6C77E', '#7FD4D6', '#00A6AB'];
     var t6 = durs.length ? hbars(BK.map(function (b, i) { return [b[0], durs.filter(function (x) { return x.m >= b[1] && x.m < b[2]; }).length, bc[i]]; }), '명') : '<div class="empty">퇴원생이 아직 없어요</div>';
-    return card(4, '#00A6AB', '퇴원생 수강 기간', '퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6) + compCard + card(12, '#00A6AB', '강사별 재원생 변화', (S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달') + ' · 달마다 마지막 날 재원생 수', '<div class="tl" style="overflow-x:auto">' + t1 + '</div>') +
-      card(4, '#8B6CC9', '체험 → 등록', perLabel() + ' 체험레슨', '<div class="tl">' + t2 + '</div>') + card(4, '#00A6AB', '요일·시간대 분포', '지금 재원생 ' + now.length + '명 · 진할수록 많음', '<div class="heat">' + heat + '</div>') +
-      card(4, '#00A6AB', '오래 다닌 원생', '지금 재원생 · 입원일부터', '<div class="tl">' + t4 + '</div>') +
+    return card(4, '#00A6AB', '퇴원생 수강 기간', '퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6) + compCard + card(12, '#00A6AB', '강사별 재원생 변화', (S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달') + ' · 달마다 마지막 날 재원생 수', t1) +
+      card(4, '#8B6CC9', '체험 → 등록', perLabel() + ' 체험레슨', t2) + card(4, '#00A6AB', '요일·시간대 분포', '지금 재원생 ' + now.length + '명 · 진할수록 많음', '<div class="heat">' + heat + '</div>') +
+      card(4, '#00A6AB', '오래 다닌 원생', '지금 재원생 · 입원일부터', t4) +
       card(12, '#E8766C', '곧 그만둘 수 있는 원생', '최근 60일 결석·연기 2회↑ · 미납 · 3주 넘게 출석 없음', t5);
   }
 
