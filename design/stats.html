@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.129.17"></script>
+<script src="db.js?v=0.129.18"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.17</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.18</span>
 </div>
 </main>
 </div>
@@ -326,9 +326,9 @@ tr.tot td{font-weight:700;background:#FAFBFA}
     var A3 = {}; [0, 1, 2].forEach(function (k) { lessons(addM(F[F.length - 1], -k)).forEach(function (l) { if (l.kind !== 'abs') return; var x = A3[l.r.name] = A3[l.r.name] || { n: 0, t: l.t, last: '' }; x.n++; if (l.ymd > x.last) x.last = l.ymd; }); });
     var aRows = Object.keys(A3).filter(function (n) { return A3[n].n >= 3; }).sort(function (a, b) { return A3[b].n - A3[a].n; }).map(function (n) { return [esc(n), esc(A3[n].t), A3[n].n, (+A3[n].last.slice(5, 7)) + '/' + (+A3[n].last.slice(8))]; });
     // 요일·시간
-    var H = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9]; cnt.forEach(function (l) { var h = hourOf(l.r, l.w); if (!h) return; H[l.w + h] = (H[l.w + h] || 0) + 1; });
-    var hm = Math.max.apply(null, Object.keys(H).map(function (k) { return H[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
-    Wd.forEach(function (w) { heat += '<div style="font-weight:600">' + w + '</div>' + hrs.map(function (h) { var v = H[w + h] || 0, a = v / hm; return '<div style="background:rgba(0,166,171,' + (0.06 + a * .85) + ');color:' + (a > .55 ? '#fff' : '#3A4450') + '">' + (v || '') + '</div>'; }).join(''); });
+    var HT = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9]; cnt.forEach(function (l) { var h = hourOf(l.r, l.w); if (!h) return; HT[l.w + h] = (HT[l.w + h] || 0) + 1; });
+    var hm = Math.max.apply(null, Object.keys(HT).map(function (k) { return HT[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
+    Wd.forEach(function (w) { heat += '<div style="font-weight:600">' + w + '</div>' + hrs.map(function (h) { var v = HT[w + h] || 0, a = v / hm; return '<div style="background:rgba(0,166,171,' + (0.06 + a * .85) + ');color:' + (a > .55 ? '#fff' : '#3A4450') + '">' + (v || '') + '</div>'; }).join(''); });
     var tyItems = tyKeys.map(function (k) { return [k, types[k], tCol[k]]; });
     if (tabLes._cnt) {
       // 강사별 표 하나에 유형별 레슨 횟수 칸을 끼움 (재원 다음)
