@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.129.8"></script>
+<script src="db.js?v=0.129.9"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -79,7 +79,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
             <div role="row" class="nrow" style="{{r.rowStyle}}">
               <span role="cell" class="noexp" onMouseDown="{{r.dragDown}}" onMouseEnter="{{r.dragOver}}" style="{{c.cc}}; cursor: pointer; user-select: none"><input type="checkbox" tabindex="-1" aria-label="{{r.selLabel}}" checked="{{r.on}}" style="width: 16px; height: 16px; accent-color: #00A6AB; pointer-events: none"></span>
               <span role="cell" style="{{c.cc}}"><sc-for list="{{r.days}}" as="dy" hint-placeholder-count="1"><span style="{{dy.style}}">{{dy.t}}</span></sc-for></span>
-              <span role="cell" style="{{c.cc}}; flex-direction: column; gap: 0; font-weight: 600">{{r.name}}<sc-if value="{{r.stTag}}" hint-placeholder-val="{{ false }}"><span style="{{r.stStyle}}">{{r.stTag}}</span></sc-if></span>
+              <span role="cell" style="{{c.cc}}; flex-direction: column; gap: 0; font-weight: 600"><span style="position: relative">{{r.name}}<sc-if value="{{r.isNew}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{r.newTip}}" aria-label="최근 3일 안에 새로 들어옴" style="position: absolute; top: -2px; right: -8px; width: 7px; height: 7px; border-radius: 50%; background: #F08A3C"></span></sc-if></span><sc-if value="{{r.stTag}}" hint-placeholder-val="{{ false }}"><span style="{{r.stStyle}}">{{r.stTag}}</span></sc-if></span>
               <span role="cell" style="{{c.cc}}"><sc-for list="{{r.sends}}" as="sd" hint-placeholder-count="1"><button type="button" data-fxk="nd:{{r.name}}" onClick="{{sd.del}}" aria-label="{{sd.delLabel}}" title="눌러서 이 발송 기록 지우기" style="{{sd.style}}">{{sd.t}}</button></sc-for><sc-if value="{{r.noSend}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #B7C0BC">-</span></sc-if></span>
               <span role="cell" style="{{c.cc}}"><span style="{{r.cntStyle}}">{{r.cnt}}</span></span>
               <span role="cell" style="{{c.cc}}"><span style="{{r.tStyle}}">{{r.teacher}}</span></span>
@@ -112,7 +112,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.8</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.9</span>
     </div>
   </main>
 
@@ -319,6 +319,14 @@ class Component extends DCLogic {
     return out;
   }
   // 강사 이름 색 (직원명부 등록·수정에서 고름). 고르지 않으면 자동 = 원장은 금색, 강사는 첫 번째 교습과목 색. 직원명부에 없는 이름은 회색
+  newAt(r) {
+    let m = null; try { m = JSON.parse(localStorage.getItem('notice.newAt') || 'null'); } catch (e) {}
+    m = m || { _init: Date.now() }; const first = Date.now() - (m._init || 0) < 10000; const cyc = (r.tk && r.tk.cyc) || '', k = r.name, o = m[k];
+    if (o && o.cyc === cyc) return o.at;
+    const at = first ? 0 : Date.now(); m[k] = { cyc: cyc, at: at };
+    try { localStorage.setItem('notice.newAt', JSON.stringify(m)); } catch (e) {}
+    return at;
+  }
   teacherColor(name) {
     const P = this.partColors();
     const e = this.employeeList().find(x => x.name === name);
@@ -566,6 +574,7 @@ class Component extends DCLogic {
       const e = this.noticeOf(PN, r.name, r.tk), sends = e.sends || [];
       const tc = this.teacherColor(r.teacher);
       return {
+        isNew: this.newAt(r) > Date.now() - 72 * 3600000, newTip: '새로 들어옴 ' + this.md(new Date(this.newAt(r) || 0).toISOString().slice(0, 10)),
         name: r.name, on: !!sel[r.name], selLabel: r.name + ' 선택',
         // 체크칸을 누른 채 위아래로 끌면 지나가는 줄을 모두 같은 상태(선택/해제)로
         dragDown: ev => { if (ev.button) return; ev.preventDefault();
