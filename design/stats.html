@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.141.5"></script>
+<script src="db.js?v=0.141.6"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -112,7 +112,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.5</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.6</span>
 </div>
 </main>
 </div>
@@ -373,7 +373,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var mini = function (t, items) { var tot = items.reduce(function (a, b) { return a + b[1]; }, 0); return '<div><div style="font-size:13px;font-weight:600;margin-bottom:4px;text-align:center">' + t + '</div>' + donut(items, [t, tot + '명'], '명') + '</div>'; };
     var P = {}; now.forEach(function (r) { P[r.part || '없음'] = (P[r.part || '없음'] || 0) + 1; });
     var TQ = {}; now.forEach(function (r) { var t = tAt(r, END) || '없음'; TQ[t] = (TQ[t] || 0) + 1; }); var TLo = teachers(), tq = TLo.filter(function (t) { return TQ[t]; }).concat(Object.keys(TQ).filter(function (t) { return TLo.indexOf(t) < 0; })).map(function (t) { var c = H.teacherColor(t); return [t, TQ[t], Array.isArray(c) ? c[0] : c]; });
-    var comp = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">' + mini('강사', tq) +  + mini('연령', [['학생', now.filter(function (r) { return r.age === '학생'; }).length, '#8AB4E8'], ['성인', now.filter(function (r) { return r.age === '성인'; }).length, '#F6C77E'], ['모름', now.filter(function (r) { return r.age !== '학생' && r.age !== '성인'; }).length, '#E5E9EC']]) +
+    var comp = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">' + mini('강사', tq) + mini('연령', [['학생', now.filter(function (r) { return r.age === '학생'; }).length, '#8AB4E8'], ['성인', now.filter(function (r) { return r.age === '성인'; }).length, '#F6C77E'], ['모름', now.filter(function (r) { return r.age !== '학생' && r.age !== '성인'; }).length, '#E5E9EC']]) +
       mini('반', [['취미', now.filter(function (r) { return !(r.flags || {}).pro; }).length, '#7FD4D6'], ['전문', now.filter(function (r) { return (r.flags || {}).pro; }).length, '#C9B8EE']]) +
       mini('형제', [['형제 원생', now.filter(function (r) { return sib[r.name]; }).length, '#F2A9A2'], ['혼자', now.filter(function (r) { return !sib[r.name]; }).length, '#E5E9EC']]) +
       mini('수강과목', Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }).map(function (k, i) { return [k, P[k], PAL[i % PAL.length]]; })) + '</div>';
