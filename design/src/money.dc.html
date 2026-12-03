@@ -80,7 +80,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </sc-if>
         <sc-if value="{{yv.off}}" hint-placeholder-val="{{ true }}">
         <div style="display: inline-flex; flex-direction: column; gap: 14px; min-width: 100%">
-        <div class="noexp" style="display: flex; align-items: center; justify-content: center; gap: 8px"><button type="button" onClick="{{sumToggle}}" aria-expanded="{{sumOpenStr}}" style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">합계<span style="margin-left: 4px; font-size: 11px; color: #8A949E">{{sumIc}}</span></button><sc-if value="{{sumClosed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6873">순이익<b style="margin-left: 6px; color: {{sumNetC}}">{{sumNet}}</b></span></sc-if></div>
+        <div class="noexp" style="display: flex; align-items: center; gap: 8px"><button type="button" onClick="{{sumToggle}}" aria-expanded="{{sumOpenStr}}" style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">합계<span style="margin-left: 4px; font-size: 11px; color: #8A949E">{{sumIc}}</span></button><sc-if value="{{sumClosed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6873">순이익<b style="margin-left: 6px; color: {{sumNetC}}">{{sumNet}}</b></span></sc-if></div>
         <sc-if value="{{sumOpen}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px; width: 100%; max-width: 980px; align-self: center"><sc-for list="{{sum}}" as="s" hint-placeholder-count="3"><div style="{{s.cell}}"><span style="font-size: 12px; color: #5E6873">{{s.label}}</span><span data-fxk="sum:{{s.label}}" style="{{s.val}}">{{s.amt}}</span><sc-if value="{{s.hasSub}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 12px; font-size: 12px; color: #5E6873"><sc-for list="{{s.subs}}" as="u" hint-placeholder-count="3"><span>{{u.t}}<b style="margin-left: 4px; color: #17201C; font-weight: 600">{{u.v}}</b></span></sc-for></span></sc-if><sc-if value="{{s.noSub}}" hint-placeholder-val="{{ true }}"><span style="{{s.dS}}">{{s.d}}</span></sc-if></div></sc-for></div></sc-if>
         <div style="display: grid; {{boxCols}}; gap: 14px; align-items: start; justify-content: start">
 
@@ -153,7 +153,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.133.4</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.133.5</span>
     </div>
   </main>
 
