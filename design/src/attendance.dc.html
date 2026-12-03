@@ -264,7 +264,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.131.1</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.131.2</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -3683,7 +3683,7 @@ class Component extends DCLogic {
           // 다른 강사로 옮긴 원생: 예전 강사 탭에서는 새 강사가 적은 출결은 세지 않는다(월급). 수납·차액 수납은 원생 돈이라 어느 탭에서 받았든 센다
           const notMine = cur && s0.dimFrom && !this.cellMine(s0, e, Mm, d);
           const v = (raw === 'V' || notMine) ? undefined : raw;
-          const o = { d: d, m: Mm, text: '', what: '', kind: v || '', pay: false, mstat: '', over: false };
+          const o = { g: x.g, tm: x.time || '', d: d, m: Mm, text: '', what: '', kind: v || '', pay: false, mstat: '', over: false };
           if (v === '수' || v === '결') {
             // 회차 맞추기('n'+날짜 = 이 수업 회차): 그 날부터 그 번호로 이어서 셈
             const nAdj = e['nm' + d] === 'show' ? 0 : (+e['n' + d] || 0), nShow = e['nm' + d] === 'show' ? (+e['n' + d] || 0) : 0;
@@ -4402,7 +4402,8 @@ class Component extends DCLogic {
     } catch (e) {}
     { const ord = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']), by = {};
       Object.keys(lessonBy).forEach(k => { const b = lessonBy[k]; by[k] = { name: b.name, n: b.n, amt: b.amt || 0, bg: b.bg, fg: b.fg, o: ord.indexOf(k) < 0 ? 99 : ord.indexOf(k) }; });
-      this._lsRec = { t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by }; }
+      const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), mk: c.o.kind === 'M' ? 1 : 0 }));
+      this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by }; }
     this._meta = { byType: Object.keys(lessonBy).map(k => lessonBy[k].name + ' ' + lessonBy[k].n).join(' / '), mon: MON, nd: ND, first: FIRST, teacher: curT[0], lessons: lessonCount, hobby: lessonHobby, pro: lessonPro, count: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length };
 
     return {
