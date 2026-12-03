@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.130.0"></script>
+<script src="db.js?v=0.130.1"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -94,7 +94,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.0</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.1</span>
 </div>
 </main>
 </div>
@@ -364,7 +364,13 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
           '<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 8px;background:#EEF1EF">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<div title="' + esc(k) + ' ' + v + '회" style="width:' + (v / tot * 100) + '%;background:' + tCol[k] + '"></div>' : ''; }).join('') + '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<span style="font-size:12px;padding:3px 8px;border-radius:999px;background:' + tCol[k] + ';color:#17201C">' + esc(k) + ' ' + v + '</span>' : ''; }).join('') + '</div></div>'; };
       var cards = order.map(function (t, i) { var c = H.teacherColor(t); return cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); }).join('');
-      if (order.length > 1) cards += cardOf('합계', '#8B6CC9', sum[0], sum[3], types);
+      // 합계 = 맨 위 넓은 띠 (시안 cnt-total-mock C안) + 점선으로 강사 카드와 나눔
+      if (order.length > 1) { var T3 = sum[3] || 1;
+        cards = '<div class="card" style="grid-column:1/-1;display:flex;align-items:center;gap:24px;flex-wrap:wrap;background:#F6F2FD;border:none;border-radius:14px;padding:16px 20px"><div><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:10px;height:10px;border-radius:50%;background:#8B6CC9"></span>합계</div><div style="font-size:12px;color:#5E6873;margin-top:4px">재원 ' + sum[0] + '명</div></div>' +
+          '<div style="font-size:38px;font-weight:700">' + sum[3] + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 회</span></div>' +
+          '<div style="flex:1;min-width:160px;display:flex;height:14px;border-radius:7px;overflow:hidden;background:#EEF1EF">' + tyKeys.map(function (k) { var v = types[k] || 0; return v ? '<div title="' + esc(k) + ' ' + v + '회" style="width:' + (v / T3 * 100) + '%;background:' + tCol[k] + '"></div>' : ''; }).join('') + '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' + tyKeys.map(function (k) { var v = types[k] || 0; return v ? '<span style="font-size:12px;padding:3px 8px;border-radius:999px;background:' + tCol[k] + ';color:#17201C">' + esc(k) + ' ' + v + '</span>' : ''; }).join('') + '</div></div>' +
+          '<div style="grid-column:1/-1;border-top:1px dashed #CDD4D0;margin:2px 0"></div>' + cards; }
       return '<div class="grid">' + card(12, '#8B6CC9', '강사별 수업 횟수', perLabel() + ' · 레슨 횟수 = 출석+결석, 유형 = 수업 날짜의 유형 · 시트로 보기 = 표', rows.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">' + cards + '</div>' : '<div class="empty">자료 없음</div>') + '</div>';
     }
     return '<div class="grid">' + card(8, '#8B6CC9', '강사별 수업 횟수', perLabel() + ' · 출석+결석, 유형별로 쌓음', stack) + card(4, '#8B6CC9', '유형별 비율', '', donut(tyItems, ['레슨', cnt.length + '회'])) +
