@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;padding:24px;background:#F4F6F5;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#17201C;width:1180px}
+h2{font-size:16px;margin:26px 0 10px}h2 span{font-size:12px;color:#8A949E;font-weight:500;margin-left:8px}
+.wrap{display:flex;gap:14px;align-items:flex-start}
+.bx{width:420px;background:#fff;border:1px solid #E3E8E6;border-radius:16px;overflow:hidden;position:relative}
+.bh{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:15px;background:#FBE3CC;color:#9A5A1E}.bh i{width:10px;height:10px;border-radius:3px;background:#9A5A1E}.bh .t{margin-left:auto}
+.fb{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:7px;border:1px solid #E7C9A8;background:#fff;color:#9A5A1E;font-size:12px;font-weight:600}
+.fb.on{background:#9A5A1E;color:#fff;border-color:#9A5A1E}
+.r{display:grid;grid-template-columns:28px 34px 1fr 100px;gap:6px;align-items:center;padding:7px 12px;border-bottom:1px solid #EEF1EF;font-size:13px}.r .a{text-align:right;font-weight:600}
+.r.x{background:repeating-linear-gradient(135deg,#FAFAFA 0 6px,#F2F3F2 6px 12px);color:#AEB7B2}.r.x .a{text-decoration:line-through}
+.chip{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#FDE2E0;color:#B4332B;margin-left:6px}
+.note{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#FFF4D6;color:#8A5A00;font-size:12px;font-weight:600;border-bottom:1px solid #F3E2A9}.note b{margin-left:auto}.note u{text-decoration:none;color:#5E6873;font-weight:500;margin-left:8px}
+.ck{width:16px;height:16px;border-radius:4px;border:1.5px solid #9A5A1E;display:grid;place-items:center;font-size:11px;color:#fff;background:#9A5A1E}.ck.off{background:#fff;border-color:#C9CFCC}
+.pop{position:absolute;right:12px;top:46px;width:240px;background:#fff;border:1px solid #DDE2DF;border-radius:12px;box-shadow:0 8px 24px #0002;padding:8px;font-size:13px;z-index:2}
+.pop .pr{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:6px}.pop .pr span:last-child{margin-left:auto;color:#5E6873}
+.card{width:360px;text-align:center;border:1px solid #F4C9C5;background:#FCEDEB;border-radius:14px;padding:12px}.card .n{font-size:22px;font-weight:700;color:#9A3A31}.card .f{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;background:#FFF4D6;color:#8A5A00;padding:2px 8px;border-radius:999px}
+</style>
+<h2>A안 · 상자 머리 '필터' 버튼 → 항목 체크 창<span>체크 끄면 합계에서 빠짐</span></h2>
+<div class="wrap">
+<div class="bx"><div class="bh"><i></i>강사월급<span class="fb on">⏷ 필터 1</span><span class="t">3,600,000원</span></div>
+<div class="note">⚠ 필터 중 · 1줄 합계에서 뺌<b>−1,200,000</b><u>모두 보기</u></div>
+<div class="r"><span>1</span><span>10</span><span>강사 A</span><span class="a">2,000,000</span></div>
+<div class="r x"><span>2</span><span>10</span><span>강사 B<span class="chip">합계 제외</span></span><span class="a">1,200,000</span></div>
+<div class="r"><span>3</span><span>10</span><span>강사 C</span><span class="a">1,600,000</span></div>
+<div class="pop"><div style="font-size:12px;color:#5E6873;padding:2px 6px 6px">합계에 넣을 줄</div>
+<div class="pr"><span class="ck">✓</span><span>강사 A</span><span>2,000,000</span></div>
+<div class="pr" style="background:#F7F8F7"><span class="ck off"></span><span>강사 B</span><span>1,200,000</span></div>
+<div class="pr"><span class="ck">✓</span><span>강사 C</span><span>1,600,000</span></div></div>
+</div>
+<div><div style="font-size:12px;color:#5E6873;margin-bottom:6px">위 합계 카드에도 표시</div>
+<div class="card"><div style="font-size:12px;color:#5E6873">지출</div><div class="n">5,200,000</div><div class="f">⏷ 필터 중 · 1줄 제외</div></div></div>
+</div>
+
+<h2>B안 · 줄마다 체크 칸 (맨 앞)<span>창 없이 줄 앞 체크를 바로 끄고 켬, 표시는 A안과 같음</span></h2>
+<div class="bx"><div class="bh"><i></i>강사월급<span class="fb on">⏷ 1줄 제외</span><span class="t">3,600,000원</span></div>
+<div class="note">⚠ 필터 중 · 1줄 합계에서 뺌<b>−1,200,000</b><u>모두 넣기</u></div>
+<div class="r" style="grid-template-columns:22px 28px 34px 1fr 100px"><span class="ck">✓</span><span>1</span><span>10</span><span>강사 A</span><span class="a">2,000,000</span></div>
+<div class="r x" style="grid-template-columns:22px 28px 34px 1fr 100px"><span class="ck off"></span><span>2</span><span>10</span><span>강사 B<span class="chip">합계 제외</span></span><span class="a">1,200,000</span></div>
+<div class="r" style="grid-template-columns:22px 28px 34px 1fr 100px"><span class="ck">✓</span><span>3</span><span>10</span><span>강사 C</span><span class="a">1,600,000</span></div>
+</div>
+<p style="font-size:12px;color:#5E6873">공통: 뺀 줄 = 빗금 바탕·금액 취소선·빨간 '합계 제외' 칩 / 상자 머리 버튼 진한 색 + 개수 / 상자 아래 노란 띠(뺀 금액·모두 보기) / 위 합계 카드에 노란 '필터 중' 칩. 저장은 그 달만 할지, 다음 달에도 이어갈지 정해 주세요.</p>
