@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.130.16"></script>
+<script src="db.js?v=0.130.17"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.16</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.17</span>
 </div>
 </main>
 </div>
@@ -257,7 +257,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function hbars(rows, unit, mx) { mx = mx || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1])); return rows.length ? rows.map(function (r) { return '<div class="hb"><span>' + esc(r[0]) + '</span><div><i style="width:' + (r[1] / mx * 100) + '%;background:' + (r[2] || '#00A6AB') + '"></i></div><b>' + r[1] + unit + '</b></div>'; }).join('') : '<div class="empty">자료 없음</div>'; }
   // 유형 이름('취미 4회') → 회당 금액 (설정 › 레슨 유형, 같은 이름 첫 번째)
   function unitOf(k) { if (/무료$/.test(k)) return 0; if (k === '체험 50%') return 20000; if (k === '체험 기본') return 40000; if (/ 50%$/.test(k)) return Math.round(unitOf(k.replace(/ 50%$/, '')) / 2); var L = jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4, unit: 40000 }, { cls: 'pro', count: 4, unit: 62500 }]; for (var i = 0; i < L.length; i++) if ((L[i].cls === 'pro' ? '전문' : '취미') + ' ' + (+L[i].count || 4) + '회' === k) return +L[i].unit || 0; return /^전문/.test(k) ? 62500 : 40000; }
-  function amtOf(by) { return Object.keys(by || {}).reduce(function (a, k) { return a + (by[k] || 0) * unitOf(k); }, 0); }
+  function amtOf(by) { return Object.keys(by || {}).reduce(function (a, k) { return k[0] === '_' ? a : a + (by[k] || 0) * unitOf(k); }, 0); }
   // 유형 색 = 설정 › 레슨 유형 색 (없으면 반 기본색), 체험·혜택 = 출석부 체험 요금 색 → [바탕, 글자, 막대]
   function tyCol(k) { var base = k.replace(/ 50%$/, ''), half = / 50%$/.test(k) || k === '체험 50%', free = /무료$/.test(k);
     if (free) return ['#E5E9EC', '#3A4450', '#A9B2B9']; if (half) return ['#FDE7D2', '#9A4A12', '#F0A868']; if (k === '체험 기본') return ['#E6F6F6', '#007E82', '#5CC6C9'];
@@ -386,8 +386,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var cardOf = function (nm, dotC, act, tot, by) {
         return '<div style="border:1px solid #E3E8E6;border-radius:18px;padding:18px 20px;background:#fff;box-shadow:0 1px 3px #0000000a"><div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px"><span style="width:12px;height:12px;border-radius:50%;background:' + dotC + '"></span>' + nm + '<span style="margin-left:auto;font-size:13px;color:#5E6873;font-weight:500;background:#F4F6F5;padding:4px 10px;border-radius:999px">재원 ' + act + '명</span></div>' +
           '<div style="display:flex;gap:28px;align-items:flex-end;margin:12px 0 4px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">레슨 횟수</span><b style="font-size:28px;font-weight:700;white-space:nowrap">' + tot + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 회</span></b></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">금액</span><b style="font-size:28px;font-weight:700;color:#5B45A0;white-space:nowrap">' + won(amtOf(by)) + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 원</span></b></div></div>' +
-          '<div style="margin-top:10px;border-top:1px solid #EEF1EF">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<div style="display:grid;grid-template-columns:1fr 56px 90px 110px;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #EEF1EF;white-space:nowrap"><span style="padding:4px 10px;border-radius:999px;background:' + tyCol(k)[0] + ';color:' + tyCol(k)[1] + ';justify-self:start;font-size:13px">' + esc(k) + '</span><span style="text-align:right">' + v + '회</span><span style="text-align:right;color:#8A949E">× ' + won(unitOf(k)) + '</span><b style="text-align:right;font-weight:600">' + won(v * unitOf(k)) + '</b></div>' : ''; }).join('') + '</div></div>'; };
-      var cards = order.map(function (t, i) { var c = H.teacherColor(t); return cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); }).join('');
+          '<div style="margin-top:10px;border-top:1px solid #EEF1EF">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<div style="display:grid;grid-template-columns:1fr 56px 90px 110px;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #EEF1EF;white-space:nowrap"><span style="padding:4px 10px;border-radius:999px;background:' + tyCol(k)[0] + ';color:' + tyCol(k)[1] + ';justify-self:start;font-size:13px">' + esc(k) + '</span><span style="text-align:right">' + v + '회</span><span style="text-align:right;color:#8A949E">× ' + won(unitOf(k)) + '</span><b style="text-align:right;font-weight:600">' + won(v * unitOf(k)) + '</b></div>' : ''; }).join('') + '</div>' + (by._t ? '<div style="text-align:right;margin-top:10px"><button type="button" class="noexp" data-who="' + esc(by._t) + '" style="border:1px solid #DDE2DF;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;color:#5E6873;cursor:pointer">원생별 보기 ›</button></div>' : '') + '</div>'; };
+      WHO = {}; cnt.forEach(function (l) { var x = ((WHO[l.t] = WHO[l.t] || {})[l.r.name + (l.r.trial ? ' (체험)' : '')] = WHO[l.t][l.r.name + (l.r.trial ? ' (체험)' : '')] || []); x.push(l); });
+      var cards = order.map(function (t, i) { var c = H.teacherColor(t); TT[t]._t = t; var o = cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); delete TT[t]._t; return o; }).join('');
       // 합계 = 맨 위 넓은 띠 (시안 cnt-total-mock C안) + 점선으로 강사 카드와 나눔
       if (order.length > 1) { var T3 = sum[3] || 1;
         cards = '<div class="cntsum" style="grid-column:1/-1;display:flex;flex-direction:row;text-align:left;align-items:center;gap:24px;flex-wrap:wrap;background:#F6F2FD;border:none;border-radius:14px;padding:16px 20px"><div><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:10px;height:10px;border-radius:50%;background:#8B6CC9"></span>합계</div><div style="font-size:12px;color:#5E6873;margin-top:4px">재원 ' + sum[0] + '명</div></div>' +
@@ -501,7 +502,16 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     else if (b.dataset.mv) { S.ym = S.mode === 'y' ? addM(S.ym, 12 * +b.dataset.mv) : addM(S.ym, +b.dataset.mv); render(); }
     else if (b.dataset.t != null && b.classList.contains('chip')) { S.t = b.dataset.t; render(); }
     else if (b.dataset.tab) { S.tab = b.dataset.tab; render(); }
+    else if (b.dataset.who) whoPop(b.dataset.who);
   });
+  // 강사 카드 '원생별 보기': 그 강사로 센 수업을 원생마다 (출석부 레슨횟수와 맞춰 보기용)
+  var WHO = {};
+  function whoPop(t) { var M = WHO[t] || {}, names = Object.keys(M).sort(function (a, b) { return a < b ? -1 : 1; }), tot = 0;
+    var rows = names.map(function (n) { var L = M[n].sort(function (a, b) { return a.ymd < b.ymd ? -1 : 1; }); tot += L.length;
+      return '<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #EEF1EF;font-size:13px"><b style="width:110px;flex:none;font-weight:600">' + esc(n) + '</b><span style="width:36px;flex:none;text-align:right;font-weight:700">' + L.length + '</span><span style="display:flex;flex-wrap:wrap;gap:4px">' + L.map(function (l) { var c = tyCol(lessonType(l)); return '<span title="' + esc(lessonType(l)) + ' · 줄 ' + esc(l.g) + '" style="padding:1px 7px;border-radius:999px;font-size:12px;background:' + (l.kind === 'abs' ? '#FDE2E0' : c[0]) + ';color:' + (l.kind === 'abs' ? '#C0392B' : c[1]) + '">' + (+l.ymd.slice(5, 7)) + '/' + (+l.ymd.slice(8)) + (l.kind === 'abs' ? ' 결' : '') + (l.makeup ? ' 보강' : '') + '</span>'; }).join('') + '</span></div>'; }).join('');
+    var d = document.createElement('div'); d.className = 'noexp'; d.style.cssText = 'position:fixed;inset:0;background:rgba(20,30,25,.28);z-index:60;display:flex;align-items:center;justify-content:center';
+    d.innerHTML = '<div role="dialog" aria-label="원생별 수업" style="background:#fff;border-radius:18px;width:min(760px,94vw);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2)"><div style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #EEF1EF"><b style="font-size:17px">' + esc(t) + ' · 원생별 수업</b><span style="color:#8A949E;font-size:13px">' + perLabel() + ' · ' + tot + '회</span><button type="button" aria-label="닫기" style="margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer">×</button></div><div style="overflow:auto;padding:4px 20px 16px">' + (rows || '<div class="empty">없어요</div>') + '</div></div>';
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[aria-label="닫기"]')) d.remove(); }); document.body.appendChild(d); }
   var rt = null; function later() { clearTimeout(rt); rt = setTimeout(function () { _quiet = true; render(); _quiet = false; }, 300); }
   window.addEventListener('storage', function (e) { if (/^academy\./.test(e.key || '')) later(); });
   document.addEventListener('academy:data', later);
