@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.0"></script>
+<script src="db.js?v=0.136.1"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.0</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.1</span>
 </div>
 </main>
 </div>
@@ -418,7 +418,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   }
   var CNT_SHEET = null;
   function tabCnt() {
-    tabLes._cnt = true; var h = tabLes(); tabLes._cnt = false; return h;
+    var tg = '<div class="noexp" style="display:flex;margin-bottom:14px"><div class="tabs" role="tablist" aria-label="수업 나누기" style="margin:0">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    if (S.by === 'sub') return tg + tabSub();
+    tabLes._cnt = true; var h = tabLes(); tabLes._cnt = false; return tg + h;
   }
   function tabPay() {
     var F = focus(), L = months(), I = { by: { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, cnt: { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, ben: 0, total: 0 };
@@ -445,7 +447,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var H = function (a) { return a.map(function (v) { return { v: v, b: 1, bg: '#F3EFFB', al: 'center' }; }); };
     if (S.tab === 'sum' || S.tab === 'mon') { grid.push(H(['월', '수입', '고정 지출', '변동 지출', '순이익', '레슨 횟수', '1회 단가'])); L.forEach(function (m) { var i = income(m), e = expense(m), n = lessons(m).filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; }).length; grid.push([m, i.total, e.fix, e.vars, i.total - e.total, n, n ? Math.round(i.total / n) : 0]); }); }
     if (S.tab === 'sum' || S.tab === 'stu') { if (grid.length) grid.push([]); grid.push(H(['월', '신규', '복귀·재등록', '휴원', '퇴원', '재원생(말일)'])); L.forEach(function (m) { var o = moves([m]); grid.push([m, o.nw, o.back, o.rest, o.out, activeAt(lastDay(m) > TODAY ? TODAY : lastDay(m)).length]); }); }
-    if (S.tab === 'cnt') {
+    if (S.tab === 'cnt' && S.by !== 'sub') {
       // 월별·연별·강사 골라도 같은 시트: 그 해 모든 강사, 강사마다 달별 줄 + 강사 합계, 맨 아래 전체 합계
       var yy = S.ym.slice(0, 4), F2 = [], tSave = S.t; S.t = ''; for (var mi = 1; mi <= 12; mi++) if (yy + '-' + pad(mi) <= TODAY.slice(0, 7)) F2.push(yy + '-' + pad(mi)); title = '통계 · 수업'; sub = yy + '년 · 모든 강사';
       var SL2 = statusList(), LTO2 = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; });
@@ -471,10 +473,10 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       grid.forEach(function (row, ri) { if (ri < 2) return; row.forEach(function (c, ci) { if (c == null) return; var o = typeof c === 'object' ? c : { v: c }; o.al = 'c'; row[ci] = o; var tx = typeof o.v === 'number' ? o.v.toLocaleString('ko-KR') : String(o.v == null ? '' : o.v), w = 0; for (var i = 0; i < tx.length; i++) w += tx.charCodeAt(i) > 255 ? 13 : 7.5; CW[ci] = Math.max(CW[ci] || 0, Math.ceil(w + 18)); }); });
       CNT_W = CW.map(function (w) { return Math.max(44, Math.min(160, w)); });
     }
-    else if (S.tab === 'sub') { tabSub(); var C = CNT_SHEET || { hd: ['과목', '레슨 횟수'], rows: [] }; grid.push(H(C.hd)); C.rows.forEach(function (r) { grid.push(r); }); if (C.ft) grid.push(C.ft.map(function (v) { return { v: v, b: 1, bg: '#F4F6F5' }; })); }
+    else if (S.tab === 'cnt' && S.by === 'sub') { tabSub(); var C = CNT_SHEET || { hd: ['과목', '레슨 횟수'], rows: [] }; grid.push(H(C.hd)); C.rows.forEach(function (r) { grid.push(r); }); if (C.ft) grid.push(C.ft.map(function (v) { return { v: v, b: 1, bg: '#F4F6F5' }; })); }
     else if (S.tab === 'cnt') { if (!CNT_SHEET) tabCnt(); var C = CNT_SHEET || { hd: ['강사', '레슨 횟수'], rows: [] }; grid.push(H(C.hd)); C.rows.forEach(function (r) { grid.push(r); }); if (C.ft) grid.push(C.ft.map(function (v) { return { v: v, b: 1, bg: '#F4F6F5' }; })); }
     else if (S.tab === 'les') { grid.push(H(['월', '강사', '출석', '결석', '레슨 횟수', '보강'])); L.forEach(function (m) { var LS = lessons(m), T = {}; LS.forEach(function (l) { var x = T[l.t] = T[l.t] || [0, 0, 0]; if (l.kind === 'att') x[0]++; else if (l.kind === 'abs') x[1]++; else if (l.kind === 'mk') x[2]++; }); Object.keys(T).forEach(function (t) { grid.push([m, t, T[t][0], T[t][1], T[t][0] + T[t][1], T[t][2]]); }); }); if (S.tab === 'cnt') { grid.push([]); grid.push(H(['월', '유형', '출석', '결석', '레슨 횟수', '보강'])); L.forEach(function (m) { var Y = {}; lessons(m).forEach(function (l) { var x = Y[typeOf(l.r, l.ymd)] = Y[typeOf(l.r, l.ymd)] || [0, 0, 0]; if (l.kind === 'att') x[0]++; else if (l.kind === 'abs') x[1]++; else if (l.kind === 'mk') x[2]++; }); Object.keys(Y).forEach(function (k) { grid.push([m, k, Y[k][0], Y[k][1], Y[k][0] + Y[k][1], Y[k][2]]); }); }); } }
-    return { title: title, sub: sub, widths: (S.tab === 'cnt' && CNT_W && CNT_W.length) ? CNT_W : [90, 110, 110, 110, 110, 110, 110, 110], grid: grid };
+    return { title: title, sub: sub, widths: (S.tab === 'cnt' && S.by !== 'sub' && CNT_W && CNT_W.length) ? CNT_W : [90, 110, 110, 110, 110, 110, 110, 110], grid: grid };
   }
   var shWin = null, shJs = '';
   function putSheet() { try { var js = JSON.stringify(sheetData()); if (js !== shJs) { shJs = js; localStorage.setItem('sheet.stats', js); } } catch (e) {} }
@@ -494,7 +496,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       return '<a href="' + t.href + '" style="' + st + '"' + (cur ? ' aria-current="page"' : '') + '>' + (t.id === 'settings' ? '⚙ ' : '') + esc(t.label) + '</a>'; }).join('');
   }
   function render() {
-    if (S.tab === 'les') S.tab = 'cnt'; if (['sum', 'mon', 'stu', 'cnt', 'sub'].indexOf(S.tab) < 0) S.tab = 'sum';
+    if (S.tab === 'les') S.tab = 'cnt'; if (S.tab === 'sub') { S.tab = 'cnt'; S.by = 'sub'; } if (['sum', 'mon', 'stu', 'cnt'].indexOf(S.tab) < 0) S.tab = 'sum';
     try { sessionStorage.setItem('stats.ui', JSON.stringify(S)); } catch (e) {}
     menu();
     var app = document.getElementById('app');
@@ -507,7 +509,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       '<span data-fxhl="hl" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, #DCD1F3 62%, #DCD1F3 92%, transparent 92%)">통계</span></span>' +
       '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600">' + perLabel() + '</span><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button></span>' +
       '<div class="seg noexp" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="noexp" style="margin-left: auto"><div class="tabs" role="tablist" aria-label="통계 탭" style="margin: 0">' + [['sum', '요약'], ['stu', '원생'], ['cnt', '수업'], ['sub', '과목']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>';
+      '<div class="noexp" style="margin-left: auto"><div class="tabs" role="tablist" aria-label="통계 탭" style="margin: 0">' + [['sum', '요약'], ['stu', '원생'], ['cnt', '수업']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>';
     var body = '';
     try { body = ({ sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, cnt: tabCnt, sub: tabSub }[S.tab] || tabSum)(); } catch (e) { console.error(e); body = '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
     if (S.t && (S.tab === 'mon' || S.tab === 'sum')) body += '<div class="note" style="margin-top:12px">강사를 고르면 수입은 그 강사 원생의 수납만, 지출은 장부 전체예요.</div>';
@@ -523,6 +525,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     if (b.dataset.mode) { S.mode = b.dataset.mode; render(); }
     else if (b.dataset.mv) { S.ym = S.mode === 'y' ? addM(S.ym, 12 * +b.dataset.mv) : addM(S.ym, +b.dataset.mv); render(); }
     else if (b.dataset.t != null && b.classList.contains('chip')) { S.t = b.dataset.t; render(); }
+    else if (b.dataset.by) { S.by = b.dataset.by; render(); }
     else if (b.dataset.tab) { S.tab = b.dataset.tab; render(); }
     else if (b.dataset.who) whoPop(b.dataset.who);
   });
