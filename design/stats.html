@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.10"></script>
+<script src="db.js?v=0.136.11"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -24,6 +24,8 @@ html,body{margin:0;height:100%;background:#F3F5F4;font-family:Paperlogy,sans-ser
 .seg button[aria-selected=true]{background:#fff;color:#17201C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .seg button[data-mode=m][aria-selected=true]{background:#5B86C9;color:#fff;box-shadow:0 2px 6px #5B86C959}
 .seg button[data-mode=y][aria-selected=true]{background:#E08A3C;color:#fff;box-shadow:0 2px 6px #E08A3C59}
+.seg button[data-by=t][aria-selected=true]{background:#8B6CC9;color:#fff}
+.seg button[data-by=sub][aria-selected=true]{background:#00A6AB;color:#fff}
 .seg.main button[aria-selected=true]{background:#8B6CC9;color:#fff;box-shadow:0 1px 3px rgba(139,108,201,.35)}
 .per{display:inline-flex;align-items:center;gap:6px}
 .per button{width:32px;height:32px;border-radius:10px;border:1px solid #DDE2DF;background:#fff;cursor:pointer;font-size:15px;color:#5E6873}
@@ -98,7 +100,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.10</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.11</span>
 </div>
 </main>
 </div>
@@ -369,7 +371,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function tabLes() {
     var F = focus(), LS = []; F.forEach(function (m) { LS = LS.concat(lessons(m, 1)); });
     var cnt = LS.filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; });
-    var SUB = !!tabLes._sub, gk = function (l) { return SUB ? ((l.r && l.r.part) || '기타') : l.t; };
+    var SUB = !!tabLes._sub, AC = SUB ? '#007E82' : '#5B45A0', ABG = SUB ? '#E6F6F6' : '#F6F2FD', ADOT = SUB ? '#00A6AB' : '#8B6CC9', gk = function (l) { return SUB ? ((l.r && l.r.part) || '기타') : l.t; };
     var TT = {}, types = {}; cnt.forEach(function (l) { var ty = lessonType(l), g = gk(l); types[ty] = (types[ty] || 0) + 1; (TT[g] = TT[g] || {})[ty] = (TT[g][ty] || 0) + 1; });
     var LTO = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; }), lto = function (k) { var i = LTO.indexOf(k); return i < 0 ? 999 : i; };
     var RECS = tabLes._cnt && !SUB ? lsRecs(F) : null, ACT = {};
@@ -408,7 +410,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       // 강사 카드 (A안): 큰 레슨 횟수 + 유형 비율 막대 + 유형 칩
       var cardOf = function (nm, dotC, act, tot, by) {
         return '<div style="border:1px solid #E3E8E6;border-radius:18px;padding:18px 20px;background:#fff;box-shadow:0 1px 3px #0000000a"><div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px"><span style="width:12px;height:12px;border-radius:50%;background:' + dotC + '"></span>' + nm + '<span style="margin-left:auto;font-size:13px;color:#5E6873;font-weight:500;background:#F4F6F5;padding:4px 10px;border-radius:999px">재원 ' + act + '명</span></div>' +
-          '<div style="display:flex;gap:28px;align-items:flex-end;margin:12px 0 4px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">레슨 횟수</span><b style="font-size:28px;font-weight:700;white-space:nowrap">' + tot + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 회</span></b></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">금액</span><b style="font-size:28px;font-weight:700;color:#5B45A0;white-space:nowrap">' + won(amtOf(by)) + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 원</span></b></div></div>' +
+          '<div style="display:flex;gap:28px;align-items:flex-end;margin:12px 0 4px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">레슨 횟수</span><b style="font-size:28px;font-weight:700;white-space:nowrap">' + tot + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 회</span></b></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">금액</span><b style="font-size:28px;font-weight:700;color:' + AC + ';white-space:nowrap">' + won(amtOf(by)) + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 원</span></b></div></div>' +
           '<div style="margin-top:10px;border-top:1px solid #EEF1EF">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:14px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #EEF1EF;white-space:nowrap"><span style="padding:4px 10px;border-radius:999px;background:' + tyCol(k)[0] + ';color:' + tyCol(k)[1] + ';justify-self:start;font-size:13px">' + esc(k) + '</span><span style="text-align:right">' + v + '회</span><span style="text-align:right;color:#8A949E">× ' + won(aUnit(by, k)) + '</span><b style="text-align:right;font-weight:600">' + won(akm(by, k)) + '</b></div>' : ''; }).join('') + '</div>' + (by._t ? '<div style="text-align:right;margin-top:10px"><button type="button" class="noexp" data-who="' + esc(by._t) + '" style="border:1px solid #DDE2DF;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;color:#5E6873;cursor:pointer">원생별 보기 ›</button></div>' : '') + '</div>'; };
       WHO = {}; cnt.forEach(function (l) { var k = l.r.name + '|' + (l.r.trial ? '체험' : l.g), g = gk(l); if (SUB) k = l.t + '\u0001' + k; var x = ((WHO[g] = WHO[g] || {})[k] = WHO[g][k] || []); x.push(l); });
       // 출석부가 센 원생별 수업이 있으면 그것으로 (상자 숫자와 같게)
@@ -417,8 +419,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var cards = order.map(function (t, i) { var c = SUB ? (H.partColors()[t] || ['#CDD4D0'])[1] : H.teacherColor(t); TT[t]._t = t; var o = cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); delete TT[t]._t; return o; }).join('');
       // 합계 = 맨 위 넓은 띠 (시안 cnt-total-mock C안) + 점선으로 강사 카드와 나눔
       if (order.length > 1) { var T3 = sum[3] || 1;
-        cards = '<div class="cntsum" style="grid-column:1/-1;display:flex;flex-direction:row;text-align:left;align-items:center;gap:24px;flex-wrap:wrap;background:#F6F2FD;border:none;border-radius:14px;padding:16px 20px"><div><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:10px;height:10px;border-radius:50%;background:#8B6CC9"></span>합계</div><div style="font-size:12px;color:#5E6873;margin-top:4px">재원 ' + sum[0] + '명</div></div>' +
-          '<div style="font-size:38px;font-weight:700">' + sum[3] + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 회</span></div><div style="font-size:26px;font-weight:700;color:#5B45A0">' + won(amtOf(types)) + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 원</span></div>' +
+        cards = '<div class="cntsum" style="grid-column:1/-1;display:flex;flex-direction:row;text-align:left;align-items:center;gap:24px;flex-wrap:wrap;background:' + ABG + ';border:none;border-radius:14px;padding:16px 20px"><div><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:10px;height:10px;border-radius:50%;background:' + ADOT + '"></span>합계</div><div style="font-size:12px;color:#5E6873;margin-top:4px">재원 ' + sum[0] + '명</div></div>' +
+          '<div style="font-size:38px;font-weight:700">' + sum[3] + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 회</span></div><div style="font-size:26px;font-weight:700;color:' + AC + '">' + won(amtOf(types)) + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 원</span></div>' +
           '<div style="flex:1"></div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tyKeys.map(function (k) { var v = types[k] || 0; return v ? '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:4px 12px 4px 4px;border-radius:999px;background:#fff;border:1px solid #E3E8E6;white-space:nowrap"><span style="padding:2px 9px;border-radius:999px;background:' + tyCol(k)[0] + ';color:' + tyCol(k)[1] + ';font-weight:600">' + esc(k) + '</span><b style="font-weight:700">' + v + '회</b><span style="color:#8A949E">' + won(akm(types, k)) + '원</span></span>' : ''; }).join('') + '</div></div>' +
           '<div style="grid-column:1/-1;border-top:1px dashed #CDD4D0;margin:2px 0"></div>' + cards; }
@@ -510,7 +512,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       return '<a href="' + t.href + '" style="' + st + '"' + (cur ? ' aria-current="page"' : '') + '>' + (t.id === 'settings' ? '⚙ ' : '') + esc(t.label) + '</a>'; }).join('');
   }
   function render() {
-    if (S.tab === 'les') S.tab = 'cnt'; if (S.tab === 'sub') { S.tab = 'cnt'; S.by = 'sub'; } if (['sum', 'mon', 'stu', 'cnt'].indexOf(S.tab) < 0) S.tab = 'sum';
+    if (S.tab === 'les') S.tab = 'cnt'; if (S.tab === 'sub') { S.tab = 'cnt'; S.by = 'sub'; } if (['stu', 'cnt'].indexOf(S.tab) < 0) S.tab = 'cnt';
     try { sessionStorage.setItem('stats.ui', JSON.stringify(S)); } catch (e) {}
     menu();
     var app = document.getElementById('app');
@@ -524,7 +526,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600">' + perLabel() + '</span><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button></span>' +
       '<div class="seg noexp" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span>' +
-      '<div class="seg main noexp" role="tablist" aria-label="통계 탭">' + [['sum', '요약'], ['stu', '원생'], ['cnt', '수업']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg main noexp" role="tablist" aria-label="통계 탭">' + [['cnt', '수업'], ['stu', '원생']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (S.tab === 'cnt' ? '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span><div class="seg noexp" role="tablist" aria-label="수업 나누기">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
     var body = '';
     try { body = ({ sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, cnt: tabCnt, sub: tabSub }[S.tab] || tabSum)(); } catch (e) { console.error(e); body = '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
