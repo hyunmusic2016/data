@@ -399,10 +399,10 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var t2 = T.length ? '<div style="font-size:30px;font-weight:700;color:#8B6CC9">' + Math.round(regN / T.length * 100) + '%<small style="font-size:13px;color:#8A949E;font-weight:500;margin-left:8px">체험 ' + T.length + '명 중 ' + regN + '명 등록</small></div><div class="sub2">강사별</div>' + grp('teacher') + '<div class="sub2">과목별</div>' + grp('subject') : '<div class="empty">이 기간 체험레슨이 없어요</div>';
     // 3. 요일·시간대 분포 (지금 재원생 수업 시간)
     var LCH = (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.days && x.from && x.from <= END; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }), LAST = {}; LCH.forEach(function (x) { LAST[x.name] = x; });
-    var HT = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9], noT = 0; now.forEach(function (r) { var x = LAST[r.name], TM = {}, D = [];
+    var HT = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9], noT = 0, noL = []; now.forEach(function (r) { var x = LAST[r.name], TM = {}, D = [];
       if (x) { D = x.days.map(function (d) { return String(d).charAt(0); }); Object.keys(x.times || {}).forEach(function (d) { TM[String(d).charAt(0)] = x.times[d]; }); }
       else { var T0 = (r.extra || {}).times || {}; Object.keys(T0).forEach(function (d) { TM[String(d).charAt(0)] = T0[d]; }); D = (r.days || []).map(function (d) { return String(d).charAt(0); }); }
-      var any = 0; D.forEach(function (d) { var m = /^(\d{1,2})/.exec(TM[d] || ''), h = m ? ((+m[1] % 12) || 12) : 0; if (h && Wd.indexOf(d) >= 0) { HT[d + h] = (HT[d + h] || 0) + 1; any = 1; } }); if (!any) noT++; });
+      var any = 0; D.forEach(function (d) { var m = /^(\d{1,2})/.exec(TM[d] || ''), h = m ? ((+m[1] % 12) || 12) : 0; if (h && Wd.indexOf(d) >= 0) { HT[d + h] = (HT[d + h] || 0) + 1; any = 1; } }); if (!any) { noT++; noL.push(r.name); } });
     var hm = Math.max.apply(null, Object.keys(HT).map(function (k) { return HT[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
     Wd.forEach(function (w) { heat += '<div style="font-weight:600">' + w + '</div>' + hrs.map(function (h) { var v = HT[w + h] || 0, a = v / hm; return '<div style="background:' + (v ? 'rgba(0,166,171,' + (0.08 + a * .85) + ')' : '#F7F8F8') + ';color:' + (a > .55 ? '#fff' : '#3A4450') + '">' + (v || '') + '</div>'; }).join(''); });
     // 4. 오래 다닌 원생
@@ -414,7 +414,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var BK = [['3달 안', 0, 3], ['3~6달', 3, 6], ['6달~1년', 6, 12], ['1~2년', 12, 24], ['2년 넘게', 24, 1e9]], bc = ['#F2A9A2', '#FDBA8C', '#F6C77E', '#7FD4D6', '#00A6AB'];
     var t6 = durs.length ? hbars(BK.map(function (b, i) { return [b[0], durs.filter(function (x) { return x.m >= b[1] && x.m < b[2]; }).length, bc[i]]; }), '명') : '<div class="empty">퇴원생이 아직 없어요</div>';
     return card(4, '#00A6AB', '퇴원생 수강 기간', Y + '년 퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6) + compCard + card(12, '#00A6AB', '강사별 재원생 변화', Y + '년 · 달마다 마지막 날 재원생 수', t1) +
-      card(4, '#8B6CC9', '체험 → 등록', Y + '년 체험레슨', t2) + card(4, '#00A6AB', '요일·시간대 분포', NL + ' 재원생 ' + now.length + '명' + (noT ? ' · 시간 없음 ' + noT + '명' : ''), '<div class="heat">' + heat + '</div>') +
+      card(4, '#8B6CC9', '체험 → 등록', Y + '년 체험레슨', t2) + card(4, '#00A6AB', '요일·시간대 분포', NL + ' 재원생 ' + now.length + '명' + (noT ? ' · 시간 없음 ' + noT + '명' : ''), '<div class="heat">' + heat + '</div>' + (noL.length ? '<div class="note" style="margin-top:10px;line-height:1.7"><b style="color:#5E6873">시간 없음</b> · ' + noL.map(esc).join(', ') + '</div>' : '')) +
       card(4, '#00A6AB', '오래 다닌 원생', NL + ' 재원생 · 입원일부터', t4);
   }
 
