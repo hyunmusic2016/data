@@ -264,7 +264,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.132.3</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.132.4</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -449,7 +449,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       <div style="padding: 18px 18px 12px; background: #FFFFFF; border-bottom: 1px solid #E6EAE8; display: flex; flex-direction: column; gap: 10px">
         <div style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; flex: none; border-radius: 10px; background: #8B6CC9; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg></span><span style="font-size: 18px; font-weight: 600; color: #17201C; background: linear-gradient(transparent 60%, #DCD1F3 60%); padding: 0 2px">지난 기록</span><span style="font-size: 12px; color: #8A949E">업무일지</span><button type="button" onClick="{{wp.close}}" aria-label="닫기" style="margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; font-size: 17px; cursor: pointer">×</button></div>
         <div style="display: flex; gap: 6px"><button type="button" onClick="{{wp.showAll}}" style="{{wp.allSt}}">모두</button><button type="button" onClick="{{wp.showOpen}}" style="{{wp.openSt}}">안 끝난 일만</button></div>
-        <input id="wp_q" type="text" data-noclear="1" placeholder="할 일 찾기" aria-label="할 일 찾기" onInput="{{wp.qIn}}" style="width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #DDE2DF; background: #F7F9F8; font-family: inherit; font-size: 13px; color: #17201C">
+        <input id="wp_q" type="text" data-noclear="1" placeholder="" aria-label="할 일 찾기" onInput="{{wp.qIn}}" style="width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #DDE2DF; background: #F7F9F8; font-family: inherit; font-size: 13px; color: #17201C">
         <sc-if value="{{wp.msg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 10px; border-radius: 9px; background: #E6F6EA; color: #1F7A44; font-size: 12px; font-weight: 600">{{wp.msg}}</div></sc-if>
       </div>
       <div style="flex: 1; overflow: auto; padding: 4px 14px 18px">

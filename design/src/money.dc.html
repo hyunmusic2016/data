@@ -58,7 +58,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </span>
         <span class="noexp" role="tablist" aria-label="보기" style="display: inline-flex; background: #EAF0FA; border: 1px solid #C9D8EF; border-radius: 10px; padding: 3px; gap: 2px"><button type="button" role="tab" aria-selected="{{vm.mSel}}" onClick="{{vm.m}}" style="{{vm.mS}}">월별</button><button type="button" role="tab" aria-selected="{{vm.ySel}}" onClick="{{vm.y}}" style="{{vm.yS}}">연별</button></span>
         <span style="flex: 1"></span>
-        <sc-if value="{{yv.off}}" hint-placeholder-val="{{ true }}">        <span class="noexp noprint" style="position: relative; display: inline-flex; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 11px; pointer-events: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="money_q" type="text" placeholder="찾기 (항목·이름·비고·금액)" aria-label="찾기" onInput="{{qIn}}" style="width: 220px; height: 38px; padding: 0 30px 0 32px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #17201C"></span>
+        <sc-if value="{{yv.off}}" hint-placeholder-val="{{ true }}">        <span class="noexp noprint" style="position: relative; display: inline-flex; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 11px; pointer-events: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="money_q" type="text" placeholder="" aria-label="찾기" onInput="{{qIn}}" style="width: 220px; height: 38px; padding: 0 30px 0 32px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #17201C"></span>
         <sc-if value="{{reOn}}" hint-placeholder-val="{{ false }}"><span class="noexp" style="font-size: 13px; font-weight: 600; color: #007E82">줄을 누른 채 위아래로 끌어 순서를 바꾸세요</span></sc-if>
         <button type="button" class="noexp" onClick="{{reToggle}}" aria-pressed="{{reOnStr}}" style="{{reBtn}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>{{reLabel}}</button></sc-if>
       </div>
@@ -144,7 +144,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.132.3</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.132.4</span>
     </div>
   </main>
 
