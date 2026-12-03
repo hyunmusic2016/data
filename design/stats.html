@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.129.13"></script>
+<script src="db.js?v=0.129.14"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.13</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.14</span>
 </div>
 </main>
 </div>
@@ -307,7 +307,8 @@ tr.tot td{font-weight:700;background:#FAFBFA}
     var F = focus(), LS = []; F.forEach(function (m) { LS = LS.concat(lessons(m)); });
     var cnt = LS.filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; });
     var TT = {}, types = {}; cnt.forEach(function (l) { var ty = typeOf(l.r, l.ymd); types[ty] = (types[ty] || 0) + 1; (TT[l.t] = TT[l.t] || {})[ty] = (TT[l.t][ty] || 0) + 1; });
-    var tyKeys = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k, i) { tCol[k] = PAL[i % PAL.length]; });
+    var LTO = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; }), lto = function (k) { var i = LTO.indexOf(k); return i < 0 ? 999 : i; };
+    var tyKeys = Object.keys(types).sort(function (a, b) { return lto(a) - lto(b) || types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k, i) { tCol[k] = PAL[i % PAL.length]; });
     var order = teachers().filter(function (t) { return TT[t]; }).concat(Object.keys(TT).filter(function (t) { return teachers().indexOf(t) < 0; }));
     var mx = Math.max.apply(null, order.map(function (t) { return Object.keys(TT[t]).reduce(function (a, k) { return a + TT[t][k]; }, 0); }).concat([1]));
     var b = ''; order.forEach(function (t, i) { var y = 10 + i * 42, x = 90, s = 0; b += '<text x="0" y="' + (y + 18) + '" font-size="13" font-weight="600" fill="#17201C">' + esc(t) + '</text>';
