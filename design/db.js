@@ -21,6 +21,8 @@
     '#acLogin input:focus{border-color:#00A6AB;background:#fff}' +
     '#acLogin button{height:50px;border:none;border-radius:14px;background:#00A6AB;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px}' +
     '#acLogin button[disabled]{opacity:.6;cursor:default}' +
+    '#acLogin .row{display:flex;flex-direction:column;gap:14px}#acLogin .row label{flex:1;min-width:0}#acLogin .row input{width:100%}' +
+    '@media (max-width:760px){#acLogin{align-items:flex-start;padding-top:max(24px,env(safe-area-inset-top))}#acLogin .row{flex-direction:row;gap:10px}#acLogin .row input{padding:0 12px}}' +
     '#acLogin .err{min-height:18px;font-size:13px;font-weight:600;color:#B4332B}' +
     '#acUser{position:fixed;top:10px;right:24px;z-index:35;font-family:Paperlogy,"Paperlogy 4 Regular","Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;align-items:center;gap:8px;font-size:12px;color:#3A4450}' +
     '#acUser b{font-weight:600}#acUser button{height:26px;padding:0 10px;border-radius:8px;border:1px solid #D9DEE3;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#5E6873;cursor:pointer}' +
@@ -39,8 +41,8 @@
     if (!box) {
       box = el('<div id="acLogin"><form autocomplete="on">' +
         '<div class="t"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span>현실용음악학원 출석부</div>' +
-        '<label>이름<input id="acEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
-        '<label>비밀번호<input id="acPw" type="password" autocomplete="current-password" required></label>' +
+        '<div class="row"><label>이름<input id="acEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
+        '<label>비밀번호<input id="acPw" type="password" autocomplete="current-password" required></label></div>' +
         '<div class="err" id="acErr"></div>' +
         '<button type="submit" id="acGo">로그인</button></form></div>');
       document.body.appendChild(box);
