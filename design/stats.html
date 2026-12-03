@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.138.8"></script>
+<script src="db.js?v=0.138.9"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -110,7 +110,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.8</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.9</span>
 </div>
 </main>
 </div>
@@ -247,7 +247,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function teachers() { return H.staffOrdered().filter(function (e) { return e.use !== false && !e.leave && e.tab !== false; }).map(function (e) { return e.name; }); }
 
   // ---------- 그림 ----------
-  function svg(w, h, b) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block">' + b + '</svg>'; }
+  function svg(w, h, b) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block;max-width:' + Math.round(w * 1.15) + 'px;max-height:' + Math.round(h * 1.15) + 'px;margin:0 auto">' + b + '</svg>'; }
   function bars2(labels, A, B, line, ca, cb, cl, unitDiv, unitTxt) {
     var W = 760, H = 240, L = 50, Bt = 200, mx = Math.max.apply(null, A.concat(B, [1])) * 1.1, bw = (W - L - 10) / labels.length, b = '';
     for (var k = 0; k <= 4; k++) { var v = mx * k / 4, y = Bt - v / mx * 170; b += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#EEF1F0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="10" fill="#8A949E" text-anchor="end">' + Math.round(v / unitDiv) + unitTxt + '</text>'; }
