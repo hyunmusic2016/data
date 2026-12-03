@@ -169,7 +169,7 @@
     '@media (prefers-reduced-motion:reduce){#mobRoot *{animation:none!important;transition:none!important}}' +
     '#mobRoot .scrim{position:fixed;inset:0;background:rgba(23,32,28,.35);z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#mobRoot .pop{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(23,32,28,.25)}' +
-    '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
+    '#mobRoot .calnav{display:flex;align-items:center;gap:6px;flex:1}#mobRoot .calnav button{width:34px;height:34px;border:0;border-radius:50%;background:#F3F4F6;font:inherit;font-size:18px;color:#3A4450;display:grid;place-items:center;padding:0}#mobRoot .calnav h3{min-width:118px;text-align:center}' + '#mobRoot .ph{display:flex;align-items:center}#mobRoot .ph h3{margin:0;font-size:18px;font-weight:700}' +
     '#mobRoot .px{margin-left:auto;width:36px;height:36px;border:0;border-radius:50%;background:#F3F4F6;display:grid;place-items:center}' +
     '#mobRoot .ptx{font-size:16px;line-height:1.5;text-align:center;padding:6px 0;white-space:pre-line}' +
     '#mobRoot .btnrow{display:flex;gap:8px}#mobRoot .btn{flex:1;height:48px;border-radius:14px;border:0;background:#F3F4F6;font-size:15px;font-weight:600}' +
@@ -317,11 +317,13 @@
     if (!P) return '';
     var hd = function (t) { return '<div class="ph"><h3>' + t + '</h3><button class="px" data-close="1" aria-label="닫기">' + I.x + '</button></div>'; };
     if (P.type === 'cal') {
+      // 달력 ‹ › 로 달 넘기기 (P.k = 달력에 보이는 달)
+      var PK = P.k || K; Y = C.kY(PK); M = C.kM(PK); ND = new Date(Y, M, 0).getDate();
       var first = new Date(Y, M - 1, 1).getDay(), c = '';
       W.forEach(function (w, i) { c += '<span class="h' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</span>'; });
       for (var i = 0; i < first; i++) c += '<span></span>';
-      for (var d = 1; d <= ND; d++) { var w = new Date(Y, M - 1, d).getDay(); c += '<button class="dt' + (w === 6 ? ' sat' : '') + (w === 0 ? ' sun' : '') + (T.k === K && T.d === d ? ' today' : '') + (d === S.day ? ' on' : '') + '" data-day="' + d + '">' + d + '</button>'; }
-      return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="날짜 고르기">' + hd(Y + '년 ' + M + '월') + '<div class="cal">' + c + '</div>' + (T.k === K || sheetIdx(T.k) >= 0 ? '<div class="btnrow"><button class="btn pri" data-today="1">오늘로 가기</button></div>' : '') + '</div></div>';
+      for (var d = 1; d <= ND; d++) { var w = new Date(Y, M - 1, d).getDay(); c += '<button class="dt' + (w === 6 ? ' sat' : '') + (w === 0 ? ' sun' : '') + (T.k === PK && T.d === d ? ' today' : '') + (PK === K && d === S.day ? ' on' : '') + '" data-day="' + d + '" data-dk="' + PK + '">' + d + '</button>'; }
+      return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="날짜 고르기">' + '<div class="ph"><span class="calnav"><button data-calmv="-1" aria-label="이전 달">‹</button><h3>' + Y + '년 ' + M + '월</h3><button data-calmv="1" aria-label="다음 달">›</button></span><button class="px" data-close="1" aria-label="닫기">' + I.x + '</button></div>' + '<div class="cal">' + c + '</div>' + '<div class="btnrow"><button class="btn pri" data-today="1">오늘로 가기</button></div>' + '</div></div>';
     }
     if (P.type === 'cf') {
       if (!P.title) return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="확인"><div class="ptx">' + esc(P.text) + '</div><div class="btnrow"><button class="btn" data-close="1">취소</button><button class="btn ' + (P.red ? 'red' : 'pri') + '" data-ok="1">' + esc(P.okTxt || '확인') + '</button></div></div></div>';
@@ -342,7 +344,11 @@
   function redraw() { render(C); }
   function goDay(k, d) {
     S.anim = (k * 40 + d) < (curK() * 40 + S.day) ? 'l' : 'r';
-    if (k !== curK()) { var si = sheetIdx(k); if (si < 0) return; S.day = d; S.k = k; S.scrollTo = true; C.setState({ sheet: si, sel: null }); return; }
+    if (k !== curK()) { if (!(k > 0)) return; var si = sheetIdx(k);
+      // 그 달 시트가 없으면 새로 만들고(데스크탑 + 와 같음), 숨긴 시트면 다시 보이게
+      if (si < 0) { C.setState({ extra: (C.state.extra || []).concat([k]).sort(function (a, b) { return b - a; }) }); si = sheetIdx(k); if (si < 0) return; }
+      var nm = C.sheetList()[si][0], hs = (C.state.hiddenSheets || []).filter(function (h) { return h !== nm; });
+      S.day = d; S.k = k; S.scrollTo = true; C.setState({ sheet: si, sel: null, hiddenSheets: hs }); return; }
     S.day = d; S.scrollTo = true; redraw();
   }
 
@@ -368,7 +374,8 @@
     if (ds.alt) { var fa = S.pop && S.pop.altFn; S.pop = null; redraw(); if (fa) fa(); return; }
     if (ds.ok) { var f = S.pop && S.pop.ok; S.pop = null; redraw(); if (f) f(); return; }
     if (ds.cal) { S.pop = { type: 'cal' }; redraw(); return; }
-    if (ds.day) { S.pop = null; goDay(curK(), +ds.day); return; }
+    if (ds.calmv) { S.pop = { type: 'cal', k: ((S.pop && S.pop.k) || curK()) + +ds.calmv }; redraw(); return; }
+    if (ds.day) { S.pop = null; goDay(+ds.dk || curK(), +ds.day); return; }
     if (ds.today) { S.pop = null; var T = today(); goDay(T.k, T.d); return; }
     if (ds.mv) {
       var K = curK(), nd = new Date(C.kY(K), C.kM(K), 0).getDate(), d = S.day + (+ds.mv);
