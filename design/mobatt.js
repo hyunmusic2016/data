@@ -467,9 +467,9 @@ function instGo() {
     ? '<ol><li>화면 아래(또는 위) ' + share + ' <b>공유</b> 버튼을 눌러요.</li><li>목록을 올려 <b>홈 화면에 추가</b>를 눌러요.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>'
     : ios
     ? '<ol><li>이 주소를 <b>사파리</b>로 열어 주세요.</li><li>' + share + ' <b>공유</b> → <b>홈 화면에 추가</b>를 눌러요.</li></ol>'
-    : '<ol><li>오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>) 메뉴를 눌러요.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요.</li></ol><div style="margin-top:10px;font-size:13px;color:#888">메뉴에 없으면 크롬이나 삼성 인터넷으로 열어 주세요.</div>';
+    : '<ol><li>오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>) 메뉴를 눌러요.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요.</li></ol>';
   var d = document.createElement('div'); d.id = 'instBox';
-  d.innerHTML = '<div class="bx" role="dialog" aria-label="앱으로 설치"><h3>앱으로 설치하기</h3>' + body + '<button class="cl" aria-label="닫기">확인</button></div>';
+  d.innerHTML = '<div class="bx" role="dialog" aria-label="앱으로 설치"><h3>앱으로 설치하기</h3>' + body + '<div style="margin-top:14px;padding:10px 12px;background:#F4F6F8;border-radius:12px;font-size:13px;line-height:1.6;color:#666"><b style="color:#444">권장 브라우저</b> : 크롬 · 삼성 인터넷 · 사파리<br>그 밖의 브라우저에서는 설치가 안 될 수도 있어요.</div><button class="cl" aria-label="닫기">확인</button></div>';
   d.onclick = function (e) { if (e.target === d || e.target.closest('.cl')) d.remove(); };
   document.body.appendChild(d);
 }
