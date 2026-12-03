@@ -125,7 +125,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     </section>
 
     <div class="noprint" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px">
-      <a href="money-sheet.html" target="_blank" rel="noopener" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-size: 13px; font-weight: 600; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</a>
+      <a href="{{sheetHref}}" target="_blank" rel="noopener" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-size: 13px; font-weight: 600; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</a>
       <button type="button" onClick="{{printX}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-size: 13px; font-weight: 600; cursor: pointer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>
         인쇄
@@ -144,7 +144,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.132.1</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.132.2</span>
     </div>
   </main>
 
@@ -555,6 +555,13 @@ class Component extends DCLogic {
     const all = this.fixItems().map(x => x.id); order.sort((a, b) => all.indexOf(a) - all.indexOf(b));
     return { mons: mons, items: order.map(id => items[id]) };
   }
+  // 연별 인쇄·엑셀·시트: 상자 넷(달마다) + 고정 지출 항목별
+  yearPrint(y) {
+    const D = this.yearData(y), box = (key, title, f) => { const raw = D.mons.map(m => [m.i + '월', f(m)]); raw.push(['합계', D.mons.reduce((n, m) => n + f(m), 0)]); return { key: key, title: title, span: 2, noNo: 1, head: ['월', '금액'], raw: raw }; };
+    const it = { key: 'it', title: '고정 지출 · 항목별', span: 14, noNo: 1, head: ['항목'].concat(D.mons.map(m => m.i + '월')).concat(['합계']), raw: D.items.map(x => [x.name].concat(D.mons.map(m => x.m[m.i] || '')).concat([D.mons.reduce((n, m) => n + (x.m[m.i] || 0), 0)])) };
+    if (D.items.length) it.raw.push(['합계'].concat(D.mons.map(m => m.fx || '')).concat([D.mons.reduce((n, m) => n + m.fx, 0)]));
+    return [box('in', '수입', m => m.inc), box('fx', '고정 지출', m => m.fx), box('va', '변동 지출', m => m.va), box('sum', '합계 (수입−지출)', m => m.inc - m.fx - m.va), it];
+  }
   incomeAuto(ym) {
     const out = [];
     // 환불: 취소한 날에 '결제 취소 −원래 금액' + 재결제 기록(kind 'repay')은 '재결제 N회 +금액'
@@ -728,6 +735,7 @@ class Component extends DCLogic {
     const V = {
       noAccess: !this.can('page.money'),
       tabs: this.menuTabs('money'),
+      sheetHref: this.state.view === 'y' ? 'sheet.html?k=moneyYear' : 'money-sheet.html',
       monthLabel: this.state.view === 'y' ? ym.slice(0, 4) + '년' : ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월',
       prevM: () => this.setState({ ym: this.ymShift(ym, this.state.view === 'y' ? -12 : -1) }), nextM: () => this.setState({ ym: this.ymShift(ym, this.state.view === 'y' ? 12 : 1) }),
       vm: (() => { const y = this.state.view === 'y', sv = v => { try { sessionStorage.setItem('money.view', v); } catch (e) {} this.setState({ view: v }); }, S = on => 'height: 30px; padding: 0 14px; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #17201C; box-shadow: 0 1px 2px rgba(0,0,0,0.12)' : 'background: transparent; color: #5E6873');
@@ -835,12 +843,12 @@ class Component extends DCLogic {
       empty: 'padding: 18px 10px; text-align: center; font-size: 12px; color: #A9B1AD',
       ask: st.ask ? { open: true, text: st.ask.text, ok: st.ask.ok, close: () => this.setState({ ask: null }) } : { open: false },
       toast: st.toast || '',
-      printBoxes: [
+      printBoxes: (this.state.view === 'y' ? this.yearPrint(ym.slice(0, 4)) : [
         { key: 'in', title: '수입', span: 5, head: ['연번', '일', '항목', '금액', '비고'], raw: auto.filter(r => !r.orphan).map(r => [r.d, r.item, r.amt, (M.incMemo || {})[mkey(r)] != null ? M.incMemo[mkey(r)] : r.memo]).concat(M.extra.map(r => [r.d || '', r.item || '', +r.amt || 0, r.memo || ''])) },
         { key: 'fx', title: '고정 지출', span: 5, head: ['연번', '일', '항목', '금액', '비고'], raw: items.map(it => { const f = M.fix[it.id] || {}; return [f.d || '', it.name, +f.amt || '', f.memo || '']; }) },
         { key: 'va', title: '변동 지출', span: 6, head: ['연번', '일', '항목', '구입처', '금액', '비고'], raw: M.vars.map(r => [r.d || '', r.item || '', r.shop || '', +r.amt || 0, r.memo || '']) },
         { key: 'sum', title: '합계', span: 2, head: ['구분', '금액'], raw: [['수입', incSum], ['고정 지출', fixSum], ['변동 지출', varSum], ['합 (수입−지출)', net]] }
-      ].map(b => { if (b.key !== 'sum') b.raw = b.raw.map((r, i) => [String(i + 1)].concat(r)); return b; }).map(b => Object.assign(b, { rows: b.raw.map(r => r.map(x => typeof x === 'number' ? this.won(x) : x)) })).map(b => Object.assign(b, {
+      ]).map(b => { if (b.key !== 'sum' && !b.noNo) b.raw = b.raw.map((r, i) => [String(i + 1)].concat(r)); return b; }).map(b => Object.assign(b, { rows: b.raw.map(r => r.map(x => typeof x === 'number' ? this.won(x) : x)) })).map(b => Object.assign(b, {
         // 인쇄 표: 템플릿 반복은 글자·숫자 목록을 못 그려서(undefined) 칸마다 { t } 로 감쌈
         headO: b.head.map(t => ({ t: t })),
         rowsO: b.rows.map((r, ri) => ({ c: r.map((x, ci) => ({ t: b.key === 'sum' && typeof b.raw[ri][ci] === 'number' && !x ? '0' : x == null ? '' : x, st: 'display: table-cell; border: 1px solid #C9D0CC; padding: 3px' + (typeof b.raw[ri][ci] === 'number' ? '; text-align: right' : '') })) })) })),
@@ -856,6 +864,13 @@ class Component extends DCLogic {
         img: () => this.exportImage(), pdf: () => this.exportPdf(), xls: () => { this.setState({ expOpen: false }); this.exportExcel(); }
       }
     };
+    // 연별 '시트로 보기' = sheet.html?k=moneyYear (공통 시트 창)
+    if (this.state.view === 'y') try { const bx = V.printBoxes, g = [[{ v: V.monthLabel + ' 수입·지출 (연별)', b: 1 }], []], BG = { in: '#D6E6F7', fx: '#F9D9D6', va: '#F9D9D6', sum: '#EEF1F0', it: '#F9D9D6' };
+      const four = bx.filter(b => b.key !== 'it'); g.push([].concat.apply([], four.map((b, i) => [{ v: b.title, b: 1, bg: BG[b.key], span: 2 }].concat(i < 3 ? [''] : []))));
+      g.push([].concat.apply([], four.map((b, i) => [{ v: '월', b: 1, al: 'c', bg: '#F7F9F8' }, { v: '금액', b: 1, al: 'c', bg: '#F7F9F8' }].concat(i < 3 ? [''] : []))));
+      for (let r = 0; r < 13; r++) g.push([].concat.apply([], four.map((b, i) => { const x = b.raw[r] || ['', '']; const tot = r === 12; return [{ v: x[0], al: 'c', b: tot ? 1 : 0, bg: tot ? BG[b.key] : '' }, { v: x[1] || (tot ? 0 : ''), b: tot ? 1 : 0, bg: tot ? BG[b.key] : '' }].concat(i < 3 ? [''] : []); })));
+      const it = bx.find(b => b.key === 'it'); if (it && it.raw.length) { g.push([]); g.push([{ v: it.title, b: 1, bg: BG.it, span: it.head.length }]); g.push(it.head.map(h => ({ v: h, b: 1, al: 'c', bg: '#F7F9F8' }))); it.raw.forEach((row, ri) => { const tot = ri === it.raw.length - 1 && row[0] === '합계'; g.push(row.map((v, k) => ({ v: v, b: tot || k === row.length - 1 ? 1 : 0, al: k ? '' : 'c', bg: tot ? '#F4F6F5' : '' }))); }); }
+      const js = JSON.stringify({ title: '수입·지출 · 연별', sub: V.monthLabel, widths: [90, 100, 90, 90, 100, 90, 90, 100, 90, 90, 110, 90, 90, 90, 100], grid: g }); if (js !== this._ySheet) { this._ySheet = js; localStorage.setItem('sheet.moneyYear', js); } } catch (e) {}
     // '시트로 보기' 새 창(money-sheet.html)이 읽는 표 내용 (보기 전용, 이 브라우저에만)
     try { const js = JSON.stringify({ bar: this._bar, month: V.monthLabel, boxes: V.printBoxes.map(b => ({ key: b.key, head: b.head, raw: b.raw })) }); if (js !== this._sheetJs) { this._sheetJs = js; localStorage.setItem(this._sheetKey || 'money.sheet', js); } } catch (e) {}
     return V;
