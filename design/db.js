@@ -1191,6 +1191,8 @@
     f.className = 'noexp noprint';
     f.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 1400px; height: 900px; border: 0; visibility: hidden; pointer-events: none';
     document.body.appendChild(f);
+    // 통계: 출석부와 똑같은 레슨 횟수·금액을 받으려고 강사·달마다 그려 보는 출석부 하나 더
+    if (/stats\.html$/.test(location.pathname)) { var g = f.cloneNode(); g.id = 'academy-lstat'; g.src = 'attendance.html?lstat=1'; document.body.appendChild(g); }
   }
   document.addEventListener('academy:login', startCalc);
   if (A.fromCache) setTimeout(startCalc, 1500);
