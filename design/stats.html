@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.130.12"></script>
+<script src="db.js?v=0.130.13"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.12</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.13</span>
 </div>
 </main>
 </div>
@@ -255,6 +255,12 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   // 유형 이름('취미 4회') → 회당 금액 (설정 › 레슨 유형, 같은 이름 첫 번째)
   function unitOf(k) { if (/무료$/.test(k)) return 0; if (k === '체험 50%') return 20000; if (k === '체험 기본') return 40000; if (/ 50%$/.test(k)) return Math.round(unitOf(k.replace(/ 50%$/, '')) / 2); var L = jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4, unit: 40000 }, { cls: 'pro', count: 4, unit: 62500 }]; for (var i = 0; i < L.length; i++) if ((L[i].cls === 'pro' ? '전문' : '취미') + ' ' + (+L[i].count || 4) + '회' === k) return +L[i].unit || 0; return /^전문/.test(k) ? 62500 : 40000; }
   function amtOf(by) { return Object.keys(by || {}).reduce(function (a, k) { return a + (by[k] || 0) * unitOf(k); }, 0); }
+  // 유형 색 = 설정 › 레슨 유형 색 (없으면 반 기본색), 체험·혜택 = 출석부 체험 요금 색 → [바탕, 글자, 막대]
+  function tyCol(k) { var base = k.replace(/ 50%$/, ''), half = / 50%$/.test(k) || k === '체험 50%', free = /무료$/.test(k);
+    if (free) return ['#E5E9EC', '#3A4450', '#A9B2B9']; if (half) return ['#FDE7D2', '#9A4A12', '#F0A868']; if (k === '체험 기본') return ['#E6F6F6', '#007E82', '#5CC6C9'];
+    var L = jp('academy.lessonTypes', null) || [], t = null; for (var i = 0; i < L.length; i++) if ((L[i].cls === 'pro' ? '전문' : '취미') + ' ' + (+L[i].count || 4) + '회' === base) { t = L[i]; break; }
+    var pro = /^전문/.test(base), bg = (t && t.bg) || (pro ? '#EDE6FA' : '#E6F6F6'), fg = (t && t.fg) || (pro ? '#7A5FBF' : '#007E82');
+    return [bg, fg, (t && t.bg) ? fg : (pro ? '#B49CE6' : '#5CC6C9')]; }
   var PAL = ['#7FD4D6', '#C9B8EE', '#FDBA8C', '#8AB4E8', '#F6C77E', '#F2A9A2', '#A8DDB5', '#CDD4D0'];
   function card(span, color, title, sub, body) { return '<section class="card s' + span + '"><div class="ch"><span class="sq" style="background:' + color + '"></span>' + title + '<small>' + (sub || '') + '</small></div><div class="cb">' + body + '</div></section>'; }
   function table(head, rows, tot) { return '<table><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + (tot ? '<tr class="tot">' + tot.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>' : '') + '</table>'; }
@@ -345,7 +351,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var cnt = LS.filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; });
     var TT = {}, types = {}; cnt.forEach(function (l) { var ty = lessonType(l); types[ty] = (types[ty] || 0) + 1; (TT[l.t] = TT[l.t] || {})[ty] = (TT[l.t][ty] || 0) + 1; });
     var LTO = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; }), lto = function (k) { var i = LTO.indexOf(k); return i < 0 ? 999 : i; };
-    var tyKeys = Object.keys(types).sort(function (a, b) { return lto(a) - lto(b) || types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k, i) { tCol[k] = PAL[i % PAL.length]; });
+    var tyKeys = Object.keys(types).sort(function (a, b) { return lto(a) - lto(b) || types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k) { tCol[k] = tyCol(k)[2]; });
     var order = teachers().filter(function (t) { return TT[t]; }).concat(Object.keys(TT).filter(function (t) { return teachers().indexOf(t) < 0; }));
     var mx = Math.max.apply(null, order.map(function (t) { return Object.keys(TT[t]).reduce(function (a, k) { return a + TT[t][k]; }, 0); }).concat([1]));
     var b = ''; order.forEach(function (t, i) { var y = 10 + i * 42, x = 90, s = 0; b += '<text x="0" y="' + (y + 18) + '" font-size="13" font-weight="600" fill="#17201C">' + esc(t) + '</text>';
@@ -377,14 +383,14 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var cardOf = function (nm, dotC, act, tot, by) {
         return '<div style="border:1px solid #E3E8E6;border-radius:18px;padding:18px 20px;background:#fff;box-shadow:0 1px 3px #0000000a"><div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px"><span style="width:12px;height:12px;border-radius:50%;background:' + dotC + '"></span>' + nm + '<span style="margin-left:auto;font-size:13px;color:#5E6873;font-weight:500;background:#F4F6F5;padding:4px 10px;border-radius:999px">재원 ' + act + '명</span></div>' +
           '<div style="display:flex;gap:28px;align-items:flex-end;margin:12px 0 4px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">레슨 횟수</span><b style="font-size:28px;font-weight:700;white-space:nowrap">' + tot + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 회</span></b></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8A949E">금액</span><b style="font-size:28px;font-weight:700;color:#5B45A0;white-space:nowrap">' + won(amtOf(by)) + '<span style="font-size:14px;color:#8A949E;font-weight:500"> 원</span></b></div></div>' +
-          '<div style="margin-top:10px;border-top:1px solid #EEF1EF">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<div style="display:grid;grid-template-columns:1fr 56px 90px 110px;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #EEF1EF;white-space:nowrap"><span style="padding:4px 10px;border-radius:999px;background:' + tCol[k] + ';color:#17201C;justify-self:start;font-size:13px">' + esc(k) + '</span><span style="text-align:right">' + v + '회</span><span style="text-align:right;color:#8A949E">× ' + won(unitOf(k)) + '</span><b style="text-align:right;font-weight:600">' + won(v * unitOf(k)) + '</b></div>' : ''; }).join('') + '</div></div>'; };
+          '<div style="margin-top:10px;border-top:1px solid #EEF1EF">' + tyKeys.map(function (k) { var v = by[k] || 0; return v ? '<div style="display:grid;grid-template-columns:1fr 56px 90px 110px;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #EEF1EF;white-space:nowrap"><span style="padding:4px 10px;border-radius:999px;background:' + tyCol(k)[0] + ';color:' + tyCol(k)[1] + ';justify-self:start;font-size:13px">' + esc(k) + '</span><span style="text-align:right">' + v + '회</span><span style="text-align:right;color:#8A949E">× ' + won(unitOf(k)) + '</span><b style="text-align:right;font-weight:600">' + won(v * unitOf(k)) + '</b></div>' : ''; }).join('') + '</div></div>'; };
       var cards = order.map(function (t, i) { var c = H.teacherColor(t); return cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); }).join('');
       // 합계 = 맨 위 넓은 띠 (시안 cnt-total-mock C안) + 점선으로 강사 카드와 나눔
       if (order.length > 1) { var T3 = sum[3] || 1;
         cards = '<div class="cntsum" style="grid-column:1/-1;display:flex;flex-direction:row;text-align:left;align-items:center;gap:24px;flex-wrap:wrap;background:#F6F2FD;border:none;border-radius:14px;padding:16px 20px"><div><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:10px;height:10px;border-radius:50%;background:#8B6CC9"></span>합계</div><div style="font-size:12px;color:#5E6873;margin-top:4px">재원 ' + sum[0] + '명</div></div>' +
           '<div style="font-size:38px;font-weight:700">' + sum[3] + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 회</span></div><div style="font-size:26px;font-weight:700;color:#5B45A0">' + won(amtOf(types)) + '<span style="font-size:13px;color:#8A949E;font-weight:500"> 원</span></div>' +
           '<div style="flex:1;min-width:160px;display:flex;height:14px;border-radius:7px;overflow:hidden;background:#EEF1EF">' + tyKeys.map(function (k) { var v = types[k] || 0; return v ? '<div title="' + esc(k) + ' ' + v + '회" style="width:' + (v / T3 * 100) + '%;background:' + tCol[k] + '"></div>' : ''; }).join('') + '</div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap">' + tyKeys.map(function (k) { var v = types[k] || 0; return v ? '<span style="font-size:12px;padding:3px 8px;border-radius:999px;background:' + tCol[k] + ';color:#17201C">' + esc(k) + ' ' + v + '회 · ' + won(v * unitOf(k)) + '원</span>' : ''; }).join('') + '</div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tyKeys.map(function (k) { var v = types[k] || 0; return v ? '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:4px 12px 4px 4px;border-radius:999px;background:#fff;border:1px solid #E3E8E6;white-space:nowrap"><span style="padding:2px 9px;border-radius:999px;background:' + tyCol(k)[0] + ';color:' + tyCol(k)[1] + ';font-weight:600">' + esc(k) + '</span><b style="font-weight:700">' + v + '회</b><span style="color:#8A949E">' + won(v * unitOf(k)) + '원</span></span>' : ''; }).join('') + '</div></div>' +
           '<div style="grid-column:1/-1;border-top:1px dashed #CDD4D0;margin:2px 0"></div>' + cards; }
       return '<div class="grid">' + card(12, '#8B6CC9', '강사별 수업 횟수', perLabel() + ' · 레슨 횟수 = 출석+결석, 유형 = 수업 날짜의 유형 · 시트로 보기 = 표', rows.length ? '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">' + cards + '</div>' : '<div class="empty">자료 없음</div>') + '</div>';
     }
@@ -428,14 +434,14 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var tk2 = Object.keys(TY2).sort(function (a, b) { var i = LTO2.indexOf(a), j = LTO2.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
       var ord2 = teachers().filter(function (t) { return D[t]; }).concat(Object.keys(D).filter(function (t) { return teachers().indexOf(t) < 0; }));
       grid.push([{ v: yy + '년', b: 1, al: 'left' }]); grid.push([]);
-      var GR = '#EEF0EF', tc2 = {}; tk2.forEach(function (k, i) { tc2[k] = PAL[i % PAL.length]; });
+      var GR = '#EEF0EF', tc2 = {}; tk2.forEach(function (k) { tc2[k] = tyCol(k)[0]; });
       grid.push(['강사', '월', '재원'].map(function (v) { return { v: v, b: 1, bg: GR, al: 'center' }; }).concat([].concat.apply([], tk2.map(function (k) { return [{ v: k, b: 1, bg: tc2[k], al: 'center' }, { v: k + ' 금액', b: 1, bg: tc2[k], al: 'center' }]; }))).concat([{ v: '레슨 횟수', b: 1, bg: GR, al: 'center' }, { v: '금액', b: 1, bg: GR, al: 'center' }]));
       var Y = '#FFF6D6';
       var all = {}, allN = 0, B = { b: 1, bg: '#F4F6F5' };
       ord2.forEach(function (t, ti) { var tt = {}, tn = 0; if (ti) grid.push([]);
         F2.forEach(function (m) { var x = D[t][m] || {}, n = 0, ed = lastDay(m); ed = ed > TODAY ? TODAY : ed; var act = students().filter(function (r) { return r.teacher === t && stateOn(r, ed, SL2) === 'act'; }).length;
-          grid.push([t, (+m.slice(5)) + '월', act].concat([].concat.apply([], tk2.map(function (k) { var v = x[k] || 0; n += v; tt[k] = (tt[k] || 0) + v; return [{ v: v || '', bg: tc2[k] + '33' }, { v: v ? v * unitOf(k) : '', bg: tc2[k] + '33' }]; }))).concat([n, amtOf(x)])); tn += n; });
-        grid.push([{ v: t + ' 합계', b: 1, bg: '#F4F6F5' }, Object.assign({ v: '' }, B), Object.assign({ v: '' }, B)].concat([].concat.apply([], tk2.map(function (k) { all[k] = (all[k] || 0) + (tt[k] || 0); return [{ v: tt[k] || '', b: 1, bg: tc2[k] + '66' }, { v: tt[k] ? tt[k] * unitOf(k) : '', b: 1, bg: tc2[k] + '66' }]; }))).concat([Object.assign({ v: tn }, B), Object.assign({ v: amtOf(tt) }, B)])); allN += tn; });
+          grid.push([t, (+m.slice(5)) + '월', act].concat([].concat.apply([], tk2.map(function (k) { var v = x[k] || 0; n += v; tt[k] = (tt[k] || 0) + v; return [{ v: v || '', bg: tc2[k] + '99' }, { v: v ? v * unitOf(k) : '', bg: tc2[k] + '99' }]; }))).concat([n, amtOf(x)])); tn += n; });
+        grid.push([{ v: t + ' 합계', b: 1, bg: '#F4F6F5' }, Object.assign({ v: '' }, B), Object.assign({ v: '' }, B)].concat([].concat.apply([], tk2.map(function (k) { all[k] = (all[k] || 0) + (tt[k] || 0); return [{ v: tt[k] || '', b: 1, bg: tc2[k] }, { v: tt[k] ? tt[k] * unitOf(k) : '', b: 1, bg: tc2[k] }]; }))).concat([Object.assign({ v: tn }, B), Object.assign({ v: amtOf(tt) }, B)])); allN += tn; });
       if (ord2.length > 1) grid.push([]);
       if (ord2.length > 1) grid.push([{ v: '전체 합계', b: 1, bg: Y }, { v: '', bg: Y }, { v: '', bg: Y }].concat([].concat.apply([], tk2.map(function (k) { return [{ v: all[k] || '', b: 1, bg: Y }, { v: all[k] ? all[k] * unitOf(k) : '', b: 1, bg: Y }]; }))).concat([{ v: allN, b: 1, bg: Y }, { v: amtOf(all), b: 1, bg: Y }]));
       S.t = tSave;
