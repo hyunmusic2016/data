@@ -56,7 +56,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
           <span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600">{{monthLabel}}</span>
           <button type="button" class="noexp" onClick="{{nextM}}" aria-label="다음 달" style="{{navBtn}}">›</button>
         </span>
-        <span class="noexp" role="tablist" aria-label="보기" style="display: inline-flex; background: #EAF0FA; border: 1px solid #C9D8EF; border-radius: 10px; padding: 3px; gap: 2px"><button type="button" role="tab" aria-selected="{{vm.mSel}}" onClick="{{vm.m}}" style="{{vm.mS}}">월별</button><button type="button" role="tab" aria-selected="{{vm.ySel}}" onClick="{{vm.y}}" style="{{vm.yS}}">연별</button></span>
+        <span class="noexp" role="tablist" aria-label="보기" style="display: inline-flex; background: #F1F3F2; border: 1px solid #F1F3F2; border-radius: 10px; padding: 3px; gap: 2px"><button type="button" role="tab" aria-selected="{{vm.mSel}}" onClick="{{vm.m}}" style="{{vm.mS}}">월별</button><button type="button" role="tab" aria-selected="{{vm.ySel}}" onClick="{{vm.y}}" style="{{vm.yS}}">연별</button></span>
         <span style="flex: 1"></span>
         <sc-if value="{{yv.off}}" hint-placeholder-val="{{ true }}">        <span class="noexp noprint" style="position: relative; display: inline-flex; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 11px; pointer-events: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="money_q" type="text" placeholder="" aria-label="찾기" onInput="{{qIn}}" style="width: 220px; height: 38px; padding: 0 30px 0 32px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #17201C"></span>
         <sc-if value="{{reOn}}" hint-placeholder-val="{{ false }}"><span class="noexp" style="font-size: 13px; font-weight: 600; color: #007E82">줄을 누른 채 위아래로 끌어 순서를 바꾸세요</span></sc-if>
@@ -149,7 +149,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.9</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.10</span>
     </div>
   </main>
 
@@ -777,8 +777,8 @@ class Component extends DCLogic {
       sheetHref: this.state.view === 'y' ? 'sheet.html?k=moneyYear' : 'money-sheet.html',
       monthLabel: this.state.view === 'y' ? ym.slice(0, 4) + '년' : ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월',
       prevM: () => this.setState({ ym: this.ymShift(ym, this.state.view === 'y' ? -12 : -1) }), nextM: () => this.setState({ ym: this.ymShift(ym, this.state.view === 'y' ? 12 : 1) }),
-      vm: (() => { const y = this.state.view === 'y', sv = v => { try { sessionStorage.setItem('money.view', v); } catch (e) {} this.setState({ view: v }); }, S = on => 'height: 30px; padding: 0 14px; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #5B86C9; color: #FFFFFF; box-shadow: 0 2px 6px rgba(91,134,201,0.35)' : 'background: transparent; color: #4A6FA8');
-        return { mSel: String(!y), ySel: String(y), m: () => sv('m'), y: () => sv('y'), mS: S(!y), yS: S(y) }; })(),
+      vm: (() => { const y = this.state.view === 'y', sv = v => { try { sessionStorage.setItem('money.view', v); } catch (e) {} this.setState({ view: v }); }, S = (on, c) => 'height: 30px; padding: 0 14px; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'background: ' + c + '; color: #FFFFFF; box-shadow: 0 2px 6px ' + c + '59' : 'background: transparent; color: #5E6873');
+        return { mSel: String(!y), ySel: String(y), m: () => sv('m'), y: () => sv('y'), mS: S(!y, '#5B86C9'), yS: S(y, '#E08A3C') }; })(),
       yv: (() => { const on = this.state.view === 'y'; if (!on) return { on: false, off: true };
         const Y = ym.slice(0, 4), D = this.yearData(Y), W = n => (this.won(n) || '0'), go = m => () => { try { sessionStorage.setItem('money.view', 'm'); } catch (e) {} this.setState({ view: 'm', ym: m.ym }); };
         const curM = this.todayYmd().slice(0, 7), rowS = m => 'display: grid; grid-template-columns: 48px 1fr; align-items: center; height: 32px; padding: 0 16px; border: none; border-bottom: 1px solid #F1F3F2; background: ' + (m.ym === curM ? '#F3F8FD' : '#FFFFFF') + '; font-family: inherit; font-size: 14px; color: ' + (m.has ? '#17201C' : '#AEB7B2') + '; cursor: pointer; text-align: left; width: 100%' + (m.ym === curM ? '; font-weight: 600' : '');
