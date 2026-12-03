@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.138.7"></script>
+<script src="db.js?v=0.138.8"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -110,7 +110,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.7</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.8</span>
 </div>
 </main>
 </div>
@@ -353,19 +353,19 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       card(12, '#5B86C9', '월별 표', '시트로 보기 = 이 표', table(['월', '수입', '고정 지출', '변동 지출', '순이익', '레슨', '단가'], rows, ['합계', won(TI), '', '', won(TI - TE), '', ''])) + '</div>';
   }
   function tabStu() {
-    var F = focus(), o = moves(F), tr = trialsIn(F), SL = statusList(), now = activeAt(TODAY);
+    var F = focus(), o = moves(F), tr = trialsIn(F), SL = statusList(), Y = S.ym.slice(0, 4), END = Y + '-12-31' > TODAY ? TODAY : Y + '-12-31', NL = END === TODAY ? '지금' : Y + '년 말', now = activeAt(END), po = moves(F.map(function (m) { return addM(m, -12); }));
     var mx = Math.max(o.nw, o.back, o.rest, o.out, tr.n, 1);
-    var mvR = [['신규 등록', o.nw, '#00A6AB'], ['체험 → 등록', tr.reg, '#8B6CC9', tr.reg + ' / ' + tr.n + '명'], ['복귀·재등록', o.back, '#7FD4D6'], ['휴원', o.rest, '#F6C77E'], ['퇴원', o.out, '#E8766C']], net = o.nw + o.back - o.rest - o.out;
-    var mv = mvR.map(function (r) { return hb2(r[0], r[3] || r[1] + '명', r[1] / mx * 100, r[2]); }).join('') + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:#F7F9F8;font-size:13px"><span style="font-weight:600">재원 순증</span><b style="font-size:20px" class="' + (net >= 0 ? 'up' : 'dn') + '">' + (net > 0 ? '+' : '') + net + '명</b></div>' +
+    var ptr = trialsIn(F.map(function (m) { return addM(m, -12); })), mvR = [['신규 등록', o.nw, '#00A6AB', 0, po.nw], ['체험 → 등록', tr.reg, '#8B6CC9', tr.reg + ' / ' + tr.n + '명', ptr.reg + ' / ' + ptr.n], ['복귀·재등록', o.back, '#7FD4D6', 0, po.back], ['휴원', o.rest, '#F6C77E', 0, po.rest], ['퇴원', o.out, '#E8766C', 0, po.out]], net = o.nw + o.back - o.rest - o.out;
+    var mv = mvR.map(function (r) { return hb2(r[0], (r[3] || r[1] + '명') + ' <small style="color:#AEB7B2;font-weight:500">작년 ' + r[4] + '</small>', r[1] / mx * 100, r[2]); }).join('') + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:#F7F9F8;font-size:13px"><span style="font-weight:600">재원 순증</span><b style="font-size:20px" class="' + (net >= 0 ? 'up' : 'dn') + '">' + (net > 0 ? '+' : '') + net + '명</b></div>' +
       (Object.keys(o.outRea).length ? '<div class="note">퇴원 사유: ' + Object.keys(o.outRea).sort(function (a, b) { return o.outRea[b] - o.outRea[a]; }).map(function (k) { return esc(k) + ' ' + o.outRea[k]; }).join(' · ') + '</div>' : '');
     // 평균 수강 기간 (퇴원생: 입원 ~ 마지막 퇴원)
-    var durs = []; students().forEach(function (r) { if (!inTeacher(r)) return; var j = ymdOf(r.join); if (!j) return; var outs = SL.filter(function (e) { return e.name === r.name && e.kind === 'out' && e.date; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); if (!outs.length || stateOn(r, TODAY, SL) !== 'out') return;
+    var durs = []; students().forEach(function (r) { if (!inTeacher(r)) return; var j = ymdOf(r.join); if (!j) return; var outs = SL.filter(function (e) { return e.name === r.name && e.kind === 'out' && e.date; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); outs = outs.filter(function (e) { return e.date.slice(0, 4) === Y; }); if (!outs.length) return;
       var d = (new Date(outs[outs.length - 1].date) - new Date(j)) / 864e5 / 30.44; durs.push({ r: r, m: Math.max(0, d) }); });
     var avg = function (L) { return L.length ? Math.round(L.reduce(function (a, x) { return a + x.m; }, 0) / L.length * 10) / 10 : 0; };
     var dRows = [['전체', avg(durs), '#00A6AB'], ['취미반', avg(durs.filter(function (x) { return !(x.r.flags || {}).pro; })), '#7FD4D6'], ['전문반', avg(durs.filter(function (x) { return (x.r.flags || {}).pro; })), '#C9B8EE']];
     var parts = {}; durs.forEach(function (x) { var p = x.r.part || '기타'; (parts[p] = parts[p] || []).push(x); }); Object.keys(parts).forEach(function (p) { dRows.push([p, avg(parts[p]), '#E5E9EC']); });
     // 유지율
-    var ret = [3, 6, 12].map(function (n) { var past = activeAt(lastDay(addM(TODAY.slice(0, 7), -n))), nowN = {}; now.forEach(function (r) { nowN[r.name] = 1; }); var keep = past.filter(function (r) { return nowN[r.name]; }).length; return [n + '달 전', past.length ? Math.round(keep / past.length * 100) : 0, ['#00A6AB', '#3FBDC0', '#7FD4D6'][[3, 6, 12].indexOf(n)]]; });
+    var ret = [3, 6, 12].map(function (n) { var past = activeAt(lastDay(addM(END.slice(0, 7), -n))), nowN = {}; now.forEach(function (r) { nowN[r.name] = 1; }); var keep = past.filter(function (r) { return nowN[r.name]; }).length; return [n + '달 전', past.length ? Math.round(keep / past.length * 100) : 0, ['#00A6AB', '#3FBDC0', '#7FD4D6'][[3, 6, 12].indexOf(n)]]; });
     // 구성
     var sib = {}; (jp('academy.siblings', []) || []).forEach(function (g) { (g || []).forEach(function (n) { sib[n] = 1; }); });
     var mini = function (t, items) { var tot = items.reduce(function (a, b) { return a + b[1]; }, 0); return '<div><div style="font-size:13px;font-weight:600;margin-bottom:4px">' + t + '</div>' + donut(items, [t, tot + '명']) + '</div>'; };
@@ -374,15 +374,15 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       mini('반', [['취미', now.filter(function (r) { return !(r.flags || {}).pro; }).length, '#7FD4D6'], ['전문', now.filter(function (r) { return (r.flags || {}).pro; }).length, '#C9B8EE']]) +
       mini('형제', [['형제 원생', now.filter(function (r) { return sib[r.name]; }).length, '#F2A9A2'], ['혼자', now.filter(function (r) { return !sib[r.name]; }).length, '#E5E9EC']]) +
       mini('수강과목', Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }).map(function (k, i) { return [k, P[k], PAL[i % PAL.length]]; })) + '</div>';
-    return '<div class="grid">' + card(8, '#00A6AB', '원생 변화', S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달', stuChart()) + card(4, '#00A6AB', perLabel() + ' 원생 움직임', '', mv) +
-      card(4, '#00A6AB', '평균 수강 기간', '지금 퇴원 상태인 원생 ' + durs.length + '명 기준 (입원 ~ 퇴원)', durs.length ? hbars(dRows, '달') : '<div class="empty">퇴원생이 아직 없어요</div>') +
-      card(4, '#00A6AB', '유지율', 'N달 전 재원생 중 지금도 다니는 비율', hbars(ret, '%', 100)) + stuMore(F, SL, now, durs, card(12, '#00A6AB', '원생 구성', '지금 재원생 ' + now.length + '명', comp)) + '</div>';
+    return '<div class="grid">' + card(8, '#00A6AB', '원생 변화', Y + '년 1~12월', stuChart()) + card(4, '#00A6AB', Y + '년 원생 움직임', '', mv) +
+      card(4, '#00A6AB', '평균 수강 기간', Y + '년 퇴원생 ' + durs.length + '명 (입원 ~ 퇴원)', durs.length ? hbars(dRows, '달') : '<div class="empty">퇴원생이 아직 없어요</div>') +
+      card(4, '#00A6AB', '유지율', 'N달 전 재원생 중 ' + NL + '에도 다니는 비율', hbars(ret, '%', 100)) + stuMore(F, SL, now, durs, card(12, '#00A6AB', '원생 구성', NL + ' 재원생 ' + now.length + '명', comp)) + '</div>';
   }
   // 원생 탭 추가 카드 6개
   function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); return t; }
   function hb2(lb, txt, w, c) { return '<div class="hb"><span>' + esc(lb) + '</span><div><i style="width:' + Math.min(100, w) + '%;background:' + c + '"></i></div><b style="width:auto;min-width:72px">' + txt + '</b></div>'; }
   function md(d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
-  function stuMore(F, SL, now, durs, compCard) {
+  function stuMore(F, SL, now, durs, compCard) { var Y = S.ym.slice(0, 4), END = Y + '-12-31' > TODAY ? TODAY : Y + '-12-31', NL = END === TODAY ? '지금' : Y + '년 말';
     var MS = months(), TL = teachers(), all = students();
     // 1. 강사별 재원생 수 변화
     var tc = {}; MS.forEach(function (m) { var e = lastDay(m); if (e > TODAY) e = TODAY; if (m > TODAY.slice(0, 7)) return; all.forEach(function (r) { if (stateOn(r, e, SL) !== 'act') return; var t = tAt(r, e); if (S.t && t !== S.t) return; ((tc[t] = tc[t] || {})[m] = (tc[t][m] || 0) + 1); }); });
@@ -400,16 +400,16 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var hm = Math.max.apply(null, Object.keys(HT).map(function (k) { return HT[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
     Wd.forEach(function (w) { heat += '<div style="font-weight:600">' + w + '</div>' + hrs.map(function (h) { var v = HT[w + h] || 0, a = v / hm; return '<div style="background:' + (v ? 'rgba(0,166,171,' + (0.08 + a * .85) + ')' : '#F7F8F8') + ';color:' + (a > .55 ? '#fff' : '#3A4450') + '">' + (v || '') + '</div>'; }).join(''); });
     // 4. 오래 다닌 원생
-    var lg = now.map(function (r) { var j = ymdOf(r.join); return j ? { r: r, m: (new Date(TODAY) - new Date(j)) / 864e5 / 30.44, j: j } : null; }).filter(Boolean).sort(function (a, b) { return b.m - a.m; });
+    var lg = now.map(function (r) { var j = ymdOf(r.join); return j ? { r: r, m: (new Date(END) - new Date(j)) / 864e5 / 30.44, j: j } : null; }).filter(Boolean).sort(function (a, b) { return b.m - a.m; });
     var yr = lg.filter(function (x) { return x.m >= 12; }).length;
     var lmx = lg.length ? lg[0].m : 1;
     var t4 = lg.length ? '<div class="note" style="margin:0 0 8px">1년 넘게 다닌 원생 <b style="color:#00A6AB">' + yr + '명</b> · 2년 넘게 ' + lg.filter(function (x) { return x.m >= 24; }).length + '명</div>' + lg.slice(0, 10).map(function (x, i) { var y = Math.floor(x.m / 12), mm = Math.floor(x.m % 12); return '<div class="lr"><em' + (i < 3 ? ' class="top"' : '') + '>' + (i + 1) + '</em><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:baseline"><b>' + esc(x.r.name) + '</b><small>' + esc(x.r.teacher || '') + ' · ' + x.j.replace(/-/g, '.') + '</small><span style="margin-left:auto;font-weight:600">' + (y ? y + '년 ' : '') + mm + '달</span></div><div class="lb"><i style="width:' + (x.m / lmx * 100) + '%"></i></div></div></div>'; }).join('') : '<div class="empty">자료가 없어요</div>';
     // 6. 퇴원생 수강 기간 분포
     var BK = [['3달 안', 0, 3], ['3~6달', 3, 6], ['6달~1년', 6, 12], ['1~2년', 12, 24], ['2년 넘게', 24, 1e9]], bc = ['#F2A9A2', '#FDBA8C', '#F6C77E', '#7FD4D6', '#00A6AB'];
     var t6 = durs.length ? hbars(BK.map(function (b, i) { return [b[0], durs.filter(function (x) { return x.m >= b[1] && x.m < b[2]; }).length, bc[i]]; }), '명') : '<div class="empty">퇴원생이 아직 없어요</div>';
-    return card(4, '#00A6AB', '퇴원생 수강 기간', '퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6) + compCard + card(12, '#00A6AB', '강사별 재원생 변화', (S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달') + ' · 달마다 마지막 날 재원생 수', t1) +
-      card(4, '#8B6CC9', '체험 → 등록', perLabel() + ' 체험레슨', t2) + card(4, '#00A6AB', '요일·시간대 분포', '지금 재원생 ' + now.length + '명 · 진할수록 많음', '<div class="heat">' + heat + '</div>') +
-      card(4, '#00A6AB', '오래 다닌 원생', '지금 재원생 · 입원일부터', t4);
+    return card(4, '#00A6AB', '퇴원생 수강 기간', Y + '년 퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6) + compCard + card(12, '#00A6AB', '강사별 재원생 변화', Y + '년 · 달마다 마지막 날 재원생 수', t1) +
+      card(4, '#8B6CC9', '체험 → 등록', Y + '년 체험레슨', t2) + card(4, '#00A6AB', '요일·시간대 분포', NL + ' 재원생 ' + now.length + '명 · 진할수록 많음', '<div class="heat">' + heat + '</div>') +
+      card(4, '#00A6AB', '오래 다닌 원생', NL + ' 재원생 · 입원일부터', t4);
   }
 
   function tabLes() {
