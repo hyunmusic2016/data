@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.130.9"></script>
+<script src="db.js?v=0.130.10"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.9</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.130.10</span>
 </div>
 </main>
 </div>
@@ -154,8 +154,10 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   }
   // 출석부 칸 → 수업 (출석·결석·보강·연기)
   var LT_CACHE = null;
-  function lessons(ym) {
+  function lessons(ym, withTr) {
     var AC = jp('academy.attCells', {}) || {}, M = AC[ym] || {}, out = [], bySid = {}; students().forEach(function (r) { bySid['D' + r.dbId] = r; });
+    // 체험레슨 줄('X'+id)은 수업 탭에서만: 가짜 원생 { trial }로 넣음
+    if (withTr) (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.id != null) bySid['X' + t.id] = { name: t.name, teacher: t.teacher, extra: {}, flags: {}, times: {}, trial: t }; });
     Object.keys(M).forEach(function (sid) {
       var r = bySid[sid]; if (!r) return; var C = M[sid] || {};
       Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {}, g = row.split('-')[1] || '';
@@ -166,6 +168,15 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     });
     return out;
   }
+  // 수업 탭 유형: 체험 = '체험 무료/50%/기본', 혜택(첫 N회 무료·50%) = '재원생 무료' / '취미 4회 50%', 나머지 = typeOf
+  var _BEN = null;
+  function benSet() { if (_BEN) return _BEN; _BEN = {}; var AC = jp('academy.attCells', {}) || {}, by = {};
+    payments().filter(function (p) { return p.ben && p.ben.kind && p.ben.n && p.kind !== 'trial' && p.kind !== 'repay'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (p) {
+      if (!by[p.name]) { var all = []; Object.keys(AC).sort().forEach(function (m) { lessons(m).forEach(function (l) { if (l.r.name === p.name && (l.kind === 'att' || l.kind === 'abs')) all.push(l.ymd); }); }); by[p.name] = all.sort(); }
+      var n = +p.ben.n; by[p.name].forEach(function (d) { var k = p.name + '|' + d; if (n > 0 && d >= p.date && !_BEN[k]) { _BEN[k] = p.ben.kind; n--; } }); });
+    setTimeout(function () { _BEN = null; }, 0); return _BEN; }
+  function lessonType(l) { var tr = l.r.trial; if (tr) return '체험 ' + (tr.kind === 'free' ? '무료' : tr.kind === 'half' ? '50%' : '기본');
+    var b = benSet()[l.r.name + '|' + l.ymd]; if (b === 'free') return '재원생 무료'; return typeOf(l.r, l.ymd) + (b === 'half' ? ' 50%' : ''); }
   // 그날의 유형(반·횟수): 수강생대장 수강료 변경의 적용 날짜까지 반영 (출석부 feeOn·proOn과 같음)
   function typeOf(r, ymd) { var ex = r.extra || {}, pro = !!(r.flags || {}).pro, cnt = +ex.count || 4, A = window.academy, H = ((A && A.data && A.data.hist) || {})[r.id] || [];
     if (ymd) H.filter(function (h) { return h.sec === 'fee' && h.from <= ymd && h.patch; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).forEach(function (h) { var x = h.patch.extra || {}; if (+x.count) cnt = +x.count; if (h.patch.flags && h.patch.flags.pro != null) pro = !!h.patch.flags.pro; });
@@ -242,7 +253,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   }
   function hbars(rows, unit, mx) { mx = mx || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1])); return rows.length ? rows.map(function (r) { return '<div class="hb"><span>' + esc(r[0]) + '</span><div><i style="width:' + (r[1] / mx * 100) + '%;background:' + (r[2] || '#00A6AB') + '"></i></div><b>' + r[1] + unit + '</b></div>'; }).join('') : '<div class="empty">자료 없음</div>'; }
   // 유형 이름('취미 4회') → 회당 금액 (설정 › 레슨 유형, 같은 이름 첫 번째)
-  function unitOf(k) { var L = jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4, unit: 40000 }, { cls: 'pro', count: 4, unit: 62500 }]; for (var i = 0; i < L.length; i++) if ((L[i].cls === 'pro' ? '전문' : '취미') + ' ' + (+L[i].count || 4) + '회' === k) return +L[i].unit || 0; return /^전문/.test(k) ? 62500 : 40000; }
+  function unitOf(k) { if (/무료$/.test(k)) return 0; if (k === '체험 50%') return 20000; if (k === '체험 기본') return 40000; if (/ 50%$/.test(k)) return Math.round(unitOf(k.replace(/ 50%$/, '')) / 2); var L = jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4, unit: 40000 }, { cls: 'pro', count: 4, unit: 62500 }]; for (var i = 0; i < L.length; i++) if ((L[i].cls === 'pro' ? '전문' : '취미') + ' ' + (+L[i].count || 4) + '회' === k) return +L[i].unit || 0; return /^전문/.test(k) ? 62500 : 40000; }
   function amtOf(by) { return Object.keys(by || {}).reduce(function (a, k) { return a + (by[k] || 0) * unitOf(k); }, 0); }
   var PAL = ['#7FD4D6', '#C9B8EE', '#FDBA8C', '#8AB4E8', '#F6C77E', '#F2A9A2', '#A8DDB5', '#CDD4D0'];
   function card(span, color, title, sub, body) { return '<section class="card s' + span + '"><div class="ch"><span class="sq" style="background:' + color + '"></span>' + title + '<small>' + (sub || '') + '</small></div><div class="cb">' + body + '</div></section>'; }
@@ -330,9 +341,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       card(6, '#00A6AB', '유지율', 'N달 전 재원생 중 지금도 다니는 비율', hbars(ret, '%', 100)) + card(12, '#00A6AB', '원생 구성', '지금 재원생 ' + now.length + '명', comp) + '</div>';
   }
   function tabLes() {
-    var F = focus(), LS = []; F.forEach(function (m) { LS = LS.concat(lessons(m)); });
+    var F = focus(), LS = []; F.forEach(function (m) { LS = LS.concat(lessons(m, 1)); });
     var cnt = LS.filter(function (l) { return l.kind === 'att' || l.kind === 'abs'; });
-    var TT = {}, types = {}; cnt.forEach(function (l) { var ty = typeOf(l.r, l.ymd); types[ty] = (types[ty] || 0) + 1; (TT[l.t] = TT[l.t] || {})[ty] = (TT[l.t][ty] || 0) + 1; });
+    var TT = {}, types = {}; cnt.forEach(function (l) { var ty = lessonType(l); types[ty] = (types[ty] || 0) + 1; (TT[l.t] = TT[l.t] || {})[ty] = (TT[l.t][ty] || 0) + 1; });
     var LTO = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; }), lto = function (k) { var i = LTO.indexOf(k); return i < 0 ? 999 : i; };
     var tyKeys = Object.keys(types).sort(function (a, b) { return lto(a) - lto(b) || types[b] - types[a]; }), tCol = {}; tyKeys.forEach(function (k, i) { tCol[k] = PAL[i % PAL.length]; });
     var order = teachers().filter(function (t) { return TT[t]; }).concat(Object.keys(TT).filter(function (t) { return teachers().indexOf(t) < 0; }));
@@ -413,7 +424,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       // 월별·연별·강사 골라도 같은 시트: 그 해 모든 강사, 강사마다 달별 줄 + 강사 합계, 맨 아래 전체 합계
       var yy = S.ym.slice(0, 4), F2 = [], tSave = S.t; S.t = ''; for (var mi = 1; mi <= 12; mi++) if (yy + '-' + pad(mi) <= TODAY.slice(0, 7)) F2.push(yy + '-' + pad(mi)); title = '통계 · 수업'; sub = yy + '년 · 모든 강사';
       var SL2 = statusList(), LTO2 = (jp('academy.lessonTypes', null) || [{ cls: 'hobby', count: 4 }, { cls: 'pro', count: 4 }]).map(function (t) { return (t.cls === 'pro' ? '전문' : '취미') + ' ' + (+t.count || 4) + '회'; });
-      var D = {}, TY2 = {}; F2.forEach(function (m) { lessons(m).forEach(function (l) { if (l.kind !== 'att' && l.kind !== 'abs') return; var k = typeOf(l.r, l.ymd); TY2[k] = 1; var x = ((D[l.t] = D[l.t] || {})[m] = D[l.t][m] || {}); x[k] = (x[k] || 0) + 1; }); });
+      var D = {}, TY2 = {}; F2.forEach(function (m) { lessons(m, 1).forEach(function (l) { if (l.kind !== 'att' && l.kind !== 'abs') return; var k = lessonType(l); TY2[k] = 1; var x = ((D[l.t] = D[l.t] || {})[m] = D[l.t][m] || {}); x[k] = (x[k] || 0) + 1; }); });
       var tk2 = Object.keys(TY2).sort(function (a, b) { var i = LTO2.indexOf(a), j = LTO2.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
       var ord2 = teachers().filter(function (t) { return D[t]; }).concat(Object.keys(D).filter(function (t) { return teachers().indexOf(t) < 0; }));
       grid.push([{ v: yy + '년', b: 1, al: 'left' }]); grid.push([]);
