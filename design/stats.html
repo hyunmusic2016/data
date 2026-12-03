@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=3"></script>
-<script src="db.js?v=0.129.18"></script>
+<script src="db.js?v=0.129.19"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -63,6 +63,27 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 .ver{font-size:11px;color:#8A949E}
 .noacc{margin:80px auto;text-align:center;color:#5E6873}
 @media print{@page{size:A4 landscape;margin:10mm}.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}.menu,.bottom,.tabs,.head .chip,.head .seg,.per button{display:none!important}.head{position:static;box-shadow:none}.page{padding:0}.card{break-inside:avoid}body{background:#fff}}
+/* 통계 효과: 그릴 때(탭·기간·강사 바꿀 때) 한 번, 동작 줄이기·인쇄엔 없음 */
+@media (prefers-reduced-motion: no-preference) { @media screen {
+.anim .card{animation:stUp .5s cubic-bezier(.2,.8,.2,1) both}
+.anim svg rect{transform-box:fill-box;transform-origin:50% 100%;animation:stGy .7s cubic-bezier(.2,.8,.2,1) both}
+.anim svg path{transform-box:fill-box;transform-origin:center;animation:stPop .6s cubic-bezier(.3,1.4,.5,1) both}
+.anim svg polyline{stroke-dasharray:3000;stroke-dashoffset:3000;animation:stDraw 1.1s .25s ease-out forwards}
+.anim svg circle{animation:stFade .4s .7s both}
+.anim svg text{animation:stFade .5s .3s both}
+.anim .hb i,.anim .card [style*="height:10px;border-radius:5px"]>div{transform-origin:left;animation:stGx .7s cubic-bezier(.2,.8,.2,1) both}
+.anim .heat div{animation:stPop .4s both}
+.anim table tr{animation:stFade .35s both}
+.card{transition:transform .18s,box-shadow .18s}.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(23,32,28,.08)}
+svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:hover{filter:brightness(1.06) saturate(1.15);opacity:.85}
+.hb i{transition:filter .15s}.hb:hover i{filter:brightness(1.05) saturate(1.2)}
+}}
+@keyframes stUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes stGy{from{transform:scaleY(0)}to{transform:none}}
+@keyframes stGx{from{transform:scaleX(0)}to{transform:none}}
+@keyframes stPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes stDraw{to{stroke-dashoffset:0}}
+@keyframes stFade{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -73,7 +94,7 @@ tr.tot td{font-weight:700;background:#FAFBFA}
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.18</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.129.19</span>
 </div>
 </main>
 </div>
@@ -429,9 +450,20 @@ tr.tot td{font-weight:700;background:#FAFBFA}
     else if (b.dataset.t != null && b.classList.contains('chip')) { S.t = b.dataset.t; render(); }
     else if (b.dataset.tab) { S.tab = b.dataset.tab; render(); }
   });
-  var rt = null; function later() { clearTimeout(rt); rt = setTimeout(render, 300); }
+  var rt = null; function later() { clearTimeout(rt); rt = setTimeout(function () { _quiet = true; render(); _quiet = false; }, 300); }
   window.addEventListener('storage', function (e) { if (/^academy\./.test(e.key || '')) later(); });
   document.addEventListener('academy:data', later);
+  // 효과: 사용자가 바꿔서 그릴 때만(저절로 다시 그릴 땐 안 함)
+  var _draw = render, _quiet = false;
+  render = function () { _draw(); if (_quiet) return; var sc = document.getElementById('scr'); if (!sc || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    sc.classList.remove('anim'); void sc.offsetWidth; sc.classList.add('anim');
+    sc.querySelectorAll('.card').forEach(function (c, i) { c.style.animationDelay = (i * 60) + 'ms'; c.querySelectorAll('svg rect, svg path, .hb i, table tr, .heat div').forEach(function (e, j) { e.style.animationDelay = (i * 60 + 120 + Math.min(j, 40) * 18) + 'ms'; }); });
+    // 숫자 세기 (0부터 올라감)
+    var nums = [].slice.call(sc.querySelectorAll('.card td, .card b, .card div, .card span')).filter(function (e) { return !e.children.length && /^-?[\d,]+(\.\d)?(회|명|%|원|달)?$/.test((e.textContent || '').trim()); }).slice(0, 250);
+    nums.forEach(function (e) { var t = e.textContent.trim(), m = t.match(/^(-?[\d,]+)(\.\d)?(.*)$/), n = +(m[1] + (m[2] || '')).replace(/,/g, ''); if (!n) return; var dec = m[2] ? 1 : 0, com = m[1].indexOf(',') >= 0 || Math.abs(n) >= 1000, t0 = performance.now(), D = 700;
+      var fmt = function (v) { var s2 = dec ? v.toFixed(1) : String(Math.round(v)); return (com ? s2.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s2) + m[3]; };
+      (function step(now) { var k = Math.min(1, (now - t0) / D), ez = 1 - Math.pow(1 - k, 3); e.textContent = k < 1 ? fmt(n * ez) : t; if (k < 1) requestAnimationFrame(step); })(t0); });
+    clearTimeout(sc._at); sc._at = setTimeout(function () { sc.classList.remove('anim'); }, 2500); };
   render();
 })();
 </script>
