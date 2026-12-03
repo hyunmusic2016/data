@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.135.5"></script>
+<script src="db.js?v=0.135.6"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -70,7 +70,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
 
       <div id="mo_scroll" class="shellscroll" style="padding: 18px 22px 22px">
         <sc-if value="{{yv.on}}" hint-placeholder-val="{{ false }}">
-          <div style="display: grid; grid-template-columns: repeat(5, minmax(250px, 1fr)); gap: 14px; align-items: start; max-width: 1860px">
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(250px, 1fr)); gap: 14px; align-items: start; max-width: 1860px; margin: 0 auto">
             <sc-for list="{{yv.boxes}}" as="b" hint-placeholder-count="4"><div style="{{box}}">
               <div style="{{boxHead}}; background: {{b.bg}}"><span style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: {{b.c}}"></span><span style="color: {{b.c}}; white-space: nowrap">{{b.name}}</span><span style="flex: 1"></span><sc-if value="{{b.hasF}}" hint-placeholder-val="{{ false }}"><button type="button" class="noexp" onClick="{{b.f.open}}" title="{{b.f.tip}}" aria-label="{{b.f.tip}}" style="{{b.f.s}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="{{b.f.fill}}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg><sc-if value="{{b.f.on}}" hint-placeholder-val="{{ false }}"><span>{{b.f.n}}</span></sc-if></button></sc-if><sc-if value="{{b.hasIt}}" hint-placeholder-val="{{ false }}"><button type="button" class="noexp" onClick="{{b.openIt}}" style="height: 24px; padding: 0 7px; margin-right: 6px; border-radius: 7px; border: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.75); color: {{b.c}}; font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer">항목별</button></sc-if><span style="white-space: nowrap; font-size: 15px; font-weight: 600; color: {{b.c}}">{{b.tot}}</span></div><sc-if value="{{b.f.on}}" hint-placeholder-val="{{ false }}"><div class="noexp" style="display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #FFF4D6; color: #8A5A00; font-size: 12px; font-weight: 600; border-bottom: 1px solid #F3E2A9"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg><span>필터 중 · {{b.f.cnt}}줄</span><b style="margin-left: auto">−{{b.f.amt}}</b><button type="button" onClick="{{b.f.clear}}" style="border: none; background: transparent; color: #5E6873; font-family: inherit; font-size: 12px; cursor: pointer; text-decoration: underline">필터 해제</button></div></sc-if>
                             <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="12"><button type="button" onClick="{{r.go}}" title="{{r.tip}}" style="{{r.style}}"><span>{{r.m}}</span><span style="{{r.vs}}">{{r.v}}</span></button></sc-for>
@@ -82,7 +82,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <div style="display: inline-flex; flex-direction: column; gap: 14px; min-width: 100%">
         <div style="position: relative; display: flex; flex-direction: column"><div class="noexp" style="display: flex; align-items: center; gap: 8px; {{sumBarS}}"><button type="button" onClick="{{sumToggle}}" aria-expanded="{{sumOpenStr}}" style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">합계<span style="margin-left: 4px; font-size: 11px; color: #8A949E">{{sumIc}}</span></button><sc-if value="{{sumClosed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6873">합계<b style="margin-left: 6px; color: {{sumNetC}}">{{sumNet}}</b></span></sc-if></div>
         <sc-if value="{{sumOpen}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px; width: 100%; max-width: 980px; align-self: center"><sc-for list="{{sum}}" as="s" hint-placeholder-count="3"><div style="{{s.cell}}"><span style="font-size: 12px; color: #5E6873">{{s.label}}</span><span data-fxk="sum:{{s.label}}" style="{{s.val}}">{{s.amt}}</span><sc-if value="{{s.flt}}" hint-placeholder-val="{{ false }}"><sc-if value="{{sumFlt}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FFF4D6; color: #8A5A00">{{sumFltTxt}}</span></sc-if></sc-if><sc-if value="{{s.hasSub}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 12px; font-size: 12px; color: #5E6873"><sc-for list="{{s.subs}}" as="u" hint-placeholder-count="3"><span>{{u.t}}<b style="margin-left: 4px; color: #17201C; font-weight: 600">{{u.v}}</b></span></sc-for></span></sc-if><sc-if value="{{s.noSub}}" hint-placeholder-val="{{ true }}"><span style="{{s.dS}}">{{s.d}}</span></sc-if></div></sc-for></div></sc-if></div>
-        <div style="display: grid; {{boxCols}}; gap: 14px; align-items: start; justify-content: start">
+        <div style="display: grid; {{boxCols}}; gap: 14px; align-items: start; justify-content: center">
 
           <div style="{{box}}; position: relative; overflow: visible"><span class="colgrip noexp" onMouseDown="{{bIn.resize}}" onDblClick="{{bIn.reset}}" title="끌어서 상자 폭 조절 · 두 번 누르면 원래 폭" style="position: absolute; top: 0; bottom: 0; right: -10px; width: 8px; cursor: col-resize; z-index: 3"></span>
             <div style="{{boxHead}}; background: #D6E6F7"><span style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #2E5A8A"></span><span style="color: #2E5A8A">수입</span><span style="flex: 1"></span><button type="button" class="noexp" onClick="{{flt.in.open}}" title="{{flt.in.tip}}" aria-label="{{flt.in.tip}}" style="{{flt.in.s}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="{{flt.in.fill}}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg><sc-if value="{{flt.in.on}}" hint-placeholder-val="{{ false }}"><span>{{flt.in.n}}</span></sc-if></button><span data-fxk="tIn" style="font-size: 15px; font-weight: 600; color: #2E5A8A">{{tIn}}</span></div>
@@ -153,7 +153,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.5</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.6</span>
     </div>
   </main>
 
