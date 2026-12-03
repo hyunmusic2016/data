@@ -148,7 +148,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.2</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.135.3</span>
     </div>
   </main>
 
@@ -177,7 +177,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
     <div class="noprint" onMouseDown="{{yv.pop.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.28)"></div>
     <div class="noprint" role="dialog" aria-label="항목별 보기" data-dragbar="1" style="cursor: default; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45; width: max-content; min-width: 560px; max-width: calc(100vw - 32px); max-height: 86vh; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.2)">
       <div data-bar="1" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: move; background: {{yv.pop.bg}}"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{yv.pop.c}}"></span><span style="font-size: 16px; font-weight: 700; color: {{yv.pop.c}}">{{yv.pop.title}}</span>
-        <span role="tablist" aria-label="항목별" style="display: inline-flex; gap: 2px; padding: 3px; margin-left: 8px; border-radius: 10px; background: rgba(255,255,255,0.6)"><sc-for list="{{yv.pop.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="{{t.s}}">{{t.name}}</button></sc-for></span>
+        <span role="group" aria-label="항목별" style="display: inline-flex; gap: 2px; padding: 3px; margin-left: 8px; border-radius: 10px; background: rgba(255,255,255,0.6)"><sc-for list="{{yv.pop.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="{{t.s}}">{{t.name}}</button></sc-for></span>
         <span style="flex: 1"></span><button type="button" onClick="{{yv.pop.copy}}" title="구글 시트 칸에 붙여 넣을 수 있게 표 전체를 복사" style="height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); background: #FFFFFF; color: {{yv.pop.c}}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">표 복사</button><span style="font-size: 15px; font-weight: 600; color: {{yv.pop.c}}">{{yv.pop.tot}}</span><button type="button" onClick="{{yv.pop.close}}" aria-label="닫기" style="width: 28px; height: 28px; border: none; border-radius: 8px; background: rgba(255,255,255,0.7); font-size: 15px; cursor: pointer">×</button></div>
       <div style="overflow: auto; user-select: text"><div style="{{yv.pop.grid}}"><sc-for list="{{yv.pop.head}}" as="h" hint-placeholder-count="4"><span style="{{h.s}}">{{h.t}}</span></sc-for><sc-for list="{{yv.pop.cells}}" as="c" hint-placeholder-count="28"><span onClick="{{c.cp}}" title="{{c.tip}}" style="{{c.s}}">{{c.t}}</span></sc-for></div>
         <sc-if value="{{yv.pop.empty}}" hint-placeholder-val="{{ false }}"><div style="{{empty}}">이 해 기록이 없습니다</div></sc-if></div>
@@ -788,7 +788,7 @@ class Component extends DCLogic {
         const itHead = [{ t: '항목', s: hs }].concat(D.mons.map(m => ({ t: m.i + '월', s: hs }))).concat([{ t: '합계', s: hs }]);
         const PK = { tc: ['강사월급', '#9A5A1E', '#FBE3CC', D.tcItems, m => m.tc, '#FDF1E4'], fx: ['고정 지출', '#9A3A31', '#F9D9D6', D.items, m => m.fx, '#FCF1F0'], va: ['변동 지출', '#9A3A31', '#F9D9D6', D.vaItems, m => m.va, '#FCF1F0'] };
         const pk = st.yIt && st.yIt !== 'va' && PK[st.yIt] ? st.yIt : null; let pop = { open: false };
-        if (pk) { const P = PK[pk], L = P[3], itCells = [], tsv = [['월'].concat(L.map(x => x.name)).concat(['합계'])]; let tt = 0;
+        if (pk) { const P = PK[pk], L = P[3].filter(x => D.XF[pk].indexOf(x.id) < 0), itCells = [], tsv = [['월'].concat(L.map(x => x.name)).concat(['합계'])]; let tt = 0;
           const cp = v => () => { const t = String(v || ''); try { navigator.clipboard.writeText(t); } catch (e) {} this.flash(t ? t + ' 복사했어요' : '빈 칸'); };
           const colT = L.map(() => 0);
           D.mons.forEach((m, mi) => { const zb = mi % 2 ? '; background: #FAFBFA' : ''; let rt = 0; const line = [m.i + '월']; itCells.push({ t: m.i + '월', s: cs + '; text-align: center; font-weight: 600; position: sticky; left: 0; background: ' + (mi % 2 ? '#FAFBFA' : '#FFFFFF'), cp: () => {}, tip: '' });
