@@ -272,6 +272,7 @@
     var mEl = document.getElementById('mobMemo'), typing = mEl && document.activeElement === mEl;
     h += '<div class="memo"><label for="mobMemo">MEMO</label><textarea id="mobMemo">' + esc(typing ? mEl.value : memo) + '</textarea></div>';
     if (!S.ver) { var vs = Array.prototype.find.call(document.querySelectorAll('#app span, span'), function (x) { return /^v\d+\.\d+\.\d+$/.test((x.textContent || '').trim()); }); S.ver = vs ? vs.textContent.trim() : ''; }
+    if (!instDone()) h += '<div class="inst"><button data-inst="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>앱으로 설치</button></div>';
     h += '<div class="foot"><button data-desk="1">데스크탑 화면으로 보기</button>' + (S.ver ? '<span class="ver">' + esc(S.ver) + '</span>' : '') + '</div>';
     h += '</div>';
     h += popHtml(Y, M, ND, T, K);
