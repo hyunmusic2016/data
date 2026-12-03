@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.140.1"></script>
+<script src="db.js?v=0.141.0"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:#F3F5F4;font-family:Paperlogy,sans-ser
 .ch .sq{width:10px;height:10px;border-radius:3px}
 .ch small{margin-left:auto;font-size:12px;font-weight:500;color:#8A949E}
 .cb{padding:6px 16px 16px;flex:1;overflow-x:auto}
+.grid.lyed>.card{outline:2px dashed #A9DCDE;outline-offset:2px}.grid.lyed>.card:hover{transform:none}
 .rz{position:absolute;top:0;right:0;width:12px;bottom:0;cursor:ew-resize;z-index:2}.rz:hover::after{content:'';position:absolute;left:4px;top:30%;bottom:30%;width:4px;border-radius:2px;background:#00A6AB}
 .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#5E6873;margin-bottom:6px}
@@ -111,7 +112,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.140.1</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.0</span>
 </div>
 </main>
 </div>
@@ -569,19 +570,23 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function lyGet() { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch (e) { return {}; } }
   function lySet(o) { try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {} }
   function stuLayout(sc) {
-    var grid = sc.querySelector('.grid'); if (!grid) return; var L = lyGet(), SP = L.span || {}, OR = L.order || [];
+    var grid = sc.querySelector('.grid'); if (!grid) return; grid.classList.toggle('lyed', !!S.lyEd); var ED = !!S.lyEd; var L = lyGet(), SP = L.span || {}, OR = L.order || [];
     var cards = Array.prototype.slice.call(grid.querySelectorAll(':scope > .card'));
     cards.forEach(function (c, i) { var h = c.querySelector('.ch'), t = ''; if (h) h.childNodes.forEach(function (n) { if (n.nodeType === 3) t += n.textContent; }); c.dataset.k = t.replace(/^\d{4}년 /, '').trim(); c.dataset.i = i;
       var m = /\bs(\d+)\b/.exec(c.className); c.dataset.sp = m ? m[1] : 12; if (SP[c.dataset.k]) c.style.gridColumn = 'span ' + SP[c.dataset.k]; });
     cards.sort(function (a, b) { var x = OR.indexOf(a.dataset.k), y = OR.indexOf(b.dataset.k); return (x < 0 ? 1000 + +a.dataset.i : x) - (y < 0 ? 1000 + +b.dataset.i : y); }).forEach(function (c) { grid.appendChild(c); });
     var save = function () { var o = lyGet(); o.order = Array.prototype.map.call(grid.querySelectorAll(':scope > .card'), function (c) { return c.dataset.k; }); lySet(o); };
     var drag = null;
+    // 끌어 놓은 줄: 그 줄 상자들이 한 줄에 들어가게 폭을 똑같이 나눔 (최대 4개)
+    var lastT = null, fitRow = function (c, t) { if (!t) return; var all = Array.prototype.slice.call(grid.querySelectorAll(':scope > .card')), top = t._top;
+      var row = all.filter(function (x) { return x !== c && Math.abs(x.offsetTop - top) < 4; }); if (!row.length) return; row.push(c); if (row.length > 4) return;
+      var n = Math.floor(12 / row.length), o = lyGet(); o.span = o.span || {}; row.forEach(function (x) { x.style.gridColumn = 'span ' + n; o.span[x.dataset.k] = n; }); lySet(o); };
     cards.forEach(function (c) {
-      c.style.position = 'relative'; var h = c.querySelector('.ch'); if (h) { h.style.cursor = 'grab'; h.title = '끌어서 자리 옮기기'; }
-      if (h) h.addEventListener('mousedown', function () { c.draggable = true; });
+      c.style.position = 'relative'; if (!ED) return; var h = c.querySelector('.ch'); if (h) { h.style.cursor = 'grab'; h.title = '끌어서 자리 옮기기'; }
+      c.draggable = true;
       c.addEventListener('dragstart', function (e) { drag = c; c.style.opacity = '.45'; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.k); } catch (x) {} });
-      c.addEventListener('dragend', function () { c.style.opacity = ''; c.draggable = false; drag = null; save(); });
-      c.addEventListener('dragover', function (e) { if (!drag || drag === c) return; e.preventDefault(); var r = c.getBoundingClientRect(), after = (e.clientX - r.left) > r.width / 2;
+      c.addEventListener('dragend', function () { c.style.opacity = ''; var tt = lastT; drag = null; lastT = null; fitRow(c, tt); save(); });
+      c.addEventListener('dragover', function (e) { if (!drag || drag === c) return; e.preventDefault(); if (lastT !== c) { lastT = c; c._top = c.offsetTop; } var r = c.getBoundingClientRect(), after = (e.clientX - r.left) > r.width / 2;
         var tgt = after ? c.nextSibling : c; if (tgt !== drag && tgt !== drag.nextSibling) grid.insertBefore(drag, tgt); });
       var rz = document.createElement('div'); rz.className = 'rz noexp noprint'; rz.title = '끌어서 폭 바꾸기 · 두 번 누르면 원래대로'; c.appendChild(rz);
       rz.addEventListener('mousedown', function (e) { e.preventDefault(); e.stopPropagation(); var x0 = e.clientX, gw = grid.getBoundingClientRect().width, col = (gw + 16) / 12, cur = /span (\d+)/.exec(c.style.gridColumn), s0 = cur ? +cur[1] : +c.dataset.sp, n = s0;
@@ -591,6 +596,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
         document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); });
       rz.addEventListener('dblclick', function () { var o = lyGet(); if (o.span) delete o.span[c.dataset.k]; lySet(o); c.style.gridColumn = ''; });
     });
+    if (!ED) return;
     var rb = document.createElement('div'); rb.className = 'noexp noprint'; rb.style.cssText = 'grid-column: span 12; text-align: right';
     rb.innerHTML = '<button type="button" style="height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid #DDE2DF; background: #fff; color: #5E6873; font-family: inherit; font-size: 12px; cursor: pointer">배치 처음대로</button>';
     rb.firstChild.onclick = function () { try { localStorage.removeItem(LKEY); } catch (e) {} render(); }; grid.appendChild(rb);
@@ -614,7 +620,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       '<span class="noexp" style="width: 1px; height: 28px; background: #DDE2DF; margin: 0 4px"></span>' +
       '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; position: relative"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><button type="button" class="noexp" data-mpo="1" title="달 고르기" style="min-width: 120px; height: 32px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; font-family: inherit; font-size: 18px; font-weight: 600; color: ' + PC + '; cursor: pointer">' + perLabel() + '</button><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button>' + mpHtml(PC, BTN) + '</span>' +
       (S.tab === 'stu' ? '' : '<div class="seg noexp" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>') +
-      (S.tab === 'cnt' ? '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span><div class="seg noexp" role="tablist" aria-label="수업 나누기">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+      (S.tab === 'cnt' ? '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span><div class="seg noexp" role="tablist" aria-label="수업 나누기">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + (S.tab === 'stu' ? '<button type="button" class="noexp" data-lyed="1" title="' + (S.lyEd ? '배치 바꾸기 끝내기' : '배치 바꾸기') + '" style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 ' + (S.lyEd ? '14px 0 10px' : '9px') + '; border-radius: 10px; border: 1px solid ' + (S.lyEd ? '#00A6AB; background: #00A6AB; color: #FFFFFF' : '#DDE2DF; background: #FFFFFF; color: #5E6873') + '; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>' + (S.lyEd ? '배치 끝내기' : '') + '</button>' : '') + '</div>';
     var body = '';
     try { body = ({ sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, cnt: tabCnt, sub: tabSub }[S.tab] || tabSum)(); } catch (e) { console.error(e); body = '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
     if (S.t && (S.tab === 'mon' || S.tab === 'sum')) body += '<div class="note" style="margin-top:12px">강사를 고르면 수입은 그 강사 원생의 수납만, 지출은 장부 전체예요.</div>';
@@ -634,6 +640,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     if (b.dataset.mpgo) { S.ym = b.dataset.mpgo; MP = null; render(); return; }
     if (b.dataset.mpx) { MP = null; render(); return; }
     if (b.dataset.mode) { S.mode = b.dataset.mode; render(); }
+    if (b.dataset.lyed) { S.lyEd = !S.lyEd; render(); }
     else if (b.dataset.mv) { S.ym = S.mode === 'y' ? addM(S.ym, 12 * +b.dataset.mv) : addM(S.ym, +b.dataset.mv); render(); }
     else if (b.dataset.t != null && b.classList.contains('chip')) { S.t = b.dataset.t; render(); }
     else if (b.dataset.by) { S.by = b.dataset.by; render(); }
