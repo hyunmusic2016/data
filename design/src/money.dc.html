@@ -46,14 +46,14 @@ html.bwp .printonly .pcell{border-color:#000!important}
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
 
     <section aria-label="수입·지출" class="shellsec {{reCls}}" style="background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #EBEEEC">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 2px solid {{pc}}">
         <span style="display: inline-flex; align-items: center; gap: 14px">
           <span data-fxc="logo" style="width: 32px; height: 32px; flex: none; border-radius: 10px; background: #5B86C9; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(91, 134, 201, 0.32)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3z"></path><path d="M3 11h18M7 15h4"></path><path d="M6 7V5h12v2"></path></svg></span>
           <span data-fxhl="hl" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, #D6E6F7 62%, #D6E6F7 92%, transparent 92%)">수입·지출</span>
         </span>
         <span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px">
           <button type="button" class="noexp" onClick="{{prevM}}" aria-label="이전 달" style="{{navBtn}}">‹</button>
-          <span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600">{{monthLabel}}</span>
+          <span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600; color: {{pc}}">{{monthLabel}}</span>
           <button type="button" class="noexp" onClick="{{nextM}}" aria-label="다음 달" style="{{navBtn}}">›</button>
         </span>
         <span class="noexp" role="tablist" aria-label="보기" style="display: inline-flex; background: #F1F3F2; border: 1px solid #F1F3F2; border-radius: 10px; padding: 3px; gap: 2px"><button type="button" role="tab" aria-selected="{{vm.mSel}}" onClick="{{vm.m}}" style="{{vm.mS}}">월별</button><button type="button" role="tab" aria-selected="{{vm.ySel}}" onClick="{{vm.y}}" style="{{vm.yS}}">연별</button></span>
@@ -149,7 +149,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.11</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.12</span>
     </div>
   </main>
 
@@ -804,7 +804,8 @@ class Component extends DCLogic {
             tabs: ['tc', 'fx'].map(k => ({ name: PK[k][0], sel: k === pk ? 'true' : 'false', go: () => this.setState({ yIt: k }), s: 'height: 28px; padding: 0 12px; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (k === pk ? 'background: ' + PK[k][1] + '; color: #FFFFFF' : 'background: transparent; color: ' + PK[k][1]) })) }; }
         return { on: true, off: false, boxes: boxes, totRow: 'display: grid; grid-template-columns: 48px 1fr; align-items: center; height: 38px; padding: 0 16px; font-size: 14px; font-weight: 700', hrow: 'display: grid; grid-template-columns: 56px 1fr; padding: 8px 16px; font-size: 12px; font-weight: 600; color: #5E6873; background: #FAFBFA; border-bottom: 1px solid #EEF1F0; text-align: center',
           pop: pop, itGrid: 'display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(12, minmax(68px, 1fr)) minmax(96px, 1.2fr)',  }; })(),
-      navBtn: 'width: 32px; height: 32px; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 16px; cursor: pointer',
+      pc: this.state.view === 'y' ? '#E08A3C' : '#5B86C9',
+      navBtn: 'width: 32px; height: 32px; border-radius: 9px; border: 1px solid ' + (this.state.view === 'y' ? '#E08A3C' : '#5B86C9') + '; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 16px; cursor: pointer',
       canCopy: Object.keys(prev.fix).some(k => +(prev.fix[k] || {}).amt),
       copyPrev: () => { let n = 0; put(m => { Object.keys(prev.fix).forEach(k => { const p = prev.fix[k] || {}; if (!+p.amt) return; const cur = m.fix[k] || {}; if (+cur.amt) return; m.fix[k] = Object.assign({}, cur, { amt: +p.amt, d: cur.d || p.d || '' }); n++; }); }); this.flash(n ? '고정 지출 ' + n + '줄을 지난달 금액으로 채웠습니다' : '채울 빈 칸이 없습니다'); },
       // 상자 폭은 안 칸들의 합보다 좁아지지 않음 (칸이 상자 밖으로 넘치지 않게)

@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.11"></script>
+<script src="db.js?v=0.136.12"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -100,7 +100,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.11</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.12</span>
 </div>
 </main>
 </div>
@@ -519,11 +519,11 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     if (!can('page.money')) { document.getElementById('sec').innerHTML = '<div class="noacc">통계는 원장님만 볼 수 있어요</div>'; return; }
     var sec = document.getElementById('sec'), sc0 = document.getElementById('scr'), y = sc0 ? sc0.scrollTop : 0;
     var T = teachers();
-    var BTN = 'width: 32px; height: 32px; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 16px; cursor: pointer';
-    var h = '<div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #EBEEEC">' +
+    var PC = S.mode === 'y' ? '#E08A3C' : '#5B86C9', BTN = 'width: 32px; height: 32px; border-radius: 9px; border: 1px solid ' + PC + '; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 16px; cursor: pointer';
+    var h = '<div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 2px solid ' + PC + '">' +
       '<span style="display: inline-flex; align-items: center; gap: 14px"><span data-fxc="logo" style="width: 32px; height: 32px; flex: none; border-radius: 10px; background: #8B6CC9; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(139, 108, 201, 0.32)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>' +
       '<span data-fxhl="hl" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, #DCD1F3 62%, #DCD1F3 92%, transparent 92%)">통계</span></span>' +
-      '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600">' + perLabel() + '</span><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button></span>' +
+      '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600; color: ' + PC + '">' + perLabel() + '</span><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button></span>' +
       '<div class="seg noexp" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span>' +
       '<div class="seg main noexp" role="tablist" aria-label="통계 탭">' + [['cnt', '수업'], ['stu', '원생']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
