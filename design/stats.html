@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.138.0"></script>
+<script src="db.js?v=0.138.1"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -107,7 +107,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.0</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.138.1</span>
 </div>
 </main>
 </div>
@@ -372,13 +372,13 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       mini('형제', [['형제 원생', now.filter(function (r) { return sib[r.name]; }).length, '#F2A9A2'], ['혼자', now.filter(function (r) { return !sib[r.name]; }).length, '#E5E9EC']]) +
       mini('수강과목', Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }).map(function (k, i) { return [k, P[k], PAL[i % PAL.length]]; })) + '</div>';
     return '<div class="grid">' + card(8, '#00A6AB', '원생 변화', S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달', stuChart()) + card(4, '#00A6AB', perLabel() + ' 원생 움직임', '', mv) +
-      card(6, '#00A6AB', '평균 수강 기간', '지금 퇴원 상태인 원생 ' + durs.length + '명 기준 (입원 ~ 퇴원)', durs.length ? hbars(dRows, '달') : '<div class="empty">퇴원생이 아직 없어요</div>') +
-      card(6, '#00A6AB', '유지율', 'N달 전 재원생 중 지금도 다니는 비율', hbars(ret, '%', 100)) + card(12, '#00A6AB', '원생 구성', '지금 재원생 ' + now.length + '명', comp) + stuMore(F, SL, now, durs) + '</div>';
+      card(4, '#00A6AB', '평균 수강 기간', '지금 퇴원 상태인 원생 ' + durs.length + '명 기준 (입원 ~ 퇴원)', durs.length ? hbars(dRows, '달') : '<div class="empty">퇴원생이 아직 없어요</div>') +
+      card(4, '#00A6AB', '유지율', 'N달 전 재원생 중 지금도 다니는 비율', hbars(ret, '%', 100)) + stuMore(F, SL, now, durs, card(12, '#00A6AB', '원생 구성', '지금 재원생 ' + now.length + '명', comp)) + '</div>';
   }
   // 원생 탭 추가 카드 6개
   function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); return t; }
   function md(d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
-  function stuMore(F, SL, now, durs) {
+  function stuMore(F, SL, now, durs, compCard) {
     var MS = months(), TL = teachers(), all = students();
     // 1. 강사별 재원생 수 변화
     var tc = {}; MS.forEach(function (m) { var e = lastDay(m); if (e > TODAY) e = TODAY; if (m > TODAY.slice(0, 7)) return; all.forEach(function (r) { if (stateOn(r, e, SL) !== 'act') return; var t = tAt(r, e); if (S.t && t !== S.t) return; ((tc[t] = tc[t] || {})[m] = (tc[t][m] || 0) + 1); }); });
@@ -390,7 +390,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var grp = function (key) { var G = {}; T.forEach(function (t) { var k = t[key] || '기타', g = G[k] = G[k] || [0, 0]; g[0]++; if (t.reg) g[1]++; }); return Object.keys(G).sort(function (a, b) { return G[b][0] - G[a][0]; }).map(function (k) { return [esc(k), G[k][0], G[k][1], '<b>' + Math.round(G[k][1] / G[k][0] * 100) + '%</b>']; }); };
     var regN = T.filter(function (t) { return t.reg; }).length;
     var t2 = T.length ? '<div style="font-size:30px;font-weight:700;color:#8B6CC9">' + Math.round(regN / T.length * 100) + '%<small style="font-size:13px;color:#8A949E;font-weight:500;margin-left:8px">체험 ' + T.length + '명 중 ' + regN + '명 등록</small></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px">' + table(['강사', '체험', '등록', '비율'], grp('teacher')) + table(['과목', '체험', '등록', '비율'], grp('subject')) + '</div>' : '<div class="empty">이 기간 체험레슨이 없어요</div>';
+      '<div style="display:grid;display:grid;gap:12px;margin-top:10px">' + table(['강사', '체험', '등록', '비율'], grp('teacher')) + table(['과목', '체험', '등록', '비율'], grp('subject')) + '</div>' : '<div class="empty">이 기간 체험레슨이 없어요</div>';
     // 3. 요일·시간대 분포 (지금 재원생 수업 시간)
     var HT = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9]; now.forEach(function (r) { var TM = (r.extra || {}).times || r.times || {}; Object.keys(TM).forEach(function (w) { var h = hourOf(r, w); if (h) HT[w + h] = (HT[w + h] || 0) + 1; }); });
     var hm = Math.max.apply(null, Object.keys(HT).map(function (k) { return HT[k]; }).concat([1])), heat = '<div></div>' + hrs.map(function (h) { return '<div>' + h + '시</div>'; }).join('');
@@ -415,10 +415,10 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     // 6. 퇴원생 수강 기간 분포
     var BK = [['3달 안', 0, 3], ['3~6달', 3, 6], ['6달~1년', 6, 12], ['1~2년', 12, 24], ['2년 넘게', 24, 1e9]], bc = ['#F2A9A2', '#FDBA8C', '#F6C77E', '#7FD4D6', '#00A6AB'];
     var t6 = durs.length ? hbars(BK.map(function (b, i) { return [b[0], durs.filter(function (x) { return x.m >= b[1] && x.m < b[2]; }).length, bc[i]]; }), '명') : '<div class="empty">퇴원생이 아직 없어요</div>';
-    return card(12, '#00A6AB', '강사별 재원생 변화', (S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달') + ' · 달마다 마지막 날 재원생 수', '<div style="overflow-x:auto">' + t1 + '</div>') +
-      card(6, '#8B6CC9', '체험 → 등록', perLabel() + ' 체험레슨', t2) + card(6, '#00A6AB', '요일·시간대 분포', '지금 재원생 ' + now.length + '명 · 진할수록 많음', '<div class="heat">' + heat + '</div>') +
-      card(6, '#E8766C', '곧 그만둘 수 있는 원생', '최근 60일 결석·연기 2회↑ · 미납 · 3주 넘게 출석 없음', t5) + card(6, '#00A6AB', '오래 다닌 원생', '지금 재원생 · 입원일부터', t4) +
-      card(6, '#00A6AB', '퇴원생 수강 기간', '퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6);
+    return card(4, '#00A6AB', '퇴원생 수강 기간', '퇴원생 ' + durs.length + '명 · 몇 달 다니고 그만뒀는지', t6) + compCard + card(12, '#00A6AB', '강사별 재원생 변화', (S.mode === 'y' ? S.ym.slice(0, 4) + '년' : '최근 12달') + ' · 달마다 마지막 날 재원생 수', '<div style="overflow-x:auto">' + t1 + '</div>') +
+      card(4, '#8B6CC9', '체험 → 등록', perLabel() + ' 체험레슨', t2) + card(4, '#00A6AB', '요일·시간대 분포', '지금 재원생 ' + now.length + '명 · 진할수록 많음', '<div class="heat">' + heat + '</div>') +
+      card(4, '#00A6AB', '오래 다닌 원생', '지금 재원생 · 입원일부터', t4) +
+      card(12, '#E8766C', '곧 그만둘 수 있는 원생', '최근 60일 결석·연기 2회↑ · 미납 · 3주 넘게 출석 없음', t5);
   }
 
   function tabLes() {
