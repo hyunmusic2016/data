@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.5"></script>
+<script src="db.js?v=0.136.6"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.5</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.6</span>
 </div>
 </main>
 </div>
@@ -268,6 +268,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     recs.forEach(function (rec) { var U = {}; Object.keys(rec.by || {}).forEach(function (k) { var b = rec.by[k], nm = b.name.replace(/ 레슨$/, ''); U[nm] = { u: b.n ? (b.amt || 0) / b.n : 0, b: b }; LCOL[nm] = [b.bg, b.fg, b.fg]; });
       (rec.who || []).forEach(function (w) { var u = U[w.y]; if (!u) return; var sj = w.tr ? (w.p || TS[w.n] || '기타') : (P[w.n] || '기타'), m = ((out[sj] = out[sj] || {})[rec.ym] = out[sj][rec.ym] || { _a: {}, _o: {} }); m[w.y] = (m[w.y] || 0) + 1; m._a[w.y] = (m._a[w.y] || 0) + (w.a != null ? w.a : u.u); m._o[w.y] = u.b.o; }); });
     Object.keys(out).forEach(function (sj) { Object.keys(out[sj]).forEach(function (ym) { var m = out[sj][ym]; Object.keys(m._a).forEach(function (k) { m._a[k] = Math.round(m._a[k]); }); }); }); return out; }
+  function subjNames() { return H.subjectList().map(function (x) { return x.name; }); }
   function lsMrg(d, m) { d._a = d._a || {}; d._o = d._o || {}; tyKeysOf(m).forEach(function (k) { d[k] = (d[k] || 0) + m[k]; d._a[k] = (d._a[k] || 0) + (m._a[k] || 0); d._o[k] = m._o[k]; }); }
   function tyKeysOf(m) { return Object.keys(m).filter(function (k) { return k[0] !== '_'; }); }
   function amtOf(by) { if (by && by._a) return tyKeysOf(by._a).reduce(function (a, k) { return a + (by._a[k] || 0); }, 0); return Object.keys(by || {}).reduce(function (a, k) { return k[0] === '_' ? a : a + (by[k] || 0) * unitOf(k); }, 0); }
@@ -465,7 +466,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       if (SB) { REC2 = lsRecs(F2); if (REC2) { D = lsBySub(REC2); TY2 = {}; Object.keys(D).forEach(function (sj) { Object.keys(D[sj]).forEach(function (ym) { tyKeysOf(D[sj][ym]).forEach(function (k) { TY2[k] = 1; O2[k] = D[sj][ym]._o[k]; }); }); }); } }
       else if (REC2) { D = {}; TY2 = {}; REC2.forEach(function (r) { ACT2[r.t + '|' + r.ym] = r.act; if (!r.n) return; var x = (D[r.t] = D[r.t] || {})[r.ym] = {}; lsAdd(x, r); tyKeysOf(x).forEach(function (k) { TY2[k] = 1; O2[k] = x._o[k]; }); }); }
       var tk2 = Object.keys(TY2).sort(function (a, b) { if (REC2) return O2[a] - O2[b]; var i = LTO2.indexOf(a), j = LTO2.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
-      var GL2 = SB ? H.subjectList().map(function (x) { return x.name; }) : teachers(), ord2 = GL2.filter(function (t) { return D[t]; }).concat(Object.keys(D).filter(function (t) { return GL2.indexOf(t) < 0; }));
+      var GL2 = SB ? subjNames() : teachers(), ord2 = GL2.filter(function (t) { return D[t]; }).concat(Object.keys(D).filter(function (t) { return GL2.indexOf(t) < 0; }));
       grid.push([{ v: yy + '년', b: 1, al: 'left' }]); grid.push([]);
       var GR = '#EEF0EF', tc2 = {}; tk2.forEach(function (k) { tc2[k] = tyCol(k)[0]; });
       var HD = [SB ? '과목' : '강사', '월', '재원'].map(function (v) { return { v: v, b: 1, bg: GR, al: 'center' }; }).concat([].concat.apply([], tk2.map(function (k) { return [{ v: k, b: 1, bg: tc2[k], al: 'center' }, { v: k + ' 금액', b: 1, bg: tc2[k], al: 'center' }]; }))).concat([{ v: '레슨 횟수', b: 1, bg: GR, al: 'center' }, { v: '금액', b: 1, bg: GR, al: 'center' }]);
