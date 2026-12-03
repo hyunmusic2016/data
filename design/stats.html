@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.136.7"></script>
+<script src="db.js?v=0.136.8"></script>
 <script src="fx.js?v=9"></script>
 <style>
 *{box-sizing:border-box}
@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;background:#F3F5F4;font-family:Paperlogy,sans-ser
 .seg{display:inline-flex;background:#F1F3F2;border-radius:12px;padding:4px;gap:2px}
 .seg button{border:0;background:transparent;height:32px;padding:0 14px;border-radius:9px;font:600 13px Paperlogy,sans-serif;color:#5E6873;cursor:pointer}
 .seg button[aria-selected=true]{background:#fff;color:#17201C;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.main button[aria-selected=true]{background:#8B6CC9;color:#fff;box-shadow:0 1px 3px rgba(139,108,201,.35)}
 .per{display:inline-flex;align-items:center;gap:6px}
 .per button{width:32px;height:32px;border-radius:10px;border:1px solid #DDE2DF;background:#fff;cursor:pointer;font-size:15px;color:#5E6873}
 .per b{font-size:17px;min-width:120px;text-align:center}
@@ -95,7 +96,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
-  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.7</span>
+  <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.136.8</span>
 </div>
 </main>
 </div>
@@ -429,8 +430,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   var CNT_SHEET = null;
   function tabCnt() {
     var tg = '<div class="noexp" style="display:flex;margin-bottom:14px"><div class="tabs" role="tablist" aria-label="수업 나누기" style="margin:0">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    if (S.by === 'sub') return tg + tabSub();
-    tabLes._cnt = true; var h = tabLes(); tabLes._cnt = false; return tg + h;
+    if (S.by === 'sub') return tabSub();
+    tabLes._cnt = true; var h = tabLes(); tabLes._cnt = false; return h;
   }
   function tabPay() {
     var F = focus(), L = months(), I = { by: { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, cnt: { normal: 0, late: 0, diff: 0, trial: 0, refund: 0, extra: 0 }, ben: 0, total: 0 };
@@ -520,7 +521,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       '<span data-fxhl="hl" style="font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, #DCD1F3 62%, #DCD1F3 92%, transparent 92%)">통계</span></span>' +
       '<span style="display: inline-flex; align-items: center; gap: 6px; padding-left: 4px"><button type="button" class="noexp" data-mv="-1" aria-label="이전" style="' + BTN + '">‹</button><span style="min-width: 120px; text-align: center; font-size: 18px; font-weight: 600">' + perLabel() + '</span><button type="button" class="noexp" data-mv="1" aria-label="다음" style="' + BTN + '">›</button></span>' +
       '<div class="seg noexp" role="tablist" aria-label="기간 종류">' + [['m', '월별'], ['y', '연별']].map(function (o) { return '<button role="tab" aria-selected="' + (S.mode === o[0]) + '" data-mode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="noexp" style="margin-left: auto"><div class="tabs" role="tablist" aria-label="통계 탭" style="margin: 0">' + [['sum', '요약'], ['stu', '원생'], ['cnt', '수업']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>';
+      '<span class="noexp" style="width: 1px; height: 24px; background: #DDE2DF; margin: 0 4px"></span>' +
+      '<div class="seg main noexp" role="tablist" aria-label="통계 탭">' + [['sum', '요약'], ['stu', '원생'], ['cnt', '수업']].map(function (o) { return '<button role="tab" aria-selected="' + (S.tab === o[0]) + '" data-tab="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      (S.tab === 'cnt' ? '<div class="seg noexp" role="tablist" aria-label="수업 나누기" style="margin-left: auto">' + [['t', '강사별'], ['sub', '과목별']].map(function (o) { return '<button role="tab" aria-selected="' + ((S.by === 'sub' ? 'sub' : 't') === o[0]) + '" data-by="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
     var body = '';
     try { body = ({ sum: tabSum, mon: tabMon, stu: tabStu, les: tabLes, cnt: tabCnt, sub: tabSub }[S.tab] || tabSum)(); } catch (e) { console.error(e); body = '<div class="empty">계산하다 문제가 생겼어요: ' + esc(e.message) + '</div>'; }
     if (S.t && (S.tab === 'mon' || S.tab === 'sum')) body += '<div class="note" style="margin-top:12px">강사를 고르면 수입은 그 강사 원생의 수납만, 지출은 장부 전체예요.</div>';
