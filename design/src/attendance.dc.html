@@ -264,7 +264,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.130.1</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.130.2</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -4241,14 +4241,17 @@ class Component extends DCLogic {
       };
     });
     // 머리줄 달 옮기기 (C안: 알약 ‹ 달 › + 다른 달이면 '이번 달로'): 숨기지 않은 출석부 시트 사이를 달 순서로
-    const mnList = sheets.map((t, i) => ({ k: t[1], i: i, n: t[0] })).filter(o => o.k > 0 && hidden.indexOf(o.n) < 0).sort((a, b) => a.k - b.k);
-    const mnCur = (sheets[st.sheet] || [])[1] > 0 ? sheets[st.sheet][1] : MON;
-    const mnPrev = mnList.filter(o => o.k < mnCur).pop(), mnNext = mnList.find(o => o.k > mnCur), mnToday = mnList.find(o => o.k === this.kOf(this.todayYmd()));
-    const mnGo = o => { if (o) this.setState({ sheet: o.i, tabMulti: null, sheetCtx: null, sheetList: false, logView: null }); };
+    const mnCur = (sheets[st.sheet] || [])[1] > 0 ? sheets[st.sheet][1] : MON, mnTodayK = this.kOf(this.todayYmd());
+    // 그 달 시트로 강제로 감: 숨긴 시트면 다시 보이게, 없으면 새로 만듦(맨 아래 + 와 같음)
+    const mnGo = k => { if (!(k > 0)) return; const L = this.sheetList(), j = L.findIndex(x => x[1] === k);
+      if (j >= 0) { const nm = L[j][0], hs = (this.state.hiddenSheets || []).filter(h => h !== nm); this.setState({ hiddenSheets: hs, sheet: j, tabMulti: null, sheetCtx: null, sheetList: false, logView: null }); return; }
+      this.setState({ extra: this.state.extra.concat([k]).sort((a, b) => b - a), tabMulti: null, sheetCtx: null, sheetList: false, logView: null });
+      const j2 = this.sheetList().findIndex(x => x[1] === k); if (j2 >= 0) this.setState({ sheet: j2 }); };
+    const mnPrev = mnCur - 1, mnNext = mnCur + 1;
     const mnBtn = off => 'width: 28px; height: 28px; border: none; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; font-family: inherit; font-size: 15px; line-height: 1; color: #5E6873; box-shadow: 0 1px 2px rgba(0,0,0,0.08); padding: 0; ' + (off ? 'opacity: 0.35; cursor: default' : 'cursor: pointer');
-    const mn = { pill: 'display: inline-flex; align-items: center; background: #F2F3F7; border-radius: 999px; padding: 3px', prev: () => mnGo(mnPrev), next: () => mnGo(mnNext), prevOff: !mnPrev, nextOff: !mnNext,
-      prevTip: mnPrev ? this.kLabel(mnPrev.k) : '이전 달 시트 없음', nextTip: mnNext ? this.kLabel(mnNext.k) : '다음 달 시트 없음', prevBtn: mnBtn(!mnPrev), nextBtn: mnBtn(!mnNext),
-      showToday: !!mnToday && mnToday.k !== mnCur, today: () => mnGo(mnToday), todayBtn: 'height: 26px; padding: 0 10px; border: none; border-radius: 999px; background: #E6F6F6; color: #007E82; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap' };
+    const mn = { pill: 'display: inline-flex; align-items: center; background: #F2F3F7; border-radius: 999px; padding: 3px', prev: () => mnGo(mnPrev), next: () => mnGo(mnNext), prevOff: false, nextOff: false,
+      prevTip: this.kLabel(mnPrev), nextTip: this.kLabel(mnNext), prevBtn: mnBtn(false), nextBtn: mnBtn(false),
+      showToday: mnTodayK !== mnCur, today: () => mnGo(mnTodayK), todayBtn: 'height: 26px; padding: 0 10px; border: none; border-radius: 999px; background: #E6F6F6; color: #007E82; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap' };
     const nextM = this.state.extra.length ? this.state.extra[0] + 1 : 12;
     const visibleCount = sheets.length - hidden.filter(h => sheets.some(t => t[0] === h)).length;
     const ctx = st.sheetCtx;
