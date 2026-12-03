@@ -335,11 +335,11 @@ class Component extends DCLogic {
   }
   // 강사 이름 색 (직원명부 등록·수정에서 고름). 고르지 않으면 자동 = 원장은 금색, 강사는 첫 번째 교습과목 색. 직원명부에 없는 이름은 회색
   newAt(r) {
-    let m = null; try { m = JSON.parse(localStorage.getItem('notice.newAt') || 'null'); } catch (e) {}
+    let m = null; try { m = JSON.parse(localStorage.getItem('academy.noticeNew') || 'null'); } catch (e) {}
     m = m || { _init: Date.now() }; const first = Date.now() - (m._init || 0) < 10000; const cyc = (r.tk && r.tk.cyc) || '', k = r.name, o = m[k];
     if (o && o.cyc === cyc) return o.at;
     const at = first ? 0 : Date.now(); m[k] = { cyc: cyc, at: at };
-    try { localStorage.setItem('notice.newAt', JSON.stringify(m)); } catch (e) {}
+    try { localStorage.setItem('academy.noticeNew', JSON.stringify(m)); } catch (e) {}
     return at;
   }
   teacherColor(name) {
