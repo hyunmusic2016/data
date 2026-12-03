@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;padding:24px;background:#F4F6F5;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#17201C;width:1180px}
+h2{font-size:16px;margin:26px 0 10px}h2 span{font-size:12px;color:#8A949E;font-weight:500;margin-left:8px}
+.top{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #E3E8E6;border-radius:16px;padding:14px 20px;margin-bottom:12px}
+.ic{width:32px;height:32px;border-radius:10px;background:#5B86C9;color:#fff;display:grid;place-items:center}
+.tt{font-size:26px;font-weight:800;background:linear-gradient(transparent 62%,#CFDDF3 62%)}
+.sq{width:32px;height:32px;border:1px solid #DDE2DF;border-radius:9px;background:#fff;display:grid;place-items:center}
+.seg{display:flex;background:#F2F3F7;border-radius:10px;padding:3px}.seg b{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;color:#5E6873}.seg b.on{background:#fff;color:#17201C;box-shadow:0 1px 2px #0002}
+.hl{outline:3px solid #F08A3C;outline-offset:3px;border-radius:12px}
+.boxes{display:flex;gap:12px;align-items:flex-start}
+.bx{background:#fff;border:1px solid #E3E8E6;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px #0000000a}
+.bh{display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:700;font-size:14px}.bh i{width:10px;height:10px;border-radius:3px}.bh span{margin-left:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:6px 10px;border-top:1px solid #EEF1EF;text-align:right}th{font-size:12px;color:#5E6873;font-weight:600;text-align:center;background:#FAFBFA}td:first-child{text-align:center}
+.neg{color:#D92D20}.tot td{font-weight:700;background:#F4F6F5}
+.big{width:100%}.big td:nth-child(n+2){font-variant-numeric:tabular-nums}
+</style>
+<div class="top"><span class="ic">₩</span><span class="tt">수입·지출</span><span class="sq">‹</span><b style="font-size:18px">2026년</b><span class="sq">›</span><span class="seg hl"><b>월별</b><b class="on">연별</b></span></div>
+
+<h2>A안 · 상자 넷 그대로, 줄 = 달<span>월별 화면과 같은 네 상자, 연별에선 줄마다 1~12월 합계 (누르면 그 달 월별로)</span></h2>
+<div class="boxes" id="A"></div>
+
+<h2>B안 · 표 하나<span>월 × 수입·고정·변동·합계 한 표 + 아래 항목별 1년 합계(고정 지출 항목·변동 지출 항목)</span></h2>
+<div class="bx" style="padding:0"><table class="big" id="B"></table></div>
+<div class="boxes" style="margin-top:12px" id="B2"></div>
+<script>
+var IN=[0,0,0,0,0,0,0,0,0,0,9200000,13177500],FX=[0,0,0,0,0,0,0,0,0,0,6100000,6350000],VA=[0,0,0,0,0,0,0,0,0,0,820000,1140000];
+function w(n){return n.toLocaleString('ko-KR')}
+function box(nm,c,bg,arr,wd){var s=arr.reduce((a,b)=>a+b,0);return '<div class="bx" style="width:'+wd+'px"><div class="bh" style="background:'+bg+'"><i style="background:'+c+'"></i>'+nm+'<span>'+w(s)+'</span></div><table><tr><th>월</th><th>금액</th></tr>'+arr.map((v,i)=>'<tr><td>'+(i+1)+'월</td><td>'+(v?w(v):'')+'</td></tr>').join('')+'<tr class="tot"><td>합계</td><td>'+w(s)+'</td></tr></table></div>'}
+var SUM=IN.map((v,i)=>v-FX[i]-VA[i]);
+document.getElementById('A').innerHTML=box('수입','#5B86C9','#EAF0FA',IN,260)+box('고정 지출','#D9746C','#FCEDEB',FX,260)+box('변동 지출','#D9746C','#FCEDEB',VA,260)+'<div class="bx" style="width:300px"><div class="bh" style="background:#F2F3F2"><i style="background:#8A949E"></i>합계<span>'+w(SUM.reduce((a,b)=>a+b,0))+'</span></div><table><tr><th>월</th><th>수입−지출</th></tr>'+SUM.map((v,i)=>'<tr><td>'+(i+1)+'월</td><td class="'+(v<0?'neg':'')+'">'+(IN[i]?w(v):'')+'</td></tr>').join('')+'</table></div>';
+document.getElementById('B').innerHTML='<tr><th>월</th><th>수입</th><th>고정 지출</th><th>변동 지출</th><th>지출 합계</th><th>합계 (수입−지출)</th></tr>'+IN.map((v,i)=>'<tr><td>'+(i+1)+'월</td><td>'+(v?w(v):'')+'</td><td>'+(FX[i]?w(FX[i]):'')+'</td><td>'+(VA[i]?w(VA[i]):'')+'</td><td>'+(FX[i]?w(FX[i]+VA[i]):'')+'</td><td>'+(v?w(SUM[i]):'')+'</td></tr>').join('')+'<tr class="tot"><td>합계</td><td>'+w(22377500)+'</td><td>'+w(12450000)+'</td><td>'+w(1960000)+'</td><td>'+w(14410000)+'</td><td>'+w(7967500)+'</td></tr>';
+var FI=[['월세',3000000],['강사월급 : 강사 A',4200000],['강사월급 : 강사 B',3600000],['전기요금',480000],['인터넷',66000]],VI=[['악기 수리',420000],['사무용품',310000],['간식',230000]];
+function it(nm,c,bg,L){return '<div class="bx" style="width:420px"><div class="bh" style="background:'+bg+'"><i style="background:'+c+'"></i>'+nm+' · 항목별 1년 합계</div><table><tr><th>항목</th><th>금액</th></tr>'+L.map(x=>'<tr><td style="text-align:left">'+x[0]+'</td><td>'+w(x[1])+'</td></tr>').join('')+'</table></div>'}
+document.getElementById('B2').innerHTML=it('고정 지출','#D9746C','#FCEDEB',FI)+it('변동 지출','#D9746C','#FCEDEB',VI);
+</script>
