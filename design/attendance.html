@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
 <script src="mobatt.js?v=67"></script>
-<script src="db.js?v=0.141.9"></script>
+<script src="db.js?v=0.141.10"></script>
 <script src="fx.js?v=9"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -272,7 +272,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.9</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.10</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -1952,7 +1952,7 @@ class Component extends DCLogic {
       days.forEach(g => {
         const m = /^(\d{1,2}):(\d{2})$/.exec((ex.times || {})[LG[g]] || '');
         const time = m ? String(+m[1] < 12 ? +m[1] + 12 : +m[1]).padStart(2, '0') + ':' + m[2] : undefined;
-        out.push({ id: 'D' + r.dbId + '-' + g, sid: 'D' + r.dbId, dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (fl.cash ? '$' : ''), start: 0, fresh: true, time: time,
+        out.push({ id: 'D' + r.dbId + '-' + g, sid: 'D' + r.dbId, dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (this.cashAt(r, this.todayYmd()).on ? '$' : ''), start: 0, fresh: true, time: time,
           stick: !!ex.stickBox, teacher: r.teacher || '', join: db.join_date || '', dbStatus: db.status || 'act', tickets: cnt,
           rowBg: fl.pro ? '#E9E1F7' : undefined, cashNo: ex.cashNo || '' });
       });
@@ -2026,6 +2026,13 @@ class Component extends DCLogic {
     return Object.assign(c, { pro: pro, key: t ? t.id : (pro ? 'xp' : 'xh'), name: t ? this.ltName(t) : (pro ? '전문' : '취미') + ' ' + f.count + '회 (직접 입력)', short: +f.count !== 4 ? f.count + '회' : '', count: f.count });
   }
   // 반(취미/전문)은 수강생대장 수강료 변경의 적용 날짜부터. 그 날짜 전 수업·지난 달은 그대로
+  // 현금영수증: 등록 때 값 + 수강생대장 '현금영수증' 변경(적용 날짜가 ymd까지)
+  cashAt(r, ymd) {
+    const A = window.academy, H = ((A && A.data && A.data.hist) || {})[r.id] || [];
+    const o = { on: !!(r.flags || {}).cash, type: (r.extra || {}).cashType || 'person', no: (r.extra || {}).cashNo || '' };
+    H.filter(h => h.sec === 'cash' && h.patch && (!ymd || h.from <= ymd)).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0).forEach(h => { const P = h.patch; if (P.flags && P.flags.cash != null) o.on = !!P.flags.cash; if (P.extra) { if (P.extra.cashType) o.type = P.extra.cashType; if (P.extra.cashNo != null) o.no = P.extra.cashNo; } });
+    return o;
+  }
   proOn(r, ymd) {
     if (!r || r.reg == null) return !!(r && r.rowBg);
     const A = window.academy, H = ((A && A.data && A.data.hist) || {})[r.reg] || [];
@@ -2630,7 +2637,7 @@ class Component extends DCLogic {
     const days = r.days || ['변동'];
     return { id: r.id, join: r.join, name: r.name, cls: fl.pro ? 'pro' : 'hobby', part: r.part || '', teacher: r.teacher || '', day: r.day || days.join('·'),
       timeTxt: days.map(d => to12((ex.times || {})[d])).filter(Boolean).join(' · '), count: +ex.count || 4, dur: +ex.dur || 60, unit: +ex.unit || (fl.pro ? 62500 : 40000), total: +ex.total || (+ex.unit || (fl.pro ? 62500 : 40000)) * (+ex.count || 4),
-      cashOn: !!fl.cash, cashType: ex.cashType || 'person', cashNo: ex.cashNo || '', phone: r.phone || '', guardian: r.guardian || '', gphone: r.gphone || '', status: r.status || 'act' };
+      ...(c => ({ cashOn: c.on, cashType: c.type, cashNo: c.no }))(this.cashAt(r, this.todayYmd())), phone: r.phone || '', guardian: r.guardian || '', gphone: r.gphone || '', status: r.status || 'act' };
   }
   openPay(late) {
     if (!this.can('att.pay')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
