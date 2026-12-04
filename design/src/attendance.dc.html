@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3060,7 +3060,7 @@ class Component extends DCLogic {
     const links = Object.assign({}, this.state.mkLinks), times = Object.assign({}, this.state.mkTimes), items = [];
     cells.forEach(c => {
       const lk = curM + '-' + c.d + '-' + c.sid, mm = links[lk] && /^(\d+)\/(\d+)/.exec(links[lk]);
-      if (mm) { const tm = +mm[1], td = +mm[2], ev = (this.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
+      if (mm) { const tm0 = curM - this.kM(curM) + +mm[1], tm = tm0 < curM - 6 ? tm0 + 12 : tm0 > curM + 6 ? tm0 - 12 : tm0, td = +mm[2], ev = (this.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
       delete links[lk];
     });
     return { items, times, links };
@@ -3082,7 +3082,7 @@ class Component extends DCLogic {
     const tv = hh >= 1 && hh <= 12 ? hh + ':' + String(nn >= 0 && nn <= 59 ? nn : 0).padStart(2, '0') : '';
     const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dv);
     if (!mt) { if (dEl) dEl.focus(); return; }
-    const m = +mt[2], d = +mt[3];
+    const m = this.kOf(dv), d = +mt[3];
     const curM = this.sheetList()[this.state.sheet][1] || 11;
     const cells = this.selCells();
     const sids = [...new Set(cells.map(c => c.sid))];
