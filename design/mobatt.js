@@ -358,7 +358,8 @@
   document.addEventListener('pointerdown', function (e) { downXY = [e.clientX, e.clientY, Date.now() - lastScroll]; }, true);
   function shaky(e) { if (Date.now() - lastScroll < 300 && (!downXY || downXY[2] < 300)) return true; return !!(downXY && (Math.abs(e.clientX - downXY[0]) > 8 || Math.abs(e.clientY - downXY[1]) > 8)); }
   // 출결을 넣거나 지우면 아래에 4초 동안 '되돌리기'
-  function toast(msg) {
+  // 출결 넣은 뒤 아래 '되돌리기' 띠는 쓰지 않음 (원장님 요청)
+  function toast(msg) { return;
     var t = document.getElementById('mobToast');
     if (!t) { t = document.createElement('div'); t.id = 'mobToast'; t.className = 'noprint'; document.body.appendChild(t);
       t.addEventListener('click', function (e) { if (!e.target.closest('button') || !C) return; t.classList.remove('on'); C.undo(); }); }
