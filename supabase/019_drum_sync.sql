@@ -5,7 +5,8 @@
 -- · drum_sync_calc(): 오늘 기준 장근호 강사님 재원생의 기본 수업 시간을 30분 칸으로 계산
 --     (휴원·퇴원 중이면 빠짐, 1시~10시 밖·30분 단위가 아닌 수업은 skip 으로 알려 줌)
 -- · drum_sync_push(): 계산한 칸을 예약 사이트 drum_sync_lessons() 로 보냄(pg_net)
--- · 원생·수업 변경·휴원/퇴원/복귀가 저장될 때마다 바로 보냄(트리거), 매일 0:01 한 번 더(앞날 변경 반영)
+-- · drum_sync_exc(): 출석부 칸의 연기·보강(오늘~62일 뒤) → 그날 정기 수업 빼기(off) / 보강 날짜·시간에 수업 넣기(on)
+-- · 원생·수업 변경·휴원/퇴원/복귀·연기·보강이 저장될 때마다 바로 보냄(트리거), 매일 0:01 한 번 더(앞날 변경 반영)
 -- · 비밀 토큰은 Vault 에만 있음(이 파일·브라우저·GitHub 에 없음). 예약 사이트에는 해시만 등록
 
 create extension if not exists pg_net;
@@ -31,6 +32,7 @@ create table if not exists drum_sync_runs (
   dry        boolean,
   request_id bigint
 );
+alter table drum_sync_runs add column if not exists exc jsonb;   -- 보낸 날짜별 예외(이름 포함, 결과 보기용)
 
 alter table drum_sync_cfg  enable row level security;   -- 정책 없음 = 화면(직원 계정)에서는 못 읽음
 alter table drum_sync_runs enable row level security;
@@ -56,8 +58,9 @@ create or replace function drum_sync_hm(m int) returns text language sql immutab
 $$;
 
 -- kind: slot(넣을 칸) / skip(못 넣음, 알려 줄 것) / off(휴원·퇴원·시작 전이라 뺌)
+drop function if exists drum_sync_calc(date);
 create or replace function drum_sync_calc(p_d date default null)
-returns table (kind text, student text, weekday int, slot int, note text)
+returns table (kind text, student text, weekday int, slot int, note text, sid bigint)
 language plpgsql stable security definer set search_path = public as $$
 declare
   dd   date := coalesce(p_d, (now() at time zone 'Asia/Seoul')::date);
@@ -71,7 +74,7 @@ begin
   for s in select x.id, x.name, x.join_date, x.status from students x order by x.name loop
     tch := drum_sync_pick(s.id, 'lesson', '{teacher}', dd) #>> '{}';
     continue when coalesce(trim(tch), '') <> cf.teacher;
-    student := s.name; weekday := null; slot := null;
+    student := s.name; sid := s.id; weekday := null; slot := null;
 
     select c.kind into stt from status_changes c where c.student_id = s.id and c.date <= dd
      order by c.created_at desc, c.id desc limit 1;
@@ -120,11 +123,89 @@ begin
 end;
 $$;
 
+-- 출석부 칸의 연기('연')·보강('보' = 원래 수업 날, 'M' = 보강 날) — 이 강사님 원생만
+-- v: 연 / 보 / M(slot = 보강 칸) / skip(보강 시간이 없거나 넣을 수 없음)
+create or replace function drum_sync_events(p_from date, p_to date)
+returns table (sid bigint, name text, day date, v text, slot int, note text)
+language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare
+  cf drum_sync_cfg; r record; mt text[]; h int; mi int; st int; dur int; durv text; i int; tch text; lab text;
+  WD constant text[] := array['일','월','화','수','목','금','토'];
+begin
+  select * into cf from drum_sync_cfg where id = 1;
+  for r in
+    select a.student_id sid0, s.name nm0, x.dy, x.val, a.cells -> '_mk' ->> (x.k || '-' || x.rid) mk
+      from attendance_cells a
+      join students s on s.id = a.student_id
+      cross join lateral (
+        select r0.key rid, c0.key k, c0.value val, (a.ym || '-01')::date + (c0.key::int - 1) dy
+          from jsonb_each(a.cells) r0
+          cross join lateral jsonb_each_text(case when jsonb_typeof(r0.value) = 'object' and r0.key ~ '^D\d+' then r0.value else '{}'::jsonb end) c0
+         where c0.key ~ '^\d{1,2}$' and c0.key::int between 1 and 31 and c0.value in ('연', '보', 'M')
+      ) x
+     where a.ym ~ '^\d{4}-\d{2}$'
+       and a.ym between to_char(p_from, 'YYYY-MM') and to_char(p_to, 'YYYY-MM')
+       and to_char(x.dy, 'YYYY-MM') = a.ym and x.dy between p_from and p_to
+     order by x.dy, s.name
+  loop
+    tch := drum_sync_pick(r.sid0, 'lesson', '{teacher}', r.dy) #>> '{}';
+    continue when coalesce(trim(tch), '') <> cf.teacher;
+    sid := r.sid0; name := r.nm0; day := r.dy; slot := null; note := null;
+    lab := extract(month from r.dy)::int || '/' || extract(day from r.dy)::int || ' (' || WD[extract(dow from r.dy)::int + 1] || ') 보강';
+    if r.val <> 'M' then v := r.val; return next; continue; end if;
+    mt := regexp_match(coalesce(r.mk, ''), '^(\d{1,2}):(\d{2})$');
+    if mt is null then v := 'skip'; note := lab || ' · 보강 시간 없음'; return next; continue; end if;
+    h := mt[1]::int; mi := mt[2]::int;
+    if h between 1 and 11 then h := h + 12; end if;
+    st := h * 60 + mi - 13 * 60;
+    durv := drum_sync_pick(r.sid0, 'fee', '{extra,dur}', r.dy) #>> '{}';
+    dur  := case when durv ~ '^[0-9]+$' then durv::int end;
+    if dur is null or dur <= 0 then v := 'skip'; note := lab || ' ' || r.mk || ' · 수업 길이(분) 없음'; return next; continue; end if;
+    if st < 0 or st + dur > 9 * 60 then v := 'skip'; note := lab || ' ' || r.mk || ' ' || dur || '분 · 오후 1시~10시 밖'; return next; continue; end if;
+    if st % 30 <> 0 or dur % 30 <> 0 then v := 'skip'; note := lab || ' ' || r.mk || ' ' || dur || '분 · 30분 단위 아님'; return next; continue; end if;
+    v := 'M';
+    for i in 0 .. dur / 30 - 1 loop slot := st / 30 + i; return next; end loop;
+  end loop;
+end;
+$$;
+
+-- 날짜별 예외: off = 그날 정기 수업 칸 빼기(연기·보강), on = 보강 날짜·시간 칸 넣기, skip = 못 넣음
+-- (같은 칸을 쓰는 다른 원생의 정기 수업이 그날 있으면 빼지 않음)
+create or replace function drum_sync_exc(p_days int default 62)
+returns table (kind text, day date, slot int, student text, note text)
+language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare
+  dd date := (now() at time zone 'Asia/Seoul')::date;
+  dy date; w int;
+begin
+  for dy in select distinct e.day from drum_sync_events(dd, dd + p_days) e order by 1 loop
+    w := extract(dow from dy)::int;
+    return query
+    with ev as (select * from drum_sync_events(dy, dy)),
+    base as (select c.sid, c.student, c.slot from drum_sync_calc(dy) c where c.kind = 'slot' and c.weekday = w),
+    offsid as (select distinct e.sid from ev e where e.v in ('연', '보')),
+    kept as (select distinct b.slot from base b where b.sid not in (select o.sid from offsid o)),
+    ons as (select e.slot, string_agg(distinct e.name, ', ') nm from ev e where e.v = 'M' group by e.slot)
+    select 'off'::text, dy, b.slot, string_agg(distinct b.student, ', '), null::text
+      from base b
+     where b.sid in (select o.sid from offsid o)
+       and b.slot not in (select k.slot from kept k) and b.slot not in (select n.slot from ons n)
+     group by b.slot
+    union all
+    select 'on', dy, n.slot, n.nm, null from ons n where n.slot not in (select k.slot from kept k)
+    union all
+    select 'skip', dy, null, e.name, e.note from ev e where e.v = 'skip';
+  end loop;
+end;
+$$;
+
 -- 3) 보내기 -----------------------------------------------------------
 create or replace function drum_sync_push(p_dry boolean default false) returns bigint
 language plpgsql volatile security definer set search_path = public as $$
 declare
-  cf drum_sync_cfg; tok text; slots jsonb; skips jsonb; rid bigint; seq bigint;
+  cf drum_sync_cfg; tok text; slots jsonb; skips jsonb; exc jsonb; rid bigint; seq bigint;
 begin
   select * into cf from drum_sync_cfg where id = 1;
   if cf.id is null or (not cf.enabled and not p_dry) then return null; end if;
@@ -135,13 +216,19 @@ begin
     from drum_sync_calc() c where c.kind = 'slot';
   select coalesce(jsonb_agg(jsonb_build_object('student', c.student, 'note', c.note)), '[]') into skips
     from drum_sync_calc() c where c.kind = 'skip';
+  select coalesce(jsonb_agg(jsonb_build_object('d', x.day, 's', x.slot, 'k', x.kind, 'n', x.student) order by x.day, x.slot), '[]'),
+         skips || coalesce(jsonb_agg(jsonb_build_object('student', x.student, 'note', x.note)) filter (where x.kind = 'skip'), '[]')
+    into exc, skips
+    from drum_sync_exc() x;
+  select coalesce(jsonb_agg(e), '[]') into exc from jsonb_array_elements(exc) e where e->>'k' <> 'skip';
 
-  insert into drum_sync_runs (dry) values (p_dry) returning id into seq;
+  insert into drum_sync_runs (dry, exc) values (p_dry, exc) returning id into seq;
   rid := net.http_post(
     url     := cf.url || '/rest/v1/rpc/drum_sync_lessons',
     body    := jsonb_build_object('p_token', tok, 'p_source', cf.source, 'p_slots', slots, 'p_skipped', skips,
                                   'p_dry', p_dry, 'p_keep', cf.keep_ended, 'p_today', cf.fix_today,
-                                  'p_seq', seq, 'p_label', cf.label, 'p_room', cf.room),
+                                  'p_seq', seq, 'p_label', cf.label, 'p_room', cf.room,
+                                  'p_exc', (select coalesce(jsonb_agg(e - 'n'), '[]') from jsonb_array_elements(exc) e)),
     headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', cf.anon_key)
   );
   update drum_sync_runs set request_id = rid where id = seq;
@@ -155,10 +242,10 @@ create or replace function drum_sync_report()
 returns table (구분 text, 요일 text, 시간 text, 내용 text)
 language plpgsql stable security definer set search_path = public as $$
 declare
-  r record; j jsonb; e jsonb;
+  r record; j jsonb; e jsonb; dy date;
   WD constant text[] := array['일','월','화','수','목','금','토'];
 begin
-  select x.id, x.dry, x.request_id into r from drum_sync_runs x order by x.id desc limit 1;
+  select x.id, x.dry, x.request_id, x.exc into r from drum_sync_runs x order by x.id desc limit 1;
   if r.id is null then 구분 := '알림'; 내용 := '보낸 기록이 없습니다'; return next; return; end if;
   select h.status_code::text || '|' || coalesce(h.content, h.error_msg, '') into 내용 from net._http_response h where h.id = r.request_id;
   if 내용 is null then 구분 := '알림'; 내용 := '아직 응답이 없습니다. 잠시 뒤 다시 실행하세요'; return next; return; end if;
@@ -187,19 +274,53 @@ begin
   for e in select * from jsonb_array_elements(j->'today_conflicts') loop
     구분 := '오늘 겹침(안 바꿈)'; 요일 := '오늘'; 시간 := drum_sync_hm((e->>'s')::int * 30); 내용 := '예약: ' || (e->>'name'); return next;
   end loop;
+  for e in select * from jsonb_array_elements(coalesce(j->'exc_added', '[]')) loop
+    dy := (e->>'d')::date;
+    구분 := case e->>'k' when 'off' then '이날 수업 뺌' else '보강 넣음' end;
+    요일 := extract(month from dy)::int || '/' || extract(day from dy)::int || ' (' || WD[extract(dow from dy)::int + 1] || ')';
+    시간 := drum_sync_hm((e->>'s')::int * 30) || '~' || drum_sync_hm((e->>'s')::int * 30 + 30);
+    내용 := (select x->>'n' from jsonb_array_elements(coalesce(r.exc, '[]')) x
+             where x->>'d' = e->>'d' and x->>'s' = e->>'s' and x->>'k' = e->>'k' limit 1);
+    return next;
+  end loop;
+  for e in select * from jsonb_array_elements(coalesce(j->'exc_removed', '[]')) loop
+    dy := (e->>'d')::date;
+    구분 := case e->>'k' when 'off' then '수업 뺌 취소' else '보강 취소' end;
+    요일 := extract(month from dy)::int || '/' || extract(day from dy)::int || ' (' || WD[extract(dow from dy)::int + 1] || ')';
+    시간 := drum_sync_hm((e->>'s')::int * 30) || '~' || drum_sync_hm((e->>'s')::int * 30 + 30);
+    내용 := null;
+    return next;
+  end loop;
   for e in select * from jsonb_array_elements(j->'skipped') loop
     구분 := '못 넣음'; 요일 := null; 시간 := null; 내용 := (e->>'student') || ' · ' || (e->>'note'); return next;
   end loop;
 end;
 $$;
 
-revoke all on function drum_sync_pick(bigint, text, text[], date), drum_sync_calc(date), drum_sync_push(boolean), drum_sync_report() from public, anon, authenticated;
+revoke all on function drum_sync_pick(bigint, text, text[], date), drum_sync_calc(date), drum_sync_events(date, date), drum_sync_exc(int),
+  drum_sync_push(boolean), drum_sync_report() from public, anon, authenticated;
+
+-- 출석부 칸 가운데 연기·보강에 관한 부분만 (바뀌었는지 비교용)
+create or replace function drum_sync_sig(c jsonb) returns jsonb
+language sql immutable as $$
+  select coalesce(jsonb_object_agg(r.key || '|' || x.key, x.value), '{}') || jsonb_build_object('_mk', coalesce(c -> '_mk', '{}'))
+    from jsonb_each(coalesce(c, '{}')) r
+    cross join lateral jsonb_each_text(case when jsonb_typeof(r.value) = 'object' and r.key ~ '^D\d+' then r.value else '{}'::jsonb end) x
+   where x.key ~ '^\d{1,2}$' and x.value in ('연', '보', 'M')
+$$;
 
 -- 4) 바뀌는 즉시 보내기: 저장(트랜잭션)이 끝날 때 한 번만 ------------------------
 create or replace function drum_sync_trg() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(current_setting('drum.sync_tx', true), '') = txid_current()::text then return null; end if;
+  if tg_table_name = 'attendance_cells' then
+    -- 출결 칸은 자주 바뀜: 이번 달 이후 칸의 연기·보강이 바뀐 경우만 보냄
+    if coalesce(case when tg_op <> 'DELETE' then new.ym end, old.ym) < to_char((now() at time zone 'Asia/Seoul')::date, 'YYYY-MM') then return null; end if;
+    if tg_op = 'UPDATE' and drum_sync_sig(old.cells) = drum_sync_sig(new.cells) then return null; end if;
+    if tg_op = 'INSERT' and drum_sync_sig(new.cells) = '{"_mk": {}}'::jsonb then return null; end if;
+    if tg_op = 'DELETE' and drum_sync_sig(old.cells) = '{"_mk": {}}'::jsonb then return null; end if;
+  end if;
   perform set_config('drum.sync_tx', txid_current()::text, true);
   begin
     perform drum_sync_push(false);
@@ -218,6 +339,9 @@ create constraint trigger drum_sync_terms after insert or update or delete on st
   deferrable initially deferred for each row execute function drum_sync_trg();
 drop trigger if exists drum_sync_status on status_changes;
 create constraint trigger drum_sync_status after insert or update or delete on status_changes
+  deferrable initially deferred for each row execute function drum_sync_trg();
+drop trigger if exists drum_sync_cells on attendance_cells;
+create constraint trigger drum_sync_cells after insert or update or delete on attendance_cells
   deferrable initially deferred for each row execute function drum_sync_trg();
 
 -- 5) 매일 0:01(한국 시간) 한 번 더: 적용 날짜가 앞날인 변경·휴원 날짜 반영 -----------
