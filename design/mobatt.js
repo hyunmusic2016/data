@@ -347,8 +347,7 @@
     if (k !== curK()) { if (!(k > 0)) return; var si = sheetIdx(k);
       // 그 달 시트가 없으면 새로 만들고(데스크탑 + 와 같음), 숨긴 시트면 다시 보이게
       if (si < 0) { C.setState({ extra: (C.state.extra || []).concat([k]).sort(function (a, b) { return b - a; }) }); si = sheetIdx(k); if (si < 0) return; }
-      var nm = C.sheetList()[si][0], hs = (C.state.hiddenSheets || []).filter(function (h) { return h !== nm; });
-      S.day = d; S.k = k; S.scrollTo = true; C.setState({ sheet: si, sel: null, hiddenSheets: hs }); return; }
+      S.day = d; S.k = k; S.scrollTo = true; C.setState({ sheet: si, sel: null }); return; }
     S.day = d; S.scrollTo = true; redraw();
   }
 

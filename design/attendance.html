@@ -8,8 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="mobatt.js?v=67"></script>
-<script src="db.js?v=0.141.18"></script>
+<script src="mobatt.js?v=68"></script>
+<script src="db.js?v=0.141.19"></script>
 <script src="fx.js?v=9"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -258,22 +258,6 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       </div>
     </sc-if>
 
-  <nav aria-label="시트" class="noprint" style="position: sticky; bottom: 0; z-index: 5; display: none; align-items: stretch; gap: 2px; background: #FFFFFF; border-top: 1px solid #DDE2DF; padding: 0 12px; box-shadow: 0 -2px 8px rgba(23, 32, 28, 0.04); overflow-x: auto">
-    <sc-if value="{{am.open}}" hint-placeholder-val="{{ false }}"><div class="noprint" onMouseDown="{{am.close}}" style="position: fixed; inset: 0; z-index: 70"></div>
-      <div class="noprint" role="dialog" aria-label="출석부 추가할 달" style="{{am.style}}">
-        <div style="display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px"><button type="button" onClick="{{am.prevY}}" aria-label="이전 해" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer">‹</button><span style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #17201C">{{am.year}}년</span><button type="button" onClick="{{am.nextY}}" aria-label="다음 해" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer">›</button></div><span style="padding: 0 6px 8px; font-size: 12px; font-weight: 600; color: #5E6873">만들 달을 고르세요</span>
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px">
-          <sc-for list="{{am.months}}" as="mo" hint-placeholder-count="12"><button type="button" disabled="{{mo.has}}" onClick="{{mo.pick}}" style="{{mo.style}}">{{mo.label}}</button></sc-for>
-        </div>
-      </div></sc-if>
-    <button type="button" onClick="{{addSheet}}\" aria-label="새 달 출석부 추가" style="width: 30px; flex: none; border: none; background: none; color: #5E6873; font-size: 16px; cursor: pointer">+</button>
-    <button type="button" onClick="{{sm.toggleList}}" aria-label="모든 시트" style="width: 30px; flex: none; border: none; background: none; color: #5E6873; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-    <span style="width: 1px; background: #E1E6E3; margin: 8px 4px"></span>
-    <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
-      <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
-    </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.18</span>
-  </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
     <div class="noprint" role="dialog" aria-label="수강 내역" id="thDlg" tabIndex="-1" onKeyDown="{{th.key}}" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 71; width: 760px; max-width: calc(100vw - 32px); max-height: calc(100vh - 64px); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 20px 48px rgba(23, 32, 28, 0.18); outline: none">
@@ -683,30 +667,6 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       </div>
     </div>
   </sc-if>
-  <sc-if value="{{sm.anyOpen}}" hint-placeholder-val="{{ false }}">
-    <div class="noprint" onMouseDown="{{sm.closeAll}}" onContextMenu="{{sm.closeAll}}" style="position: fixed; inset: 0; z-index: 30"></div>
-  </sc-if>
-  <sc-if value="{{sm.ctxOpen}}" hint-placeholder-val="{{ false }}">
-    <div class="noprint" role="menu" style="{{sm.ctxStyle}}">
-      <button type="button" role="menuitem" onClick="{{sm.hide}}" disabled="{{sm.hideDis}}" style="{{sm.hideStyle}}">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4 10 7a11 11 0 0 1-2.7 3.9M6.1 6.1A11 11 0 0 0 2 12c1 3 5 7 10 7a9.8 9.8 0 0 0 4.1-.9"></path></svg>
-        {{sm.hideLabel}}
-      </button>
-    </div>
-  </sc-if>
-  <sc-if value="{{sm.listOpen}}" hint-placeholder-val="{{ false }}">
-    <div class="noprint" role="menu" aria-label="모든 시트" style="position: fixed; left: 12px; bottom: 44px; z-index: 31; width: 300px; max-height: 60vh; overflow: auto; padding: 6px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 12px; box-shadow: 0 12px 32px rgba(23, 32, 28, 0.16)">
-      <div role="tablist" aria-label="시트 종류" style="display: flex; gap: 4px; padding: 4px; margin-bottom: 4px; border-radius: 9px; background: #F1F3F2">
-        <sc-for list="{{sm.kinds}}" as="k" hint-placeholder-count="2">
-          <button type="button" role="tab" aria-selected="{{k.on}}" onClick="{{k.pick}}" style="{{k.style}}">{{k.label}}<span style="{{k.cntStyle}}">{{k.cnt}}</span></button>
-        </sc-for>
-      </div>
-      <div style="padding: 4px 10px 6px; font-size: 11px; font-weight: 600; color: #8A949E">최신순</div>
-      <sc-for list="{{sm.items}}" as="it" hint-placeholder-count="5">
-        <button type="button" role="menuitem" onClick="{{it.pick}}" style="{{it.style}}"><span style="{{it.dot}}"></span><span style="flex: 1; text-align: left; white-space: nowrap">{{it.name}}</span><span style="{{it.tagStyle}}">숨김</span></button>
-      </sc-for>
-    </div>
-  </sc-if>
   <sc-if value="{{sibEndV.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{sibEndV.close}}" style="position: fixed; inset: 0; z-index: 46; background: rgba(23, 32, 28, 0.28)"></div>
     <div class="noprint" role="dialog" aria-label="형제 정리" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 47; width: 400px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 22px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.22); display: flex; flex-direction: column; gap: 14px">
@@ -1045,7 +1005,7 @@ class Component extends DCLogic {
   sheetFor(i) {
     const m = this.sheetMem()[this.tKey(i)] || {};
     const L = this.sheetList(i), k = L.findIndex(x => x[0] === m.sheet);
-    return { sheet: k >= 0 ? k : 0, hiddenSheets: Array.isArray(m.hidden) ? m.hidden : [] };
+    return { sheet: k >= 0 ? k : 0, hiddenSheets: [] };
   }
   pickTeacher(i) {
     if (i === (this.state.teacher || 0)) return;
@@ -2271,9 +2231,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     // Shift로 여러 개 고른 시트 탭: 탭·시트 메뉴 밖을 누르면 선택 풀림
-    document.addEventListener('mousedown', e => { if (!this.state.tabMulti) return; const t = e.target; if (t && t.closest && (t.closest('nav[aria-label="시트"] button[aria-pressed]') || t.closest('[role=menu]'))) return; this.setState({ tabMulti: null }); }, true);
     // 아래 시트 막대에서는 브라우저 오른쪽 클릭 메뉴를 띄우지 않음
-    if (!window.__sheetCtxNo) { window.__sheetCtxNo = 1; window.addEventListener('contextmenu', e => { const t = e.target; if (this.state.sheetCtx || this.state.sheetList) e.preventDefault(); }, true); }
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
     // 수강생대장 수강 칸에서 넘어옴 (?tkh=원생 이름&t=강사): 그 강사 탭으로 가서 그 원생 수강 내역 창을 연다 (불러오기가 끝날 때까지 몇 번 다시 봄)
     { const SP0 = new URLSearchParams(location.search), nm = SP0.get('tkh'), tn = (SP0.get('t') || '').replace(' 원장님', '');
@@ -4214,78 +4172,7 @@ class Component extends DCLogic {
       key: e => { if (e.key === 'Escape') this.setState({ wlEd: null }); },
       cats: this.workCats().map(c => { const on = WE && WE.cat === c[0]; return { label: c[0], on: on ? 'true' : 'false', pick: () => this.setState({ wlEd: Object.assign({}, WE, keepW(), { cat: c[0], err: '' }) }),
         style: 'height: 30px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1.5px solid ' + c[2] + '; background: ' + c[1] + '; color: ' + c[2] : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873') }; }) };
-    let hidden = st.hiddenSheets || []; this._seen = null;
-    // 처음 보는 달 시트(이 브라우저·이 강사 탭에서): 이번 달·보고 있는 시트 말고는 숨김으로 시작 ('seen' = 본 적 있는 시트 이름, 예전부터 쓰던 브라우저는 지금 있는 시트를 모두 본 것으로)
-    try {
-      const TK0 = this.tKey(), mem0 = this.sheetMem(), m0 = mem0[TK0];
-      if (TK0 && !this._sheetFor && !/[?&](sheetfor|calc|lstat)=/.test(location.search) && sheets.length) {
-        const names = sheets.map(x => x[0]), seen = !m0 ? [] : Array.isArray(m0.seen) ? m0.seen : names.slice(), curK0 = this.kOf(this.todayYmd());
-        const add = sheets.filter((x, i) => seen.indexOf(x[0]) < 0 && x[1] !== curK0 && i !== st.sheet && hidden.indexOf(x[0]) < 0).map(x => x[0]);
-        if (add.length) { hidden = hidden.concat(add); st.hiddenSheets = hidden; }
-        this._seen = seen.concat(names.filter(n => seen.indexOf(n) < 0));
-      }
-    } catch (e) {}
-    // 맨 아래 시트 탭: 마우스로 끌어서 순서를 바꾼다 (강사마다 따로, 이 컴퓨터 브라우저에 저장)
-    const TK = this.tKey();
-    let tabOrder = (st.tabOrderBy || {})[TK];
-    if (!tabOrder) { try { tabOrder = JSON.parse(localStorage.getItem('attendance.tabOrder.' + TK) || localStorage.getItem('attendance.tabOrder') || '[]') || []; } catch (e) { tabOrder = []; } }
-    // 지금 강사가 보고 있는 시트·숨긴 시트를 기억
-    try {
-      const mem = this.sheetMem(), curS = (sheets[st.sheet] || [])[0] || '';
-      const now = JSON.stringify({ sheet: curS, hidden: hidden, seen: this._seen || (mem[TK] || {}).seen });
-      if (TK && !this._sheetFor && JSON.stringify(mem[TK] || {}) !== now) { mem[TK] = JSON.parse(now); localStorage.setItem('attendance.sheetByTeacher', JSON.stringify(mem)); }
-    } catch (e) {}
-    const ordIdx = o => { const k = tabOrder.indexOf(o.t[0]); return k < 0 ? 1000 + o.i : k; };
-    const shown = sheets.map((t, i) => ({ t: t, i: i })).filter(o => hidden.indexOf(o.t[0]) < 0);
-    // 순서에 없는 새 시트(새 달 추가 등)는 원래 자리 기준으로 끼워 넣는다
-    const natural = shown.slice();
-    // 출석부 시트는 항상 최신 달이 맨 왼쪽 (수업일지·업무일지 같은 다른 시트는 그 뒤에 원래 순서대로)
-    const tabsOrd = shown.filter(o => o.t[1] > 0).sort((a, b) => b.t[1] - a.t[1]).concat(shown.filter(o => !(o.t[1] > 0)));
-    const moveTab = (from, to) => {
-      const names = tabsOrd.map(o => o.t[0]);
-      const a = names.indexOf(from), b = names.indexOf(to);
-      if (a < 0 || b < 0 || a === b) return;
-      names.splice(a, 1); names.splice(b, 0, from);
-      const full = names.concat(tabOrder.filter(n => names.indexOf(n) < 0));
-      try { localStorage.setItem('attendance.tabOrder.' + TK, JSON.stringify(full)); } catch (e) {}
-      this.setState({ tabOrderBy: Object.assign({}, st.tabOrderBy, { [TK]: full }), sheetCtx: null, tabFlash: from });
-      clearTimeout(this._tabFlashT); this._tabFlashT = setTimeout(() => this.setState({ tabFlash: null }), 800);
-    };
-    const sheetTabs = tabsOrd.map(o => {
-      const t = o.t, i = o.i;
-      const on = i === st.sheet, att = t[1] > 0;
-      // 출석부 = 파스텔 빨강, 수업일지·업무일지 = 파스텔 파랑
-      // 출석부 시트 탭 점: 지금 보는 강사 탭의 강사 색
-      const tcol = this.teacherColor((this.tKey() || '').replace(' 원장님', ''));
-      const tOk = att && tcol && tcol[0] && tcol[1] !== '#3A4450';
-      const col = tOk ? tcol[0] : att ? '#F2A3A3' : '#9CC3EE';
-      return {
-        // 끄는 동안에는 화면을 다시 그리지 않는다 (다시 그리면 끌기가 끊김)
-        dragStart: e => { try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t[0]); } catch (x) {} this._tabDrag = t[0]; if (e.currentTarget) e.currentTarget.style.opacity = '0.45'; },
-        // 놓을 자리 표시: 그 탭의 왼쪽(앞으로 옮길 때) 또는 오른쪽(뒤로 옮길 때)에 청록 세로 막대 + 연한 청록 바탕
-        dragOver: e => {
-          if (!this._tabDrag) return;
-          e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (x) {}
-          const el = e.currentTarget; if (!el || this._tabDrag === t[0]) return;
-          const names = tabsOrd.map(x => x.t[0]);
-          const left = names.indexOf(this._tabDrag) > names.indexOf(t[0]);
-          el.style.boxShadow = (left ? 'inset 3px 0 0 #00A6AB' : 'inset -3px 0 0 #00A6AB');
-          el.style.backgroundColor = '#E6F6F6';
-        },
-        dragLeave: e => { const el = e.currentTarget; if (el && !el.contains(e.relatedTarget)) { el.style.boxShadow = ''; el.style.backgroundColor = ''; } },
-        drop: e => { e.preventDefault(); const el = e.currentTarget; if (el) { el.style.boxShadow = ''; el.style.backgroundColor = ''; } const from = this._tabDrag; this._tabDrag = null; if (from) moveTab(from, t[0]); },
-        dragEnd: e => { this._tabDrag = null; if (e.currentTarget) e.currentTarget.style.opacity = ''; },
-        cls: st.tabFlash === t[0] ? 'tabdrop' : '',
-        name: t[0], on: on ? 'true' : 'false',
-        // Shift+누르기 = 마지막으로 누른 탭부터 이 탭까지 여러 개 선택(한 번에 숨기기용), 그냥 누르면 선택 풀림
-        // 보고 있는 탭(또는 Shift로 고른 탭)을 한 번 더 누르면 '시트 숨기기' 메뉴 (다시 누르면 닫힘)
-        pick: e => { if (e && !e.shiftKey && (st.tabMulti ? st.tabMulti.indexOf(t[0]) >= 0 : on)) { if (st.sheetCtx && st.sheetCtx.i === i) { this.setState({ sheetCtx: null }); return; } this.setState({ sheetCtx: { i: i, x: e.clientX, y: e.clientY }, sheetList: false }); return; } if (e && e.shiftKey && this._tabAnchor) { const names = tabsOrd.map(x => x.t[0]), a = names.indexOf(this._tabAnchor), b = names.indexOf(t[0]); if (a >= 0 && b >= 0) { this.setState({ tabMulti: names.slice(Math.min(a, b), Math.max(a, b) + 1), sheetCtx: null, sheetList: false }); return; } } this._tabAnchor = t[0]; this.setState({ sheet: i, tabMulti: null, sheetCtx: null, sheetList: false, logView: null }); },
-        ctx: e => { if (e && e.preventDefault) e.preventDefault(); this.setState({ sheetCtx: { i: i, x: e.clientX, y: e.clientY }, sheetList: false }); },
-        dot: tOk ? 'width: 9px; height: 9px; border-radius: 50%; flex: none; background: ' + tcol[0] : 'width: 6px; height: 6px; border-radius: 50%; flex: none; background: ' + col,
-        style: 'display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 11px; border: none; border-top: 2px solid ' + (on ? col : 'transparent') + '; font-size: 12px; cursor: pointer; white-space: nowrap; ' +
-          (on ? 'background: ' + (att ? '#FDF1F1' : '#EEF4FC') + '; color: #17201C; font-weight: 600' : 'background: transparent; color: #5E6873; font-weight: 500') + ((st.tabMulti || []).indexOf(t[0]) >= 0 ? '; background: #E6F6F6; color: #17201C; box-shadow: inset 0 0 0 1.5px #00A6AB; border-radius: 6px' : '')
-      };
-    });
+    const hidden = [];
     // 머리줄 달 옮기기 (C안: 알약 ‹ 달 › + 다른 달이면 '이번 달로'): 숨기지 않은 출석부 시트 사이를 달 순서로
     const mnCur = (sheets[st.sheet] || [])[1] > 0 ? sheets[st.sheet][1] : MON, mnTodayK = this.kOf(this.todayYmd());
     // 그 달 시트로 강제로 감: 숨긴 시트면 다시 보이게, 없으면 새로 만듦(맨 아래 + 와 같음)
@@ -4307,60 +4194,15 @@ class Component extends DCLogic {
       months: mnP ? Array.from({ length: 12 }, (_, x) => { const k = (mnP.y - 2026) * 12 + x + 1, on = k === mnCur, td = k === mnTodayK, h = mnHas[k];
         return { t: (x + 1) + '월', tip: h === 's' ? '시트 있음' : h === 'h' ? '숨긴 시트 (누르면 다시 보임)' : '시트 없음 (누르면 새로 만듦)', go: () => { this.setState({ mnPick: null }); mnGo(k); },
           style: 'height: 38px; border-radius: 10px; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: #00A6AB; color: #FFFFFF; border: 1px solid #00A6AB; font-weight: 600' : 'background: ' + (h === 's' ? '#FFFFFF' : '#F6F7F7') + '; color: ' + (h === 's' ? '#17201C' : '#9AA3A0') + '; border: ' + (td ? '2px solid #00A6AB' : '1px solid #E3E8E6') + '; font-weight: ' + (td ? '600' : '500')) }; }) : [] };
-    const nextM = this.state.extra.length ? this.state.extra[0] + 1 : 12;
-    const visibleCount = sheets.length - hidden.filter(h => sheets.some(t => t[0] === h)).length;
-    const ctx = st.sheetCtx;
-    const ordered = sheets.map((t, i) => ({ t: t, i: i })).sort((a, b) => (b.t[0].match(/(\d+)월/) ? +b.t[0].match(/(\d+)월/)[1] : 0) - (a.t[0].match(/(\d+)월/) ? +a.t[0].match(/(\d+)월/)[1] : 0) || (b.t[1] > 0) - (a.t[1] > 0));
     const opt = (o, on, pick) => ({
       label: o[1], desc: o[2], on: on ? 'true' : 'false', pick: pick,
       style: 'display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; font-family: inherit; cursor: pointer; border: ' + (on ? '2px solid #00A6AB; background: #F2FBFB' : '1px solid #E1E6E3; background: #FFFFFF'),
       radio: 'width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 50%; border: ' + (on ? '5px solid #00A6AB' : '2px solid #CDD4D0') + '; background: #FFFFFF'
     });
-    const hideNames = ctx ? ((st.tabMulti || []).indexOf(sheets[ctx.i][0]) >= 0 ? st.tabMulti.filter(n => hidden.indexOf(n) < 0) : [sheets[ctx.i][0]]) : [];
     // 시트로 보기 창 아래 달 막대(sheetbar.js)에 줄 내용: 출석부 달 시트만
+    const attTabs = sheets.map((t, i) => ({ t: t, i: i })).filter(o => o.t[1] > 0).sort((a, b) => b.t[1] - a.t[1]).map(o => ({ id: this.ymK(o.t[1]), name: o.t[0], on: o.i === st.sheet }));
     { const tc0 = this.teacherColor((this.tKey() || '').replace(' 원장님', '')), dc = tc0 && tc0[0] && tc0[1] !== '#3A4450' ? tc0[0] : '#F2A3A3';
-      this._bar = { frame: 'attendance.html?sheetfor=1&teacher=' + (st.teacher || 0), color: dc, onBg: '#FDF1F1', label: '출석부', tabs: tabsOrd.filter(o => o.t[1] > 0).map(o => ({ id: this.ymK(o.t[1]), name: o.t[0], on: o.i === st.sheet, dot: dc })),
-        all: ordered.filter(o => o.t[1] > 0).map(o => ({ id: this.ymK(o.t[1]), name: o.t[0], on: o.i === st.sheet, hidden: hidden.indexOf(o.t[0]) >= 0 })) }; }
-    const sm = {
-      anyOpen: !!ctx || !!st.sheetList,
-      ctxOpen: !!ctx,
-      listOpen: !!st.sheetList,
-      // 메뉴가 열린 채 다른 탭에서 오른쪽 클릭: 닫고 그 탭의 메뉴를 바로 엶 (브라우저 메뉴 안 뜨게)
-      closeAll: e => { const rc = e && e.type === 'contextmenu'; if (rc && e.preventDefault) e.preventDefault(); const x = e && e.clientX, y = e && e.clientY; this.setState({ sheetCtx: null, sheetList: false });
-        if (rc) { const el = document.elementFromPoint(x, y), b = el && el.closest('nav[aria-label="시트"] button'); if (b) b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y })); } },
-      toggleList: () => this.setState({ sheetList: !st.sheetList, sheetCtx: null, sheetListTab: (sheets[st.sheet] && sheets[st.sheet][1] === 0) ? 'log' : 'att' }),
-      kinds: [['att', '출석부']].map(k => {
-        const on = (st.sheetListTab || 'att') === k[0];
-        return {
-          label: k[1], on: on ? 'true' : 'false', cnt: sheets.filter(t => (k[0] === 'att') === (t[1] > 0)).length,
-          pick: () => this.setState({ sheetListTab: k[0] }),
-          style: 'flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 8px; border: none; border-radius: 7px; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; ' + (on ? 'background: #FFFFFF; color: #17201C; font-weight: 600; box-shadow: 0 1px 2px rgba(23, 32, 28, 0.12)' : 'background: transparent; color: #5E6873; font-weight: 500'),
-          cntStyle: 'font-size: 10px; font-weight: 600; color: ' + (on ? (k[0] === 'att' ? '#00A6AB' : '#5B86C9') : '#8A949E')
-        };
-      }),
-      ctxStyle: 'position: fixed; left: ' + (ctx ? Math.min(ctx.x, window.innerWidth - 180) : 0) + 'px; top: ' + (ctx ? Math.max(8, ctx.y - 52) : 0) + 'px; z-index: 31; width: 168px; padding: 4px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 10px; box-shadow: 0 10px 28px rgba(23, 32, 28, 0.16)',
-      hideLabel: hideNames.length > 1 ? '시트 ' + hideNames.length + '개 숨기기' : '시트 숨기기',
-      hideDis: visibleCount - hideNames.length < 1,
-      hideStyle: 'display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 7px; background: #FFFFFF; font-family: inherit; font-size: 13px; text-align: left; cursor: ' + (visibleCount - hideNames.length < 1 ? 'not-allowed; color: #B7C0BC' : 'pointer; color: #17201C'),
-      hide: () => {
-        const names = hideNames;
-        if (!ctx || visibleCount - names.length < 1) return;
-        const nh = hidden.concat(names);
-        let ns = st.sheet;
-        if (names.indexOf(sheets[ns] && sheets[ns][0]) >= 0) { const nx = sheets.findIndex(t => nh.indexOf(t[0]) < 0); ns = nx < 0 ? 0 : nx; }
-        this.setState({ hiddenSheets: nh, sheet: ns, sheetCtx: null, tabMulti: null });
-      },
-      items: ordered.filter(o => ((st.sheetListTab || 'att') === 'att') === (o.t[1] > 0)).map(o => {
-        const isH = hidden.indexOf(o.t[0]) >= 0, on = o.i === st.sheet;
-        return {
-          name: o.t[0],
-          pick: () => this.setState({ hiddenSheets: hidden.filter(h => h !== o.t[0]), sheet: o.i, sheetList: false, logView: null }),
-          dot: 'width: 7px; height: 7px; border-radius: 50%; flex: none; background: ' + (o.t[1] > 0 ? '#00A6AB' : '#8FB5E0') + (isH ? '; opacity: 0.4' : ''),
-          style: 'display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 7px; font-family: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'background: #EEF8F8; color: #17201C; font-weight: 600' : 'background: #FFFFFF; font-weight: 500; color: ' + (isH ? '#8A949E' : '#17201C')),
-          tagStyle: isH ? 'font-size: 10px; font-weight: 600; color: #5E6873; background: #EEF1F0; padding: 2px 6px; border-radius: 5px' : 'display: none'
-        };
-      })
-    };
+      this._bar = { frame: 'attendance.html?sheetfor=1&teacher=' + (st.teacher || 0), color: dc, onBg: '#FDF1F1', label: '출석부', tabs: attTabs, all: attTabs }; }
 
     const PART = { '원장': ['#F3E6C4', '#7A5C12'], '보컬': ['#FCF1C2', '#7A6200'], '기타': ['#F9D9D6', '#9A3A31'], '베이스': ['#D6E6F7', '#2E5A8A'], '드럼': ['#D7EFDD', '#2F6B43'], '피아노': ['#E6DFF5', '#5B4A8B'], '우쿨렐레': ['#EADDD0', '#6B4A2E'] };
     Object.assign(PART, this.partColors());
@@ -4433,8 +4275,6 @@ class Component extends DCLogic {
       teacherInitial: curT[0].slice(0, 1),
       teacherIcon: this.teacherIconPath(curT[1]),
       teacherAvatar: 'width: 38px; height: 38px; flex: none; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.75), rgba(255,255,255,0) 60%), ' + curC[0] + '; color: ' + curC[1] + '; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px ' + curC[0] + ', 0 3px 8px rgba(23, 32, 28, 0.12); cursor: default',
-      sm: sm,
-      sheetTabs: sheetTabs,
       // + : 해·달을 골라 출석부를 만든다 (아직 없는 달만, ‹ › 로 해 넘김)
       th: st.th ? (() => { const T = st.th, D = this.tkHistData(T), won = v => (+v || 0).toLocaleString('ko-KR');
         const md = ymd => (+ymd.slice(5, 7)) + '/' + (+ymd.slice(8, 10));
@@ -4489,13 +4329,6 @@ class Component extends DCLogic {
           delLabel: T.del ? '한 번 더 누르면 삭제' : '삭제',
           close: () => this.setState({ tr: null }), save: () => this.saveTrial(), remove: () => this.deleteTrial(), reg: () => this.regTrial(),
           key: e => { if (e.key === 'Escape') { e.stopPropagation(); this.setState({ tr: null }); } else if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.preventDefault(); this.saveTrial(); } } }; })() : { open: false },
-      addSheet: e => { const r = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { left: 20, top: innerHeight - 40 }; this.setState({ addMenu: { x: r.left, y: r.top, y0: this.kY(MON) } }); },
-      am: (() => { const A0 = st.addMenu; if (!A0) return { open: false }; const have = this.sheetList().map(x => x[1]);
-        const Y0 = A0.y0 || 2026;
-        return { open: true, year: Y0, close: () => this.setState({ addMenu: null }), prevY: () => this.setState({ addMenu: Object.assign({}, A0, { y0: Y0 - 1 }) }), nextY: () => this.setState({ addMenu: Object.assign({}, A0, { y0: Y0 + 1 }) }),
-          style: 'position: fixed; z-index: 71; left: ' + Math.max(8, A0.x) + 'px; bottom: ' + Math.max(8, innerHeight - A0.y + 6) + 'px; width: 230px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 14px; box-shadow: 0 12px 32px rgba(23, 32, 28, 0.18)',
-          months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(mo => { const m = (Y0 - 2026) * 12 + mo, has = have.indexOf(m) >= 0; return { label: mo + '월', has: has ? 'true' : '', style: 'height: 34px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; ' + (has ? 'border: 1px solid #EEF1F0; background: #F7F9F8; color: #B5BDB8; cursor: default' : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #17201C; cursor: pointer'),
-            pick: () => { if (has) return; const ex = this.state.extra.concat([m]).sort((a, b) => b - a); this.setState({ extra: ex, addMenu: null }, () => { const i = this.sheetList().findIndex(x => x[1] === m); if (i >= 0) this.setState({ sheet: i }); }); setTimeout(() => { const i = this.sheetList().findIndex(x => x[1] === m); if (i >= 0 && this.state.sheet !== i) this.setState({ sheet: i }); }, 30); } }; }) }; })(),
       isSheet: cur[1] > 0 && !lg.isClass && !lg.isWork,
       isLog: lg.isClass || lg.isWork,
       lg: lg, cl: cl, wl: wl, hd: hd,

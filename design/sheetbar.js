@@ -2,8 +2,7 @@
 // (달 추가는 없음 — 원래 화면에서만) ≡ = 모든 시트 목록(숨긴 시트 흐리게 + '숨김', 누르면 다시 보임), 탭 누르기 = 그 달 보기,
 // 탭 오른쪽 클릭 = '시트 숨기기'(Shift+누르기로 여러 개 고르기, 하나는 꼭 남김).
 // 원래 화면이 시트 내용에 bar = { color, tabs: [{ id: 'YYYY-MM', name, on }], all: [{ id, name, on, hidden }] } 를 넣어 주고,
-// 탭·목록 누르기 = 이 창만 그 달로(원래 화면 그대로, bar.frame 숨은 창). 추가·숨기기·숨김 풀기는 원래 화면에 보냄
-// (opener.__sheetCmd 또는 localStorage 'sheetcmd.<page>' = { act: 'add'|'hide'|'show', id, ids, t }).
+// 탭·목록 누르기 = 이 창만 그 달로(원래 화면 그대로, bar.frame 숨은 창). 숨기기·숨김 풀기는 이 시트 창에서만(이 브라우저 기억, 원래 화면에는 숨김 없음).
 (function () {
   var FONT = "'Paperlogy', 'Paperlogy 4 Regular', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
   var el = null, pop = null, page = '', bar = null, multi = [], anchor = '';
@@ -13,6 +12,12 @@
     try { if (window.opener && window.opener.__sheetCmd) { window.opener.__sheetCmd(page, o); return; } } catch (e) {}
     try { localStorage.setItem('sheetcmd.' + page, JSON.stringify(o)); } catch (e) {}   // 창을 링크로 열어 opener가 없으면 저장소로 전함
   }
+  // 숨기기는 이 시트 창에서만 (원래 화면에는 숨김 없음): 'sheetbar.hidden.<page>|<frame>' = [달 id], 이 브라우저에만
+  function hk() { return 'sheetbar.hidden.' + page + '|' + ((bar && bar.frame) || ''); }
+  function hidGet() { try { var v = JSON.parse(localStorage.getItem(hk()) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function hidSet(L) { try { localStorage.setItem(hk(), JSON.stringify(L)); } catch (e) {} }
+  function allL() { var H = hidGet(); return (bar.all || bar.tabs || []).map(function (a) { return { id: a.id, name: a.name, on: a.on, hidden: H.indexOf(a.id) >= 0 }; }); }
+  function tabsL() { return allL().filter(function (a) { return !a.hidden || a.on; }); }
   function closePop() { if (pop) { pop.remove(); pop = null; } }
   // 이 창에서만 다른 달 보기: 보이지 않는 원래 화면(bar.frame + ym)을 하나 띄워 그 달 내용을 따로 쓰게 함 → 원래 화면은 그대로
   var frame = null, altKey = 'sheetalt.' + Math.random().toString(36).slice(2, 8);
@@ -37,21 +42,21 @@
     p.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.y) addMenu(x, y, Y + (+b.dataset.y)); else if (b.dataset.add) { var nid = b.dataset.add; send({ act: 'add', id: nid }); setTimeout(function () { pickLocal(nid); }, 300); } };
   }
   function listMenu(x, y) {
-    var C = bar.color || '#00A6AB', all = bar.all || [];
+    var C = bar.color || '#00A6AB', all = allL();
     var h = '<div style="padding: 4px 6px 8px; font-size: 12px; font-weight: 600; color: #5E6873">' + esc(bar.label || '시트') + ' ' + all.length + ' · 최신순</div>' + all.map(function (a) {
       return '<button data-pick="' + a.id + '" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 7px; font-family: ' + FONT + '; font-size: 13px; cursor: pointer; text-align: left; ' + (a.on ? 'background: #EEF8F8; color: #17201C; font-weight: 600' : 'background: #FFFFFF; font-weight: 500; color: ' + (a.hidden ? '#8A949E' : '#17201C')) + '"><span style="width: 7px; height: 7px; border-radius: 50%; flex: none; background: ' + C + (a.hidden ? '; opacity: 0.4' : '') + '"></span><span style="flex: 1">' + esc(a.name) + '</span>' + (a.hidden ? '<span style="font-size: 10px; font-weight: 600; color: #5E6873; background: #EEF1F0; padding: 2px 6px; border-radius: 5px">숨김</span>' : '') + '</button>';
     }).join('');
     var p = popAt(x, y, 240, h);
-    p.onclick = function (e) { var b = e.target.closest('[data-pick]'); if (!b) return; var a = (bar.all || []).filter(function (x) { return x.id === b.dataset.pick; })[0]; if (a && a.hidden) send({ act: 'show', id: b.dataset.pick }); pickLocal(b.dataset.pick); };
+    p.onclick = function (e) { var b = e.target.closest('[data-pick]'); if (!b) return; hidSet(hidGet().filter(function (x) { return x !== b.dataset.pick; })); draw(); pickLocal(b.dataset.pick); };
   }
   function ctxMenu(x, y, id) {
-    var ids = multi.indexOf(id) >= 0 ? multi.slice() : [id], vis = (bar.tabs || []).length, dis = vis - ids.length < 1;
+    var ids = multi.indexOf(id) >= 0 ? multi.slice() : [id], vis = tabsL().length, dis = vis - ids.length < 1;
     closePop();
     pop = document.createElement('div');
     pop.style.cssText = 'position: fixed; z-index: 1000; left: ' + Math.min(x, innerWidth - 180) + 'px; top: ' + Math.max(8, y - 52) + 'px; width: 168px; padding: 4px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 10px; box-shadow: 0 10px 28px rgba(23, 32, 28, 0.18); font-family: ' + FONT;
     pop.innerHTML = '<button ' + (dis ? 'disabled' : '') + ' style="display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 7px; background: #FFFFFF; font-family: ' + FONT + '; font-size: 13px; text-align: left; cursor: ' + (dis ? 'not-allowed; color: #B7C0BC' : 'pointer; color: #17201C') + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-10-8-10-8a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a18 18 0 0 1-2.2 3.2M1 1l22 22"></path></svg>' + (ids.length > 1 ? '시트 ' + ids.length + '개 숨기기' : '시트 숨기기') + '</button>';
     document.body.appendChild(pop);
-    pop.onclick = function () { if (dis) return; multi = []; send({ act: 'hide', ids: ids }); };
+    pop.onclick = function () { if (dis) return; multi = []; closePop(); var H = hidGet(); ids.forEach(function (i) { if (H.indexOf(i) < 0) H.push(i); }); hidSet(H); var L = tabsL(); if (ids.some(function (i) { return (bar.all || []).some(function (a) { return a.id === i && a.on; }); }) && L.filter(function (a) { return !a.on; }).length) { var nx = L.filter(function (a) { return !a.on; })[0]; draw(); pickLocal(nx.id); return; } draw(); };
   }
   function draw() {
     if (!el) {
@@ -64,7 +69,7 @@
         if (b.dataset.act === 'add') { var on = (bar.tabs || []).filter(function (t) { return t.on; })[0]; addMenu(r.left, r.top, +((on && on.id) || new Date().getFullYear()).toString().slice(0, 4)); return; }
         if (b.dataset.act === 'list') { if (pop) closePop(); else listMenu(r.left, r.top); return; }
         var id = b.dataset.tab; if (!id) return;
-        if (e.shiftKey && anchor) { var ids = (bar.tabs || []).map(function (t) { return t.id; }), a = ids.indexOf(anchor), z = ids.indexOf(id); if (a >= 0 && z >= 0) { multi = ids.slice(Math.min(a, z), Math.max(a, z) + 1); draw(); return; } }
+        if (e.shiftKey && anchor) { var ids = tabsL().map(function (t) { return t.id; }), a = ids.indexOf(anchor), z = ids.indexOf(id); if (a >= 0 && z >= 0) { multi = ids.slice(Math.min(a, z), Math.max(a, z) + 1); draw(); return; } }
         anchor = id; multi = []; pickLocal(id);
       });
       el.addEventListener('contextmenu', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; e.preventDefault(); ctxMenu(e.clientX, e.clientY, b.dataset.tab); });
@@ -75,7 +80,7 @@
     var C = bar.color || '#00A6AB', bg = bar.onBg || '#FDF1F1';
     var ib = 'width: 30px; flex: none; border: none; background: none; color: #5E6873; font-size: 16px; cursor: pointer; font-family: ' + FONT;
     el.innerHTML = '<button data-act="list" aria-label="모든 시트" style="' + ib + '; font-size: 15px">≡</button><span style="width: 1px; margin: 8px 6px; background: #E1E6E3; flex: none"></span>'
-      + (bar.tabs || []).map(function (t) {
+      + tabsL().filter(function (t) { return !t.hidden; }).map(function (t) {
         var m = multi.indexOf(t.id) >= 0;
         return '<button data-tab="' + t.id + '" style="display: inline-flex; align-items: center; gap: 6px; flex: none; height: 34px; padding: 0 11px; border: none; border-top: 2px solid ' + (t.on ? C : 'transparent') + '; font-family: ' + FONT + '; font-size: 12px; cursor: pointer; white-space: nowrap; ' + (t.on ? 'background: ' + bg + '; color: #17201C; font-weight: 600' : 'background: transparent; color: #5E6873; font-weight: 500') + (m ? '; background: #E6F6F6; box-shadow: inset 0 0 0 1.5px #00A6AB; border-radius: 6px' : '') + '"><span style="width: 9px; height: 9px; border-radius: 50%; flex: none; background: ' + (t.dot || C) + '"></span>' + esc(t.name) + '</button>';
       }).join('');

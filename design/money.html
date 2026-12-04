@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
-<script src="db.js?v=0.141.18"></script>
+<script src="db.js?v=0.141.19"></script>
 <script src="fx.js?v=9"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -154,28 +154,10 @@ html.bwp .printonly .pcell{border-color:#000!important}
         </div>
       </sc-if>
       </span>
-      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.18</span>
+      <span style="font-size: 11px; color: #8A949E; padding-left: 6px">v0.141.19</span>
     </div>
   </main>
 
-  <nav aria-label="시트" class="noprint" style="position: sticky; bottom: 0; z-index: 5; display: flex; align-items: stretch; gap: 2px; background: #FFFFFF; border-top: 1px solid #DDE2DF; padding: 0 12px; box-shadow: 0 -2px 8px rgba(23, 32, 28, 0.04); overflow-x: auto">
-    <sc-if value="{{am.open}}" hint-placeholder-val="{{ false }}"><div class="noprint" onMouseDown="{{am.close}}" style="position: fixed; inset: 0; z-index: 70"></div>
-      <div class="noprint" role="dialog" aria-label="수입·지출 추가할 달" style="{{am.style}}">
-        <div style="display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px"><button type="button" onClick="{{am.prevY}}" aria-label="이전 해" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer">‹</button><span style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #17201C">{{am.year}}년</span><button type="button" onClick="{{am.nextY}}" aria-label="다음 해" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer">›</button></div>
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px"><sc-for list="{{am.months}}" as="mo" hint-placeholder-count="12"><button type="button" disabled="{{mo.has}}" onClick="{{mo.pick}}" style="{{mo.style}}">{{mo.label}}</button></sc-for></div>
-      </div></sc-if>
-    <sc-if value="{{sl.open}}" hint-placeholder-val="{{ false }}"><div class="noprint" onMouseDown="{{sl.close}}" onContextMenu="{{sl.close}}" style="position: fixed; inset: 0; z-index: 30"></div>
-      <div class="noprint" role="menu" aria-label="모든 시트" style="position: fixed; left: 12px; bottom: 44px; z-index: 31; width: 300px; max-height: 60vh; overflow: auto; padding: 6px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 12px; box-shadow: 0 12px 32px rgba(23, 32, 28, 0.16)">
-        <div role="tablist" aria-label="시트 종류" style="display: flex; gap: 4px; padding: 4px; margin-bottom: 4px; border-radius: 9px; background: #F1F3F2"><button type="button" role="tab" aria-selected="true" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 8px; border: none; border-radius: 7px; font-family: inherit; font-size: 12px; white-space: nowrap; background: #FFFFFF; color: #17201C; font-weight: 600; box-shadow: 0 1px 2px rgba(23, 32, 28, 0.12)">수입·지출<span style="font-size: 10px; font-weight: 600; color: #5B86C9">{{sl.cnt}}</span></button></div>
-        <div style="padding: 4px 10px 6px; font-size: 11px; font-weight: 600; color: #8A949E">최신순</div>
-        <sc-for list="{{sl.items}}" as="it" hint-placeholder-count="4"><button type="button" role="menuitem" onClick="{{it.pick}}" style="{{it.style}}"><span style="{{it.dot}}"></span><span style="flex: 1; text-align: left; white-space: nowrap">{{it.name}}</span><span style="{{it.tagStyle}}">숨김</span></button></sc-for>
-      </div></sc-if>
-    <button type="button" onClick="{{addSheet}}" aria-label="새 달 수입·지출 추가" style="width: 30px; flex: none; border: none; background: none; color: #5E6873; font-size: 16px; cursor: pointer">+</button>
-    <button type="button" onClick="{{toggleList}}" aria-label="모든 시트" style="width: 30px; flex: none; border: none; background: none; color: #5E6873; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-    <span style="width: 1px; background: #E1E6E3; margin: 8px 4px"></span>
-    <sc-if value="{{tc.open}}" hint-placeholder-val="{{ false }}"><div class="noprint" onMouseDown="{{tc.close}}" onContextMenu="{{tc.close}}" style="position: fixed; inset: 0; z-index: 30"></div><div class="noprint" role="menu" aria-label="시트 메뉴" style="{{tc.style}}"><button type="button" role="menuitem" onClick="{{tc.hide}}" disabled="{{tc.dis}}" style="{{tc.btn}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4 10 7a11 11 0 0 1-2.7 3.9M6.1 6.1A11 11 0 0 0 2 12c1 3 5 7 10 7a9.8 9.8 0 0 0 4.1-.9"></path></svg>{{tc.label}}</button></div></sc-if>
-    <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{t.pick}}" title="한 번 더 누르면 시트 숨기기" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="width: 8px; height: 8px; border-radius: 50%; flex: none; background: #8AB4E8"></span>{{t.name}}</button></sc-for>
-  </nav>
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
     <div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 70; padding: 12px 18px; border-radius: 12px; background: #17201C; color: #FFFFFF; font-size: 14px; font-weight: 600">{{toast}}</div>
   </sc-if>
@@ -492,7 +474,6 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     // Shift로 여러 개 고른 시트 탭: 탭·시트 메뉴 밖을 누르면 선택 풀림
-    document.addEventListener('mousedown', e => { if (!this.state.tabMulti) return; const t = e.target; if (t && t.closest && (t.closest('nav[aria-label="시트"] button[aria-pressed]') || t.closest('[role=menu]'))) return; this.setState({ tabMulti: null }); }, true);
     // 찾기 칸을 누르면 제목 아이콘과 같은 파랑 (다른 페이지 칸은 청록)
     if (!document.getElementById('money_qfocus')) { const st = document.createElement('style'); st.id = 'money_qfocus'; st.textContent = '#money_q:focus,#money_q:focus-visible{border-color:#5B86C9!important;background:#EAF0FA!important;outline:none!important;box-shadow:0 0 0 3px rgba(91,134,201,0.18)!important}'; document.head.appendChild(st); }
     // 다시 그려도 찾기 그대로 (줄이 새로 그려지면 다시 거름)
@@ -835,57 +816,15 @@ class Component extends DCLogic {
       reOn: !!st.reorder, reOnStr: st.reorder ? 'true' : 'false', reCls: st.reorder ? 'reorder' : '', reLabel: st.reorder ? '순서 바꾸기 끝내기' : '순서 바꾸기',
       reToggle: () => { const a = document.activeElement; if (a && a.blur) a.blur(); this.setState({ reorder: !st.reorder }); },
       reBtn: 'display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (st.reorder ? 'border: 2px solid #00A6AB; background: #00A6AB; color: #FFFFFF' : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450'),
-      // 아래 시트 막대 (출석부처럼): 기록이 있는 달 + 이번 달, 최신 달이 맨 왼쪽. + = 달 추가, ≡ = 모든 시트
+      // 시트로 보기 창 아래 달 막대(sheetbar.js)에 줄 내용: 기록이 있는 달 + 이번 달, 최신 달이 맨 왼쪽 (숨기기는 시트 창 안에서만)
       ...(() => {
         const nm = k => String(k).slice(2, 4) + "' " + (+k.slice(5, 7)) + '월 수입·지출';
         const now = this.todayYmd().slice(0, 7);
         const months = Object.keys(this.ledger()).filter(k => /^\d{4}-\d{2}$/.test(k)).concat([now, ym]).filter((k, i, a) => a.indexOf(k) === i).sort().reverse();
-        const go = k => this.setState({ ym: k, addMenu: null, sheetList: false });
-        const pop = (x, y) => 'position: fixed; z-index: 71; left: ' + Math.max(8, x) + 'px; bottom: ' + Math.max(8, innerHeight - y + 6) + 'px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 14px; box-shadow: 0 12px 32px rgba(23, 32, 28, 0.18)';
-        const A0 = st.addMenu, Y0 = A0 ? A0.y0 : 0;
-        // 시트 숨기기 (출석부처럼, 이 브라우저에만 'money.hiddenSheets'): 탭 오른쪽 클릭 → '시트 숨기기', ≡ 목록에서 숨긴 시트를 누르면 다시 보임
-        let HID = this.rd('money.hiddenSheets', []) || [];
-        // 처음 보는 달 시트(이 브라우저)는 이번 달·보는 달 말고 숨김으로 시작 ('money.sheetSeen', 예전부터 쓰던 브라우저는 지금 있는 시트를 모두 본 것으로)
-        { const seen0 = this.rd('money.sheetSeen', null), seen = Array.isArray(seen0) ? seen0 : (localStorage.getItem('money.hiddenSheets') != null ? months.slice() : []);
-          const add = months.filter(k => seen.indexOf(k) < 0 && k !== now && k !== ym && HID.indexOf(k) < 0);
-          if (add.length) { HID = HID.concat(add); try { localStorage.setItem('money.hiddenSheets', JSON.stringify(HID)); } catch (x) {} }
-          if (months.some(k => seen.indexOf(k) < 0)) try { localStorage.setItem('money.sheetSeen', JSON.stringify(seen.concat(months.filter(k => seen.indexOf(k) < 0)))); } catch (x) {} }
-        const setHid = L => { try { localStorage.setItem('money.hiddenSheets', JSON.stringify(L)); } catch (x) {} };
-        const vis = months.filter(k => HID.indexOf(k) < 0 || k === ym);
-        const TC = st.tabCtx;
-        // 시트로 보기 창 아래 달 막대(sheetbar.js): 같은 탭·목록, 누른 것은 sheetCmd로 처리
-        this._bar = { frame: 'money.html?sheetfor=1', color: '#5B86C9', onBg: '#EEF4FC', label: '수입·지출', tabs: vis.map(k => ({ id: k, name: nm(k), on: k === ym })), all: months.map(k => ({ id: k, name: nm(k), on: k === ym, hidden: HID.indexOf(k) >= 0 })) };
-        this._sheetCmd = c => {
-          if (c.act === 'show') { if (HID.indexOf(c.id) >= 0) { setHid(HID.filter(x => x !== c.id)); this.setState({ tick: Date.now() }); } }
-          else if (c.act === 'pick') { if (months.indexOf(c.id) < 0) return; if (HID.indexOf(c.id) >= 0) setHid(HID.filter(x => x !== c.id)); go(c.id); }
-          else if (c.act === 'hide') { const ids = (c.ids || []).filter(k => months.indexOf(k) >= 0 && HID.indexOf(k) < 0); const L = HID.concat(ids); const rest = months.filter(k => L.indexOf(k) < 0); if (!ids.length || !rest.length) return; setHid(L); this.setState({ tabCtx: null, ym: L.indexOf(ym) >= 0 ? rest[0] : ym }); }
-          else if (c.act === 'add') { if (months.indexOf(c.id) < 0) { this.saveMonth(c.id, this.month(c.id)); this.setState({ tick: Date.now() }); } }   // 원래 화면은 지금 보던 달 그대로
-        };
-        return {
-          sheetTabs: vis.map(k => { const on = k === ym, multi = !!(st.tabMulti && st.tabMulti.indexOf(k) >= 0); return { name: nm(k), on: on ? 'true' : 'false',
-            // 보고 있는 탭(또는 Shift로 고른 탭)을 한 번 더 누르면 '시트 숨기기' 메뉴, Shift+누르기 = 마지막으로 누른 탭부터 여러 개 선택
-            pick: e => {
-              if (e && e.shiftKey && this._tabAnchor) { const a = vis.indexOf(this._tabAnchor), b = vis.indexOf(k); if (a >= 0 && b >= 0) { this.setState({ tabMulti: vis.slice(Math.min(a, b), Math.max(a, b) + 1), tabCtx: null, sheetList: false, addMenu: null }); return; } }
-              if (e && (st.tabMulti ? multi : on)) { if (TC) { this.setState({ tabCtx: null }); return; } this.setState({ tabCtx: { x: e.clientX, y: e.clientY, ks: st.tabMulti || [k] }, addMenu: null, sheetList: false }); return; }
-              this._tabAnchor = k; this.setState({ tabMulti: null, tabCtx: null }); go(k); },
-            style: 'display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 11px; border: none; border-top: 2px solid ' + (on ? '#5B86C9' : 'transparent') + '; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; ' + (on ? 'background: #EEF4FC; color: #17201C; font-weight: 600' : 'background: transparent; color: #5E6873; font-weight: 500') + (multi ? '; box-shadow: inset 0 0 0 1.5px #00A6AB' : '') }; }),
-          addSheet: e => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ addMenu: { x: r.left, y: r.top, y0: +ym.slice(0, 4) }, sheetList: false }); },
-          am: A0 ? { open: true, year: Y0, close: () => this.setState({ addMenu: null }), prevY: () => this.setState({ addMenu: Object.assign({}, A0, { y0: Y0 - 1 }) }), nextY: () => this.setState({ addMenu: Object.assign({}, A0, { y0: Y0 + 1 }) }),
-            style: pop(A0.x, A0.y) + '; width: 230px',
-            months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(mo => { const k = Y0 + '-' + String(mo).padStart(2, '0'), has = months.indexOf(k) >= 0; return { label: mo + '월', has: has ? 'true' : '',
-              style: 'height: 34px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; ' + (has ? 'border: 1px solid #EEF1F0; background: #F7F9F8; color: #B5BDB8; cursor: default' : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #17201C; cursor: pointer'),
-              pick: () => { if (has) return; this.saveMonth(k, this.month(k)); go(k); } }; }) } : { open: false },
-          tc: TC ? { open: true, label: (TC.ks || []).length > 1 ? '시트 ' + TC.ks.length + '개 숨기기' : '시트 숨기기', close: e => { if (e && e.preventDefault && e.type === 'contextmenu') e.preventDefault(); this.setState({ tabCtx: null }); },
-            style: 'position: fixed; left: ' + Math.min(TC.x, window.innerWidth - 180) + 'px; top: ' + Math.max(8, TC.y - 52) + 'px; z-index: 31; width: 168px; padding: 4px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 10px; box-shadow: 0 10px 28px rgba(23, 32, 28, 0.16)',
-            dis: vis.length <= (TC.ks || []).length, btn: 'display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 7px; background: #FFFFFF; font-family: inherit; font-size: 13px; text-align: left; cursor: ' + (vis.length <= (TC.ks || []).length ? 'not-allowed; color: #B7C0BC' : 'pointer; color: #17201C'),
-            hide: () => { const ks = TC.ks || []; if (vis.length <= ks.length) return; const L = HID.concat(ks).filter((k, i, a) => a.indexOf(k) === i); const rest = vis.filter(k => L.indexOf(k) < 0); setHid(L); this.setState({ tabCtx: null, tabMulti: null, ym: L.indexOf(ym) >= 0 ? rest[0] : ym }); } } : { open: false },
-          toggleList: e => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ sheetList: st.sheetList ? false : { x: r.left, y: r.top }, addMenu: null }); },
-          sl: st.sheetList ? { open: true, cnt: months.length, close: e => { if (e && e.preventDefault && e.type === 'contextmenu') e.preventDefault(); this.setState({ sheetList: false }); },
-            items: months.map(k => { const isH = HID.indexOf(k) >= 0, on = k === ym; return { name: nm(k), pick: () => { if (isH) setHid(HID.filter(x => x !== k)); go(k); },
-              dot: 'width: 7px; height: 7px; border-radius: 50%; flex: none; background: #5B86C9' + (isH ? '; opacity: 0.4' : ''),
-              style: 'display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 7px; font-family: inherit; font-size: 13px; cursor: pointer; ' + (on ? 'background: #EEF4FC; color: #17201C; font-weight: 600' : 'background: #FFFFFF; font-weight: 500; color: ' + (isH ? '#8A949E' : '#17201C')),
-              tagStyle: isH ? 'font-size: 10px; font-weight: 600; color: #5E6873; background: #EEF1F0; padding: 2px 6px; border-radius: 5px' : 'display: none' }; }) } : { open: false }
-        };
+        const tabs = months.map(k => ({ id: k, name: nm(k), on: k === ym }));
+        this._bar = { frame: 'money.html?sheetfor=1', color: '#5B86C9', onBg: '#EEF4FC', label: '수입·지출', tabs: tabs, all: tabs };
+        this._sheetCmd = c => { if (c.act === 'pick' && months.indexOf(c.id) >= 0) this.setState({ ym: c.id }); };
+        return {};
       })(),
       // 연번: 상자마다 위에서부터 1, 2, 3 ('출석부에 없음' 줄은 번호 없음)
       cno: 'text-align: center; font-size: 12px; color: #8A949E; font-variant-numeric: tabular-nums',
