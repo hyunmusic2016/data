@@ -250,7 +250,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       </div>
     </sc-if>
 
-  <nav aria-label="시트" class="noprint" style="position: sticky; bottom: 0; z-index: 5; display: flex; align-items: stretch; gap: 2px; background: #FFFFFF; border-top: 1px solid #DDE2DF; padding: 0 12px; box-shadow: 0 -2px 8px rgba(23, 32, 28, 0.04); overflow-x: auto">
+  <nav aria-label="시트" class="noprint" style="position: sticky; bottom: 0; z-index: 5; display: none; align-items: stretch; gap: 2px; background: #FFFFFF; border-top: 1px solid #DDE2DF; padding: 0 12px; box-shadow: 0 -2px 8px rgba(23, 32, 28, 0.04); overflow-x: auto">
     <sc-if value="{{am.open}}" hint-placeholder-val="{{ false }}"><div class="noprint" onMouseDown="{{am.close}}" style="position: fixed; inset: 0; z-index: 70"></div>
       <div class="noprint" role="dialog" aria-label="출석부 추가할 달" style="{{am.style}}">
         <div style="display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px"><button type="button" onClick="{{am.prevY}}" aria-label="이전 해" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer">‹</button><span style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #17201C">{{am.year}}년</span><button type="button" onClick="{{am.nextY}}" aria-label="다음 해" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer">›</button></div><span style="padding: 0 6px 8px; font-size: 12px; font-weight: 600; color: #5E6873">만들 달을 고르세요</span>
@@ -264,7 +264,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.17</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.18</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
