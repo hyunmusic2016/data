@@ -264,7 +264,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     <sc-for list="{{sheetTabs}}" as="t" hint-placeholder-count="5">
       <button type="button" class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragOver="{{t.dragOver}}" onDragLeave="{{t.dragLeave}}" onDrop="{{t.drop}}" onDragEnd="{{t.dragEnd}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.dot}}"></span>{{t.name}}</button>
     </sc-for>
-    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.7</span>
+    <span style="margin-left: auto; flex: none; align-self: center; padding: 0 4px 0 16px; font-size: 11px; color: #8A949E; white-space: nowrap">v0.141.8</span>
   </nav>
   <sc-if value="{{th.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{th.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
@@ -2646,8 +2646,8 @@ class Component extends DCLogic {
       if (p2 !== pro || (u2 && u2 !== unit)) { pro = p2; if (u2) unit = u2; total = unit * count; }
     }
     const paid = late ? true : cells.every(c => { const r = cur[c.sid] || {}; return !!(r['p' + c.d] || r[c.d] === 'V'); });
-    // 휴원·퇴원 묶음 원생이 미납이 있으면 새 수납은 '미납금액 수납'(미납 회차만큼만, 수강생대장 퇴원 탭 수납과 같음)
-    const umode = !late && !paid && s0.g === '퇴휴' && (s0.status === '휴원' || s0.status === '퇴원') && ((this._unpaid || {})[c0.sid] || 0) > 0;
+    // 퇴원 묶음 원생이 미납이 있으면 새 수납은 '미납금액 수납'(미납 회차만큼만, 수강생대장 퇴원 탭 수납과 같음). 휴원생은 보통 수납
+    const umode = !late && !paid && s0.g === '퇴휴' && s0.status === '퇴원' && ((this._unpaid || {})[c0.sid] || 0) > 0;
     const cellDate = this.ymK(m) + '-' + String(c0.d).padStart(2, '0');
     // 미납금액 수납 기본 날짜: 오늘이 이 달 이후면 오늘, 아니면 누른 칸 날짜
     const today = this.todayYmd();
