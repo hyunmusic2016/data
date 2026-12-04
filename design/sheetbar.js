@@ -35,12 +35,6 @@
     pop.style.cssText = 'position: fixed; z-index: 1000; left: ' + Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px; bottom: ' + Math.max(8, innerHeight - y + 6) + 'px; width: ' + w + 'px; padding: 8px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 12px; box-shadow: 0 12px 32px rgba(23, 32, 28, 0.18); font-family: ' + FONT + '; max-height: 70vh; overflow: auto';
     pop.innerHTML = html; document.body.appendChild(pop); return pop;
   }
-  function addMenu(x, y, Y) {
-    var have = (bar.all || []).map(function (a) { return a.id; }), h = '<div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px"><button data-y="-1" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; cursor: pointer">‹</button><b style="font-size: 14px">' + Y + '년</b><button data-y="1" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; cursor: pointer">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">';
-    for (var m = 1; m <= 12; m++) { var id = Y + '-' + String(m).padStart(2, '0'), has = have.indexOf(id) >= 0; h += '<button ' + (has ? 'disabled' : 'data-add="' + id + '"') + ' style="height: 34px; border-radius: 9px; font-family: ' + FONT + '; font-size: 13px; font-weight: 600; ' + (has ? 'border: 1px solid #EEF1F0; background: #F7F9F8; color: #B5BDB8' : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #17201C; cursor: pointer') + '">' + m + '월</button>'; }
-    var p = popAt(x, y, 230, h + '</div>');
-    p.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.y) addMenu(x, y, Y + (+b.dataset.y)); else if (b.dataset.add) { var nid = b.dataset.add; send({ act: 'add', id: nid }); setTimeout(function () { pickLocal(nid); }, 300); } };
-  }
   function listMenu(x, y) {
     var C = bar.color || '#00A6AB', all = allL();
     var h = '<div style="padding: 4px 6px 8px; font-size: 12px; font-weight: 600; color: #5E6873">' + esc(bar.label || '시트') + ' ' + all.length + ' · 최신순</div>' + all.map(function (a) {
@@ -66,7 +60,6 @@
       el.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var r = b.getBoundingClientRect();
-        if (b.dataset.act === 'add') { var on = (bar.tabs || []).filter(function (t) { return t.on; })[0]; addMenu(r.left, r.top, +((on && on.id) || new Date().getFullYear()).toString().slice(0, 4)); return; }
         if (b.dataset.act === 'list') { if (pop) closePop(); else listMenu(r.left, r.top); return; }
         var id = b.dataset.tab; if (!id) return;
         if (e.shiftKey && anchor) { var ids = tabsL().map(function (t) { return t.id; }), a = ids.indexOf(anchor), z = ids.indexOf(id); if (a >= 0 && z >= 0) { multi = ids.slice(Math.min(a, z), Math.max(a, z) + 1); draw(); return; } }

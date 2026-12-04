@@ -13,7 +13,7 @@
 @media print{.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}}
 .ponly{display:none!important}.psum{display:none!important}@media print{:root{--psum:60px}.psum{display:flex!important}}@media print{.ponly{display:flex!important}.scronly{display:none!important}}.phead{position:sticky;top:0;z-index:6;background:#FFFFFF;box-shadow:0 6px 10px -8px rgba(23,32,28,.25)}@media print{.phead{position:static!important;box-shadow:none!important}}
 
-@keyframes tabdrop{0%{transform:translateY(-3px);background-color:#E6F6F6}60%{transform:translateY(0);background-color:#E6F6F6}100%{transform:none}}.wlrow .wlimp{opacity:0}.wlrow:hover .wlimp,.wlrow .wlimp.on{opacity:1}@media print{.wlrow .wlimp:not(.on){display:none}}.tabdrop{animation:tabdrop .7s ease-out}@keyframes aflash{0%,55%{background-image:linear-gradient(rgba(0,166,171,.18),rgba(0,166,171,.18))}100%{background-image:linear-gradient(transparent,transparent)}}
+.wlrow .wlimp{opacity:0}.wlrow:hover .wlimp,.wlrow .wlimp.on{opacity:1}@media print{.wlrow .wlimp:not(.on){display:none}}@keyframes aflash{0%,55%{background-image:linear-gradient(rgba(0,166,171,.18),rgba(0,166,171,.18))}100%{background-image:linear-gradient(transparent,transparent)}}
 .flashtag{animation:tagfade 4s ease-out forwards}
 @keyframes tagfade{0%,75%{opacity:1}100%{opacity:0}}
 .qname{cursor:pointer}.qname:hover{background-image:linear-gradient(rgba(138,180,232,.16),rgba(138,180,232,.16))!important}.qname.qsel{box-shadow:inset 0 0 0 2px #8AB4E8;background-image:linear-gradient(rgba(138,180,232,.2),rgba(138,180,232,.2))!important}
@@ -825,10 +825,6 @@ class Component extends DCLogic {
       printOpen: false,
       printLayout: 'fit',
       printBW: true,
-      hiddenSheets: [],
-      sheetCtx: null,
-      sheetList: false,
-      sheetListTab: 'att',
       sel: null,
       past: [],
       future: [],
@@ -989,18 +985,17 @@ class Component extends DCLogic {
       if (out !== cur) { this.logCells(cur, out); try { localStorage.setItem('academy.attCells', out); } catch (e) {} }
     }, 0);
   }
-  // 맨 아래 시트 탭은 강사마다 따로 기억한다: 보고 있던 시트·숨긴 시트(이 브라우저 'attendance.sheetByTeacher'), 탭 순서('attendance.tabOrder.강사')
+  // 강사 탭을 바꾸면 보던 달을 그대로 (그 강사에게 그 달 시트가 없으면 오늘이 든 달)
   tKey(i) { const L = this.teacherList(); return ((L[Math.min(i == null ? (this.state.teacher || 0) : i, L.length - 1)] || [])[0]) || ''; }
-  sheetMem() { try { return JSON.parse(localStorage.getItem('attendance.sheetByTeacher') || '{}') || {}; } catch (e) { return {}; } }
   sheetFor(i) {
-    const m = this.sheetMem()[this.tKey(i)] || {};
-    const L = this.sheetList(i), k = L.findIndex(x => x[0] === m.sheet);
-    return { sheet: k >= 0 ? k : 0, hiddenSheets: [] };
+    const cur = this.state ? (this.sheetList()[this.state.sheet] || [])[1] : 0, L = this.sheetList(i);
+    let k = L.findIndex(x => x[1] === cur); if (k < 0) k = L.findIndex(x => x[1] === this.kOf(this.todayYmd()));
+    return { sheet: k >= 0 ? k : 0 };
   }
   pickTeacher(i) {
     if (i === (this.state.teacher || 0)) return;
     const al = this.logAllow(i), lv = this.state.logView;
-    this.setState(Object.assign({ teacher: i, sel: null, sheetCtx: null, sheetList: false, logView: (lv === 'class' && al.cls) || (lv === 'work' && al.work) ? lv : null }, this.sheetFor(i)));
+    this.setState(Object.assign({ teacher: i, sel: null, logView: (lv === 'class' && al.cls) || (lv === 'work' && al.work) ? lv : null }, this.sheetFor(i)));
   }
   // ---------- 수업일지 · 업무일지 (맨 아래 시트 탭) ----------
   // 수업일지 = 직명 원장 강사 탭에만, 업무일지 = 직명 원장·행정 강사 탭에만. 나머지 강사 탭에는 출석부 시트만 나온다.
@@ -3358,7 +3353,7 @@ class Component extends DCLogic {
     const hl = {}; v.list.forEach(e => { const d = (/(\d+)$/.exec(e.k) || [])[1]; if (d) hl[e.rid + '|' + this.kOf(e.ym + '-01') + '|' + d] = true; });
     const patch = { hist: Object.assign({}, this.state.hist, { sel: v.id, hl: hl }) };
     const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === String(v.tab || '').replace(' 원장님', ''));
-    if (ti >= 0 && ti !== (this.state.teacher || 0)) Object.assign(patch, { teacher: ti, sel: null, sheetCtx: null, logView: null }, this.sheetFor(ti));
+    if (ti >= 0 && ti !== (this.state.teacher || 0)) Object.assign(patch, { teacher: ti, sel: null, logView: null }, this.sheetFor(ti));
     const m = this.kOf(v.ym + '-01'), si = this.sheetList().findIndex(t => t[1] === m);
     if (si >= 0) { patch.sheet = si; patch.logView = null; }
     this.setState(patch);
@@ -3414,28 +3409,15 @@ class Component extends DCLogic {
     const k = this.sheetKey();
     const put = () => { try { const js = JSON.stringify(this.sheetData()); if (js !== this._shJs) { this._shJs = js; localStorage.setItem('sheet.' + k, js); } } catch (e) {} };
     put(); this._shPut = put; this._shWin = window.open('sheet.html?k=' + k, '_blank');
-    // 시트 창 아래 달 막대에서 누른 것(달 보기·숨기기·추가)을 이 화면이 그대로 처리 (sheetbar.js가 opener.__sheetCmd 호출)
+    // 시트 창 아래 달 막대에서 누른 달 보기를 이 화면이 처리 (sheetbar.js가 opener.__sheetCmd 호출)
     window.__sheetCmd = (pg, c) => this.sheetCmd(c);
     clearInterval(this._shT); this._shT = setInterval(() => { if (!this._shWin || this._shWin.closed) { clearInterval(this._shT); return; } put(); }, 1500);
   }
   sheetKey() { return 'attendance'; }
-  sheetCmd(c) {
-    const sheets = this.sheetList(), st = this.state, hidden = st.hiddenSheets || [];
-    const idxOf = id => sheets.findIndex(x => x[1] > 0 && this.ymK(x[1]) === id);
-    const after = () => setTimeout(() => { if (this._shPut) this._shPut(); }, 60);
-    if (c.act === 'show') { const i = idxOf(c.id); if (i >= 0) { this.setState({ hiddenSheets: hidden.filter(h => h !== sheets[i][0]) }); after(); } }
-    else if (c.act === 'pick') { const i = idxOf(c.id); if (i < 0) return; const nm = sheets[i][0]; this.setState({ sheet: i, hiddenSheets: hidden.filter(h => h !== nm), sheetList: false, sheetCtx: null, logView: null }); after(); }
-    else if (c.act === 'hide') {
-      const names = (c.ids || []).map(idxOf).filter(i => i >= 0).map(i => sheets[i][0]).filter(n => hidden.indexOf(n) < 0);
-      const vis = sheets.filter(t => hidden.indexOf(t[0]) < 0).length; if (!names.length || vis - names.length < 1) return;
-      const nh = hidden.concat(names); let ns = st.sheet;
-      if (nh.indexOf((sheets[ns] || [])[0]) >= 0) { const nx = sheets.findIndex(t => nh.indexOf(t[0]) < 0); ns = nx < 0 ? 0 : nx; }
-      this.setState({ hiddenSheets: nh, sheet: ns, sheetCtx: null, tabMulti: null }); after();
-    } else if (c.act === 'add') {
-      const m = this.kOf(c.id + '-01'); if (sheets.some(x => x[1] === m)) return;
-      const curName = (sheets[st.sheet] || [])[0];
-      this.setState({ extra: this.state.extra.concat([m]).sort((a, b) => b - a), addMenu: null }); const i = this.sheetList().findIndex(x => x[0] === curName); if (i >= 0 && i !== this.state.sheet) this.setState({ sheet: i }); after();   // 원래 화면은 지금 보던 달 그대로
-    }
+  sheetCmd(c) {   // 시트 창이 원래 화면에 달 보기를 부탁할 때(숨은 창 없이 열린 경우만)
+    if (c.act !== 'pick') return;
+    const i = this.sheetList().findIndex(x => x[1] > 0 && this.ymK(x[1]) === c.id); if (i < 0) return;
+    this.setState({ sheet: i, logView: null }); setTimeout(() => { if (this._shPut) this._shPut(); }, 60);
   }
   sheetData() {
     const m = this._meta || {}, ND = m.nd || 31, rows = this._exp || [];
@@ -4162,18 +4144,17 @@ class Component extends DCLogic {
       key: e => { if (e.key === 'Escape') this.setState({ wlEd: null }); },
       cats: this.workCats().map(c => { const on = WE && WE.cat === c[0]; return { label: c[0], on: on ? 'true' : 'false', pick: () => this.setState({ wlEd: Object.assign({}, WE, keepW(), { cat: c[0], err: '' }) }),
         style: 'height: 30px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1.5px solid ' + c[2] + '; background: ' + c[1] + '; color: ' + c[2] : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873') }; }) };
-    const hidden = [];
-    // 머리줄 달 옮기기 (C안: 알약 ‹ 달 › + 다른 달이면 '이번 달로'): 숨기지 않은 출석부 시트 사이를 달 순서로
+    // 머리줄 달 옮기기: ‹ › = 앞·뒤 달, 달 글자 = 달 고르기 창
     const mnCur = (sheets[st.sheet] || [])[1] > 0 ? sheets[st.sheet][1] : MON, mnTodayK = this.kOf(this.todayYmd());
-    // 그 달 시트로 강제로 감: 숨긴 시트면 다시 보이게, 없으면 새로 만듦(맨 아래 + 와 같음)
+    // 그 달 시트로 감: 없으면 새로 만듦
     const mnGo = k => { if (!(k > 0)) return; const L = this.sheetList(), j = L.findIndex(x => x[1] === k);
-      if (j >= 0) { const nm = L[j][0], hs = (this.state.hiddenSheets || []).filter(h => h !== nm); this.setState({ hiddenSheets: hs, sheet: j, tabMulti: null, sheetCtx: null, sheetList: false, logView: null }); return; }
-      this.setState({ extra: this.state.extra.concat([k]).sort((a, b) => b - a), tabMulti: null, sheetCtx: null, sheetList: false, logView: null });
+      if (j >= 0) { this.setState({ sheet: j, logView: null }); return; }
+      this.setState({ extra: this.state.extra.concat([k]).sort((a, b) => b - a), logView: null });
       const j2 = this.sheetList().findIndex(x => x[1] === k); if (j2 >= 0) this.setState({ sheet: j2 }); };
     const mnPrev = mnCur - 1, mnNext = mnCur + 1;
     // 통계·수입·지출과 같은 네모 ‹ › + 달 글자를 누르면 달 고르기 창(해 ‹ › + 1~12월, 있는 시트 표시, 누르면 mnGo)
     const mnBtnS = 'width: 32px; height: 32px; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 16px; cursor: pointer; padding: 0';
-    const mnP = st.mnPick, mnHas = {}; sheets.forEach(t => { if (t[1] > 0) mnHas[t[1]] = hidden.indexOf(t[0]) >= 0 ? 'h' : 's'; });
+    const mnP = st.mnPick, mnHas = {}; sheets.forEach(t => { if (t[1] > 0) mnHas[t[1]] = 's'; });
     const mn = { btn: mnBtnS, prev: () => mnGo(mnPrev), next: () => mnGo(mnNext), prevTip: this.kLabel(mnPrev), nextTip: this.kLabel(mnNext),
       lab: 'min-width: 120px; height: 32px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; font-family: inherit; font-size: inherit; font-weight: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; text-align: center',
       open: () => this.setState({ mnPick: mnP ? null : { y: this.kY(mnCur) } }), close: () => this.setState({ mnPick: null }), pick: !!mnP,
@@ -4182,7 +4163,7 @@ class Component extends DCLogic {
       foot: 'height: 30px; padding: 0 12px; border: 1px solid #DDE2DF; border-radius: 8px; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #3A4450; cursor: pointer',
       box: 'position: absolute; top: 40px; left: 0; z-index: 61; width: 260px; padding: 14px; background: #FFFFFF; border: 1px solid #E3E8E6; border-radius: 16px; box-shadow: 0 12px 32px rgba(23,32,28,0.16); font-size: 14px; font-weight: 500; letter-spacing: 0',
       months: mnP ? Array.from({ length: 12 }, (_, x) => { const k = (mnP.y - 2026) * 12 + x + 1, on = k === mnCur, td = k === mnTodayK, h = mnHas[k];
-        return { t: (x + 1) + '월', tip: h === 's' ? '시트 있음' : h === 'h' ? '숨긴 시트 (누르면 다시 보임)' : '시트 없음 (누르면 새로 만듦)', go: () => { this.setState({ mnPick: null }); mnGo(k); },
+        return { t: (x + 1) + '월', tip: h ? '시트 있음' : '시트 없음 (누르면 새로 만듦)', go: () => { this.setState({ mnPick: null }); mnGo(k); },
           style: 'height: 38px; border-radius: 10px; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: #00A6AB; color: #FFFFFF; border: 1px solid #00A6AB; font-weight: 600' : 'background: ' + (h === 's' ? '#FFFFFF' : '#F6F7F7') + '; color: ' + (h === 's' ? '#17201C' : '#9AA3A0') + '; border: ' + (td ? '2px solid #00A6AB' : '1px solid #E3E8E6') + '; font-weight: ' + (td ? '600' : '500')) }; }) : [] };
     const opt = (o, on, pick) => ({
       label: o[1], desc: o[2], on: on ? 'true' : 'false', pick: pick,
