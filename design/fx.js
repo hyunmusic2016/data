@@ -3,7 +3,8 @@
   if (document.getElementById('paperlogyFont')) return;
   var B = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-', W = [[300, '3Light'], [400, '4Regular'], [500, '5Medium'], [600, '6SemiBold'], [700, '7Bold'], [800, '8ExtraBold']];
   var css = W.map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w[0] + ";font-display:swap;src:url('" + B + w[1] + ".woff2') format('woff2')}"; }).join('');
-  var st = document.createElement('style'); st.id = 'paperlogyFont'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
+  var st = document.createElement('style'); st.id = 'paperlogyFont'; st.textContent = css + '@media (max-width:760px){.appver{top:auto!important;bottom:1px!important;right:12px!important}}html.mob .appver{display:none!important}';   // 휴대폰: 버전은 원래 자리(맨 아래 오른쪽), 모바일 출석부는 자기 맨 아래 줄에
+  (document.head || document.documentElement).appendChild(st);
 })();
 // 화면 효과 (모든 페이지 공통). 페이지는 바뀔 때마다 통째로 다시 그려지므로,
 // 다시 그리기 직전(before)과 직후(after)를 비교해서 "정말 바뀐 것"에만 짧은 효과를 준다.
