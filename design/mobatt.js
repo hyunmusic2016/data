@@ -223,12 +223,13 @@
     var meta = C._meta || {}, groups = C._pgList || [], tName = (C.tKey() || '').replace(' 원장님', ''), tCol = C.teacherColor ? C.teacherColor(tName) : ['#E6F6F6', '#00A6AB'];
     var hide = C._rowHide || [];
     var h = '';
-    h += '<div class="top"><div class="trow"><span class="ticon" style="background:' + esc(tCol[0]) + ';color:' + esc(tCol[1]) + ';box-shadow:0 0 0 1px ' + esc(tCol[1]) + '22,0 4px 12px ' + esc(tCol[1]) + '2E">' + I.logo + '</span><span class="ttl" style="background-image:linear-gradient(transparent 62%,' + esc(tCol[0]) + ' 62%,' + esc(tCol[0]) + ' 92%,transparent 92%);padding:0 2px">현실용음악학원 출석부</span></div>';
+    var offM = K !== T.k;
+    h += '<div class="top"' + (offM ? ' style="background:#FFF8E1"' : '') + '><div class="trow"><span class="ticon" style="background:' + esc(tCol[0]) + ';color:' + esc(tCol[1]) + ';box-shadow:0 0 0 1px ' + esc(tCol[1]) + '22,0 4px 12px ' + esc(tCol[1]) + '2E">' + I.logo + '</span><span class="ttl" style="background-image:linear-gradient(transparent 62%,' + esc(tCol[0]) + ' 62%,' + esc(tCol[0]) + ' 92%,transparent 92%);padding:0 2px">현실용음악학원 출석부</span></div>';
     var headS = {}; groups.forEach(function (g) { if (['휴원', '퇴원', '이동'].indexOf(g.key) < 0) (g.rows || []).forEach(function (r) { if (!/^X/.test(String(r.mSid))) headS[r.mSid] = 1; }); }); var head = Object.keys(headS).length;
     h += '<div class="stats"><button class="st" data-lt="1"><small>레슨횟수</small><strong>' + (meta.lessons || 0) + '</strong></button><span class="st"><small>재원</small><strong>' + head + '</strong></span>' +
       '<span class="tch"><i style="background:' + esc(tCol[0]) + ';box-shadow:inset 0 0 0 1.5px ' + esc(tCol[1]) + '"></i>' + esc(tName) + '</span></div></div>';
     h += '<div class="dates"><button class="dar" data-mv="-1" aria-label="전날"' + (D === 1 && sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>' + I.l + '</button>' +
-      '<button class="dmain' + (isToday ? '' : ' nottd') + '" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + '</button>' +
+      '<button class="dmain' + (isToday ? '' : ' nottd') + '" data-cal="1">' + I.cal + M + '월 ' + D + '일 (' + wd + ')' + (isToday ? '<span class="tdy">오늘</span>' : '') + (offM ? '<span style="margin-left:6px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FDE7B0;color:#8A5A00">' + (K < T.k ? '지난 달' : '다음 달') + '</span>' : '') + '</button>' +
       (isToday ? '' : '<button class="gotd" data-today="1">오늘로</button>') +
       '<button class="dar" data-mv="1" aria-label="다음날"' + (D === ND && sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>' + I.r + '</button></div>';
     // 이 날 보강 (다른 날 보강으로 정해 둔 수업): 맨 위 알림 줄 + 원래 카드에 '보강' 칩
