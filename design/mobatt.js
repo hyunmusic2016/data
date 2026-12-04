@@ -405,7 +405,7 @@
         cells.forEach(function (c) {
           items.push({ m: curM, sid: c.sid, d: c.d, v: '' });
           var lk = curM + '-' + c.d + '-' + c.sid, L = links[lk], mm = L && /^(\d+)\/(\d+)/.exec(L);
-          if (mm) { var tm = +mm[1], td = +mm[2], ev = (C.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
+          if (mm) { var tm = curM - C.kM(curM) + +mm[1]; if (tm < curM - 6) tm += 12; else if (tm > curM + 6) tm -= 12; var td = +mm[2], ev = (C.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
           delete links[lk];
         });
         var p = C.writeCells(items, ''); p.mkTimes = times; p.mkLinks = links; p.pop = null; C.commit(p);
