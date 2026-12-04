@@ -12,6 +12,7 @@
    - 관리자 화면에서 출석부가 넣은 칸을 끄면 지워지지만, 다음 동기화 때 다시 들어옴(출석부가 기준).
 
 ## 바뀌는 DB (drum_ 표만)
+- `drum_sync_lessons`의 p_room: 출석부 설정 room(지금 'band' = 합주실). 방을 바꾸면 다른 방의 자기 칸·오늘 예약표 칸은 지움
 - `drum_lesson_slots.source text` (새 칸, 기존 줄은 null = 손으로 넣은 수업)
 - `drum_sync_sources` (출처·토큰 해시·마지막 순번, RLS 정책 없음 = 아무도 직접 못 읽음)
 - `drum_sync_log` (결과 기록, 90일 보관, drum 관리자만 읽기)

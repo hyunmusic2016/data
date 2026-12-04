@@ -22,6 +22,7 @@ create table if not exists drum_sync_cfg (
   url        text    not null default 'https://fjmfsvzvdypwfztiaazj.supabase.co',
   anon_key   text    not null default 'sb_publishable_9YptdubBSNMKrHR-ppmSCQ_RfDtuqTw'  -- 예약 사이트 공개 키(config.js 와 같음)
 );
+alter table drum_sync_cfg add column if not exists room text not null default 'band' check (room in ('band', 'drum'));  -- band = 합주실
 insert into drum_sync_cfg (id) values (1) on conflict do nothing;
 
 create table if not exists drum_sync_runs (
@@ -140,7 +141,7 @@ begin
     url     := cf.url || '/rest/v1/rpc/drum_sync_lessons',
     body    := jsonb_build_object('p_token', tok, 'p_source', cf.source, 'p_slots', slots, 'p_skipped', skips,
                                   'p_dry', p_dry, 'p_keep', cf.keep_ended, 'p_today', cf.fix_today,
-                                  'p_seq', seq, 'p_label', cf.label),
+                                  'p_seq', seq, 'p_label', cf.label, 'p_room', cf.room),
     headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', cf.anon_key)
   );
   update drum_sync_runs set request_id = rid where id = seq;
@@ -165,13 +166,13 @@ begin
   j := substr(내용, position('|' in 내용) + 1)::jsonb;
   구분 := case when r.dry then '미리 보기' else '반영함' end;
   요일 := null; 시간 := null;
-  내용 := '오늘 ' || (j->>'today') || ' · 출석부에서 빠진 칸 ' || case when (j->>'keep')::boolean then '안 지움' else '지움' end;
+  내용 := '오늘 ' || (j->>'today') || ' · ' || coalesce(case j->>'room' when 'band' then '합주실' when 'drum' then '드럼연습실' end, '?') || ' · 출석부에서 빠진 칸 ' || case when (j->>'keep')::boolean then '안 지움' else '지움' end;
   return next;
   for e in select * from jsonb_array_elements(j->'added') loop
     구분 := '추가'; 요일 := WD[(e->>'w')::int + 1]; 시간 := drum_sync_hm((e->>'s')::int * 30) || '~' || drum_sync_hm((e->>'s')::int * 30 + 30); 내용 := null; return next;
   end loop;
   for e in select * from jsonb_array_elements(j->'removed') loop
-    구분 := '삭제'; 요일 := WD[(e->>'w')::int + 1]; 시간 := drum_sync_hm((e->>'s')::int * 30) || '~' || drum_sync_hm((e->>'s')::int * 30 + 30); 내용 := null; return next;
+    구분 := '삭제'; 요일 := WD[(e->>'w')::int + 1]; 시간 := drum_sync_hm((e->>'s')::int * 30) || '~' || drum_sync_hm((e->>'s')::int * 30 + 30); 내용 := case e->>'r' when 'band' then '합주실' when 'drum' then '드럼연습실' end; return next;
   end loop;
   for e in select * from jsonb_array_elements(j->'conflicts') loop
     구분 := '겹침(안 바꿈)'; 요일 := WD[(e->>'w')::int + 1]; 시간 := drum_sync_hm((e->>'s')::int * 30) || '~' || drum_sync_hm((e->>'s')::int * 30 + 30);
@@ -181,7 +182,7 @@ begin
     구분 := '오늘 예약표 추가'; 요일 := '오늘'; 시간 := drum_sync_hm((e->>'s')::int * 30); 내용 := null; return next;
   end loop;
   for e in select * from jsonb_array_elements(j->'today_removed') loop
-    구분 := '오늘 예약표 삭제'; 요일 := '오늘'; 시간 := drum_sync_hm((e->>'s')::int * 30); 내용 := null; return next;
+    구분 := '오늘 예약표 삭제'; 요일 := '오늘'; 시간 := drum_sync_hm((e->>'s')::int * 30); 내용 := case e->>'r' when 'band' then '합주실' when 'drum' then '드럼연습실' end; return next;
   end loop;
   for e in select * from jsonb_array_elements(j->'today_conflicts') loop
     구분 := '오늘 겹침(안 바꿈)'; 요일 := '오늘'; 시간 := drum_sync_hm((e->>'s')::int * 30); 내용 := '예약: ' || (e->>'name'); return next;
