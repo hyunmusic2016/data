@@ -169,7 +169,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
     </div>
   </main>
 
-  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.141.8</div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid #DDE2DF; background: #FFFFFF; font-size: 11px; color: #8A949E">v0.141.9</div>
   <sc-if value="{{colsCfg.isOpen}}" hint-placeholder-val="{{ false }}">
     <div onMouseDown="{{colsCfg.close}}" style="position: fixed; inset: 0; z-index: 40; background: rgba(23, 32, 28, 0.32)"></div>
     <div role="dialog" aria-label="설정" onKeyDown="{{colsCfg.key}}" tabIndex="-1" id="cfgDlg" style="outline: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 41; width: 940px; max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); box-sizing: border-box; display: flex; flex-direction: column; background: #F6F8F7; border: 1px solid #DDE2DF; border-radius: 26px; box-shadow: 0 30px 80px rgba(23, 32, 28, 0.28); overflow: hidden">
@@ -867,14 +867,15 @@ class Component extends DCLogic {
   }
   openSPay(s) {
     const tv = s.ticketView || {}, t = new Date();
-    const unit = tv.unit || 40000, count = tv.n || 0;
+    // 휴원생 = 보통 수납(원생 수강료 그대로, 미납을 채우고 남은 회차는 복귀 뒤 씀), 퇴원생 = 미납 회차만큼만
+    const rest = s.status === 'rest', unit = rest ? (+s.unit || tv.unit || 40000) : (tv.unit || 40000), count = rest ? (+s.count || 4) : (tv.n || 0), feeT = rest ? (+s.total || count * unit) : count * unit;
     const w0 = this.woOf(s.name);
-    this.setState({ spay: { woDate: w0 ? w0.date : '', id: s.id, name: s.name, pro: !!tv.pro, n: tv.n || 0, diff: tv.diffLeft || 0, rid: tv.rid || '', sm: tv.sm || 0, count: count, unit: unit, total: count * unit + (tv.diffLeft || 0), date: t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'), woAsk: false } });
+    this.setState({ spay: { woDate: w0 ? w0.date : '', id: s.id, name: s.name, pro: !!tv.pro, n: tv.n || 0, diff: tv.diffLeft || 0, rid: tv.rid || '', sm: tv.sm || 0, count: count, unit: unit, total: feeT + (tv.diffLeft || 0), full: rest, date: t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'), woAsk: false } });
     setTimeout(() => { const d = document.getElementById('spayDlg'); if (d) d.focus(); }, 30);
   }
   saveSPay() {
     const P = this.state.spay; if (!P || !/^\d{4}-\d{2}-\d{2}$/.test(P.date || '')) return;
-    const rec = { id: 'P' + Date.now(), at: Date.now(), name: P.name, date: P.date, amount: P.total, count: P.count, unit: P.unit, total: P.total, cls: P.pro ? 'pro' : 'hobby', kind: 'late' };
+    const rec = { id: 'P' + Date.now(), at: Date.now(), name: P.name, date: P.date, amount: P.total, count: P.count, unit: P.unit, total: P.total, cls: P.pro ? 'pro' : 'hobby', kind: 'late', full: !!P.full };
     let pays = []; try { pays = JSON.parse(localStorage.getItem('academy.payments') || '[]') || []; } catch (e) {}
     try { localStorage.setItem('academy.payments', JSON.stringify(pays.concat([rec]))); } catch (e) {}
     // 출석부: 휴원·퇴원한 달의 그 원생 줄에 'L'+날짜(나중에 받은 수납, 칸 표시 없음), 차액은 'LD'+날짜 = 금액
