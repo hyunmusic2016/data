@@ -432,6 +432,9 @@
   (function () {
     var desk = ''; try { desk = localStorage.getItem('attendance.desk') || ''; } catch (e) {}
     if (ON || !desk || Q.get('calc') || Q.get('sheetfor') || !(window.matchMedia && matchMedia('(max-width: 760px)').matches)) return;
+    // 휴대폰 데스크탑 보기: 출석부 화면만 (메뉴 탭·강사 탭·시트로 보기·인쇄·내보내기 숨김)
+    document.documentElement.classList.add('mdesk');
+    var st = document.createElement('style'); st.textContent = 'html.mdesk .mdx{display:none!important}'; (document.head || document.documentElement).appendChild(st);
     function add() {
       if (document.getElementById('mobBack')) return;
       var b = document.createElement('button'); b.id = 'mobBack'; b.type = 'button'; b.className = 'noprint noexp'; b.textContent = '모바일 화면';
