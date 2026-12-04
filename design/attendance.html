@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=4"></script>
 <script src="mobatt.js?v=70"></script>
-<script src="db.js?v=0.141.27"></script>
+<script src="db.js?v=0.142.0"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -77,7 +77,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.141.27</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -298,12 +298,13 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
   </sc-if>
   <sc-if value="{{tr.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{tr.close}}" style="position: fixed; inset: 0; z-index: 70; background: rgba(23, 32, 28, 0.28)"></div>
-    <div class="noprint" role="dialog" aria-label="체험레슨" id="trDlg" tabIndex="-1" onKeyDown="{{tr.key}}" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 71; width: 440px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 20px 48px rgba(23, 32, 28, 0.18); outline: none">
+    <div class="noprint" role="dialog" aria-label="체험레슨" id="trDlg" tabIndex="-1" onKeyDown="{{tr.key}}" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 71; width: 560px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 20px 48px rgba(23, 32, 28, 0.18); outline: none">
       <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 18px; font-weight: 600; color: #17201C">{{tr.title}}</span><span style="{{tr.tchStyle}}">{{tr.tch}}</span><sc-if value="{{tr.regTxt}}" hint-placeholder-val="{{ false }}"><span style="height: 22px; padding: 0 8px; border-radius: 999px; background: #E6F6F6; color: #007E82; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center">{{tr.regTxt}}</span></sc-if><span style="flex: 1"></span><button type="button" onClick="{{tr.close}}" aria-label="닫기" style="width: 32px; height: 32px; border-radius: 10px; border: none; background: #EEF1F0; color: #5E6873; font-size: 16px; cursor: pointer">×</button></div>
       <div style="display: flex; gap: 10px"><label style="{{tr.lab}}; flex: 1"><span style="{{tr.labT}}">이름</span><input id="trName" defaultValue="{{tr.name}}" autocomplete="off" style="{{tr.inp}}"></label><label style="{{tr.lab}}; flex: 1"><span style="{{tr.labT}}">연락처</span><input id="trPhone" defaultValue="{{tr.phone}}" inputMode="tel" autocomplete="off" style="{{tr.inp}}"></label></div>
-      <div style="display: flex; gap: 10px; align-items: flex-end"><label style="{{tr.lab}}; flex: 1"><span style="{{tr.labT}}">날짜</span><input id="trDate" type="date" defaultValue="{{tr.date}}" style="{{tr.inp}}"></label><div style="{{tr.lab}}"><span style="{{tr.labT}}">시간</span><div style="display: flex; align-items: center; gap: 6px"><input id="trH" data-noclear="1" defaultValue="{{tr.th}}" inputMode="numeric" maxLength="2" autocomplete="off" aria-label="시" style="{{tr.inp}}; width: 56px; text-align: center"><span style="font-size: 13px; color: #5E6873">시</span><input id="trM" data-noclear="1" defaultValue="{{tr.tm}}" inputMode="numeric" maxLength="2" autocomplete="off" aria-label="분" style="{{tr.inp}}; width: 56px; text-align: center"><span style="font-size: 13px; color: #5E6873">분</span></div></div></div>
+      <div style="{{tr.lab}}"><span style="{{tr.labT}}">횟수</span><div style="display: flex; gap: 6px"><sc-for list="{{tr.counts}}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.name}}</button></sc-for></div></div>
+      <div style="{{tr.lab}}"><span style="{{tr.labT}}">날짜 · 시간 · 요금</span><sc-for list="{{tr.ses}}" as="o" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px"><span style="{{o.numSt}}">{{o.num}}</span><input id="{{o.did}}" type="date" defaultValue="{{o.date}}" aria-label="날짜" style="{{tr.inp}}; width: 150px; flex: none"><input id="{{o.hid}}" data-noclear="1" defaultValue="{{o.th}}" inputMode="numeric" maxLength="2" autocomplete="off" aria-label="시" style="{{tr.inp}}; width: 44px; flex: none; text-align: center"><span style="font-size: 13px; color: #5E6873">시</span><input id="{{o.mid}}" data-noclear="1" defaultValue="{{o.tm}}" inputMode="numeric" maxLength="2" autocomplete="off" aria-label="분" style="{{tr.inp}}; width: 44px; flex: none; text-align: center"><span style="font-size: 13px; color: #5E6873">분</span><span style="flex: 1"></span><sc-for list="{{o.kinds}}" as="k" hint-placeholder-count="3"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">{{k.name}}</button></sc-for></div></sc-for></div>
       <div style="{{tr.lab}}"><span style="{{tr.labT}}">과목</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{tr.subjects}}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.name}}</button></sc-for></div></div>
-      <div style="{{tr.feeLab}}"><span style="{{tr.labT}}">정상 금액 (원)</span><div style="display: flex; gap: 8px; align-items: center"><input id="trFee" data-noclear="1" defaultValue="{{tr.fee}}" onInput="{{tr.feeIn}}" inputMode="numeric" placeholder="예: 40,000" autocomplete="off" aria-label="정상 금액" style="{{tr.inp}}; flex: 1; min-width: 0"><span style="flex: none; font-size: 12px; font-weight: 600; color: #5E6873">→</span><span id="trFeeNote" style="flex: none; min-width: 170px; height: 38px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; {{tr.noteSt}}; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">{{tr.feeNote}}</span></div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px"><sc-for list="{{tr.kinds}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.name}}</button></sc-for></div></div>
+      <div style="{{tr.feeLab}}"><span style="{{tr.labT}}">회당 금액 (원)</span><div style="display: flex; gap: 8px; align-items: center"><input id="trFee" data-noclear="1" defaultValue="{{tr.fee}}" onInput="{{tr.feeIn}}" inputMode="numeric" placeholder="예: 40,000" autocomplete="off" aria-label="회당 금액" style="{{tr.inp}}; flex: 1; min-width: 0"><span style="flex: none; font-size: 12px; font-weight: 600; color: #5E6873">→</span><span id="trFeeNote" style="flex: none; min-width: 170px; height: 38px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; {{tr.noteSt}}; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">{{tr.feeNote}}</span></div></div>
       <sc-if value="{{tr.err}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #B4332B">{{tr.err}}</div></sc-if>
       <div style="display: flex; align-items: center; gap: 8px; padding-top: 4px">
         <sc-if value="{{tr.edit}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{tr.remove}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #F2C6C2; background: #FCEBEA; color: #B4332B; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{tr.delLabel}}</button></sc-if>
@@ -1430,28 +1431,47 @@ class Component extends DCLogic {
   trialRows() {
     const SC = this.sheetList()[Math.min(this.state.sheet, this.sheetList().length - 1)] || [];
     const MON = SC[1] || SC[3] || 11, me = this.trialMe();
-    return this.readTrials().filter(t => t && t.id && t.teacher === me && this.kOf(t.date) === MON).map(t => ({ id: 'X' + t.id + '-T', sid: 'X' + t.id, g: '체험', name: t.name, time: t.time || undefined, tickets: 1, start: 0,
-      fresh: t.kind !== 'free' && +t.fee > 0, trial: t, teacher: me, backTag: t.reg ? '→ 등록' : '' }));
+    // 여러 회 체험: 이 달에 아직 출결 안 한 회차가 있으면 그 회차 요일 묶음(시간 자리)에 '체험' 배지, 이 달 회차를 다 하면 맨 아래 체험레슨 묶음
+    const DN = ['', '월', '화', '수', '목', '금', '토'], EV = this.monthEvents(MON) || {};
+    return this.readTrials().filter(t => t && t.id && t.teacher === me).map(t => {
+      const S = this.trSes(t), inM = S.filter(x => this.kOf(x.date) === MON).sort((a, b) => a.date < b.date ? -1 : 1);
+      if (!inM.length) return null;
+      const rid = 'X' + t.id + '-T', done = x => { const v = (EV[rid] || {})[+x.date.slice(8, 10)]; return v === '수' || v === '결'; };
+      const nx = inM.find(x => !done(x)), wd = nx ? DN[new Date(+nx.date.slice(0, 4), +nx.date.slice(5, 7) - 1, +nx.date.slice(8, 10)).getDay()] : '', g = wd || '체험';
+      return { id: rid, sid: 'X' + t.id, g: g, name: t.name, time: ((nx || inM[inM.length - 1]).time) || undefined, tickets: S.length, start: 0,
+        fresh: +t.fee > 0, trial: t, teacher: me, backTag: t.reg ? '→ 등록' : g !== '체험' ? '체험' : '' };
+    }).filter(Boolean);
   }
+  // 체험 회차 [{date, time, kind}] (예전 1회 기록은 date·time·kind 하나)
+  trSes(t) { if (!t) return []; const L = Array.isArray(t.ses) && t.ses.length ? t.ses : [{ date: t.date, time: t.time || '', kind: t.kind }]; return L.filter(x => x && x.date); }
+  trSesAt(t, ymd) { return this.trSes(t).find(x => x.date === ymd) || null; }
+  trPrice(base, kind) { return kind === 'free' ? 0 : kind === 'half' ? Math.round(base / 2) : base; }
   openTrial(t) {
     if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
     const SC = this.sheetList()[Math.min(this.state.sheet, this.sheetList().length - 1)] || [], MON = SC[1] || SC[3] || 11, td = this.todayYmd();
     const tm = t && /^(\d{1,2}):(\d{2})$/.exec(t.time || '');
     const me = this.trialMe(), em = this.employeeList().find(e => e.name === me), subs = em && Array.isArray(em.subjects) ? em.subjects.filter(x => this.subjectList().some(sj => (sj.name || sj) === x)) : [];
-    this.setState({ tr: t ? { th: tm ? String((+tm[1] % 12) || 12) : '', tm: tm ? tm[2] : '', id: t.id, name: t.name || '', phone: t.phone || '', date: t.date || td, time: tm ? ((+tm[1] % 12) || 12) + ':' + tm[2] : '', subject: t.subject || '', kind: t.kind || 'hobby', fee: String(t.base != null ? t.base : t.fee == null ? '' : t.fee), reg: t.reg || '', teacher: t.teacher || this.trialMe(), err: '', del: false, n: Date.now() }
-      : { th: '', tm: '', id: null, name: '', phone: '', date: this.kOf(td) === MON ? td : this.ymK(MON) + '-01', time: '', subject: subs.length === 1 ? subs[0] : '', kind: 'hobby', fee: '40,000', reg: '', teacher: this.trialMe(), err: '', del: false, n: Date.now() } });
+    const sesOf = x => { const m = /^(\d{1,2}):(\d{2})$/.exec(x.time || ''); return { date: x.date || td, th: m ? String((+m[1] % 12) || 12) : '', tm: m ? m[2] : '', kind: x.kind || 'hobby' }; };
+    this.setState({ tr: t ? { ses: this.trSes(t).map(sesOf), th: tm ? String((+tm[1] % 12) || 12) : '', tm: tm ? tm[2] : '', id: t.id, name: t.name || '', phone: t.phone || '', date: t.date || td, time: tm ? ((+tm[1] % 12) || 12) + ':' + tm[2] : '', subject: t.subject || '', kind: t.kind || 'hobby', fee: String(t.base != null ? t.base : t.fee == null ? '' : t.fee), reg: t.reg || '', teacher: t.teacher || this.trialMe(), err: '', del: false, n: Date.now() }
+      : { ses: [{ date: this.kOf(td) === MON ? td : this.ymK(MON) + '-01', th: '', tm: '', kind: 'hobby' }], th: '', tm: '', id: null, name: '', phone: '', date: this.kOf(td) === MON ? td : this.ymK(MON) + '-01', time: '', subject: subs.length === 1 ? subs[0] : '', kind: 'hobby', fee: '40,000', reg: '', teacher: this.trialMe(), err: '', del: false, n: Date.now() } });
     setTimeout(() => { const d = document.getElementById(t ? 'trDlg' : 'trName'); if (d) d.focus(); }, 30);
   }
-  trNote(fv, kind) { const b = +String(fv || '').replace(/[^\d]/g, '') || 0, f = kind === 'free' ? 0 : kind === 'half' ? Math.round(b / 2) : b; return '받을 금액 ' + f.toLocaleString('ko-KR') + '원' + (kind === 'free' ? ' (무료)' : kind === 'half' ? ' (50%)' : ''); }
+  trNote(fv, kinds) { const b = +String(fv || '').replace(/[^\d]/g, '') || 0, K = Array.isArray(kinds) ? kinds : [kinds], f = K.reduce((a, k) => a + this.trPrice(b, k), 0), one = K.every(k => k === K[0]) ? K[0] : ''; return '받을 금액 ' + f.toLocaleString('ko-KR') + '원' + (K.length > 1 ? ' (' + K.length + '회' + (one === 'free' ? ' 무료' : one === 'half' ? ' 50%' : '') + ')' : one === 'free' ? ' (무료)' : one === 'half' ? ' (50%)' : ''); }
   trialForm() {
     const T = this.state.tr; if (!T) return null;
     const v = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
-    const name = v('trName'), date = v('trDate'), tt = v('trH') ? v('trH').replace(/[^\d]/g, '') + ':' + (v('trM').replace(/[^\d]/g, '') || '00') : '', base = +v('trFee').replace(/[^\d]/g, '') || 0, fee = T.kind === 'free' ? 0 : T.kind === 'half' ? Math.round(base / 2) : base;
-    let time = '';
-    if (tt) { const m = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(tt.replace('시', ':').replace(/분$/, '').replace(/:$/, '')); if (!m || +m[1] < 1 || +m[1] > 12 || +(m[2] || 0) > 59) return { err: '시간은 4:30처럼 입력해 주세요.' }; const h = +m[1] === 12 ? 12 : +m[1] + 12; time = String(h).padStart(2, '0') + ':' + String(+(m[2] || 0)).padStart(2, '0'); }
+    const name = v('trName'), base = +v('trFee').replace(/[^\d]/g, '') || 0, ses = [];
     if (!name) return { err: '이름을 입력해 주세요.' };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { err: '날짜를 골라 주세요.' };
-    return { name: name, phone: v('trPhone'), date: date, time: time, subject: T.subject || '', kind: T.kind, fee: fee, base: base };
+    for (let i = 0; i < (T.ses || []).length; i++) {
+      const date = v('trDate' + i), tt = v('trH' + i) ? v('trH' + i).replace(/[^\d]/g, '') + ':' + (v('trM' + i).replace(/[^\d]/g, '') || '00') : '', nm = (T.ses.length > 1 ? (i + 1) + '회차 ' : '');
+      let time = '';
+      if (tt) { const m = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(tt); if (!m || +m[1] < 1 || +m[1] > 12 || +(m[2] || 0) > 59) return { err: nm + '시간은 4시 30분처럼 입력해 주세요.' }; const h = +m[1] === 12 ? 12 : +m[1] + 12; time = String(h).padStart(2, '0') + ':' + String(+(m[2] || 0)).padStart(2, '0'); }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { err: nm + '날짜를 골라 주세요.' };
+      if (ses.some(x => x.date === date)) return { err: '같은 날짜가 두 번 있어요.' };
+      ses.push({ date: date, time: time, kind: T.ses[i].kind || 'hobby' });
+    }
+    const fee = ses.reduce((a, x) => a + this.trPrice(base, x.kind), 0);
+    return { name: name, phone: v('trPhone'), date: ses[0].date, time: ses[0].time, ses: ses, subject: T.subject || '', kind: ses[0].kind, fee: fee, base: base };
   }
   saveTrial() {
     const T = this.state.tr, f = this.trialForm(); if (!T || !f) return;
@@ -1972,9 +1992,9 @@ class Component extends DCLogic {
   }
   // 그날의 레슨 유형 색·이름. 유형에 색이 없으면 반 기본색(취미 청록 · 전문 라벤더). 기본 4회가 아니면 '8회' 같은 칩
   ltStyle(r, ymd) {
-    if (r && r.trial) { const K = this.trialKinds().find(x => x[0] === r.trial.kind) || this.trialKinds()[0];
+    if (r && r.trial) { const SK = (this.trSesAt(r.trial, ymd) || {}).kind || r.trial.kind, K = this.trialKinds().find(x => x[0] === SK) || this.trialKinds()[0], TB = +(r.trial.base != null ? r.trial.base : r.trial.fee) || 0;
       const mx = h => { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, '0')).join(''); };
-      return { bg: K[2], fg: K[3], dot: K[4], row: '', cellBg: K[0] === 'hobby' ? '#E6F6F6' : K[0] === 'pro' ? '#F7F4FD' : K[0] === 'free' ? K[2] : mx(K[2]), key: 'TR' + K[0], name: '체험 레슨 ' + K[1].replace('정상 · ', '').replace(' (100%)', ''), short: '', count: 1, tBase: +(r.trial.base != null ? r.trial.base : r.trial.fee) || 0, tFee: +r.trial.fee || 0 }; }
+      return { bg: K[2], fg: K[3], dot: K[4], row: '', cellBg: K[0] === 'hobby' ? '#E6F6F6' : K[0] === 'pro' ? '#F7F4FD' : K[0] === 'free' ? K[2] : mx(K[2]), key: 'TR' + K[0], name: '체험 레슨 ' + K[1].replace('정상 · ', '').replace(' (100%)', ''), short: '', count: 1, tBase: TB, tFee: r.trial.ses ? this.trPrice(TB, SK) : +r.trial.fee || 0 }; }
     const f = this.feeOn(r, ymd), pro = f.cls === 'pro';
     const t = this.lessonTypes().find(x => (x.cls === 'pro') === pro && +x.count === +f.count && (+x.dur || 60) === (+f.dur || 60) && +x.unit === +f.unit) || null;
     const mix = (h, k) => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * k)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
@@ -2610,7 +2630,7 @@ class Component extends DCLogic {
     let count = info ? info.count : (s0.tickets || (s0.nameBg ? 8 : 4));
     let unit = info ? info.unit : (pro ? 62500 : 40000);
     let total = info ? info.total : unit * count;
-    if (s0.trial) { pro = s0.trial.kind === 'pro'; count = 1; unit = +s0.trial.fee || 0; total = unit; }
+    if (s0.trial) { pro = s0.trial.kind === 'pro'; count = Math.max(1, this.trSes(s0.trial).length); total = +s0.trial.fee || 0; unit = Math.round(total / count); }
     // 로그인 사이트: 반·회당 수업료는 누른 칸 날짜 기준 (수강생대장 수강료 변경의 적용 날짜부터)
     if (s0.reg != null && !late) {
       const cd = this.ymK(m) + '-' + String(c0.d).padStart(2, '0');
@@ -3690,7 +3710,7 @@ class Component extends DCLogic {
             o.dpay = true; if (!o.text) { o.text = '₩'; o.kind = 'DV'; }
             o.what = (o.what ? o.what + ' · ' : '') + '차액 수납 ' + (+e['dp' + d]).toLocaleString('ko-KR') + '원';
           }
-          if (s0.trial && !o.text && ymdOf(Mm, d) === s0.trial.date) { const tm = /^(\d{1,2}):(\d{2})$/.exec(s0.trial.time || ''); o.text = '체험' + (tm ? '\n' + ((+tm[1] % 12) || 12) + ':' + tm[2] : ''); o.plan = true; o.what = '체험레슨 예정' + (tm ? ' ' + o.text.slice(3) : ''); }
+          if (s0.trial && !o.text && this.trSesAt(s0.trial, ymdOf(Mm, d))) { const tm = /^(\d{1,2}):(\d{2})$/.exec(this.trSesAt(s0.trial, ymdOf(Mm, d)).time || ''); o.text = '체험' + (tm ? '\n' + ((+tm[1] % 12) || 12) + ':' + tm[2] : ''); o.plan = true; o.what = '체험레슨 예정' + (tm ? ' ' + o.text.slice(3) : ''); }
           if (cur) outs[x.id].push(o);
           });
         }
@@ -3909,7 +3929,7 @@ class Component extends DCLogic {
           isNew: (() => { if (s.trial) return false; if (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to) return false; if (s.newReg) return true; const inf = NEWI[s.name.replace('$', '')] || this.stuInfo(s.name.replace('$', '')); const m = /^(\d{2})\.(\d{2})\./.exec((inf && inf.join) || ''); return !!m && (2000 + +m[1] - 2026) * 12 + +m[2] === MON; })(),
           bw: this.ltStyle(s, this.ymK(MON) + '-31').pro ? 'pro' : '',
           nameStyle: base + 'background: ' + rowBg + '; border-right: 1px solid ' + SPLIT + '; justify-content: flex-start; gap: 4px; padding-left: 10px; font-size: 14px; font-weight: 600' + (((s.status === '휴원' || s.status === '퇴원') && s.outDate) ? '; height: auto; min-height: 58px; padding-top: 7px; padding-bottom: 7px' : ''),
-          check: s.status === '강사 변경' ? '→ ' + s.moveTo : (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to) ? '← ' + s.mvT.prev : ((s.status === '휴원' || s.status === '퇴원') ? '' : (s.status || s.backTag || '')), checkChip: ((s.status === '강사 변경' || (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to)) ? pill('#E3ECFD', '#2952A3') : (!s.status && s.backTag) ? pill('#E6F6F6', '#007E82') : 'display: none'),
+          check: s.status === '강사 변경' ? '→ ' + s.moveTo : (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to) ? '← ' + s.mvT.prev : ((s.status === '휴원' || s.status === '퇴원') ? '' : (s.status || s.backTag || '')), checkChip: ((s.status === '강사 변경' || (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to)) ? pill('#E3ECFD', '#2952A3') : (!s.status && s.backTag) ? (s.backTag === '체험' ? pill('#FDE7D2', '#9A4A12') : pill('#E6F6F6', '#007E82')) : 'display: none'),
           // 휴원·퇴원은 왼쪽 묶음 칸에 이미 보이므로 이름 옆 배지는 없음
           // 넘어온 원생이 복귀·재등록하면 '← 예전 강사' 옆에 복귀·재등록 배지를 따로
           ...(() => { const T = this.subjTagOf(s); return { subjTag: T ? T.t : '', subjChip: T ? T.st : '', subjIcon: T ? T.icon : '', sibTip: s.trial ? '' : (() => { const L = this.sibsOf(String(s.name || '').replace('$', '')); return L.length ? '형제: ' + L.join(', ') : ''; })() }; })(),
@@ -4308,10 +4328,16 @@ class Component extends DCLogic {
       trOpen: () => this.openTrial(null),
       canTrial: this.can('att.close'),
       tr: st.tr ? (() => { const T = st.tr, chip = (on, bg, fg) => 'height: 32px; padding: 0 12px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid ' + (on ? fg : '#DDE2DF') + '; background: ' + (on ? bg : '#FFFFFF') + '; color: ' + (on ? fg : '#5E6873');
-        const set = p => { const g = id => { const el = document.getElementById(id); return el ? el.value : undefined; }, cur = {}; [['name', 'trName'], ['phone', 'trPhone'], ['date', 'trDate'], ['th', 'trH'], ['tm', 'trM'], ['fee', 'trFee']].forEach(q => { const v = g(q[1]); if (v !== undefined) cur[q[0]] = v; }); this.setState({ tr: Object.assign({}, this.state.tr, cur, p, { err: '' }) }); };
+        const grab = () => { const g = id => { const el = document.getElementById(id); return el ? el.value : undefined; }, cur = {}; [['name', 'trName'], ['phone', 'trPhone'], ['fee', 'trFee']].forEach(q => { const v = g(q[1]); if (v !== undefined) cur[q[0]] = v; }); cur.ses = (this.state.tr.ses || []).map((x, i) => Object.assign({}, x, ...[['date', 'trDate'], ['th', 'trH'], ['tm', 'trM']].map(q => { const v = g(q[1] + i); return v !== undefined ? { [q[0]]: v } : {}; }))); return cur; };
+        const set = p => { this.setState({ tr: Object.assign({}, this.state.tr, grab(), p, { err: '' }) }); };
+        const setSes = f => { const c = grab(); c.ses = f(c.ses); this.setState({ tr: Object.assign({}, this.state.tr, c, { err: '' }) }); };
+        const SS = T.ses || [], sk = SS.map(x => x.kind);
         const tc = this.teacherColor(T.teacher || this.trialMe());
         return { tch: (T.teacher || this.trialMe()) + ' 강사님', tchStyle: 'height: 26px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; background: ' + tc[0] + '; color: ' + tc[1], open: true, title: T.id ? '체험레슨 · ' + T.name : '체험레슨 추가', edit: !!T.id, canReg: !!T.id && this.isOwner(), regTxt: T.reg ? '정식 등록 ' + (+T.reg.slice(5, 7)) + '/' + (+T.reg.slice(8, 10)) : '',
-          name: T.name, phone: T.phone, date: T.date, th: T.th || '', tm: T.tm || '', fee: T.fee, err: T.err || '', free: false, feePh: '정상 금액 (예: 40000)', feeNote: this.trNote(T.fee, T.kind), noteSt: (K => 'background: ' + K[2] + '; color: ' + K[3])(this.trialKinds().find(x => x[0] === T.kind) || this.trialKinds()[2]), feeIn: e => { const n = document.getElementById('trFeeNote'); if (n) n.textContent = this.trNote(e.target.value, (this.state.tr || {}).kind); },
+          name: T.name, phone: T.phone, date: T.date, th: T.th || '', tm: T.tm || '', fee: T.fee, err: T.err || '', free: false, feePh: '정상 금액 (예: 40000)', feeNote: this.trNote(T.fee, sk), noteSt: (K => 'background: ' + K[2] + '; color: ' + K[3])(this.trialKinds().find(x => x[0] === (sk.every(k => k === sk[0]) ? sk[0] : 'hobby')) || this.trialKinds()[2]), feeIn: e => { const n = document.getElementById('trFeeNote'); if (n) n.textContent = this.trNote(e.target.value, ((this.state.tr || {}).ses || []).map(x => x.kind)); },
+          counts: [1, 2, 3, 4].map(n => ({ name: n + '회', on: SS.length === n ? 'true' : 'false', style: chip(SS.length === n, '#E6F6F6', '#007E82'), pick: () => setSes(L => { const o = L.slice(0, n); while (o.length < n) { const p = o[o.length - 1] || { date: this.todayYmd(), th: '', tm: '', kind: 'hobby' }, d = new Date(+p.date.slice(0, 4), +p.date.slice(5, 7) - 1, +p.date.slice(8, 10) + 7); o.push({ date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), th: p.th, tm: p.tm, kind: p.kind }); } return o; }) })),
+          ses: SS.map((x, i) => ({ num: String(i + 1), numSt: 'flex: none; width: 22px; height: 22px; border-radius: 50%; background: #E6F6F6; color: #007E82; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center', did: 'trDate' + i, hid: 'trH' + i, mid: 'trM' + i, date: x.date, th: x.th || '', tm: x.tm || '',
+            kinds: this.trialKinds().filter(k => k[0] !== 'pro' || x.kind === 'pro').map(k => ({ name: k[1].replace(' (100%)', ''), on: x.kind === k[0] ? 'true' : 'false', style: chip(x.kind === k[0], k[2], k[3]) + '; height: 30px; padding: 0 9px; font-size: 12px', pick: () => setSes(L => L.map((y, j) => j === i ? Object.assign({}, y, { kind: k[0] }) : y)) })) })),
           lab: 'display: flex; flex-direction: column; gap: 5px', labT: 'font-size: 12px; font-weight: 600; color: #5E6873',
           feeLab: 'display: flex; flex-direction: column; gap: 5px',
           inp: 'height: 38px; padding: 0 10px; border: 1px solid #DDE2DF; border-radius: 10px; font-family: inherit; font-size: 14px; color: #17201C; box-sizing: border-box; width: 100%; background: #FFFFFF',
