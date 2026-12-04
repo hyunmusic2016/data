@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>현금영수증 아이콘 시안</title>
+<style>body{font-family:Paperlogy,system-ui,sans-serif;background:#F4F6F5;margin:0;padding:28px;color:#17201C}
+h1{font-size:20px;margin:0 0 18px}.g{display:grid;grid-template-columns:repeat(3,300px);gap:16px}
+.c{background:#fff;border:1px solid #E3E8E5;border-radius:14px;padding:14px 16px}.c h2{font-size:14px;margin:0 0 10px;color:#5E6873;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;height:44px;border-bottom:1px solid #EEF1F0}.row.pro{background:#F7F4FD}
+.day{width:40px;font-size:12px;color:#8A949E;text-align:center}.nm{display:flex;flex-direction:column;line-height:1.15}.nm b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600}.nm small{font-size:11px;color:#8A949E}
+.new{display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:5px;background:#E3ECFD;color:#2952A3;font-size:10px;font-weight:600}
+</style></head><body><h1>현금영수증 아이콘 시안</h1><div class="g" id="g"></div>
+<script>
+var S=function(p,w,extra){return '<svg width="'+(w||14)+'" height="'+(w||14)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';};
+var O=[
+['지금 (영수증 선)','<span style="display:inline-flex;color:#00A6AB">'+S('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/>')+'</span>'],
+['A. 동그라미 ₩','<span style="display:inline-flex;width:17px;height:17px;border-radius:50%;background:#E6F6F6;color:#007E82;font-size:11px;font-weight:700;align-items:center;justify-content:center">₩</span>'],
+['B. 글자 칩 \'현\'','<span style="display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:5px;background:#E6F6F6;color:#007E82;font-size:10px;font-weight:600">현</span>'],
+['C. 글자 칩 \'현금\'','<span style="display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:5px;background:#FFF3D6;color:#8A5A00;font-size:10px;font-weight:600">현금</span>'],
+['D. 동그라미 속 영수증','<span style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:#00A6AB;color:#fff;align-items:center;justify-content:center">'+S('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6"/>',11)+'</span>'],
+['E. 지폐 아이콘','<span style="display:inline-flex;color:#2E9E5B">'+S('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',15)+'</span>'],
+['F. 금색 동그라미 $','<span style="display:inline-flex;width:16px;height:16px;border-radius:50%;background:#F3E6C4;color:#7A5C12;font-size:11px;font-weight:700;align-items:center;justify-content:center">$</span>'],
+['G. 영수증 + 체크','<span style="display:inline-flex;color:#00A6AB">'+S('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="m9 11 2 2 4-4"/>',15)+'</span>'],
+['H. 이름 오른쪽 위 작은 점','__dot']];
+var g='';O.forEach(function(o){var row=function(n,t,pro,nw){var ic=o[1]==='__dot'?'':o[1];var nm=o[1]==='__dot'?'<span style="position:relative">'+n+'<i style="position:absolute;right:-8px;top:-2px;width:7px;height:7px;border-radius:50%;background:#00A6AB"></i></span>':n;
+return '<div class="row'+(pro?' pro':'')+'"><span class="day">월</span><span class="nm"><b>'+nm+(o[1]==='__dot'?'<span style="width:6px"></span>':' ')+ic+(nw?'<span class="new">신규</span>':'')+'</b><small>'+t+'</small></span></div>';};
+g+='<div class="c"><h2>'+o[0]+'</h2>'+row('김민준','4:00')+row('이서연','5:30',1,1)+row('박지호','7:00',0,0)+'</div>';});
+document.getElementById('g').innerHTML=g;
+</script></body></html>
