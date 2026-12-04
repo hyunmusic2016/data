@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.141.23</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.141.24</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -986,12 +986,13 @@ class Component extends DCLogic {
       if (out !== cur) { this.logCells(cur, out); try { localStorage.setItem('academy.attCells', out); } catch (e) {} }
     }, 0);
   }
-  // 강사 탭을 바꾸면 보던 달을 그대로 (그 강사에게 그 달 시트가 없으면 오늘이 든 달)
+  // 강사 탭을 바꾸면 항상 이번 달 (시트가 없으면 만들어서)
   tKey(i) { const L = this.teacherList(); return ((L[Math.min(i == null ? (this.state.teacher || 0) : i, L.length - 1)] || [])[0]) || ''; }
   sheetFor(i) {
-    const cur = this.state ? (this.sheetList()[this.state.sheet] || [])[1] : 0, L = this.sheetList(i);
-    let k = L.findIndex(x => x[1] === cur); if (k < 0) k = L.findIndex(x => x[1] === this.kOf(this.todayYmd()));
-    return { sheet: k >= 0 ? k : 0 };
+    const now = this.kOf(this.todayYmd());
+    if (this.state && !this.sheetList(i).some(x => x[1] === now)) this.state.extra = (this.state.extra || []).concat([now]).sort((a, b) => b - a);
+    const k = this.sheetList(i).findIndex(x => x[1] === now);
+    return { sheet: k >= 0 ? k : 0, extra: this.state ? this.state.extra : [] };
   }
   pickTeacher(i) {
     if (i === (this.state.teacher || 0)) return;
