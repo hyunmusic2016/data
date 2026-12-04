@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.141.22</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.141.23</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3440,7 +3440,10 @@ class Component extends DCLogic {
         this._seenT = st.teacher || 0; } }
     // 처음 열 때는 항상 오늘이 든 달 시트: 서버에서 불러와 시트 목록(번호)이 바뀌어도, 직접 시트·강사를 바꾸기 전까지 계속 오늘 달로 맞춤
     if (this._wantK == null) this._wantK = /[?&](sheetfor|calc|lstat)=/.test(location.search) ? 0 : this.kOf(this.todayYmd());
-    if (this._wantK) { if (this._seenSheet != null && st.sheet !== this._seenSheet) this._wantK = 0; else { const ci = this.sheetList().findIndex(x => x[1] === this._wantK); if (ci >= 0) st.sheet = ci; } }
+    if (this._wantK) { if (this._seenSheet != null && st.sheet !== this._seenSheet) this._wantK = 0; else { let ci = this.sheetList().findIndex(x => x[1] === this._wantK);
+      // 이번 달 출석부가 아직 없으면(그 달 입력이 없음) 만들어서 엶 — 처음 열 때는 항상 이번 달
+      if (ci < 0) { st.extra = (st.extra || []).concat([this._wantK]).sort((a, b) => b - a); ci = this.sheetList().findIndex(x => x[1] === this._wantK); }
+      if (ci >= 0) st.sheet = ci; } }
     this._seenSheet = st.sheet;
     if (this.dbMode()) this.persistCells(); else { this.stampCells(); const ac0 = {}; [[11, this.state.ev]].concat(Object.keys(this.state.evByMonth || {}).filter(m => +m !== 11).map(m => [+m, this.state.evByMonth[m]])).forEach(p => { (ac0[this.ymK(p[0])] = {}).X = p[1] || {}; }); const js = JSON.stringify(ac0); if (this._lc !== undefined && js !== this._lc) this.logCells(this._lc, js); this._lc = js; }
     const INK = '#17201C', MUTED = '#5E6873', GRID = '#F0F2F1', ROW = '#EBEEEC', SPLIT = '#D5DBD8';
