@@ -114,6 +114,7 @@
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut({ scope: 'local' }).then(function () { location.reload(); }); });
     }
     document.getElementById('acUserName').innerHTML = '<b style="font-weight: 600">' + st.name + '</b> ' + (st.title || '');
+    try { document.documentElement.style.setProperty('--acw', (u.offsetWidth + 16) + 'px'); } catch (e) {}   // 버전 글자(.appver)가 로그인 이름 왼쪽에 오게
   }
 
   // quiet: 페이지를 옮길 때처럼 저장해 둔 데이터로 이미 화면을 보여 준 경우, 가리지 않고 뒤에서 새로 불러온다
