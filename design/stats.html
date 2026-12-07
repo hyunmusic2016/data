@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=5"></script>
-<script src="db.js?v=0.142.14"></script>
+<script src="db.js?v=0.142.15"></script>
 <script src="fx.js?v=10"></script>
 <style>
 *{box-sizing:border-box}
@@ -106,7 +106,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.14</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.15</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
@@ -466,7 +466,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       // 출석부가 센 원생별 수업이 있으면 그것으로 (상자 숫자와 같게)
       if (RECS) { WHO = {}; RECS.forEach(function (r) { (r.who || []).forEach(function (w) { var g = w.tr ? '체험' : w.g, k = w.n + '|' + g, tm = {}; tm[g] = w.tm; ((WHO[r.t] = WHO[r.t] || {})[k] = WHO[r.t][k] || []).push({ r: { name: w.n, extra: { times: tm }, trial: w.tr ? {} : null }, g: g, ymd: r.ym + '-' + pad(w.d), kind: w.k === '결' ? 'abs' : 'att', makeup: !!w.mk, _y: w.y }); }); }); }
       if (SR) { WHO = {}; SR.forEach(function (r) { var Pn = {}; students().forEach(function (x) { Pn[String(x.name || '').replace('$', '')] = x.part || '기타'; }); (r.who || []).forEach(function (w) { var g = w.tr ? '체험' : w.g, sj = w.tr ? (w.p || '기타') : (Pn[w.n] || '기타'), k = r.t + '\u0001' + w.n + '|' + g, tm = {}; tm[g] = w.tm; ((WHO[sj] = WHO[sj] || {})[k] = WHO[sj][k] || []).push({ r: { name: w.n, extra: { times: tm }, trial: w.tr ? {} : null }, g: g, ymd: r.ym + '-' + pad(w.d), kind: w.k === '결' ? 'abs' : 'att', makeup: !!w.mk, _y: w.y }); }); }); }
-      var cards = order.map(function (t, i) { var c = SUB ? (H.partColors()[t] || ['#CDD4D0'])[1] : H.teacherColor(t); TT[t]._t = t; var o = cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); delete TT[t]._t; return o; }).join('');
+      var cards = order.map(function (t, i) { var c = SUB ? (H.partColors()[t] || ['#CDD4D0'])[0] : H.teacherColor(t); TT[t]._t = t; var o = cardOf(esc(t), Array.isArray(c) ? c[0] : c, rows[i][1], rows[i][4], TT[t]); delete TT[t]._t; return o; }).join('');
       // 합계 = 맨 위 넓은 띠 (시안 cnt-total-mock C안) + 점선으로 강사 카드와 나눔
       if (order.length > 1) { var T3 = sum[3] || 1;
         cards = '<div class="cntsum" style="grid-column:1/-1;display:flex;flex-direction:row;text-align:left;align-items:center;gap:24px;flex-wrap:wrap;background:' + ABG + ';border:none;border-radius:14px;padding:16px 20px"><div><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:10px;height:10px;border-radius:50%;background:' + ADOT + '"></span>합계</div><div style="font-size:12px;color:#5E6873;margin-top:4px">재원 ' + sum[0] + '명</div></div>' +
