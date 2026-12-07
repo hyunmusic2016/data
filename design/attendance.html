@@ -8,8 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=5"></script>
-<script src="mobatt.js?v=73"></script>
-<script src="db.js?v=0.142.15"></script>
+<script src="mobatt.js?v=74"></script>
+<script src="db.js?v=0.142.16"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -77,7 +77,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.15</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.16</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3929,7 +3929,7 @@ class Component extends DCLogic {
         const qn = r.queue.reduce((n, c) => n + c, 0);
         return {
           pool: pool ? { lines: pool.lines, title: pool.title, cnt: Math.min(pool.fill, pool.cap) + '/' + pool.cap } : null,
-          name: s.name.replace('$', ''), mR: R, mSid: s.sid || s.id, mPro: !!s.rowBg, mLtC: d => (this.ltStyle(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')) || {}).dot || '#00A6AB', mProOn: d => !s.trial && this.proOn(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')),
+          name: s.name.replace('$', ''), mR: R, mSid: s.sid || s.id, mPro: !!s.rowBg, mLtC: d => (this.ltStyle(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')) || {}).dot || '#00A6AB', mTr: s.trial ? (d => this.trSesAt(s.trial, this.ymK(MON) + '-' + String(d).padStart(2, '0'))) : null, mProOn: d => !s.trial && this.proOn(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')),
           quick: () => { if (s.trial) { this.openTrial(s.trial); return; } if (s.g !== '퇴휴') this.openQuick(s); else if (s.canBack) this.openBack(s); else if (s.canInfo) this.setState({ tinfo: Object.assign({ rowId: s.id, name: s.name.replace('$', ''), ticket: (this._tk || {})[s.id] || '' }, s.tInfo) }); setTimeout(() => { const d = document.getElementById('tiDlg'); if (d) d.focus(); }, 30); },
           rowCls: 'arow' + (this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') ? ' aflash' : ''),
           flashTag: this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') ? this._flash.tag : '',
