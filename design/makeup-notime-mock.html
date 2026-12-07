@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>보강 시간 미정 시안</title>
+<style>
+body{margin:0;background:#F2F3F7;font-family:Paperlogy,'Pretendard',sans-serif;color:#1A1D21;padding:24px}
+h1{font-size:22px;margin:0 0 18px}.wrap{display:flex;gap:28px;flex-wrap:wrap}
+.col{width:400px}.tag{display:inline-block;font-weight:700;font-size:15px;padding:4px 12px;border-radius:999px;background:#00A6AB;color:#fff;margin-bottom:10px}
+.dlg{background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:20px;margin-bottom:16px}
+.dlg h3{margin:0 0 14px;font-size:18px}.row{display:flex;align-items:center;gap:10px;margin:10px 0}.lab{width:70px;font-size:14px;color:#6B7280}
+.in{height:40px;border:1.5px solid #D5DAD8;border-radius:10px;padding:0 12px;display:flex;align-items:center;font-size:15px;background:#fff}
+.in.dis{opacity:.35}.sel{position:relative}.menu{position:absolute;top:44px;left:0;background:#fff;border:1px solid #D5DAD8;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.1);width:110px;font-size:14px;z-index:2}
+.menu div{padding:7px 12px}.menu .on{background:#E6F6F6;color:#007E82;font-weight:700}
+.sw{width:42px;height:24px;border-radius:999px;background:#5B86C9;position:relative}.sw i{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.off{background:#CBD2CF}.sw.off i{right:auto;left:3px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.b{height:40px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:700;background:#F2F3F7}.b.ok{background:#5B86C9;color:#fff}
+.note{font-size:13px;color:#6B7280;margin:4px 0 0}
+.res{background:#fff;border-radius:18px;padding:14px;font-size:14px}.res b{display:block;margin-bottom:8px}
+.mkc{display:inline-flex;height:22px;padding:0 8px;border-radius:7px;background:#E3ECFD;color:#2952A3;font-size:12px;font-weight:700;align-items:center;margin:3px 6px 3px 0}
+.cell{display:inline-grid;place-items:center;width:44px;height:40px;border:1px solid #E2E6E4;font-size:11px;color:#2952A3;font-weight:700;margin-right:6px;background:#F5F8FE}
+</style></head><body>
+<h1>보강 일정 · 시간 없이 날짜만</h1>
+<div class="wrap">
+<div class="col"><span class="tag">A안 · '시간 미정' 고르기</span>
+<div class="dlg"><h3>보강 일정</h3>
+<div class="row"><span class="lab">보강 날짜</span><span class="in" style="width:200px">2026-12-09 (수)</span></div>
+<div class="row"><span class="lab">시간</span><span class="sel"><span class="in" style="width:110px;color:#007E82;font-weight:700">시간 미정 ▾</span>
+<div class="menu"><div class="on">시간 미정</div><div>1시</div><div>2시</div><div>3시</div><div>4시</div></div></span><span class="in dis" style="width:80px">00분</span></div>
+<div style="height:120px"></div>
+<div class="btns"><button class="b">취소</button><button class="b ok">저장</button></div></div>
+<p class="note">· 처음엔 원래 수업 시간이 골라져 있음 · 맨 위 '시간 미정'을 고르면 분 칸이 흐려짐</p></div>
+<div class="col"><span class="tag">B안 · '시간 정하기' 스위치</span>
+<div class="dlg"><h3>보강 일정</h3>
+<div class="row"><span class="lab">보강 날짜</span><span class="in" style="width:200px">2026-12-09 (수)</span></div>
+<div class="row"><span class="lab">시간 정하기</span><span class="sw off"><i></i></span><span style="font-size:13px;color:#8A949E">꺼짐 · 날짜만 저장</span></div>
+<div class="btns"><button class="b">취소</button><button class="b ok">저장</button></div></div>
+<div class="dlg"><h3>보강 일정 <small style="font-size:12px;color:#8A949E">(스위치 켰을 때)</small></h3>
+<div class="row"><span class="lab">보강 날짜</span><span class="in" style="width:200px">2026-12-09 (수)</span></div>
+<div class="row"><span class="lab">시간 정하기</span><span class="sw"><i></i></span></div>
+<div class="row"><span class="lab">시간</span><span class="in" style="width:110px">4시 ▾</span><span class="in" style="width:80px">30분</span></div>
+<div class="btns"><button class="b">취소</button><button class="b ok">저장</button></div></div></div>
+<div class="col"><span class="tag" style="background:#5B86C9">저장한 뒤 보이는 모양 (A·B 같음)</span>
+<div class="res"><b>데스크탑 출석부 12/9 칸</b><span class="cell">보강</span><span style="font-size:13px;color:#6B7280">← 시간 있으면 '4:30'</span></div><br>
+<div class="res"><b>모바일 카드 칩</b><span class="mkc">오늘 보강</span><span class="mkc">오늘 보강 · 출석</span><br><span style="font-size:13px;color:#6B7280">시간 있으면 '오늘 보강 4:30'</span></div><br>
+<div class="res"><b>모바일 알림 줄</b><span class="mkc">김재윤 4:30</span><span class="mkc">손하율</span><br><span style="font-size:13px;color:#6B7280">시간 없는 사람은 맨 뒤</span></div><br>
+<div class="res"><b>수강 내역 칩</b><span class="mkc">보강 예정 12/9</span></div>
+</div></div></body></html>
