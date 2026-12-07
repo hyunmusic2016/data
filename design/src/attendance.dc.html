@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.20</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.21</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -795,7 +795,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
             <span style="width: 1px; align-self: stretch; margin: 6px 2px; background: #D5DBD8; flex: none"></span>
             <button type="button" id="mkNoT" aria-pressed="false" data-x aria-checked="false" onClick="{{pop.mkNoTime}}" disabled="{{pop.mkDis}}" style="height: 44px; padding: 0 14px; border-radius: 11px; border: 1px solid #D5DBD8; background: #F4F6F5; font-family: inherit; font-size: 13px; font-weight: 600; color: #5E6873; white-space: nowrap; flex: none; cursor: pointer">시간 미정</button>
           </div>
-          <span style="{{pop.hintStyle}}">시간 기본값은 원생의 수업 시간입니다. '시간 미정'을 켜면 날짜만 저장됩니다.</span>
+          <span style="{{pop.hintStyle}}; display: flex; flex-direction: column; gap: 2px"><span>· 시간 기본값은 원생의 수업 시간입니다.</span><span>· '시간 미정'을 켜면 날짜만 저장됩니다.</span></span>
           </div>
         </div>
         <div style="display: flex; gap: 10px">
