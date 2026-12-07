@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.18</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.19</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -790,9 +790,9 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
             <label for="mkMin" style="position: absolute; left: -9999px">분</label>
             <input id="mkMin" type="number" min="0" max="59" step="5" inputmode="numeric" disabled="{{pop.mkDis}}" defaultValue="{{pop.mkMin}}" style="{{pop.inOpacity}}; flex: 1; min-width: 0; text-align: center; height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #17201C">
             <span style="{{pop.unitStyle}}">분</span>
-            <button type="button" onClick="{{pop.mkNoTime}}" disabled="{{pop.mkDis}}" style="height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #5E6873; white-space: nowrap; flex: none; cursor: pointer">시간 미정</button>
+            <button type="button" id="mkNoT" role="checkbox" aria-checked="false" onClick="{{pop.mkNoTime}}" disabled="{{pop.mkDis}}" style="height: 44px; padding: 0 10px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #5E6873; white-space: nowrap; flex: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><span class="nbx" style="width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #AEB7B2; background: #FFFFFF; display: inline-grid; place-items: center; color: #FFFFFF; font-size: 12px; line-height: 1"></span>시간 미정</button>
           </div>
-          <span style="{{pop.hintStyle}}">시간 기본값은 원생의 수업 시간입니다. 시간을 비우면 날짜만 저장됩니다.</span>
+          <span style="{{pop.hintStyle}}">시간 기본값은 원생의 수업 시간입니다. '시간 미정'을 켜면 날짜만 저장됩니다.</span>
           </div>
         </div>
         <div style="display: flex; gap: 10px">
@@ -4138,7 +4138,8 @@ class Component extends DCLogic {
       mkDate: first ? this.ymK(MON) + '-' + String(first.d).padStart(2, '0') : '',
       mkHour: lt12.split(':')[0] || '',
       mkMin: lt12.split(':')[1] || '',
-      mkNoTime: () => { ['mkHour', 'mkMin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); },
+      mkNoTime: () => { const b = document.getElementById('mkNoT'); if (!b) return; const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.style.borderColor = on ? '#5B86C9' : '#D5DBD8'; b.style.background = on ? '#EAF0FA' : '#FFFFFF'; b.style.color = on ? '#2952A3' : '#5E6873'; const x = b.querySelector('.nbx'); if (x) { x.style.background = on ? '#5B86C9' : '#FFFFFF'; x.style.borderColor = on ? '#5B86C9' : '#AEB7B2'; x.textContent = on ? '✓' : ''; }
+        ['mkHour', 'mkMin'].forEach((id, k) => { const el = document.getElementById(id); if (!el) return; if (on) { el.dataset.keep = el.value; el.value = ''; } else el.value = el.dataset.keep || (k ? '00' : ''); el.disabled = on; el.style.opacity = on ? '0.4' : ''; }); },
       unitStyle: 'font-size: 14px; font-weight: 600; color: ' + (P && P.mkOn ? '#5E6873' : '#B7C0BC')
     };
 
