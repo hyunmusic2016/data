@@ -351,7 +351,7 @@
         '<div class="mcf-who"><b>' + esc(P.who) + '</b><span>' + esc(P.when) + '</span></div>' +
         (P.warn ? '<div class="mcf-warn">오늘이 아닌 날짜예요</div>' : '') +
         '<div class="mcf-msg">' + esc(P.msg) + '</div>' +
-        '<div class="btnrow"><button class="btn" data-close="1">취소</button>' + (P.alt ? '<button class="btn mcf-alt" data-alx="1">' + esc(P.alt) + '</button>' : '') + '<button class="btn mcf-ok" data-ok="1">' + esc(P.okTxt) + '</button></div></div></div>';
+        '<div class="btnrow"><button class="btn" data-close="1">취소</button>' + (P.alt ? '<button class="btn mcf-alt" data-alt="1">' + esc(P.alt) + '</button>' : '') + '<button class="btn mcf-ok" data-ok="1">' + esc(P.okTxt) + '</button></div></div></div>';
     }
     return '';
   }
