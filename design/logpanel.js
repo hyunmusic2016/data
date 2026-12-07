@@ -24,7 +24,7 @@
       : (x.a != null || x.b != null ? ' <span style="color: #8A949E; text-decoration: line-through; text-decoration-color: #C9D0CC">' + esc(x.a) + '</span> <span style="color: #AEB7B2">→</span> <span style="font-weight: 600; color: #17201C; background: linear-gradient(transparent 58%, ' + C[2] + ' 58%)">' + esc(x.b) + '</span>' : '');
     return '<div style="display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-top: 1px dashed #EEF1EF">'
       + '<span style="flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: ' + dot + '"></span>'
-      + '<span style="min-width: 0; font-size: 13px; line-height: 1.55; color: #3A4450; word-break: keep-all; overflow-wrap: anywhere">'
+      + '<span style="min-width: 0; font-size: 13px; line-height: 1.85; color: #3A4450; word-break: keep-all; overflow-wrap: anywhere">'
       + (x.who ? '<span style="display: inline-block; margin-right: 5px; padding: 0 7px; border-radius: 6px; background: ' + C[1] + '; color: ' + chipFg + '; font-size: 12px; font-weight: 600; line-height: 20px">' + esc(x.who) + '</span>' : '')
       + esc(x.head) + val
       + '</span></div>';
