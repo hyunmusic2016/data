@@ -326,13 +326,6 @@
           var srv = {}; (qs[8].data || []).forEach(function (r) { srv[[r.kind, r.ym, r.k1 || '', r.k2 || ''].join('|')] = r.body || ''; });
           var mine = logFlat(), first = !localStorage.getItem('academy.logsUp'), add = [];
           if (first) Object.keys(mine).forEach(function (k) { if (!(k in srv) && mine[k]) { srv[k] = mine[k]; add.push(k); } });
-          // 출석부 MEMO를 모두가 같이 쓰게 옮김: 예전 app_settings 'attMemo'(원장님 것)와 이 브라우저에만 있던 강사 메모 중 서버에 없는 것을 한 번 올림
-          if (!localStorage.getItem('academy.memoUp')) {
-            var old = {}; ((qs[0] && qs[0].data) || []).forEach(function (r) { if (r.key === 'attMemo' && r.value) old = r.value; });
-            Object.keys(mine).forEach(function (k) { if (/^attmemo\|/.test(k)) old[k.split('|')[2]] = old[k.split('|')[2]] || mine[k]; });
-            Object.keys(old).forEach(function (t) { var k = ['attmemo', '-', t, ''].join('|'); if (!(k in srv) && typeof old[t] === 'string' && old[t]) { srv[k] = old[t]; add.push(k); } });
-            rawSet('academy.memoUp', '1');
-          }
           known.logs = Object.assign({}, srv);
           if (A.unsentCount()) Object.keys(unsent).forEach(function (u) { var m = /^log:(.+)$/.exec(u); if (!m) return; if (mine[m[1]]) srv[m[1]] = mine[m[1]]; else delete srv[m[1]]; });
           logWrite(srv);
