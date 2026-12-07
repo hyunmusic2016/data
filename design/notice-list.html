@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=5"></script>
-<script src="db.js?v=0.142.24"></script>
+<script src="db.js?v=0.142.25"></script>
 <script src="fx.js?v=10"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -46,7 +46,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
 .ntitle{font-size:19px!important;white-space:nowrap}
 .ntable{min-width:0!important}
 .ntable .nhead{display:none!important}
-.ntable .nrow{grid-template-columns:26px 54px 44px 50px 92px minmax(40px,1fr) 44px 30px!important;grid-template-areas:"chk name day t tk memo date cnt";padding:3px 4px 3px 0;column-gap:4px;align-items:center!important}
+.ntable .nrow{grid-template-columns:26px 44px 54px 44px 30px 50px 92px minmax(40px,1fr)!important;grid-template-areas:"chk day name date cnt t tk memo";padding:3px 4px 3px 0;column-gap:4px;align-items:center!important}
 .nrow:hover>*{box-shadow:none!important}
 .nrow>*{min-height:0!important;padding:0!important}
 .nrow .c-chk{grid-area:chk;align-self:stretch}
@@ -67,7 +67,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
 .nrow .c-memo{grid-area:memo;align-self:center}
 .nrow .c-memo input{height:32px!important;font-size:16px!important;border-color:#E1E6E3!important;background:#FAFBFA!important;padding:0 6px!important}
 @media (max-width:420px){
-.ntable .nrow{grid-template-columns:24px 46px 40px 44px 82px minmax(36px,1fr) 40px 26px!important;column-gap:3px!important}
+.ntable .nrow{grid-template-columns:24px 40px 46px 40px 26px 44px 82px minmax(36px,1fr)!important;column-gap:3px!important}
 .nrow .c-name{font-size:14px!important}
 .nrow .c-day>span,.nrow .c-t>span{font-size:10.5px!important;padding:0 3px!important}
 .nrow .c-tk>span{font-size:11.5px!important}
