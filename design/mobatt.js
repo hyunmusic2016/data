@@ -204,6 +204,8 @@
     var vpm = document.querySelector('meta[name=viewport]'); if (vpm) vpm.content = 'width=410, user-scalable=no, viewport-fit=cover'; // 브라우저마다 크기가 달라 보이지 않게 폭 390 기준으로 맞춤(사파리 크기)
     root = document.createElement('div'); root.id = 'mobRoot'; root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
+    var caretEnd = function (e) { var t = e.target; if (!t || (t.id !== 'mkHour' && t.id !== 'mkMin')) return; setTimeout(function () { try { var n = t.value.length; t.setSelectionRange(n, n); } catch (x) {} }, 0); };
+    ['focusin', 'click', 'touchend', 'mouseup'].forEach(function (ev) { document.addEventListener(ev, caretEnd, true); });
     // 누른 자리에서 물결이 퍼짐
     root.addEventListener('pointerdown', function (e) {
       if (RM) return; var b = e.target.closest('.cb,.dmain,.dar,.gotd,.st,.btn,.dt'); if (!b || b.disabled) return;

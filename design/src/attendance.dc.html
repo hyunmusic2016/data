@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.21</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.22</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -786,10 +786,10 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
           <div style="display: flex; align-items: center; gap: 10px">
           <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px">
             <label for="mkHour" style="position: absolute; left: -9999px">시</label>
-            <input id="mkHour" type="number" min="1" max="12" inputmode="numeric" disabled="{{pop.mkDis}}" defaultValue="{{pop.mkHour}}" style="{{pop.inOpacity}}; flex: 1; min-width: 0; text-align: center; height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #17201C">
+            <input id="mkHour" type="text" data-noclear="1" maxlength="2" inputmode="numeric" disabled="{{pop.mkDis}}" defaultValue="{{pop.mkHour}}" style="{{pop.inOpacity}}; flex: 1; min-width: 0; text-align: center; height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #17201C">
             <span style="{{pop.unitStyle}}">시</span>
             <label for="mkMin" style="position: absolute; left: -9999px">분</label>
-            <input id="mkMin" type="number" min="0" max="59" step="5" inputmode="numeric" disabled="{{pop.mkDis}}" defaultValue="{{pop.mkMin}}" style="{{pop.inOpacity}}; flex: 1; min-width: 0; text-align: center; height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #17201C">
+            <input id="mkMin" type="text" data-noclear="1" maxlength="2" inputmode="numeric" disabled="{{pop.mkDis}}" defaultValue="{{pop.mkMin}}" style="{{pop.inOpacity}}; flex: 1; min-width: 0; text-align: center; height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid #D5DBD8; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #17201C">
             <span style="{{pop.unitStyle}}">분</span>
           </div>
             <span style="width: 1px; align-self: stretch; margin: 6px 2px; background: #D5DBD8; flex: none"></span>
