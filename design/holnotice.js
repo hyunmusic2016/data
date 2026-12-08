@@ -204,6 +204,7 @@
       draw(); return;
     }
     if (svDo(b)) return;
+    if (b.dataset.url) { (navigator.clipboard ? navigator.clipboard.writeText('https://hyunmusic.com/') : Promise.reject()).then(function () { b.textContent = '복사했어요 ✓'; setTimeout(function () { b.textContent = '홈페이지 주소 복사'; }, 1200); }, function () { alert('복사하지 못했어요.'); }); return; }
     if (b.dataset.txr) { txSave(null); draw(); return; }
     if (b.dataset.zm) { setZoom(b.dataset.zm === '0' ? 1 : zoomV + (b.dataset.zm === '+' ? 0.1 : -0.1)); return; }
     if (b.dataset.reset) { var Q = rd(); delete Q._ed; wr(Q); draw(); return; }
@@ -299,7 +300,7 @@
   function txGet() { var Q = rd()._ed; return Q && Q.sig === edSig() && Q.tx && Q.tx[tab] != null ? Q.tx[tab] : null; }
   function txHtml() {
     var o = txGet(), v = o != null ? o : tab === 'k' ? kakao() : home();
-    return '<textarea class="hn-pre hn-ta" id="hnTxt" spellcheck="false">' + esc(v) + '</textarea>' + (o != null ? '<div class="hn-tip"><button type="button" data-txr="1">고친 글 원래대로</button></div>' : '');
+    return '<textarea class="hn-pre hn-ta" id="hnTxt" spellcheck="false">' + esc(v) + '</textarea><div class="hn-tip"><button type="button" data-url="1">홈페이지 주소 복사</button>' + (o != null ? '<button type="button" data-txr="1">고친 글 원래대로</button>' : '') + '</div>';
   }
   function txSave(v) {
     var S = rd(), sig = edSig(); if (!S._ed || S._ed.sig !== sig) S._ed = { sig: sig, m: {}, pos: {} };
