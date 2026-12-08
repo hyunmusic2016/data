@@ -28,7 +28,10 @@
     '#holnHost .poster [data-e]{cursor:move;outline:none;position:relative;transform-origin:center}#holnHost .poster [data-e]:hover{box-shadow:0 0 0 1.5px #9ED9DB}#holnHost .poster .hn-sel{box-shadow:0 0 0 1.5px #00A6AB!important;z-index:2}' +
     '#holnHost .poster [contenteditable]{cursor:text;box-shadow:0 0 0 2px #00A6AB!important;background:rgba(255,255,255,.6)}' +
     '.hn-hd{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:#fff;border:2px solid #00A6AB;border-radius:50%;cursor:nwse-resize;z-index:3;font-style:normal}' +
-    '.hn-empty{font-size:13px;color:#8A949E;padding:20px}';
+    '.hn-empty{font-size:13px;color:#8A949E;padding:20px}'+
+    '.hn-g{position:absolute;background:#FF2D8A;z-index:5;pointer-events:none}.hn-g.v{top:0;bottom:0;width:1px}.hn-g.h{left:0;right:0;height:1px}' +
+    '.hc-dlg.wide{width:660px}.hc-tool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px;min-height:34px}.hc-tool b{font-weight:700;margin-right:4px}' +
+    '#holnHost .hc-dlg .pin.hn-sel{box-shadow:inset 0 0 0 2px #00A6AB}';
   var PCSS = '.pwrap{display:flex;justify-content:center}' +
     '.poster{width:420px;height:594px;background:var(--paper,#fff);position:relative;box-shadow:0 4px 18px rgba(0,0,0,.12);flex:none;font-family:Paperlogy,sans-serif;color:#1A1D21}' +
     '.pin{position:absolute;inset:22px 18px 22px 18px;background:var(--bg,#F5F7F2);display:flex;flex-direction:column;align-items:center}' +
@@ -73,20 +76,34 @@
   }
   function edSig() { return JSON.stringify(items()); }
   function clean(h) { return String(h || '').replace(/<(?!\/?(br|small)\b)[^>]*>/gi, '').replace(/&nbsp;/g, ' '); }
-  function poster(edit) {
-    var h0 = poster0(); if (h0.indexOf('poster') < 0) return h0;
-    var S = rd(), ed = S._ed && S._ed.sig === edSig() ? S._ed.m || {} : {}, d = document.createElement('div'); d.innerHTML = h0;
-    var pos = S._ed && S._ed.sig === edSig() ? S._ed.pos || {} : {};
-    d.querySelectorAll('.pbar span,.py,.pm,.box,.box b,.box span,.pn,.pt,.logo').forEach(function (el, i) {
-      el.setAttribute('data-e', i); var lg = el.classList.contains('logo') || el.classList.contains('box');
+  var SAMPLE = [{ n: '추석', y: 2026, m: 9, d: 25, w: '금', k: 0 }, { n: '개천절', y: 2026, m: 10, d: 3, w: '토', k: 1, a: '13', b: '19' }];
+  var RN = { bar: '제목 띠', title: '제목 글자', year: '연도', month: '월', box: '날짜 상자', num: '날짜 숫자', wk: '요일', name: '공휴일 이름', time: '운영시간', logo: '로고', bg: '바탕' };
+  var RC = { bar: [['bar', '띠 색']], title: [['barText', '글자 색']], year: [['year', '글자 색']], month: [['year', '글자 색']], box: [['box', '바탕'], ['boxLine', '테두리']], num: [['day', '글자 색']], wk: [['day', '글자 색']], name: [['name', '글자 색']], time: [['c0', '휴무'], ['c1', '단축'], ['c2', '정상']], bg: [['bg', '안쪽 바탕'], ['paper', '바깥 여백']] };
+  function role(el) { var c = el.classList; return c.contains('pbar') ? 'bar' : el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('pbar') ? 'title' : c.contains('py') ? 'year' : c.contains('pm') ? 'month' : c.contains('box') ? 'box' : c.contains('pn') ? 'name' : c.contains('pt') ? 'time' : c.contains('logo') ? 'logo' : el.tagName === 'B' ? 'num' : 'wk'; }
+  function lays() { return cfg().p.lay || {}; }
+  // 모양 적용: 기본 레이아웃(L, 설정) + 이 게시물에서 고친 것(p)
+  function look(el, L, p) {
+    L = L || {}; p = p || {}; var x = (L.x || 0) + (p.x || 0), y = (L.y || 0) + (p.y || 0), sc = (L.s || 1) * (p.s || 1), w = p.w || L.w, h = p.h || L.h;
+    el.style.transform = x || y || sc !== 1 ? 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ')' : '';
+    if (w) el.style.width = w + 'px'; if (h) { el.style.height = h + 'px'; el.style.aspectRatio = 'auto'; }
+  }
+  function poster(edit, cm) {
+    var h0 = poster0(cm && !items().length ? SAMPLE : null); if (h0.indexOf('poster') < 0) return h0;
+    var S = rd(), ok = !cm && S._ed && S._ed.sig === edSig(), ed = ok ? S._ed.m || {} : {}, d = document.createElement('div'); d.innerHTML = h0;
+    var pos = ok ? S._ed.pos || {} : {}, LY = lays();
+    var els = [].slice.call(d.querySelectorAll('.pbar span,.py,.pm,.box,.box b,.box span,.pn,.pt,.logo')).map(function (el, i) { return [el, String(i)]; });
+    els.push([d.querySelector('.pbar'), 'bar']);
+    els.forEach(function (a) {
+      var el = a[0], i = a[1], r = role(el); el.setAttribute('data-e', i); el.setAttribute('data-r', r);
+      var lg = r === 'logo' || r === 'box' || r === 'bar';
       if (ed[i] != null && !lg) el.innerHTML = clean(ed[i]);
-      var p = pos[i]; if (p) el.style.transform = 'translate(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px) scale(' + (p.s || 1) + ')';
-      if (edit) { el.setAttribute('tabindex', '0'); if (lg) el.setAttribute('data-nt', '1'); }
+      if (cm) look(el, null, LY[r]); else { if (LY[r]) el.setAttribute('data-l', JSON.stringify(LY[r])); look(el, LY[r], pos[i]); }
+      if (edit) { el.setAttribute('tabindex', '0'); if (lg || (cm && r !== 'title')) el.setAttribute('data-nt', '1'); }
     });
     return d.innerHTML;
   }
-  function poster0() {
-    var it = items(); if (!it.length) return '<div class="hn-empty">왼쪽에서 공휴일을 골라 주세요.</div>';
+  function poster0(sm) {
+    var it = sm || items(); if (!it.length) return '<div class="hn-empty">왼쪽에서 공휴일을 골라 주세요.</div>';
     var ms = {}; it.forEach(function (o) { ms[o.y + '-' + o.m] = 1; }); var one = Object.keys(ms).length === 1;
     var nm = function (n) { return esc(n).replace(/ ?\((대체휴일|대체공휴일)\)/, '<small>($1)</small>'); };
     var P = cfg().p, pv = '--paper:' + P.paper + ';--bg:' + P.bg + ';--bar:' + P.bar + ';--bart:' + P.barText + ';--box:' + P.box + ';--boxl:' + P.boxLine + ';--day:' + P.day + ';--nm:' + P.name + ';--yr:' + P.year + ';--c0:' + P.c0 + ';--c1:' + P.c1 + ';--c2:' + P.c2;
@@ -130,11 +147,10 @@
     var C = cfg(), t = cfgTab, h = '';
     var col = function (f, lab) { return '<label class="hc-c"><input type="color" data-cf="' + f + '" value="' + C.p[f] + '"><span>' + lab + '</span></label>'; };
     if (t === 'p') {
-      h = '<div class="hc-row"><span class="hc-l">제목</span><input id="hc_title" type="text" data-cf="title" value="' + esc(C.p.title) + '" style="flex:1"></div>' +
-        '<div class="hc-sub">바탕</div><div class="hc-grid">' + col('paper', '바깥 여백') + col('bg', '안쪽 바탕') + col('bar', '제목 띠') + col('barText', '제목 글자') + '</div>' +
-        '<div class="hc-sub">날짜 상자</div><div class="hc-grid">' + col('box', '상자 바탕') + col('boxLine', '상자 테두리') + col('day', '날짜·요일') + col('year', '연도·월') + col('name', '공휴일 이름') + '</div>' +
-        '<div class="hc-sub">운영시간 글자 색</div><div class="hc-grid">' + col('c0', '휴무') + col('c1', '단축운영') + col('c2', '정상운영') + '</div>' +
-        '<label class="hc-row" style="gap:8px;cursor:pointer"><input type="checkbox" data-cf="logo"' + (C.p.logo ? ' checked' : '') + '> 맨 아래 학원 로고 넣기</label>';
+      var r = csel === 'bg' ? 'bg' : csR;
+      h = poster(1, 1) + '<div class="hc-tool">' + (r ? '<b>' + RN[r] + '</b>' + (RC[r] || []).map(function (x) { return col(x[0], x[1]); }).join('') : '<span style="color:#8A949E">요소를 눌러 고르면 색을 바꿀 수 있어요 (빈 바탕 = 바탕 색)</span>') +
+        '<span style="flex:1"></span><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-cf="logo"' + (C.p.logo ? ' checked' : '') + '> 로고</label></div>' +
+        '<div class="hc-help">끌기 = 옮기기(가운데에 닿으면 붙음) · 점 끌기 = 크기(띠·상자는 가로·세로) · 제목 두 번 누르기 = 글 고치기 · 0 = 그 요소 처음대로. 여기서 정한 모양이 모든 게시물의 기본이 됩니다.</div>';
     } else {
       var X = C[t], ta = function (f, lab, rows) { return '<div class="hc-sub">' + lab + '</div><textarea id="hc_' + t + f + '" data-cf="' + f + '" rows="' + rows + '">' + esc(X[f]) + '</textarea>'; };
       h = ta('head', '맨 위 글 (머리말)', 3) + ta('item', '공휴일 한 개 양식 (공휴일마다 되풀이)', 4) +
@@ -142,7 +158,7 @@
         ta('foot', '맨 아래 글 (안내·문의)', 6) +
         '<div class="hc-help">넣을 수 있는 칸: {번호} {이름} {연} {월} {일} {요일} {시간} {월목록}(예: 10월·11월)</div>';
     }
-    return '<div class="hc-bg" data-cfx="1"></div><div class="hc-dlg" role="dialog" aria-label="기본 양식 설정"><div class="hc-hd"><b>기본 양식 설정</b><button type="button" class="hc-x" data-cfx="1" aria-label="닫기">×</button></div>' +
+    return '<div class="hc-bg" data-cfx="1"></div><div class="hc-dlg' + (t === 'p' ? ' wide' : '') + '" role="dialog" aria-label="기본 양식 설정"><div class="hc-hd"><b>기본 양식 설정</b><button type="button" class="hc-x" data-cfx="1" aria-label="닫기">×</button></div>' +
       '<div class="hc-tabs" role="tablist" aria-label="양식 종류">' + [['p', '학원 게시물'], ['k', '카카오 알림톡'], ['h', '홈페이지']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (t === x[0]) + '" class="' + (t === x[0] ? 'on' : '') + '" data-ct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="hc-body">' + h + '</div><div class="hc-ft"><button type="button" data-creset="1">이 양식 처음대로</button><span style="flex:1"></span><button type="button" class="ok" data-cfx="1">닫기</button></div></div>';
   }
@@ -159,8 +175,8 @@
     var b = e.target.closest('button,input[type=checkbox],[data-gear],[data-cfx]'); if (!b || !host.contains(b)) return; if (b.dataset.cf) return;
     var g = e.target.closest('[data-gear],[data-cfx],[data-ct],[data-creset]');
     if (g && host.contains(g)) {
-      if (g.dataset.gear) cfgOpen = true; else if (g.dataset.cfx) cfgOpen = false; else if (g.dataset.ct) cfgTab = g.dataset.ct;
-      else if (g.dataset.creset && confirm('이 양식을 처음 값으로 되돌릴까요?')) cfgSet(cfgTab, '*', null);
+      if (g.dataset.gear) cfgOpen = true; else if (g.dataset.cfx) { cfgOpen = false; csel = csR = null; } else if (g.dataset.ct) cfgTab = g.dataset.ct;
+      else if (g.dataset.creset && confirm('이 양식을 처음 값으로 되돌릴까요?')) { cfgSet(cfgTab, '*', null); csel = csR = null; }
       if (g.dataset.ct && cfgTab !== 'p') tab = cfgTab; else if (g.dataset.ct) tab = 'p';
       draw(); return;
     }
@@ -190,29 +206,59 @@
     draw(); var bd = host.querySelector('.hc-body'); if (bd) bd.scrollTop = dlgScroll; if (fid && document.getElementById(fid)) document.getElementById(fid).focus();
   }
   function onChange(e) { if (e.target.dataset && e.target.dataset.cf) { onCfg(e); return; } var i = e.target; if (!i.dataset || !i.dataset.f || !host.contains(i)) return; var S = rd(); if (!S[i.dataset.s]) return; S[i.dataset.s][i.dataset.f] = i.value.replace(/\D/g, ''); wr(S); draw(); }
-  var sel = null, drag = null;
+  var sel = null, drag = null, csel = null, csR = null;
+  function inCfg(el) { return !!(el.closest && el.closest('.hc-dlg')); }
   function posAll() { var S = rd(), sig = edSig(); if (!S._ed || S._ed.sig !== sig) S._ed = { sig: sig, m: {} }; S._ed.pos = S._ed.pos || {}; return S; }
-  function getP(el) { var S = rd(), sig = edSig(); var p = S._ed && S._ed.sig === sig && S._ed.pos ? S._ed.pos[el.getAttribute('data-e')] : null; return Object.assign({ x: 0, y: 0, s: 1 }, p || {}); }
-  function applyP(el, p) { el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + p.s + ')'; }
-  function saveP(el, p) { var S = posAll(), k = el.getAttribute('data-e'); if (p.x === 0 && p.y === 0 && p.s === 1) delete S._ed.pos[k]; else S._ed.pos[k] = { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.s * 100) / 100 }; wr(S); }
-  function selEl() { return sel == null ? null : host.querySelector('.poster [data-e="' + sel + '"]'); }
+  function getP(el) {
+    var p; if (inCfg(el)) p = lays()[el.getAttribute('data-r')];
+    else { var S = rd(), sig = edSig(); p = S._ed && S._ed.sig === sig && S._ed.pos ? S._ed.pos[el.getAttribute('data-e')] : null; }
+    return Object.assign({ x: 0, y: 0, s: 1 }, p || {});
+  }
+  function applyP(el, p) { var L = null; try { L = JSON.parse(el.getAttribute('data-l') || 'null'); } catch (e) {} look(el, L, p); }
+  function rnd(p) { var o = { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.s * 100) / 100 }; if (p.w) o.w = Math.round(p.w); if (p.h) o.h = Math.round(p.h); return o; }
+  function isZero(p) { return !p.x && !p.y && p.s === 1 && !p.w && !p.h; }
+  function saveP(el, p) {
+    if (inCfg(el)) { var Ly = Object.assign({}, lays()), r = el.getAttribute('data-r'); if (isZero(p)) delete Ly[r]; else Ly[r] = rnd(p); cfgSet('p', 'lay', Ly); draw(); return; }
+    var S = posAll(), k = el.getAttribute('data-e'); if (isZero(p)) delete S._ed.pos[k]; else S._ed.pos[k] = rnd(p); wr(S);
+  }
+  function selEl() { return sel == null ? null : host.querySelector('.hn-right .poster [data-e="' + sel + '"]'); }
   function markSel() {
     host.querySelectorAll('.poster .hn-sel').forEach(function (x) { x.classList.remove('hn-sel'); });
     host.querySelectorAll('.hn-hd').forEach(function (x) { x.remove(); });
-    var el = selEl(); if (!el) return; el.classList.add('hn-sel');
-    var hd = document.createElement('i'); hd.className = 'hn-hd'; hd.setAttribute('data-hd', '1'); el.appendChild(hd);
+    var hd0 = function (el) { if (!el) return; el.classList.add('hn-sel'); if (el.classList.contains('pin')) return; var hd = document.createElement('i'); hd.className = 'hn-hd'; hd.setAttribute('data-hd', '1'); el.appendChild(hd); };
+    hd0(selEl()); if (csel != null) hd0(host.querySelector('.hc-dlg ' + (csel === 'bg' ? '.pin' : '.poster [data-e="' + csel + '"]')));
+  }
+  function guides(pin, v, h) {
+    pin.querySelectorAll('.hn-g').forEach(function (g) { g.remove(); });
+    if (v) pin.insertAdjacentHTML('beforeend', '<i class="hn-g v" style="left:50%"></i>'); if (h) pin.insertAdjacentHTML('beforeend', '<i class="hn-g h" style="top:50%"></i>');
   }
   function onDown(e) {
-    var el = e.target.closest && e.target.closest('.poster [data-e]'); if (!el || !host.contains(el) || el.isContentEditable || e.button !== 0) return;
-    var hd = e.target.closest('[data-hd]'), p = getP(el), x0 = e.clientX, y0 = e.clientY, moved = false, zoom = 1;
-    sel = el.getAttribute('data-e'); markSel(); el.focus({ preventScroll: true }); e.preventDefault();
-    var w = el.offsetWidth || 1;
+    if (e.button !== 0) return;
+    var el = e.target.closest && e.target.closest('.poster [data-e]');
+    if (!el) { var pn = e.target.closest && e.target.closest('.hc-dlg .pin'); if (pn && host.contains(pn)) { e.stopPropagation(); csel = 'bg'; csR = null; draw(); } return; }
+    if (!host.contains(el) || el.isContentEditable) return;
+    var cm = inCfg(el); e.stopPropagation();
+    var hd = e.target.closest('[data-hd]'), p = getP(el), x0 = e.clientX, y0 = e.clientY, moved = false;
+    if (cm) { var nr = el.getAttribute('data-r'); if (csel !== el.getAttribute('data-e')) { csel = el.getAttribute('data-e'); csR = nr; draw(); el = host.querySelector('.hc-dlg .poster [data-e="' + csel + '"]'); hd = null; } }
+    else { sel = el.getAttribute('data-e'); markSel(); }
+    el.focus({ preventScroll: true }); e.preventDefault();
+    var w = el.offsetWidth || 1, wh = /^(bar|box)$/.test(el.getAttribute('data-r')), L = {};
+    try { L = JSON.parse(el.getAttribute('data-l') || '{}') || {}; } catch (er) {}
+    var w0 = p.w || L.w || el.offsetWidth, h0 = p.h || L.h || el.offsetHeight;
+    var pin = el.closest('.pin'), pr = pin.getBoundingClientRect(), er0 = el.getBoundingClientRect();
+    var cx = pr.left + pr.width / 2 - (er0.left + er0.width / 2), cy = pr.top + pr.height / 2 - (er0.top + er0.height / 2), SN = 6;
     var mv = function (ev) {
-      var dx = (ev.clientX - x0) / zoom, dy = (ev.clientY - y0) / zoom; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; if (!moved) return;
-      var q = hd ? { x: p.x, y: p.y, s: Math.max(0.3, Math.min(4, p.s * (1 + (dx + dy) / w))) } : { x: p.x + dx, y: p.y + dy, s: p.s };
-      applyP(el, q); drag = q;
+      var dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; if (!moved) return;
+      var q, gv = false, gh = false;
+      if (hd && wh) q = Object.assign({}, p, { w: Math.max(20, w0 + dx * 2), h: Math.max(16, h0 + dy) });
+      else if (hd) q = Object.assign({}, p, { s: Math.max(0.3, Math.min(4, p.s * (1 + (dx + dy) / w))) });
+      else {
+        if (!ev.altKey) { if (Math.abs(dx - cx) < SN) { dx = cx; gv = true; } if (Math.abs(dy - cy) < SN) { dy = cy; gh = true; } }
+        q = Object.assign({}, p, { x: p.x + dx, y: p.y + dy });
+      }
+      guides(pin, gv, gh); applyP(el, q); drag = q;
     };
-    var up = function () { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); if (moved && drag) { saveP(el, drag); tipRefresh(); } drag = null; };
+    var up = function () { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); guides(pin); if (moved && drag) { saveP(el, drag); if (!cm) tipRefresh(); } drag = null; };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   }
   function onDbl(e) {
@@ -225,6 +271,7 @@
   function onEdit(e) {
     var el = e.target.closest && e.target.closest('[data-e]'); if (!el || !host.contains(el) || !el.isContentEditable) return;
     var S = rd(), sig = edSig(); if (!S._ed || S._ed.sig !== sig) S._ed = { sig: sig, m: {} };
+    if (inCfg(el)) { cfgSet('p', 'title', el.textContent.trim() || DEF.p.title); setTimeout(draw, 0); return; }
     S._ed.m[el.getAttribute('data-e')] = clean(el.innerHTML); wr(S); setTimeout(function () { if (!host.querySelector('[data-e]:focus')) draw(); }, 0);
   }
   function onKey(e) {
@@ -234,10 +281,11 @@
     if (k === 'ArrowLeft') p.x -= st; else if (k === 'ArrowRight') p.x += st; else if (k === 'ArrowUp') p.y -= st; else if (k === 'ArrowDown') p.y += st;
     else if (k === '+' || k === '=') p.s = Math.min(4, p.s + 0.05); else if (k === '-' || k === '_') p.s = Math.max(0.3, p.s - 0.05);
     else if (k === '0' || k === 'Delete' || k === 'Backspace') p = { x: 0, y: 0, s: 1 };
+    else if (k === 'Escape' && inCfg(el)) { csel = csR = null; markSel(); el.blur(); e.stopPropagation(); return; }
     else if ((k === 'Enter' || k === 'F2') && !el.hasAttribute('data-nt')) { e.preventDefault(); onDbl({ target: el }); return; }
     else if (k === 'Escape') { sel = null; markSel(); el.blur(); e.stopPropagation(); return; }
     else return;
-    e.preventDefault(); applyP(el, p); saveP(el, p); tipRefresh();
+    e.preventDefault(); var ic = inCfg(el), ek = el.getAttribute('data-e'); applyP(el, p); saveP(el, p); if (ic) { var ne = host.querySelector('.hc-dlg .poster [data-e="' + ek + '"]'); if (ne) ne.focus({ preventScroll: true }); } else tipRefresh();
   }
   function mount() {
     var h = document.getElementById('holnHost'); if (!h || h === host) return;
