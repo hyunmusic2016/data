@@ -241,7 +241,7 @@
     if (!slOpen) return ''; var L = svList();
     return '<button type="button" class="hn-slbg" data-sl="1" aria-label="닫기" tabindex="-1"></button><div class="hn-sl" role="dialog" aria-label="저장한 포스터"><div class="hn-slh"><b>저장한 포스터</b><button type="button" data-sl="1" aria-label="닫기">×</button></div>' +
       (L.length ? L.map(function (x) { var t = new Date(x.at), nm = Object.keys(x.sel || {}).sort().map(function (d) { return +d.slice(5, 7) + '/' + +d.slice(8); }).join(', ');
-        return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · ' + (nm || '공휴일 없음') + (x.ed ? ' · 고친 내용 있음' : '') + '</span></div><button type="button" data-ld="' + x.id + '">불러오기</button><button type="button" class="del" data-sdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
+        return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · ' + (nm || '공휴일 없음') + (x.ed ? ' · 고친 내용 있음' : '') + '</span></div><button type="button" data-rn="' + x.id + '">이름 바꾸기</button><button type="button" data-ld="' + x.id + '">불러오기</button><button type="button" class="del" data-sdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
         : '<div class="hn-sle">아직 저장한 포스터가 없어요.</div>') + '</div>';
   }
   var cslOpen = false;
@@ -250,7 +250,7 @@
   function cslHtml() {
     if (!cslOpen) return ''; var L = csvList();
     return '<button type="button" class="hn-slbg" data-csl="1" aria-label="닫기" tabindex="-1"></button><div class="hn-sl" role="dialog" aria-label="저장한 기본 양식"><div class="hn-slh"><b>저장한 기본 양식</b><button type="button" data-csl="1" aria-label="닫기">×</button></div>' +
-      (L.length ? L.map(function (x) { var t = new Date(x.at); return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · 게시물·알림톡·홈페이지 양식</span></div><button type="button" data-cld="' + x.id + '">불러오기</button><button type="button" class="del" data-csdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
+      (L.length ? L.map(function (x) { var t = new Date(x.at); return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · 게시물·알림톡·홈페이지 양식</span></div><button type="button" data-crn="' + x.id + '">이름 바꾸기</button><button type="button" data-cld="' + x.id + '">불러오기</button><button type="button" class="del" data-csdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
         : '<div class="hn-sle">아직 저장한 기본 양식이 없어요.</div>') + '</div>';
   }
   function csvDo(b) {
@@ -269,7 +269,15 @@
     }
     return false;
   }
+  function rnDo(b) {
+    var id = b.dataset.rn || b.dataset.crn; if (!id) return false; var f = b.dataset.rn ? '_saved' : '_csaved', S = rd(), L = S[f] || [];
+    var x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return true;
+    var nm = prompt('새 이름', x.name); if (nm == null || !nm.trim() || nm.trim() === x.name) return true; nm = nm.trim();
+    if (L.some(function (y) { return y.id !== id && y.name === nm; })) { alert('같은 이름이 이미 있어요.'); return true; }
+    x.name = nm; S[f] = L; wr(S); draw(); return true;
+  }
   function svDo(b) {
+    if (rnDo(b)) return true;
     if (csvDo(b)) return true;
     var S = rd();
     if (b.dataset.sl) { slOpen = !slOpen; draw(); return true; }
