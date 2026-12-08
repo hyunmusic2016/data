@@ -400,6 +400,22 @@
     if (useCfg(el)) { cfgSet('p', 'title', el.textContent.trim() || DEF.p.title); setTimeout(draw, 0); return; }
     S._ed.m[el.getAttribute('data-e')] = clean(el.innerHTML); wr(S); setTimeout(function () { if (!host.querySelector('[data-e]:focus')) draw(); }, 0);
   }
+  var lhT = 0;
+  function lineHint(cm) { // 방향키로 옮긴 뒤 다른 요소와 같은 줄이면 분홍선 잠깐
+    var els = mselEls(cm); if (!els.length) return; var pin = els[0].closest('.pin'); if (!pin) return;
+    var pr = pin.getBoundingClientRect(), Z = zoomV, V = {}, H = {}, near = function (a, b) { return Math.abs(a - b) < 0.75; };
+    var me = els.map(function (x) { return x.getBoundingClientRect(); });
+    var TX = [pr.left + pr.width / 2], TY = [pr.top + pr.height / 2];
+    pin.querySelectorAll('[data-e]').forEach(function (o) { if (!o.offsetWidth || els.some(function (x) { return x === o || x.contains(o) || o.contains(x); })) return; var r = o.getBoundingClientRect(); TX.push(r.left, (r.left + r.right) / 2, r.right); TY.push(r.top, (r.top + r.bottom) / 2, r.bottom); });
+    me.forEach(function (r) {
+      [r.left, (r.left + r.right) / 2, r.right].forEach(function (x) { TX.forEach(function (t) { if (near(x, t)) V[Math.round((t - pr.left) / Z * 2) / 2] = 1; }); });
+      [r.top, (r.top + r.bottom) / 2, r.bottom].forEach(function (y) { TY.forEach(function (t) { if (near(y, t)) H[Math.round((t - pr.top) / Z * 2) / 2] = 1; }); });
+    });
+    pin.querySelectorAll('.hn-g').forEach(function (g) { g.remove(); });
+    Object.keys(V).forEach(function (v) { pin.insertAdjacentHTML('beforeend', '<i class="hn-g v" style="left:' + v + 'px"></i>'); });
+    Object.keys(H).forEach(function (h) { pin.insertAdjacentHTML('beforeend', '<i class="hn-g h" style="top:' + h + 'px"></i>'); });
+    clearTimeout(lhT); lhT = setTimeout(function () { host.querySelectorAll('.hn-g').forEach(function (g) { g.remove(); }); }, 900);
+  }
   function onKey(e) {
     var el = e.target.closest && e.target.closest('[data-e]'); if (!el) return;
     if (el.isContentEditable) { if (e.key === 'Escape') { el.blur(); e.stopPropagation(); } else if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertLineBreak'); } return; }
@@ -408,7 +424,7 @@
     if ((icf ? cmsel : msel).length > 1 && /^Arrow/.test(k)) {
       e.preventDefault(); var ddx = k === 'ArrowLeft' ? -st : k === 'ArrowRight' ? st : 0, ddy = k === 'ArrowUp' ? -st : k === 'ArrowDown' ? st : 0;
       var mv2 = mselEls(icf).map(function (g) { var q = getP(g); q.x += ddx; q.y += ddy; return [g, q]; });
-      rec(); hlock = true; mv2.forEach(function (a) { saveP(a[0], a[1]); }); hlock = false; draw(); var f2 = host.querySelector(icf ? '.hc-dlg .poster [data-e="' + csel + '"]' : '.hn-right .poster [data-e="' + sel + '"]'); if (f2) f2.focus({ preventScroll: true }); return;
+      rec(); hlock = true; mv2.forEach(function (a) { saveP(a[0], a[1]); }); hlock = false; draw(); var f2 = host.querySelector(icf ? '.hc-dlg .poster [data-e="' + csel + '"]' : '.hn-right .poster [data-e="' + sel + '"]'); if (f2) f2.focus({ preventScroll: true }); lineHint(icf); return;
     }
     if (k === 'ArrowLeft') p.x -= st; else if (k === 'ArrowRight') p.x += st; else if (k === 'ArrowUp') p.y -= st; else if (k === 'ArrowDown') p.y += st;
     else if (k === '+' || k === '=') p.s = Math.min(4, p.s + 0.05); else if (k === '-' || k === '_') p.s = Math.max(0.3, p.s - 0.05);
@@ -417,7 +433,7 @@
     else if ((k === 'Enter' || k === 'F2') && !el.hasAttribute('data-nt')) { e.preventDefault(); onDbl({ target: el }); return; }
     else if (k === 'Escape') { sel = null; msel = []; markSel(); el.blur(); e.stopPropagation(); return; }
     else return;
-    e.preventDefault(); var ic = inCfg(el), ek = el.getAttribute('data-e'); applyP(el, p); saveP(el, p); if (ic) { var ne = host.querySelector('.hc-dlg .poster [data-e="' + ek + '"]'); if (ne) ne.focus({ preventScroll: true }); } else tipRefresh();
+    e.preventDefault(); var ic = inCfg(el), ek = el.getAttribute('data-e'); applyP(el, p); saveP(el, p); if (ic) { var ne = host.querySelector('.hc-dlg .poster [data-e="' + ek + '"]'); if (ne) ne.focus({ preventScroll: true }); } else tipRefresh(); if (/^Arrow/.test(k)) lineHint(ic);
   }
   function mount() {
     var h = document.getElementById('holnHost'); if (!h || h === host) return;
