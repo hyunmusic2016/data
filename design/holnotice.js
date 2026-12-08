@@ -236,22 +236,23 @@
   var zoomV = (function () { try { return +localStorage.getItem('holNotice.zoom') || 1; } catch (e) { return 1; } })();
   var slOpen = false, DK = /^\d{4}-\d\d-\d\d$/;
   function stamp(t) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return t.getFullYear() + '. ' + (t.getMonth() + 1) + '. ' + t.getDate() + '. ' + z(t.getHours()) + ':' + z(t.getMinutes()) + ':' + z(t.getSeconds()); }
-  function svList() { return (rd()._saved || []).slice(); }
+  var TN = { p: '포스터', k: '알림톡 글', h: '홈페이지 글' };
+  function svList() { return (rd()._saved || []).filter(function (x) { return (x.tab || 'p') === tab; }); }
   function svHtml() { var n = svList().length; return '<button type="button" class="sv" data-sv="1" title="지금 포스터를 이름 붙여 저장">저장</button><button type="button" class="sv' + (slOpen ? ' on' : '') + '" data-sl="1">불러오기' + (n ? ' ' + n : '') + '</button>'; }
   function slHtml() {
     if (!slOpen) return ''; var L = svList();
-    return '<button type="button" class="hn-slbg" data-sl="1" aria-label="닫기" tabindex="-1"></button><div class="hn-sl" role="dialog" aria-label="저장한 포스터"><div class="hn-slh"><b>저장한 포스터</b><button type="button" data-sl="1" aria-label="닫기">×</button></div>' +
+    return '<button type="button" class="hn-slbg" data-sl="1" aria-label="닫기" tabindex="-1"></button><div class="hn-sl" role="dialog" aria-label="저장한 ' + TN[tab] + '"><div class="hn-slh"><b>저장한 ' + TN[tab] + '</b><button type="button" data-sl="1" aria-label="닫기">×</button></div>' +
       (L.length ? L.map(function (x) { var t = new Date(x.at), nm = Object.keys(x.sel || {}).sort().map(function (d) { return +d.slice(5, 7) + '/' + +d.slice(8); }).join(', ');
-        return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · ' + (nm || '공휴일 없음') + (x.ed ? ' · 고친 내용 있음' : '') + '</span></div><button type="button" data-rn="' + x.id + '">이름 바꾸기</button><button type="button" data-ld="' + x.id + '">불러오기</button><button type="button" class="del" data-sdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
-        : '<div class="hn-sle">아직 저장한 포스터가 없어요.</div>') + '</div>';
+        return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · ' + (nm || '공휴일 없음') + (tab === 'p' && x.ed ? ' · 고친 내용 있음' : '') + '</span></div><button type="button" data-rn="' + x.id + '">이름 바꾸기</button><button type="button" data-ld="' + x.id + '">불러오기</button><button type="button" class="del" data-sdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
+        : '<div class="hn-sle">아직 저장한 ' + TN[tab] + '이 없어요.</div>') + '</div>';
   }
   var cslOpen = false;
-  function csvList() { return (rd()._csaved || []).slice(); }
+  function csvList() { return (rd()._csaved || []).filter(function (x) { return (x.tab || 'p') === cfgTab; }); }
   function csvHtml() { var n = csvList().length; return '<button type="button" class="sv" data-csv="1" title="지금 기본 양식을 이름 붙여 저장">저장</button><button type="button" class="sv' + (cslOpen ? ' on' : '') + '" data-csl="1">불러오기' + (n ? ' ' + n : '') + '</button>'; }
   function cslHtml() {
     if (!cslOpen) return ''; var L = csvList();
-    return '<button type="button" class="hn-slbg" data-csl="1" aria-label="닫기" tabindex="-1"></button><div class="hn-sl" role="dialog" aria-label="저장한 기본 양식"><div class="hn-slh"><b>저장한 기본 양식</b><button type="button" data-csl="1" aria-label="닫기">×</button></div>' +
-      (L.length ? L.map(function (x) { var t = new Date(x.at); return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장 · 게시물·알림톡·홈페이지 양식</span></div><button type="button" data-crn="' + x.id + '">이름 바꾸기</button><button type="button" data-cld="' + x.id + '">불러오기</button><button type="button" class="del" data-csdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
+    return '<button type="button" class="hn-slbg" data-csl="1" aria-label="닫기" tabindex="-1"></button><div class="hn-sl" role="dialog" aria-label="저장한 기본 양식"><div class="hn-slh"><b>저장한 기본 양식 · ' + { p: '학원 게시물', k: '카카오 알림톡', h: '홈페이지' }[cfgTab] + '</b><button type="button" data-csl="1" aria-label="닫기">×</button></div>' +
+      (L.length ? L.map(function (x) { var t = new Date(x.at); return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + stamp(t) + ' 저장' + (x.tab ? '' : ' · 세 양식 모두') + '</span></div><button type="button" data-crn="' + x.id + '">이름 바꾸기</button><button type="button" data-cld="' + x.id + '">불러오기</button><button type="button" class="del" data-csdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
         : '<div class="hn-sle">아직 저장한 기본 양식이 없어요.</div>') + '</div>';
   }
   function csvDo(b) {
@@ -260,13 +261,15 @@
     if (b.dataset.csv) {
       var nm = prompt('저장할 양식 이름', '기본 양식'); if (nm == null || !nm.trim()) return true; var raw = {};
       try { raw = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (er) {}
-      var L = (S._csaved || []).filter(function (x) { return x.name !== nm.trim(); }); L.unshift({ id: 'c' + Date.now().toString(36), name: nm.trim(), at: Date.now(), cfg: raw }); S._csaved = L; wr(S); cslOpen = false; draw(); return true;
+      var L = (S._csaved || []).filter(function (x) { return !(x.name === nm.trim() && (x.tab || 'p') === cfgTab); }); L.unshift({ id: 'c' + Date.now().toString(36), tab: cfgTab, name: nm.trim(), at: Date.now(), cfg: raw[cfgTab] || {} }); S._csaved = L; wr(S); cslOpen = false; draw(); return true;
     }
     if (b.dataset.csdel) { if (!confirm('이 저장을 지울까요?')) return true; S._csaved = (S._csaved || []).filter(function (x) { return x.id !== b.dataset.csdel; }); wr(S); draw(); return true; }
     if (b.dataset.cld) {
       var x = (S._csaved || []).filter(function (y) { return y.id === b.dataset.cld; })[0]; if (!x) return true;
       if (!confirm('\'' + x.name + '\' 양식으로 바꿀까요? 지금 기본 양식은 바뀌어요. (Ctrl+Z로 되돌릴 수 있어요)')) return true;
-      rec(); try { localStorage.setItem(CKEY, JSON.stringify(x.cfg || {})); } catch (er) {} csel = csR = null; cmsel = []; cslOpen = false; draw(); return true;
+      var cur = {}; try { cur = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (er) {}
+      if (x.tab) { if (x.cfg && Object.keys(x.cfg).length) cur[x.tab] = x.cfg; else delete cur[x.tab]; } else cur = x.cfg || {};
+      rec(); try { localStorage.setItem(CKEY, JSON.stringify(cur)); } catch (er) {} csel = csR = null; cmsel = []; cslOpen = false; draw(); return true;
     }
     return false;
   }
@@ -274,7 +277,7 @@
     var id = b.dataset.rn || b.dataset.crn; if (!id) return false; var f = b.dataset.rn ? '_saved' : '_csaved', S = rd(), L = S[f] || [];
     var x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return true;
     var nm = prompt('새 이름', x.name); if (nm == null || !nm.trim() || nm.trim() === x.name) return true; nm = nm.trim();
-    if (L.some(function (y) { return y.id !== id && y.name === nm; })) { alert('같은 이름이 이미 있어요.'); return true; }
+    if (L.some(function (y) { return y.id !== id && y.name === nm && (y.tab || 'p') === (x.tab || 'p'); })) { alert('같은 이름이 이미 있어요.'); return true; }
     x.name = nm; S[f] = L; wr(S); draw(); return true;
   }
   function svDo(b) {
@@ -285,14 +288,16 @@
     if (b.dataset.sv) {
       var it = items(), nm = prompt('저장할 이름', it.length ? it.map(function (x) { return x.n; }).join('·') : '공휴일 안내'); if (nm == null || !nm.trim()) return true;
       var sel = {}; Object.keys(S).forEach(function (k) { if (DK.test(k)) sel[k] = S[k]; });
-      var ed = S._ed && S._ed.sig === edSig() ? { m: S._ed.m || {}, pos: S._ed.pos || {}, tx: S._ed.tx || {} } : null;
-      var L = (S._saved || []).filter(function (x) { return x.name !== nm.trim(); }); L.unshift({ id: 's' + Date.now().toString(36), name: nm.trim(), at: Date.now(), sel: sel, ed: ed }); S._saved = L; wr(S); slOpen = false; draw(); return true;
+      var okE = S._ed && S._ed.sig === edSig(), ed = tab === 'p' ? (okE ? { m: S._ed.m || {}, pos: S._ed.pos || {} } : null) : null;
+      var tx = tab !== 'p' ? ((document.getElementById('hnTxt') || {}).value || '') : null;
+      var L = (S._saved || []).filter(function (x) { return !(x.name === nm.trim() && (x.tab || 'p') === tab); }); L.unshift({ id: 's' + Date.now().toString(36), tab: tab, name: nm.trim(), at: Date.now(), sel: sel, ed: ed, tx: tx }); S._saved = L; wr(S); slOpen = false; draw(); return true;
     }
     if (b.dataset.sdel) { if (!confirm('이 저장을 지울까요?')) return true; S._saved = (S._saved || []).filter(function (x) { return x.id !== b.dataset.sdel; }); wr(S); draw(); return true; }
     if (b.dataset.ld) {
       var x = (S._saved || []).filter(function (y) { return y.id === b.dataset.ld; })[0]; if (!x) return true;
+      if ((x.tab || 'p') !== 'p') { var tv = x.tx || ''; txSave(tv); slOpen = false; draw(); return true; }
       Object.keys(S).forEach(function (k) { if (DK.test(k)) delete S[k]; }); Object.keys(x.sel || {}).forEach(function (k) { S[k] = x.sel[k]; }); delete S._ed;
-      wr(S); if (x.ed) { var S2 = rd(); S2._ed = { sig: edSig(), m: x.ed.m || {}, pos: x.ed.pos || {}, tx: x.ed.tx || {} }; try { localStorage.setItem(KEY, JSON.stringify(S2)); } catch (er) {} }
+      wr(S); if (x.ed) { var S2 = rd(); S2._ed = { sig: edSig(), m: x.ed.m || {}, pos: x.ed.pos || {}, tx: (x.ed.tx || {}) }; try { localStorage.setItem(KEY, JSON.stringify(S2)); } catch (er) {} }
       sel = null; msel = []; slOpen = false; draw(); return true;
     }
     return false;
