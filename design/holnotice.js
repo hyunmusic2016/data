@@ -4,7 +4,7 @@
   var KEY = 'academy.holNotice', W = '일월화수목금토', KN = ['휴무', '단축운영', '정상운영'], KT = [['', ''], ['13', '19'], ['13', '22']];
   var host = null, tab = 'p';
   var CSS = '#holnHost{font-family:Paperlogy,sans-serif;color:#1A1D21}' +
-    '.hn-wrap{display:flex;gap:18px;align-items:flex-start}.hn-left{width:380px;flex:none}.hn-right{flex:1;min-width:0}' +
+    '.hn-wrap{display:flex;gap:16px;align-items:stretch;height:calc(100vh - 230px);min-height:420px}.hn-left,.hn-right{border:1px solid #E2E6E4;border-radius:16px;background:#fff;overflow:auto;padding:14px}.hn-left{width:380px;flex:none;background:#FAFBFA}.hn-right{flex:1;min-width:0;padding-top:0}.hn-right .hn-tabs{position:sticky;top:0;background:#fff;z-index:6;padding-top:14px;padding-bottom:10px;margin-bottom:6px}' +
     '.hn-mon{font-size:13px;color:#8A949E;margin:14px 0 6px;font-weight:600}.hn-mon:first-child{margin-top:0}' +
     '.hn-hol{display:flex;align-items:center;gap:8px;border:1.5px solid #E2E6E4;border-radius:12px;padding:7px 10px;margin-bottom:6px;cursor:pointer;background:#fff}' +
     '.hn-hol.on{border-color:#00A6AB;background:#F2FBFB}.hn-hol input{width:18px;height:18px;accent-color:#00A6AB;margin:0}' +
@@ -55,10 +55,16 @@
   };
   var cfgTab = 'p', cfgOpen = false;
   function cfg() { var c = {}; try { c = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) {} var o = {}; ['p', 'k', 'h'].forEach(function (k) { o[k] = Object.assign({}, DEF[k], c[k] || {}); }); return o; }
-  function cfgSet(k, f, v) { var c = {}; try { c = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) {} c[k] = c[k] || {}; if (v === null) delete c[k][f]; else c[k][f] = v; if (f === '*') delete c[k]; try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
+  function cfgSet(k, f, v) { var c = {}; try { c = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) {} c[k] = c[k] || {}; if (v === null) delete c[k][f]; else c[k][f] = v; if (f === '*') delete c[k]; rec(); try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
   function fill(t, o, i, ms, home) { return String(t).replace(/\{(번호|이름|연|월|일|요일|시간|월목록)\}/g, function (_, k) { return k === '번호' ? i + 1 : k === '이름' ? (home ? o.n.replace(/[()]/g, '').replace(/\s+/g, ' ') : o.n) : k === '연' ? o.y : k === '월' ? o.m : k === '일' ? o.d : k === '요일' ? o.w : k === '월목록' ? ms : (o.k ? o.a + ':00' + (home ? ' ~ ' : '~') + o.b + ':00' : o.off); }); }
+  // 되돌리기 (Ctrl+Z / Ctrl+Y): 고른 공휴일·게시물 고침·기본 양식 모두
+  var past = [], fut = [], hlock = false;
+  function snap() { return [localStorage.getItem(KEY), localStorage.getItem(CKEY)]; }
+  function rec() { if (hlock) return; past.push(snap()); if (past.length > 100) past.shift(); fut = []; }
+  function put(a) { hlock = true; try { [KEY, CKEY].forEach(function (k, i) { if (localStorage.getItem(k) !== a[i]) { if (a[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, a[i]); } }); } catch (e) {} hlock = false; }
+  function step(back) { var A = back ? past : fut, B = back ? fut : past; if (!A.length) return; B.push(snap()); put(A.pop()); draw(); }
   function rd() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function wr(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function wr(o) { rec(); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   // 오늘부터 1년 안의 공휴일·학원 휴일 (설정 휴일과 같은 목록, 휴일 종류 = 기본 고르기)
@@ -130,6 +136,10 @@
   function home() { return txt('h'); }
   function draw() {
     if (!host || !document.body.contains(host)) return;
+    var sl = host.querySelector('.hn-left'), sr = host.querySelector('.hn-right'), st = [sl ? sl.scrollTop : 0, sr ? sr.scrollTop : 0, (host.querySelector('.hc-body') || {}).scrollTop || 0];
+    draw0(); sl = host.querySelector('.hn-left'); sr = host.querySelector('.hn-right'); if (sl) sl.scrollTop = st[0]; if (sr) sr.scrollTop = st[1]; var cb = host.querySelector('.hc-body'); if (cb) cb.scrollTop = st[2];
+  }
+  function draw0() {
     var S = rd(), L = hols(), h = '', pm = '';
     L.forEach(function (x) {
       var t = dt(x.date), k = t.y + '년 ' + t.m + '월', o = S[x.date];
@@ -295,6 +305,12 @@
     var h = document.getElementById('holnHost'); if (!h || h === host) return;
     host = h; host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.cf && e.target.type !== 'color') onCfg(e); }); host.addEventListener('focusout', onEdit); host.addEventListener('mousedown', onDown); host.addEventListener('dblclick', onDbl); host.addEventListener('keydown', onKey); draw();
   }
+  document.addEventListener('keydown', function (e) {
+    if (!host || !document.body.contains(host) || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox')) return;
+    if (document.querySelector('[role=dialog]')) return;
+    var k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); step(true); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); step(false); }
+  });
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.holidays') draw(); });
   document.addEventListener('academy:data', function () { if (!host || !host.querySelector('[contenteditable]:focus, .hc-dlg')) draw(); });
   window.addEventListener('storage', function (e) { if (e.key === CKEY) draw(); });
