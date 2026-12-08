@@ -43,10 +43,10 @@
     '.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-width:0}' +
     '.box{width:var(--bw);aspect-ratio:1/1.02;background:var(--box,#fff);border:1px solid var(--boxl,#888);display:flex;flex-direction:column;align-items:center;justify-content:center}' +
     '.box b{font-size:var(--nf);font-weight:800;line-height:1;color:var(--day,#EF5050)}.box span{font-size:var(--wf);font-weight:800;color:var(--day,#EF5050);margin-top:6%}' +
-    '.pn{min-height:2.4em;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--tf);font-weight:800;color:var(--nm,#EF5050);text-align:center;line-height:1.15}.pn small{display:block;font-size:.65em}' +
-    '.pt{min-height:2.6em;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--hf);font-weight:800;text-align:center;line-height:1.15}.pt small{display:block;font-size:.8em;margin-top:2px}' +
+    '.pn{min-height:var(--pnm,2.4em);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--tf);font-weight:800;color:var(--nm,#EF5050);text-align:center;line-height:1.15}.pn small{display:block;font-size:.65em}' +
+    '.pt{min-height:var(--ptm,2.6em);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--hf);font-weight:800;text-align:center;line-height:1.15}.pt small{display:block;font-size:.8em;margin-top:2px}' +
     '.c0{color:var(--c0,#EF5050)}.c1{color:var(--c1,#7B5CF5)}.c2{color:var(--c2,#12A9AE)}.logo{margin:8px 0 12px;line-height:0}.logo img{height:22px}';
-  var SZ = ['', '--bw:54%;--nf:118px;--wf:30px;--tf:36px;--hf:44px', '--bw:90%;--nf:96px;--wf:24px;--tf:26px;--hf:32px', '--bw:100%;--nf:68px;--wf:19px;--tf:20px;--hf:24px', '--bw:100%;--nf:50px;--wf:15px;--tf:16px;--hf:19px'];
+  var SZ = ['', '--bw:54%;--nf:118px;--wf:30px;--tf:36px;--hf:44px;--ptm:0;--pnm:0', '--bw:90%;--nf:96px;--wf:24px;--tf:26px;--hf:32px', '--bw:100%;--nf:68px;--wf:19px;--tf:20px;--hf:24px', '--bw:100%;--nf:50px;--wf:15px;--tf:16px;--hf:19px'];
   var CKEY = 'academy.holNoticeCfg';
   var DEF = {
     p: { title: '공휴일 운영시간 안내', bar: '#EF5050', barText: '#FFFFFF', bg: '#F5F7F2', paper: '#FFFFFF', box: '#FFFFFF', boxLine: '#888888', day: '#EF5050', name: '#EF5050', year: '#1A1D21', c0: '#EF5050', c1: '#7B5CF5', c2: '#12A9AE', logo: true },
