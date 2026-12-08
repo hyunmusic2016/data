@@ -220,7 +220,7 @@
     draw(); var bd = host.querySelector('.hc-body'); if (bd) bd.scrollTop = dlgScroll; if (fid && document.getElementById(fid)) document.getElementById(fid).focus();
   }
   function onChange(e) { if (e.target.dataset && e.target.dataset.cf) { onCfg(e); return; } var i = e.target; if (!i.dataset || !i.dataset.f || !host.contains(i)) return; var S = rd(); if (!S[i.dataset.s]) return; S[i.dataset.s][i.dataset.f] = i.value.replace(/\D/g, ''); wr(S); draw(); }
-  var sel = null, drag = null, csel = null, csR = null;
+  var sel = null, drag = null, csel = null, csR = null, msel = [];
   var FIX = /^(bar|title|logo)$/; // 제목 띠·제목·로고 = 어떤 게시물이든 기본 양식 그대로
   function useCfg(el) { return inCfg(el) || FIX.test(el.getAttribute('data-r') || ''); }
   function inCfg(el) { return !!(el.closest && el.closest('.hc-dlg')); }
@@ -242,7 +242,9 @@
     host.querySelectorAll('.poster .hn-sel').forEach(function (x) { x.classList.remove('hn-sel'); });
     host.querySelectorAll('.hn-hd').forEach(function (x) { x.remove(); });
     var hd0 = function (el) { if (!el) return; el.classList.add('hn-sel'); if (el.classList.contains('pin')) return; var hd = document.createElement('i'); hd.className = 'hn-hd'; hd.setAttribute('data-hd', '1'); el.appendChild(hd); };
-    hd0(selEl()); if (csel != null) hd0(host.querySelector('.hc-dlg ' + (csel === 'bg' ? '.pin' : '.poster [data-e="' + csel + '"]')));
+    var ms = msel.length ? msel : sel != null ? [sel] : [];
+    ms.forEach(function (id) { var x = host.querySelector('.hn-right .poster [data-e="' + id + '"]'); if (!x) return; if (ms.length > 1) x.classList.add('hn-sel'); else hd0(x); });
+    if (csel != null) hd0(host.querySelector('.hc-dlg ' + (csel === 'bg' ? '.pin' : '.poster [data-e="' + csel + '"]')));
   }
   function guides(pin, v, h) {
     pin.querySelectorAll('.hn-g').forEach(function (g) { g.remove(); });
@@ -256,7 +258,16 @@
     var cm = inCfg(el); e.stopPropagation();
     var hd = e.target.closest('[data-hd]'), p = getP(el), x0 = e.clientX, y0 = e.clientY, moved = false;
     if (cm) { var nr = el.getAttribute('data-r'); if (csel !== el.getAttribute('data-e')) { csel = el.getAttribute('data-e'); csR = nr; draw(); el = host.querySelector('.hc-dlg .poster [data-e="' + csel + '"]'); hd = null; } }
-    else { sel = el.getAttribute('data-e'); markSel(); }
+    else {
+      var id = el.getAttribute('data-e');
+      if (e.ctrlKey || e.metaKey) { // 여러 개 고르기
+        if (!msel.length && sel != null && sel !== id) msel = [sel];
+        var ix = msel.indexOf(id); if (ix < 0) msel.push(id); else msel.splice(ix, 1);
+        sel = msel.length ? msel[msel.length - 1] : null; markSel(); e.preventDefault(); return;
+      }
+      if (msel.indexOf(id) < 0) msel = [id]; sel = id; markSel(); if (msel.length < 2) hd = e.target.closest('[data-hd]');
+    }
+    var grp = !cm && !hd && msel.length > 1 ? msel.map(function (k) { var g = host.querySelector('.hn-right .poster [data-e="' + k + '"]'); return g ? [g, getP(g)] : null; }).filter(Boolean) : null, gd = [0, 0];
     el.focus({ preventScroll: true }); e.preventDefault();
     var w = el.offsetWidth || 1, wh = /^(bar|box)$/.test(el.getAttribute('data-r')), L = {};
     try { L = JSON.parse(el.getAttribute('data-l') || '{}') || {}; } catch (er) {}
@@ -266,6 +277,8 @@
     var mv = function (ev) {
       var dx = ev.clientX - x0, dy = ev.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; if (!moved) return;
       var q, gv = false, gh = false;
+      if (ev.shiftKey && !hd) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } // Shift = 가로·세로 한 방향으로만
+      if (grp) { gd = [dx, dy]; grp.forEach(function (a) { applyP(a[0], Object.assign({}, a[1], { x: a[1].x + dx, y: a[1].y + dy })); }); return; }
       if (hd && wh) q = Object.assign({}, p, { w: Math.max(20, w0 + dx * 2), h: Math.max(16, h0 + dy) });
       else if (hd) q = Object.assign({}, p, { s: Math.max(0.3, Math.min(4, p.s * (1 + (dx + dy) / w))) });
       else {
@@ -274,7 +287,9 @@
       }
       guides(pin, gv, gh); applyP(el, q); drag = q;
     };
-    var up = function () { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); guides(pin); if (moved && drag) { saveP(el, drag); if (!cm) tipRefresh(); } drag = null; };
+    var up = function () { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); guides(pin);
+      if (grp) { if (moved) { rec(); hlock = true; grp.forEach(function (a) { saveP(a[0], Object.assign({}, a[1], { x: a[1].x + gd[0], y: a[1].y + gd[1] })); }); hlock = false; draw();  var f3 = host.querySelector('.hn-right .poster [data-e="' + sel + '"]'); if (f3) f3.focus({ preventScroll: true }); } return; }
+      if (moved && drag) { saveP(el, drag); if (!cm) tipRefresh(); } drag = null; };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   }
   function onDbl(e) {
@@ -294,12 +309,16 @@
     var el = e.target.closest && e.target.closest('[data-e]'); if (!el) return;
     if (el.isContentEditable) { if (e.key === 'Escape') { el.blur(); e.stopPropagation(); } else if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertLineBreak'); } return; }
     var p = getP(el), st = e.shiftKey ? 10 : 1, k = e.key;
+    if (msel.length > 1 && !inCfg(el) && /^Arrow/.test(k)) {
+      e.preventDefault(); var ddx = k === 'ArrowLeft' ? -st : k === 'ArrowRight' ? st : 0, ddy = k === 'ArrowUp' ? -st : k === 'ArrowDown' ? st : 0;
+      rec(); hlock = true; msel.forEach(function (id) { var g = host.querySelector('.hn-right .poster [data-e="' + id + '"]'); if (!g) return; var q = getP(g); q.x += ddx; q.y += ddy; saveP(g, q); }); hlock = false; draw(); var f2 = host.querySelector('.hn-right .poster [data-e="' + sel + '"]'); if (f2) f2.focus({ preventScroll: true }); return;
+    }
     if (k === 'ArrowLeft') p.x -= st; else if (k === 'ArrowRight') p.x += st; else if (k === 'ArrowUp') p.y -= st; else if (k === 'ArrowDown') p.y += st;
     else if (k === '+' || k === '=') p.s = Math.min(4, p.s + 0.05); else if (k === '-' || k === '_') p.s = Math.max(0.3, p.s - 0.05);
     else if (k === '0' || k === 'Delete' || k === 'Backspace') p = { x: 0, y: 0, s: 1 };
     else if (k === 'Escape' && inCfg(el)) { csel = csR = null; markSel(); el.blur(); e.stopPropagation(); return; }
     else if ((k === 'Enter' || k === 'F2') && !el.hasAttribute('data-nt')) { e.preventDefault(); onDbl({ target: el }); return; }
-    else if (k === 'Escape') { sel = null; markSel(); el.blur(); e.stopPropagation(); return; }
+    else if (k === 'Escape') { sel = null; msel = []; markSel(); el.blur(); e.stopPropagation(); return; }
     else return;
     e.preventDefault(); var ic = inCfg(el), ek = el.getAttribute('data-e'); applyP(el, p); saveP(el, p); if (ic) { var ne = host.querySelector('.hc-dlg .poster [data-e="' + ek + '"]'); if (ne) ne.focus({ preventScroll: true }); } else tipRefresh();
   }
