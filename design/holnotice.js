@@ -271,7 +271,7 @@
     if (!els.length) h = '<span class="hn-in0">요소를 누르면 크기가 보여요 · Ctrl(Cmd)+누르기로 여러 개 고르면 맞추기</span>';
     else if (els.length === 1) { var el = els[0], r = el.getBoundingClientRect(), p = getP(el); h = '<b>' + (RNI[el.getAttribute('data-r')] || '요소') + '</b> 가로 ' + mm(r.width) + 'mm × 세로 ' + mm(r.height) + 'mm' + (p.s !== 1 ? ' · 크기 ' + Math.round(p.s * 100) + '%' : ''); }
     else { var r0 = els[0].getBoundingClientRect(); h = '<b>' + els.length + '개</b> 기준 = 처음 고른 ' + (RNI[els[0].getAttribute('data-r')] || '요소') + ' (' + mm(r0.width) + '×' + mm(r0.height) + 'mm)' +
-      '<span class="hn-al">맞추기 <button type="button" data-al="top">위</button><button type="button" data-al="mid">가운데</button><button type="button" data-al="bot">아래</button><span class="sep"></span><button type="button" data-al="left">왼쪽</button><button type="button" data-al="cen">가운데</button><button type="button" data-al="right">오른쪽</button><span class="sep"></span><button type="button" data-same="1">크기 같게</button></span>'; }
+      '<span class="hn-al">맞추기 <button type="button" data-al="top">위</button><button type="button" data-al="mid">가운데</button><button type="button" data-al="bot">아래</button><span class="sep"></span><button type="button" data-al="left">왼쪽</button><button type="button" data-al="cen">가운데</button><button type="button" data-al="right">오른쪽</button><span class="sep"></span><button type="button" data-same="1">크기 같게 (글자 크기)</button></span>'; }
     pw.insertAdjacentHTML('beforebegin', '<div class="hn-info">' + h + '</div>');
   }
   function alignDo(k, cm) {
@@ -280,7 +280,7 @@
       var r = el.getBoundingClientRect(), p = getP(el), q;
       if (k === 'same') {
         if (/^(bar|box)$/.test(el.getAttribute('data-r'))) { var L = {}; try { L = JSON.parse(el.getAttribute('data-l') || '{}') || {}; } catch (er) {} var w0 = p.w || L.w || el.offsetWidth, h0 = p.h || L.h || el.offsetHeight; q = Object.assign({}, p, { w: Math.round(w0 * r0.width / r.width), h: Math.round(h0 * r0.height / r.height) }); }
-        else q = Object.assign({}, p, { s: Math.max(0.3, Math.min(4, p.s * r0.height / r.height)) });
+        else { var fs0 = parseFloat(getComputedStyle(els[0]).fontSize) || 1, fs = parseFloat(getComputedStyle(el).fontSize) || 1; var Ls = function (x) { try { return (JSON.parse(x.getAttribute('data-l') || '{}') || {}).s || 1; } catch (er) { return 1; } }; q = Object.assign({}, p, { s: Math.max(0.3, Math.min(4, getP(els[0]).s * Ls(els[0]) * fs0 / (fs * Ls(el)))) }); }
       } else {
         var dx = 0, dy = 0;
         if (k === 'top') dy = r0.top - r.top; else if (k === 'bot') dy = r0.bottom - r.bottom; else if (k === 'mid') dy = (r0.top + r0.bottom - r.top - r.bottom) / 2;
