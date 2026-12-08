@@ -98,7 +98,7 @@
       var el = a[0], i = a[1], r = role(el); el.setAttribute('data-e', i); el.setAttribute('data-r', r);
       var lg = r === 'logo' || r === 'box' || r === 'bar';
       if (ed[i] != null && !lg) el.innerHTML = clean(ed[i]);
-      if (cm) look(el, null, LY[r]); else { if (LY[r]) el.setAttribute('data-l', JSON.stringify(LY[r])); look(el, LY[r], pos[i]); }
+      if (cm || FIX.test(r)) look(el, null, LY[r]); else { if (LY[r]) el.setAttribute('data-l', JSON.stringify(LY[r])); look(el, LY[r], pos[i]); }
       if (edit) { el.setAttribute('tabindex', '0'); if (lg || (cm && r !== 'title')) el.setAttribute('data-nt', '1'); }
     });
     return d.innerHTML;
@@ -209,10 +209,12 @@
   }
   function onChange(e) { if (e.target.dataset && e.target.dataset.cf) { onCfg(e); return; } var i = e.target; if (!i.dataset || !i.dataset.f || !host.contains(i)) return; var S = rd(); if (!S[i.dataset.s]) return; S[i.dataset.s][i.dataset.f] = i.value.replace(/\D/g, ''); wr(S); draw(); }
   var sel = null, drag = null, csel = null, csR = null;
+  var FIX = /^(bar|title|logo)$/; // 제목 띠·제목·로고 = 어떤 게시물이든 기본 양식 그대로
+  function useCfg(el) { return inCfg(el) || FIX.test(el.getAttribute('data-r') || ''); }
   function inCfg(el) { return !!(el.closest && el.closest('.hc-dlg')); }
   function posAll() { var S = rd(), sig = edSig(); if (!S._ed || S._ed.sig !== sig) S._ed = { sig: sig, m: {} }; S._ed.pos = S._ed.pos || {}; return S; }
   function getP(el) {
-    var p; if (inCfg(el)) p = lays()[el.getAttribute('data-r')];
+    var p; if (useCfg(el)) p = lays()[el.getAttribute('data-r')];
     else { var S = rd(), sig = edSig(); p = S._ed && S._ed.sig === sig && S._ed.pos ? S._ed.pos[el.getAttribute('data-e')] : null; }
     return Object.assign({ x: 0, y: 0, s: 1 }, p || {});
   }
@@ -220,7 +222,7 @@
   function rnd(p) { var o = { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.s * 100) / 100 }; if (p.w) o.w = Math.round(p.w); if (p.h) o.h = Math.round(p.h); return o; }
   function isZero(p) { return !p.x && !p.y && p.s === 1 && !p.w && !p.h; }
   function saveP(el, p) {
-    if (inCfg(el)) { var Ly = Object.assign({}, lays()), r = el.getAttribute('data-r'); if (isZero(p)) delete Ly[r]; else Ly[r] = rnd(p); cfgSet('p', 'lay', Ly); draw(); return; }
+    if (useCfg(el)) { var Ly = Object.assign({}, lays()), r = el.getAttribute('data-r'); if (isZero(p)) delete Ly[r]; else Ly[r] = rnd(p); cfgSet('p', 'lay', Ly); draw(); return; }
     var S = posAll(), k = el.getAttribute('data-e'); if (isZero(p)) delete S._ed.pos[k]; else S._ed.pos[k] = rnd(p); wr(S);
   }
   function selEl() { return sel == null ? null : host.querySelector('.hn-right .poster [data-e="' + sel + '"]'); }
@@ -273,7 +275,7 @@
   function onEdit(e) {
     var el = e.target.closest && e.target.closest('[data-e]'); if (!el || !host.contains(el) || !el.isContentEditable) return;
     var S = rd(), sig = edSig(); if (!S._ed || S._ed.sig !== sig) S._ed = { sig: sig, m: {} };
-    if (inCfg(el)) { cfgSet('p', 'title', el.textContent.trim() || DEF.p.title); setTimeout(draw, 0); return; }
+    if (useCfg(el)) { cfgSet('p', 'title', el.textContent.trim() || DEF.p.title); setTimeout(draw, 0); return; }
     S._ed.m[el.getAttribute('data-e')] = clean(el.innerHTML); wr(S); setTimeout(function () { if (!host.querySelector('[data-e]:focus')) draw(); }, 0);
   }
   function onKey(e) {
