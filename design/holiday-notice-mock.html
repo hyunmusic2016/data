@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>공휴일 운영 안내 시안</title>
+<link rel="icon" href="favicon.svg">
+<style>
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2) format('woff2');font-weight:800}
+body{margin:0;background:#F2F3F7;font-family:Paperlogy,sans-serif;color:#1A1D21}
+.wrap{display:flex;gap:20px;padding:20px;align-items:flex-start}
+.card{background:#fff;border:1px solid #E2E6E4;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);padding:16px}
+h1{font-size:24px;font-weight:800;margin:0 0 4px}.sub{font-size:13px;color:#8A949E;margin-bottom:12px}
+.left{width:360px;flex:none}
+.mon{font-size:13px;color:#8A949E;margin:14px 0 6px;font-weight:600}
+.hol{display:flex;align-items:center;gap:8px;border:1.5px solid #E2E6E4;border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;background:#fff}
+.hol.on{border-color:#00A6AB;background:#F2FBFB}
+.hol input{width:18px;height:18px;accent-color:#00A6AB}
+.hol .d{width:72px;font-size:14px}.hol .n{flex:1;font-size:14px;font-weight:600}
+.kind{display:flex;gap:3px}.kind button{border:0;border-radius:8px;height:26px;padding:0 8px;font:inherit;font-size:12px;background:#F2F3F7;color:#6B7280;cursor:pointer}
+.kind button.k0.on{background:#E5484D;color:#fff}.kind button.k1.on{background:#7B5CF5;color:#fff}.kind button.k2.on{background:#12A9AE;color:#fff}
+.times{display:flex;gap:6px;margin:4px 0 8px 36px;font-size:12px;color:#6B7280;align-items:center}
+.times input{width:46px;height:24px;border:1px solid #D5DAD8;border-radius:6px;text-align:center;font:inherit;font-size:12px}
+.right{flex:1;min-width:0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{height:36px;padding:0 16px;border-radius:10px;border:1.5px solid #E2E6E4;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:#00A6AB;border-color:#00A6AB;color:#fff}
+.act{display:flex;gap:8px;margin-bottom:12px}.act button{height:36px;padding:0 16px;border-radius:10px;border:0;background:#00A6AB;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.6;background:#FAFBFA;border:1px solid #E2E6E4;border-radius:12px;padding:16px;margin:0;max-height:70vh;overflow:auto}
+/* 게시물: A4 세로 210x297 비율 */
+.pwrap{display:flex;justify-content:center}
+.poster{width:420px;height:594px;background:#fff;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.12);flex:none}
+.pin{position:absolute;inset:22px 18px 22px 18px;background:#F5F7F2;display:flex;flex-direction:column;align-items:center}
+.pbar{width:100%;background:#EF5050;color:#fff;font-weight:800;font-size:28px;text-align:center;height:58px;display:flex;align-items:center;justify-content:center;gap:28px}
+.pbar i{width:10px;height:10px;border-radius:50%;background:#F5F7F2;display:inline-block}
+.py{font-weight:800;font-size:24px;margin-top:16px}.pm{font-weight:800;font-size:34px;line-height:1.1}
+.cols{display:flex;gap:6px;width:92%;margin-top:14px;flex:1}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.box{width:100%;background:#fff;border:1px solid #222;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px}
+.box b{font-size:64px;font-weight:800;line-height:1;color:#EF5050}.box span{font-size:20px;font-weight:800;color:#EF5050;margin-top:6px}
+.pn{font-size:19px;font-weight:800;color:#EF5050;margin-top:12px;text-align:center;line-height:1.15}.pn small{display:block;font-size:13px}
+.pt{font-size:22px;font-weight:800;text-align:center;margin-top:10px;line-height:1.15}.pt small{display:block;font-size:15px;margin-top:2px}
+.c0{color:#EF5050}.c1{color:#7B5CF5}.c2{color:#12A9AE}
+.logo{font-size:11px;font-weight:800;margin:8px 0 6px;color:#333}
+.many .box b{font-size:44px}.many .box span{font-size:15px}.many .pn{font-size:15px}.many .pt{font-size:16px}
+.note{font-size:12px;color:#8A949E;margin-top:10px;line-height:1.6}
+@media print{body{background:#fff}.wrap>.left,.tabs,.act,.note,h1,.sub{display:none!important}.wrap{padding:0}.right.card{border:0;box-shadow:none;padding:0}.poster{box-shadow:none;width:210mm;height:297mm;zoom:1}
+ .poster{transform-origin:top left}@page{size:A4 portrait;margin:0}}
+</style></head><body>
+<div class="wrap">
+<div class="card left"><h1>공휴일 운영 안내</h1><div class="sub">설정 › 수업 › 공휴일 운영 안내 (시안)</div><div id="list"></div></div>
+<div class="card right">
+<div class="tabs"><button data-t="p" class="on">학원 게시물 (A4)</button><button data-t="k">카카오 알림톡</button><button data-t="h">홈페이지</button></div>
+<div class="act"><button id="go">인쇄</button></div>
+<div id="out"></div>
+<div class="note">· 왼쪽에서 공휴일을 체크하고 휴무·단축·정상을 누르면 세 가지가 한꺼번에 만들어져요.<br>· 공휴일 목록은 설정 › 휴일과 같이 씀(시안은 예시 날짜).</div>
+</div></div>
+<script>
+const W='일월화수목금토';
+const H=[['2026-12-25','성탄절'],['2027-01-01','신정'],['2027-02-06','설날 연휴'],['2027-02-07','설날'],['2027-02-08','설날 연휴'],['2027-02-09','설날 (대체휴일)'],['2027-03-01','삼일절'],['2027-03-03','지방선거일']];
+const KN=['휴무','단축운영','정상운영'],KT=[['',''],['13','19'],['13','22']];
+const S={tab:'p',sel:{'2027-02-06':{k:0},'2027-02-07':{k:0},'2027-02-08':{k:1,a:'13',b:'19'},'2027-02-09':{k:2,a:'13',b:'22'}}};
+const dt=s=>{const d=new Date(s+'T00:00');return{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),w:W[d.getDay()]}};
+function list(){let h='',pm='';H.forEach(([s,n])=>{const t=dt(s),k=t.y+'년 '+t.m+'월';if(k!==pm){h+=`<div class="mon">${k}</div>`;pm=k}
+ const o=S.sel[s];h+=`<label class="hol ${o?'on':''}"><input type="checkbox" data-s="${s}" ${o?'checked':''}><span class="d">${t.m}/${t.d} (${t.w})</span><span class="n">${n}</span>
+ <span class="kind">${KN.map((x,i)=>`<button class="k${i} ${o&&o.k===i?'on':''}" data-s="${s}" data-k="${i}">${x.replace('운영','')}</button>`).join('')}</span></label>`;
+ if(o&&o.k>0)h+=`<div class="times">운영시간 <input data-s="${s}" data-f="a" value="${o.a}">시 ~ <input data-s="${s}" data-f="b" value="${o.b}">시</div>`});
+ document.getElementById('list').innerHTML=h}
+const items=()=>H.filter(([s])=>S.sel[s]).map(([s,n])=>Object.assign({s,n},dt(s),S.sel[s]));
+const tm=o=>o.k?`${o.a}:00~${o.b}:00`:'휴무';
+function poster(){const it=items();if(!it.length)return'<div class="note">왼쪽에서 공휴일을 골라 주세요.</div>';
+ const ms=[...new Set(it.map(o=>o.y+'-'+o.m))],one=ms.length===1;
+ const nm=n=>n.replace(/ ?\((대체휴일)\)/,'<small>($1)</small>');
+ return `<div class="pwrap"><div class="poster"><div class="pin"><div class="pbar"><i></i>공휴일 운영시간 안내<i></i></div>
+ ${one?`<div class="py">${it[0].y}</div><div class="pm">${it[0].m}월</div>`:''}
+ <div class="cols ${it.length>3?'many':''}">${it.map(o=>`<div class="col">${one?'':`<div class="py" style="font-size:16px;margin:0">${o.y}</div><div class="pm" style="font-size:22px">${o.m}월</div>`}
+ <div class="box"><b>${o.d}</b><span>${o.w}요일</span></div><div class="pn">${nm(o.n)}</div>
+ <div class="pt c${o.k}">${o.k?`${o.a}시 ~<br>${o.b}시<small>${KN[o.k]}</small>`:'휴무'}</div></div>`).join('')}</div>
+ <div class="logo">현 music ACADEMY</div></div></div></div>`}
+function kakao(){const it=items();if(!it.length)return'';const ms=[...new Set(it.map(o=>o.m+'월'))].join('·');
+ return `[${ms} 공휴일 운영시간 안내]\n\n안녕하세요! 현실용음악학원 입니다.\n\n\n`+it.map((o,i)=>`${i+1}. ${o.n}\n  -날짜 : ${o.m}월 ${o.d}일 ${o.w}요일\n  *운영시간 : ${tm(o)}`).join('\n\n\n')+
+ `\n\n\n * 기존과 같이 수업과 연습실 사용이 가능하며, 수업일정은 강사님과 조율 가능합니다.\n\n\n\n*문의 : 032-506-1073\n** 채팅으로도 문의 가능합니다.\n***원장님 및 강사님이 상시 수업중이라 답변이 늦어 질 수 있습니다. 확인 후 빨리 답변 드리겠습니다!`}
+function home(){const it=items();if(!it.length)return'';return it.map(o=>`- ${o.n.replace(/[()]/g,'').replace(/\s+/g,' ')} -\n\n날짜 : ${o.y}년 ${o.m}월 ${o.d}일 ${o.w}요일\n\n운영시간 : ${o.k?`${o.a}:00 ~ ${o.b}:00`:'휴무'}`).join('\n\n\n\n\n\n\n')+'\n\n\n\n\n\n*\n\n수업일정은 강사님과 조율 가능합니다.'}
+function out(){const o=document.getElementById('out'),g=document.getElementById('go');
+ if(S.tab==='p'){o.innerHTML=poster();g.textContent='인쇄 (A4)'}else{o.innerHTML=`<pre id="txt">${(S.tab==='k'?kakao():home()).replace(/</g,'&lt;')}</pre>`;g.textContent='복사하기'}
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab))}
+function all(){list();out()}
+document.addEventListener('click',e=>{const b=e.target.closest('button,input[type=checkbox]');if(!b)return;
+ if(b.dataset.t){S.tab=b.dataset.t;out();return}
+ if(b.id==='go'){if(S.tab==='p')print();else navigator.clipboard.writeText(document.getElementById('txt').textContent).then(()=>{b.textContent='복사했어요 ✓';setTimeout(out,1200)});return}
+ const s=b.dataset.s;if(!s)return;
+ if(b.dataset.k!=null){e.preventDefault();const k=+b.dataset.k;S.sel[s]={k,a:KT[k][0],b:KT[k][1]};all();return}
+ if(b.type==='checkbox'){if(b.checked)S.sel[s]={k:0,a:'',b:''};else delete S.sel[s];all()}});
+document.addEventListener('change',e=>{const i=e.target;if(i.dataset.f){S.sel[i.dataset.s][i.dataset.f]=i.value;out()}});
+all();
+</script></body></html>
