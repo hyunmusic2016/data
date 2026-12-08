@@ -29,7 +29,7 @@
     '.box b{font-size:var(--nf);font-weight:800;line-height:1;color:#EF5050}.box span{font-size:var(--wf);font-weight:800;color:#EF5050;margin-top:6%}' +
     '.pn{min-height:2.4em;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--tf);font-weight:800;color:#EF5050;text-align:center;line-height:1.15}.pn small{display:block;font-size:.65em}' +
     '.pt{min-height:2.6em;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--hf);font-weight:800;text-align:center;line-height:1.15}.pt small{display:block;font-size:.8em;margin-top:2px}' +
-    '.c0{color:#EF5050}.c1{color:#7B5CF5}.c2{color:#12A9AE}.logo{font-size:11px;font-weight:800;margin:6px 0 8px;color:#333}';
+    '.c0{color:#EF5050}.c1{color:#7B5CF5}.c2{color:#12A9AE}.logo{margin:8px 0 12px;line-height:0}.logo img{height:22px}';
   var SZ = ['', '--bw:54%;--nf:118px;--wf:30px;--tf:36px;--hf:44px', '--bw:90%;--nf:96px;--wf:24px;--tf:26px;--hf:32px', '--bw:100%;--nf:68px;--wf:19px;--tf:20px;--hf:24px', '--bw:100%;--nf:50px;--wf:15px;--tf:16px;--hf:19px'];
   function rd() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function wr(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -59,7 +59,7 @@
         return '<div class="col">' + (one ? '' : '<div class="py" style="font-size:16px;margin:0">' + o.y + '</div><div class="pm" style="font-size:22px">' + o.m + '월</div>') +
           '<div class="box"><b>' + o.d + '</b><span>' + o.w + '요일</span></div><div class="pn">' + (it.length === 1 ? nm(o.n).replace(/^([^<]*)/, '· $1 ·') : nm(o.n)) + '</div>' +
           '<div class="pt c' + o.k + '">' + (o.k ? o.a + '시 ~' + (it.length < 2 ? ' ' : '<br>') + o.b + '시<small>' + KN[o.k] + '</small>' : '휴무') + '</div></div>';
-      }).join('') + '</div><div class="logo">현 music ACADEMY</div></div></div></div>';
+      }).join('') + '</div><div class="logo"><img src="' + new URL('logo.webp', location.href).href + '" alt="현 music ACADEMY"></div></div></div></div>';
   }
   function tm(o, sp) { return o.k ? o.a + ':00' + (sp ? ' ~ ' : '~') + o.b + ':00' : '휴무'; }
   function kakao() {
