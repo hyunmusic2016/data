@@ -16,6 +16,8 @@
     '.hn-tabs{display:flex;gap:6px;margin-bottom:12px;align-items:center}.hn-tabs button{height:36px;padding:0 16px;border-radius:10px;border:1.5px solid #E2E6E4;background:#fff;font:inherit;font-size:14px;cursor:pointer}' +
     '.hn-tabs button.on{background:#00A6AB;border-color:#00A6AB;color:#fff}.hn-tabs .go{margin-left:auto;background:#00A6AB;border-color:#00A6AB;color:#fff}' +
     '.hn-pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.6;background:#FAFBFA;border:1px solid #E2E6E4;border-radius:12px;padding:16px;margin:0;max-height:620px;overflow:auto}' +
+    '.hn-tip{text-align:center;font-size:12px;color:#8A949E;margin-top:10px}.hn-tip button{margin-left:8px;height:26px;padding:0 10px;border-radius:8px;border:1px solid #DDE2DF;background:#fff;font:inherit;font-size:12px;cursor:pointer}' +
+    '#holnHost [contenteditable]{outline:none;border-radius:4px;cursor:text}#holnHost [contenteditable]:hover{box-shadow:0 0 0 1.5px #9ED9DB}#holnHost [contenteditable]:focus{box-shadow:0 0 0 2px #00A6AB;background:rgba(255,255,255,.6)}' +
     '.hn-empty{font-size:13px;color:#8A949E;padding:20px}';
   var PCSS = '.pwrap{display:flex;justify-content:center}' +
     '.poster{width:420px;height:594px;background:#fff;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.12);flex:none;font-family:Paperlogy,sans-serif;color:#1A1D21}' +
@@ -49,11 +51,19 @@
       var o = S[h.date], t = dt(h.date); return { n: h.name, y: t.y, m: t.m, d: t.d, w: t.w, k: o.k, a: o.a, b: o.b };
     });
   }
-  function poster() {
+  function edSig() { return JSON.stringify(items()); }
+  function clean(h) { return String(h || '').replace(/<(?!\/?(br|small)\b)[^>]*>/gi, '').replace(/&nbsp;/g, ' '); }
+  function poster(edit) {
+    var h0 = poster0(); if (h0.indexOf('poster') < 0) return h0;
+    var S = rd(), ed = S._ed && S._ed.sig === edSig() ? S._ed.m || {} : {}, d = document.createElement('div'); d.innerHTML = h0;
+    d.querySelectorAll('.pbar span,.py,.pm,.box b,.box span,.pn,.pt').forEach(function (el, i) { el.setAttribute('data-e', i); if (ed[i] != null) el.innerHTML = clean(ed[i]); if (edit) { el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'false'); } });
+    return d.innerHTML;
+  }
+  function poster0() {
     var it = items(); if (!it.length) return '<div class="hn-empty">왼쪽에서 공휴일을 골라 주세요.</div>';
     var ms = {}; it.forEach(function (o) { ms[o.y + '-' + o.m] = 1; }); var one = Object.keys(ms).length === 1;
     var nm = function (n) { return esc(n).replace(/ ?\((대체휴일|대체공휴일)\)/, '<small>($1)</small>'); };
-    return '<div class="pwrap"><div class="poster"><div class="pin"><div class="pbar"><i></i>공휴일 운영시간 안내<i></i></div>' +
+    return '<div class="pwrap"><div class="poster"><div class="pin"><div class="pbar"><i></i><span>공휴일 운영시간 안내</span><i></i></div>' +
       (one ? '<div class="py">' + it[0].y + '</div><div class="pm">' + it[0].m + '월</div>' : '') +
       '<div class="cols" style="' + SZ[Math.min(it.length, 4)] + '">' + it.map(function (o) {
         return '<div class="col">' + (one ? '' : '<div class="py" style="font-size:16px;margin:0">' + o.y + '</div><div class="pm" style="font-size:22px">' + o.m + '월</div>') +
@@ -84,7 +94,7 @@
       if (o && o.k > 0) h += '<div class="hn-times">운영시간 <input id="hn_a_' + x.date + '" data-noclear="1" data-s="' + x.date + '" data-f="a" value="' + esc(o.a) + '">시 ~ <input id="hn_b_' + x.date + '" data-noclear="1" data-s="' + x.date + '" data-f="b" value="' + esc(o.b) + '">시</div>';
     });
     if (!L.length) h = '<div class="hn-empty">앞으로 1년 안에 공휴일이 없어요.</div>';
-    var body = tab === 'p' ? poster() : '<pre class="hn-pre" id="hnTxt">' + esc(tab === 'k' ? kakao() : home()) + '</pre>';
+    var body = tab === 'p' ? poster(1) + '<div class="hn-tip">게시물 글자를 눌러 바로 고칠 수 있어요 (Enter = 줄바꿈). ' + (rd()._ed && rd()._ed.sig === edSig() && Object.keys(rd()._ed.m || {}).length ? '<button type="button" data-reset="1">고친 글 원래대로</button>' : '') + '</div>' : '<pre class="hn-pre" id="hnTxt">' + esc(tab === 'k' ? kakao() : home()) + '</pre>';
     host.innerHTML = '<style>' + CSS + PCSS + '</style><div class="hn-wrap"><div class="hn-left">' + h + '</div><div class="hn-right"><div class="hn-tabs" role="tablist" aria-label="안내 종류">' +
       [['p', '학원 게시물 (A4)'], ['k', '카카오 알림톡'], ['h', '홈페이지']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-t="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
       '<button type="button" class="go" data-go="1">' + (tab === 'p' ? '인쇄 (A4)' : '복사하기') + '</button></div>' + body + '</div></div>';
@@ -99,6 +109,7 @@
   }
   function onClick(e) {
     var b = e.target.closest('button,input[type=checkbox]'); if (!b || !host.contains(b)) return;
+    if (b.dataset.reset) { var Q = rd(); delete Q._ed; wr(Q); draw(); return; }
     if (b.dataset.t) { tab = b.dataset.t; draw(); return; }
     if (b.dataset.go) {
       if (tab === 'p') { doPrint(); return; }
@@ -114,9 +125,15 @@
     }
   }
   function onChange(e) { var i = e.target; if (!i.dataset || !i.dataset.f || !host.contains(i)) return; var S = rd(); if (!S[i.dataset.s]) return; S[i.dataset.s][i.dataset.f] = i.value.replace(/\D/g, ''); wr(S); draw(); }
+  function onEdit(e) {
+    var el = e.target.closest && e.target.closest('[data-e]'); if (!el || !host.contains(el)) return;
+    var S = rd(), sig = edSig(); if (!S._ed || S._ed.sig !== sig) S._ed = { sig: sig, m: {} };
+    S._ed.m[el.getAttribute('data-e')] = clean(el.innerHTML); wr(S); setTimeout(function () { if (!host.querySelector('[data-e]:focus')) draw(); }, 0);
+  }
+  function onKey(e) { var el = e.target.closest && e.target.closest('[data-e]'); if (!el) return; if (e.key === 'Escape') { el.blur(); e.stopPropagation(); } else if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertLineBreak'); } }
   function mount() {
     var h = document.getElementById('holnHost'); if (!h || h === host) return;
-    host = h; host.addEventListener('click', onClick); host.addEventListener('change', onChange); draw();
+    host = h; host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('focusout', onEdit); host.addEventListener('keydown', onKey); draw();
   }
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.holidays') draw(); });
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
