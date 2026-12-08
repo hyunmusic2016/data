@@ -244,6 +244,8 @@
     host = h; host.addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.cf && e.target.type !== 'color') onCfg(e); }); host.addEventListener('focusout', onEdit); host.addEventListener('mousedown', onDown); host.addEventListener('dblclick', onDbl); host.addEventListener('keydown', onKey); draw();
   }
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.holidays') draw(); });
+  document.addEventListener('academy:data', function () { if (!host || !host.querySelector('[contenteditable]:focus, .hc-dlg')) draw(); });
+  window.addEventListener('storage', function (e) { if (e.key === CKEY) draw(); });
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   window.HolNotice = { draw: draw, print: doPrint };
 })();
