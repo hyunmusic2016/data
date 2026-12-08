@@ -8,9 +8,10 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=5"></script>
-<script src="db.js?v=0.142.25"></script>
+<script src="db.js?v=0.143.0"></script>
 <script src="fx.js?v=10"></script>
 <script src="stickbox.js?v=11"></script>
+<script src="holnotice.js?v=1"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
 a{color:#007E82}a:hover{color:#005F62}
@@ -40,7 +41,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.142.25</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.143.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -78,6 +79,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
           </div>
         </sc-if>
         <sc-if value="{{viewStick}}" hint-placeholder-val="{{ false }}"><div id="stickHost" class="noexp" style="min-height: 400px"></div></sc-if>
+        <sc-if value="{{viewHoln}}" hint-placeholder-val="{{ false }}"><div id="holnHost" class="noexp" style="min-height: 400px"></div></sc-if>
         <sc-if value="{{viewBackup}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 14px; max-width: 620px; padding: 20px 22px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E3E8E5">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
@@ -669,7 +671,7 @@ class Component extends DCLogic {
   features() {
     return [
       { title: '화면·메뉴', items: this.can('page.settings') ? [{ id: 'menu', label: '메뉴 탭', ready: true }] : [] },
-      { title: '수업', items: this.can('page.settings') ? [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }, { id: 'stick', label: '드럼스틱 보관함', ready: true }] : [] },
+      { title: '수업', items: this.can('page.settings') ? [{ id: 'subjects', label: '수강과목', ready: true }, { id: 'ltypes', label: '레슨 유형', ready: true }, { id: 'holidays', label: '휴일', ready: true }, { id: 'stick', label: '드럼스틱 보관함', ready: true }, { id: 'holn', label: '공휴일 운영 안내', ready: true }] : [] },
       // 직원명부는 원장님만 (강사 계정에는 보이지 않음)
       { title: '직원', items: this.isTeacherUser() ? [] : [{ id: 'staff', label: '직원명부', ready: true }] },
       { title: '데이터', items: this.isTeacherUser() ? [] : [{ id: 'backup', label: '백업', ready: true }] }
@@ -1476,7 +1478,7 @@ class Component extends DCLogic {
       ltSaveStyle: 'height: 40px; padding: 0 22px; border-radius: 10px; border: none; font-family: inherit; font-size: 14px; font-weight: 600; ' + (st.ltDraft ? 'background: #00A6AB; color: #FFFFFF; cursor: pointer' : 'background: #E3E8E5; color: #8A949E; cursor: default'),
       ltMsgStyle: 'font-size: 13px; font-weight: 600; color: ' + (st.ltDraft ? '#9A5B00' : '#007E82'),
       viewHol: V === 'holidays', hol: HOL,
-      viewStick: V === 'stick', viewBackup: V === 'backup', bk: this.bkView(), viewPerms: false, perms: this.permView(),
+      viewStick: V === 'stick', viewHoln: (window.HolList = Y => this.holidayList(Y), V === 'holn'), viewBackup: V === 'backup', bk: this.bkView(), viewPerms: false, perms: this.permView(),
       viewLT: V === 'ltypes', ltRows: ltRows, ltAdd: () => this.addLT(), ltHead: LTC + '; background: #F7F9F8; border-bottom: 1px solid #E1E6E3',
       lc: { h: 'height: 36px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #5E6873', c: 'display: flex; align-items: center; justify-content: center; padding: 6px 4px; box-sizing: border-box', inp: 'width: 56px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: center; color: #17201C', inpW: 'width: 92px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; border: 1px solid #DDE2DF; background: #FFFFFF; font-family: inherit; font-size: 14px; text-align: right; color: #17201C' },
       subjRows: subjRows, addSubj: () => this.addSubject(), subjKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.addSubject(); } },
@@ -1492,7 +1494,7 @@ class Component extends DCLogic {
       resetMenu: () => { if (!st.resetAsk) { this.setState({ resetAsk: true }); return; } try { localStorage.setItem('academy.menu', 'null'); } catch (e) {} this.setState({ resetAsk: false, tick: Date.now() }); },
       addTab: () => this.addTab(),
       newKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.addTab(); } },
-      printX: () => { if (V === 'stick' && window.StickBox) { window.StickBox.print(); return; } this.setState({ printOpen: true }); },
+      printX: () => { if (V === 'stick' && window.StickBox) { window.StickBox.print(); return; } if (V === 'holn' && window.HolNotice) { window.HolNotice.print(); return; } this.setState({ printOpen: true }); },
       printDate: d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일',
       pr: {
         open: !!st.printOpen,
