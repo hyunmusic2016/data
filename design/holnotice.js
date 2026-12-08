@@ -30,6 +30,7 @@
     '.hn-hd{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:#fff;border:2px solid #00A6AB;border-radius:50%;cursor:nwse-resize;z-index:3;font-style:normal}' +
     '.hn-empty{font-size:13px;color:#8A949E;padding:20px}'+
     '.hn-g{position:absolute;background:#FF2D8A;z-index:5;pointer-events:none}.hn-g.v{top:0;bottom:0;width:1px}.hn-g.h{left:0;right:0;height:1px}' +
+    '.hc-dlg.pg{position:static;transform:none;width:auto;max-width:760px;max-height:none;margin:0 auto;box-shadow:none;border:1px solid #E2E6E4}.hc-dlg.pg.wide{width:auto}.hc-back{margin-left:auto;height:34px;padding:0 14px;border-radius:9px;border:1px solid #DDE2DF;background:#fff;font:inherit;font-size:13px;cursor:pointer}' +
     '.hc-dlg.wide{width:660px}.hc-tool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px;min-height:34px}.hc-tool b{font-weight:700;margin-right:4px}' +
     '#holnHost .hc-dlg .pin.hn-sel{box-shadow:inset 0 0 0 2px #00A6AB}';
   var PCSS = '.pwrap{display:flex;justify-content:center}' +
@@ -139,9 +140,10 @@
     });
     if (!L.length) h = '<div class="hn-empty">앞으로 1년 안에 공휴일이 없어요.</div>';
     var body = tab === 'p' ? poster(1) + '<div class="hn-tip">누르고 끌기 = 옮기기 · 모서리 점 끌기 = 크기 · 두 번 누르기(Enter) = 글 고치기 · 방향키 = 1px(Shift 10px) · + / − = 크기 · 0 = 그 요소 원래대로 ' + ((function () { var Q = rd()._ed; return Q && Q.sig === edSig() && (Object.keys(Q.m || {}).length || Object.keys(Q.pos || {}).length); })() ? '<button type="button" data-reset="1">고친 것 모두 원래대로</button>' : '')+'</div>' : '<pre class="hn-pre" id="hnTxt">' + esc(tab === 'k' ? kakao() : home()) + '</pre>';
+    if (cfgOpen) { host.innerHTML = '<style>' + CSS + PCSS + '</style>' + cfgView(); afterDraw(); return; }
     host.innerHTML = '<style>' + CSS + PCSS + '</style><div class="hn-wrap"><div class="hn-left">' + h + '</div><div class="hn-right"><div class="hn-tabs" role="tablist" aria-label="안내 종류">' +
       [['p', '학원 게시물 (A4)'], ['k', '카카오 알림톡'], ['h', '홈페이지']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-t="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-      '<button type="button" class="go" data-go="1">' + (tab === 'p' ? '인쇄 (A4)' : '복사하기') + '</button><button type="button" class="gear" data-gear="1" aria-label="기본 양식 설정" title="기본 양식 설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + body + '</div></div>' + (cfgOpen ? cfgView() : ''); afterDraw();
+      '<button type="button" class="go" data-go="1">' + (tab === 'p' ? '인쇄 (A4)' : '복사하기') + '</button><button type="button" class="gear" data-gear="1" aria-label="기본 양식 설정" title="기본 양식 설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + body + '</div></div>' ; afterDraw();
   }
   function cfgView() {
     var C = cfg(), t = cfgTab, h = '';
@@ -158,9 +160,9 @@
         ta('foot', '맨 아래 글 (안내·문의)', 6) +
         '<div class="hc-help">넣을 수 있는 칸: {번호} {이름} {연} {월} {일} {요일} {시간} {월목록}(예: 10월·11월)</div>';
     }
-    return '<div class="hc-bg" data-cfx="1"></div><div class="hc-dlg' + (t === 'p' ? ' wide' : '') + '" role="dialog" aria-label="기본 양식 설정"><div class="hc-hd"><b>기본 양식 설정</b><button type="button" class="hc-x" data-cfx="1" aria-label="닫기">×</button></div>' +
+    return '<div class="hc-dlg pg' + (t === 'p' ? ' wide' : '') + '"><div class="hc-hd"><b>기본 양식 설정</b><button type="button" class="hc-back" data-cfx="1">‹ 안내로 돌아가기</button></div>' +
       '<div class="hc-tabs" role="tablist" aria-label="양식 종류">' + [['p', '학원 게시물'], ['k', '카카오 알림톡'], ['h', '홈페이지']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (t === x[0]) + '" class="' + (t === x[0] ? 'on' : '') + '" data-ct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="hc-body">' + h + '</div><div class="hc-ft"><button type="button" data-creset="1">이 양식 처음대로</button><span style="flex:1"></span><button type="button" class="ok" data-cfx="1">닫기</button></div></div>';
+      '<div class="hc-body">' + h + '</div><div class="hc-ft"><button type="button" data-creset="1">이 양식 처음대로</button><span style="flex:1"></span><button type="button" class="ok" data-cfx="1">끝내기</button></div></div>';
   }
   function afterDraw() { if (sel != null) markSel(); }
   function doPrint() {
