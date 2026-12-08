@@ -32,6 +32,9 @@
     '.hn-empty{font-size:13px;color:#8A949E;padding:20px}'+
     '.hn-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:#3B4540;background:#F6F8F7;border:1px solid #E2E6E4;border-radius:10px;padding:6px 10px;margin:0 0 8px;min-height:34px}.hn-info b{font-weight:600;color:#00A6AB}.hn-in0{color:#8A949E}.hn-al{display:flex;align-items:center;gap:4px;margin-left:auto}.hn-al button{height:28px!important;width:30px;padding:0!important;display:inline-grid;place-items:center;color:#3B4540;font-size:12px!important;border-radius:7px!important}.hn-al .sep{width:1px;height:18px;background:#D5DAD8;margin:0 2px}' +
     '.hn-pre{outline:2px solid #00A6AB!important;outline-offset:2px;background-color:rgba(0,166,171,.08)!important}' +
+    '.hn-tabs .sv{height:33px!important;padding:0 12px!important;margin-left:6px}.hn-tabs .sv.on{background:#E6F6F6;border-color:#00A6AB;color:#007E82}' +
+    '.hn-sl{border:1.5px solid #00A6AB;border-radius:12px;background:#fff;padding:10px 12px;margin:0 0 10px;max-width:560px}.hn-slh{display:flex;align-items:center;margin-bottom:6px}.hn-slh b{font-weight:600;flex:1}.hn-slh button{border:0;background:none;font-size:18px;cursor:pointer;color:#8A949E}' +
+    '.hn-sli{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #EEF0EF}.hn-sli .t{flex:1;min-width:0}.hn-sli .t b{display:block;font-weight:600;font-size:14px}.hn-sli .t span{font-size:12px;color:#8A949E}.hn-sli button{height:30px;padding:0 12px;border:1.5px solid #E2E6E4;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:13px}.hn-sli .del{padding:0 9px;color:#D92D20}.hn-sle{font-size:13px;color:#8A949E;padding:6px 0}' +
     '.hn-mq{position:fixed;z-index:60;border:1px solid #00A6AB;background:rgba(0,166,171,.1);pointer-events:none}' +
     '.hn-g{position:absolute;background:#FF2D8A;z-index:5;pointer-events:none}.hn-g.v{top:0;bottom:0;width:1px}.hn-g.h{left:0;right:0;height:1px}' +
     '.hc-dlg.pg{position:static;transform:none;width:auto;max-width:760px;max-height:none;margin:0 auto;box-shadow:none;border:1px solid #E2E6E4}.hc-dlg.pg.wide{width:auto}.hc-back{margin-left:auto;height:34px;padding:0 14px;border-radius:9px;border:1px solid #DDE2DF;background:#fff;font:inherit;font-size:13px;cursor:pointer}' +
@@ -155,11 +158,11 @@
       if (o && o.k > 0) h += '<div class="hn-times">운영시간 <input id="hn_a_' + x.date + '" data-noclear="1" data-s="' + x.date + '" data-f="a" value="' + esc(o.a) + '">시 ~ <input id="hn_b_' + x.date + '" data-noclear="1" data-s="' + x.date + '" data-f="b" value="' + esc(o.b) + '">시</div>';
     });
     if (!L.length) h = '<div class="hn-empty">앞으로 1년 안에 공휴일이 없어요.</div>';
-    var body = tab === 'p' ? poster(1) + '<div class="hn-tip">' + ((function () { var Q = rd()._ed; return Q && Q.sig === edSig() && (Object.keys(Q.m || {}).length || Object.keys(Q.pos || {}).length); })() ? '<button type="button" data-reset="1">고친 것 모두 원래대로</button>' : '')+'</div>' : '<pre class="hn-pre" id="hnTxt">' + esc(tab === 'k' ? kakao() : home()) + '</pre>';
+    var body = tab === 'p' ? slHtml() + poster(1) + '<div class="hn-tip">' + ((function () { var Q = rd()._ed; return Q && Q.sig === edSig() && (Object.keys(Q.m || {}).length || Object.keys(Q.pos || {}).length); })() ? '<button type="button" data-reset="1">고친 것 모두 원래대로</button>' : '')+'</div>' : '<pre class="hn-pre" id="hnTxt">' + esc(tab === 'k' ? kakao() : home()) + '</pre>';
     if (cfgOpen) { host.innerHTML = '<style>' + CSS + PCSS + '</style>' + cfgView(); afterDraw(); return; }
     host.innerHTML = '<style>' + CSS + PCSS + '</style><div class="hn-wrap"><div class="hn-left">' + h + '</div><div class="hn-right"><div class="hn-tabs" role="tablist" aria-label="안내 종류">' +
       [['p', '학원 게시물 (A4)'], ['k', '카카오 알림톡'], ['h', '홈페이지']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-t="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-      (tab === 'p' ? zmHtml() : '') + '<button type="button" class="go" data-go="1">' + (tab === 'p' ? '인쇄 (A4)' : '복사하기') + '</button><button type="button" class="gear" data-gear="1" aria-label="기본 양식 설정" title="기본 양식 설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + body + '</div></div>' ; afterDraw();
+      (tab === 'p' ? zmHtml() + svHtml() : '') + '<button type="button" class="go" data-go="1">' + (tab === 'p' ? '인쇄 (A4)' : '복사하기') + '</button><button type="button" class="gear" data-gear="1" aria-label="기본 양식 설정" title="기본 양식 설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + body + '</div></div>' ; afterDraw();
   }
   function cfgView() {
     var C = cfg(), t = cfgTab, h = '';
@@ -199,6 +202,7 @@
       if (g.dataset.ct && cfgTab !== 'p') tab = cfgTab; else if (g.dataset.ct) tab = 'p';
       draw(); return;
     }
+    if (svDo(b)) return;
     if (b.dataset.zm) { setZoom(b.dataset.zm === '0' ? 1 : zoomV + (b.dataset.zm === '+' ? 0.1 : -0.1)); return; }
     if (b.dataset.reset) { var Q = rd(); delete Q._ed; wr(Q); draw(); return; }
     if (b.dataset.t) { tab = b.dataset.t; draw(); return; }
@@ -227,6 +231,34 @@
   }
   function onChange(e) { if (e.target.dataset && e.target.dataset.cf) { onCfg(e); return; } var i = e.target; if (!i.dataset || !i.dataset.f || !host.contains(i)) return; var S = rd(); if (!S[i.dataset.s]) return; S[i.dataset.s][i.dataset.f] = i.value.replace(/\D/g, ''); wr(S); draw(); }
   var zoomV = (function () { try { return +localStorage.getItem('holNotice.zoom') || 1; } catch (e) { return 1; } })();
+  var slOpen = false, DK = /^\d{4}-\d\d-\d\d$/;
+  function svList() { return (rd()._saved || []).slice(); }
+  function svHtml() { var n = svList().length; return '<button type="button" class="sv" data-sv="1" title="지금 포스터를 이름 붙여 저장">저장</button><button type="button" class="sv' + (slOpen ? ' on' : '') + '" data-sl="1">불러오기' + (n ? ' ' + n : '') + '</button>'; }
+  function slHtml() {
+    if (!slOpen) return ''; var L = svList();
+    return '<div class="hn-sl" role="dialog" aria-label="저장한 포스터"><div class="hn-slh"><b>저장한 포스터</b><button type="button" data-sl="1" aria-label="닫기">×</button></div>' +
+      (L.length ? L.map(function (x) { var t = new Date(x.at), nm = Object.keys(x.sel || {}).sort().map(function (d) { return +d.slice(5, 7) + '/' + +d.slice(8); }).join(', ');
+        return '<div class="hn-sli"><div class="t"><b>' + esc(x.name) + '</b><span>' + (t.getMonth() + 1) + '/' + t.getDate() + ' 저장 · ' + (nm || '공휴일 없음') + (x.ed ? ' · 고친 내용 있음' : '') + '</span></div><button type="button" data-ld="' + x.id + '">불러오기</button><button type="button" class="del" data-sdel="' + x.id + '" aria-label="지우기">×</button></div>'; }).join('')
+        : '<div class="hn-sle">아직 저장한 포스터가 없어요.</div>') + '</div>';
+  }
+  function svDo(b) {
+    var S = rd();
+    if (b.dataset.sl) { slOpen = !slOpen; draw(); return true; }
+    if (b.dataset.sv) {
+      var it = items(), nm = prompt('저장할 이름', it.length ? it.map(function (x) { return x.n; }).join('·') : '공휴일 안내'); if (nm == null || !nm.trim()) return true;
+      var sel = {}; Object.keys(S).forEach(function (k) { if (DK.test(k)) sel[k] = S[k]; });
+      var ed = S._ed && S._ed.sig === edSig() ? { m: S._ed.m || {}, pos: S._ed.pos || {} } : null;
+      var L = (S._saved || []).filter(function (x) { return x.name !== nm.trim(); }); L.unshift({ id: 's' + Date.now().toString(36), name: nm.trim(), at: Date.now(), sel: sel, ed: ed }); S._saved = L; wr(S); slOpen = true; draw(); return true;
+    }
+    if (b.dataset.sdel) { if (!confirm('이 저장을 지울까요?')) return true; S._saved = (S._saved || []).filter(function (x) { return x.id !== b.dataset.sdel; }); wr(S); draw(); return true; }
+    if (b.dataset.ld) {
+      var x = (S._saved || []).filter(function (y) { return y.id === b.dataset.ld; })[0]; if (!x) return true;
+      Object.keys(S).forEach(function (k) { if (DK.test(k)) delete S[k]; }); Object.keys(x.sel || {}).forEach(function (k) { S[k] = x.sel[k]; }); delete S._ed;
+      wr(S); if (x.ed) { var S2 = rd(); S2._ed = { sig: edSig(), m: x.ed.m || {}, pos: x.ed.pos || {} }; try { localStorage.setItem(KEY, JSON.stringify(S2)); } catch (er) {} }
+      sel = null; msel = []; slOpen = false; draw(); return true;
+    }
+    return false;
+  }
   function zmHtml() { return '<span class="hn-zm"><button type="button" data-zm="-" title="축소">−</button><button type="button" data-zm="0" title="100%로">' + Math.round(zoomV * 100) + '%</button><button type="button" data-zm="+" title="확대">+</button></span>'; }
   function setZoom(z) { zoomV = Math.max(0.5, Math.min(2.5, Math.round(z * 10) / 10)); try { localStorage.setItem('holNotice.zoom', zoomV); } catch (e) {} draw(); }
   var sel = null, drag = null, csel = null, csR = null, msel = [], cmsel = [];
