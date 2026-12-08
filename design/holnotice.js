@@ -112,6 +112,8 @@
   function poster0(sm) {
     var it = sm || items(); if (!it.length) return '<div class="hn-empty">왼쪽에서 공휴일을 골라 주세요.</div>';
     var ms = {}; it.forEach(function (o) { ms[o.y + '-' + o.m] = 1; }); var one = Object.keys(ms).length === 1;
+    // 운영 유형·시간이 모두 같으면 아래에 한 번만
+    var same = it.length > 1 && it.every(function (o) { return o.k === it[0].k && (!o.k || (o.a === it[0].a && o.b === it[0].b)); }), o0 = it[0];
     var nm = function (n) { return esc(n).replace(/ ?\((대체휴일|대체공휴일)\)/, '<small>($1)</small>'); };
     var P = cfg().p, pv = '--paper:' + P.paper + ';--bg:' + P.bg + ';--bar:' + P.bar + ';--bart:' + P.barText + ';--box:' + P.box + ';--boxl:' + P.boxLine + ';--day:' + P.day + ';--nm:' + P.name + ';--yr:' + P.year + ';--c0:' + P.c0 + ';--c1:' + P.c1 + ';--c2:' + P.c2;
     return '<div class="pwrap"><div class="poster" style="' + pv + '"><div class="pin"><div class="pbar"><i></i><span>' + esc(P.title) + '</span><i></i></div>' +
@@ -119,8 +121,8 @@
       '<div class="cols" style="' + SZ[Math.min(it.length, 4)] + '">' + it.map(function (o) {
         return '<div class="col">' + (one ? '' : '<div class="py" style="font-size:16px;margin:0">' + o.y + '</div><div class="pm" style="font-size:22px">' + o.m + '월</div>') +
           '<div class="box"><b>' + o.d + '</b><span>' + o.w + '요일</span></div><div class="pn">' + (it.length === 1 ? nm(o.n).replace(/^([^<]*)/, '· $1 ·') : nm(o.n)) + '</div>' +
-          '<div class="pt c' + o.k + '">' + (o.k ? o.a + '시 ~' + (it.length < 2 ? ' ' : '<br>') + o.b + '시<small>' + KN[o.k] + '</small>' : '휴무') + '</div></div>';
-      }).join('') + '</div>' + (P.logo ? '<div class="logo"><img src="' + new URL('logo.webp', location.href).href + '" alt="현 music ACADEMY"></div>' : '<div style="height:20px"></div>') + '</div></div></div>';
+          (same ? '' : '<div class="pt c' + o.k + '">' + (o.k ? o.a + '시 ~' + (it.length < 2 ? ' ' : '<br>') + o.b + '시<small>' + KN[o.k] + '</small>' : '휴무') + '</div>') + '</div>';
+      }).join('') + '</div>' + (same ? '<div class="pt c' + o0.k + '" style="font-size:40px;margin:6px 0 4px">' + (o0.k ? o0.a + '시 ~ ' + o0.b + '시<small>' + KN[o0.k] + '</small>' : '휴무') + '</div>' : '') + (P.logo ? '<div class="logo"><img src="' + new URL('logo.webp', location.href).href + '" alt="현 music ACADEMY"></div>' : '<div style="height:20px"></div>') + '</div></div></div>';
   }
   function tm(o, sp) { return o.k ? o.a + ':00' + (sp ? ' ~ ' : '~') + o.b + ':00' : '휴무'; }
   function txt(kind) {
