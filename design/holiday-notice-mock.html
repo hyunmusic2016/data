@@ -29,15 +29,14 @@ pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.6;back
 .pbar{width:100%;background:#EF5050;color:#fff;font-weight:800;font-size:28px;text-align:center;height:58px;display:flex;align-items:center;justify-content:center;gap:28px}
 .pbar i{width:10px;height:10px;border-radius:50%;background:#F5F7F2;display:inline-block}
 .py{font-weight:800;font-size:24px;margin-top:16px}.pm{font-weight:800;font-size:34px;line-height:1.1}
-.cols{display:flex;gap:6px;width:92%;margin-top:14px;flex:1}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
-.box{width:100%;background:#fff;border:1px solid #222;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px}
-.box b{font-size:64px;font-weight:800;line-height:1;color:#EF5050}.box span{font-size:20px;font-weight:800;color:#EF5050;margin-top:6px}
-.pn{font-size:19px;font-weight:800;color:#EF5050;margin-top:12px;text-align:center;line-height:1.15}.pn small{display:block;font-size:13px}
-.pt{font-size:22px;font-weight:800;text-align:center;margin-top:10px;line-height:1.15}.pt small{display:block;font-size:15px;margin-top:2px}
+.cols{display:flex;gap:10px;width:90%;margin-top:14px;flex:1;justify-content:center}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-width:0}
+.box{width:var(--bw);aspect-ratio:1/1.02;background:#fff;border:1px solid #888;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.box b{font-size:var(--nf);font-weight:800;line-height:1;color:#EF5050}.box span{font-size:var(--wf);font-weight:800;color:#EF5050;margin-top:6%}
+.pn{min-height:2.4em;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--tf);font-weight:800;color:#EF5050;text-align:center;line-height:1.15}.pn small{display:block;font-size:.65em}
+.pt{min-height:2.6em;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;font-size:var(--hf);font-weight:800;text-align:center;line-height:1.15}.pt small{display:block;font-size:.8em;margin-top:2px}
 .c0{color:#EF5050}.c1{color:#7B5CF5}.c2{color:#12A9AE}
-.logo{font-size:11px;font-weight:800;margin:8px 0 6px;color:#333}
-.many .box b{font-size:44px}.many .box span{font-size:15px}.many .pn{font-size:15px}.many .pt{font-size:16px}
+.logo{font-size:11px;font-weight:800;margin:6px 0 8px;color:#333}
 .note{font-size:12px;color:#8A949E;margin-top:10px;line-height:1.6}
 @media print{body{background:#fff}.wrap>.left,.tabs,.act,.note,h1,.sub{display:none!important}.wrap{padding:0}.right.card{border:0;box-shadow:none;padding:0}.poster{box-shadow:none;width:210mm;height:297mm;zoom:1}
  .poster{transform-origin:top left}@page{size:A4 portrait;margin:0}}
@@ -65,12 +64,13 @@ const items=()=>H.filter(([s])=>S.sel[s]).map(([s,n])=>Object.assign({s,n},dt(s)
 const tm=o=>o.k?`${o.a}:00~${o.b}:00`:'휴무';
 function poster(){const it=items();if(!it.length)return'<div class="note">왼쪽에서 공휴일을 골라 주세요.</div>';
  const ms=[...new Set(it.map(o=>o.y+'-'+o.m))],one=ms.length===1;
+ const SZ=['',`--bw:54%;--nf:118px;--wf:30px;--tf:36px;--hf:44px`,`--bw:90%;--nf:96px;--wf:24px;--tf:26px;--hf:32px`,`--bw:100%;--nf:68px;--wf:19px;--tf:20px;--hf:24px`,`--bw:100%;--nf:50px;--wf:15px;--tf:16px;--hf:19px`];
  const nm=n=>n.replace(/ ?\((대체휴일)\)/,'<small>($1)</small>');
  return `<div class="pwrap"><div class="poster"><div class="pin"><div class="pbar"><i></i>공휴일 운영시간 안내<i></i></div>
  ${one?`<div class="py">${it[0].y}</div><div class="pm">${it[0].m}월</div>`:''}
- <div class="cols ${it.length>3?'many':''}">${it.map(o=>`<div class="col">${one?'':`<div class="py" style="font-size:16px;margin:0">${o.y}</div><div class="pm" style="font-size:22px">${o.m}월</div>`}
- <div class="box"><b>${o.d}</b><span>${o.w}요일</span></div><div class="pn">${nm(o.n)}</div>
- <div class="pt c${o.k}">${o.k?`${o.a}시 ~<br>${o.b}시<small>${KN[o.k]}</small>`:'휴무'}</div></div>`).join('')}</div>
+ <div class="cols" style="${SZ[Math.min(it.length,4)]}">${it.map(o=>`<div class="col">${one?'':`<div class="py" style="font-size:16px;margin:0">${o.y}</div><div class="pm" style="font-size:22px">${o.m}월</div>`}
+ <div class="box"><b>${o.d}</b><span>${o.w}요일</span></div><div class="pn">${it.length==1?nm(o.n).replace(/^([^<]*)/,'· $1 ·'):nm(o.n)}</div>
+ <div class="pt c${o.k}">${o.k?`${o.a}시 ~${it.length<2?' ':'<br>'}${o.b}시<small>${KN[o.k]}</small>`:'휴무'}</div></div>`).join('')}</div>
  <div class="logo">현 music ACADEMY</div></div></div></div>`}
 function kakao(){const it=items();if(!it.length)return'';const ms=[...new Set(it.map(o=>o.m+'월'))].join('·');
  return `[${ms} 공휴일 운영시간 안내]\n\n안녕하세요! 현실용음악학원 입니다.\n\n\n`+it.map((o,i)=>`${i+1}. ${o.n}\n  -날짜 : ${o.m}월 ${o.d}일 ${o.w}요일\n  *운영시간 : ${tm(o)}`).join('\n\n\n')+
