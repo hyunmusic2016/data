@@ -36,7 +36,7 @@
   var PCSS = '.pwrap{display:flex;justify-content:center}' +
     '.poster{width:420px;height:594px;background:var(--paper,#fff);position:relative;box-shadow:0 4px 18px rgba(0,0,0,.12);flex:none;font-family:Paperlogy,sans-serif;color:#1A1D21}' +
     '.pin{position:absolute;inset:22px 18px 22px 18px;background:var(--bg,#F5F7F2);display:flex;flex-direction:column;align-items:center}' +
-    '.pbar{width:100%;background:var(--bar,#EF5050);color:var(--bart,#fff);font-weight:800;font-size:28px;text-align:center;height:58px;display:flex;align-items:center;justify-content:center;gap:28px}' +
+    '.pbar{flex:none;width:100%;background:var(--bar,#EF5050);color:var(--bart,#fff);font-weight:800;font-size:28px;text-align:center;height:58px;display:flex;align-items:center;justify-content:center;gap:28px}' +
     '.pbar i{width:10px;height:10px;border-radius:50%;background:var(--bg,#F5F7F2);display:inline-block}' +
     '.py,.pm{color:var(--yr,#1A1D21)}.py{font-weight:800;font-size:24px;margin-top:16px}.pm{font-weight:800;font-size:34px;line-height:1.1}' +
     '.cols{display:flex;gap:10px;width:90%;margin-top:14px;flex:1;justify-content:center}' +
