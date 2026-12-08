@@ -272,11 +272,19 @@
     if (!els.length) h = '<span class="hn-in0">요소를 누르면 크기가 보여요 · Ctrl(Cmd)+누르기로 여러 개 고르면 맞추기</span>';
     else if (els.length === 1) { var el = els[0], r = el.getBoundingClientRect(), p = getP(el); h = '<b>' + (RNI[el.getAttribute('data-r')] || '요소') + '</b> 가로 ' + mm(r.width) + 'mm × 세로 ' + mm(r.height) + 'mm' + (p.s !== 1 ? ' · 크기 ' + Math.round(p.s * 100) + '%' : ''); }
     else { var r0 = els[0].getBoundingClientRect(); h = '<b>' + els.length + '개</b> 기준 = 처음 고른 ' + (RNI[els[0].getAttribute('data-r')] || '요소') + ' (' + mm(r0.width) + '×' + mm(r0.height) + 'mm)' +
-      '<span class="hn-al">맞추기 <button type="button" data-al="top">위</button><button type="button" data-al="mid">가운데</button><button type="button" data-al="bot">아래</button><span class="sep"></span><button type="button" data-al="left">왼쪽</button><button type="button" data-al="cen">가운데</button><button type="button" data-al="right">오른쪽</button><span class="sep"></span><button type="button" data-same="1">크기 같게 (글자 크기)</button></span>'; }
+      '<span class="hn-al">맞추기 <button type="button" data-al="top">위</button><button type="button" data-al="mid">가운데</button><button type="button" data-al="bot">아래</button><span class="sep"></span><button type="button" data-al="left">왼쪽</button><button type="button" data-al="cen">가운데</button><button type="button" data-al="right">오른쪽</button><span class="sep"></span><button type="button" data-same="1">크기 같게 (글자 크기)</button>' + (els.length > 2 ? '<span class="sep"></span><button type="button" data-al="dh">가로 간격 같게</button><button type="button" data-al="dv">세로 간격 같게</button>' : '') + '</span>'; }
     pw.insertAdjacentHTML('beforebegin', '<div class="hn-info">' + h + '</div>');
   }
   function alignDo(k, cm) {
     var els = mselEls(cm); if (els.length < 2) return; var Z = zoomV, r0 = els[0].getBoundingClientRect(), out = [];
+    if (k === 'dh' || k === 'dv') { // 간격 같게: 양 끝은 그대로, 사이 간격을 똑같이
+      if (els.length < 3) return; var H = k === 'dh', A = H ? 'left' : 'top', B = H ? 'right' : 'bottom';
+      var it = els.map(function (el) { return [el, el.getBoundingClientRect()]; }).sort(function (a, b) { return a[1][A] - b[1][A]; });
+      var tot = 0; it.forEach(function (a) { tot += a[1][B] - a[1][A]; });
+      var gap = (it[it.length - 1][1][B] - it[0][1][A] - tot) / (it.length - 1), cur = it[0][1][B] + gap;
+      it.slice(1, -1).forEach(function (a) { var d = (cur - a[1][A]) / Z, p = getP(a[0]); out.push([a[0], Object.assign({}, p, H ? { x: p.x + d } : { y: p.y + d })]); cur += a[1][B] - a[1][A] + gap; });
+      rec(); hlock = true; out.forEach(function (a) { saveP(a[0], a[1]); }); hlock = false; draw(); return;
+    }
     els.slice(1).forEach(function (el) {
       var r = el.getBoundingClientRect(), p = getP(el), q;
       if (k === 'same') {
