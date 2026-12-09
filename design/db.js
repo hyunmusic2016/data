@@ -32,6 +32,13 @@
     '#acVer{padding:6px 10px 2px;border-top:1px solid #EEF1EF;margin-top:2px;font-size:11px;color:#8A949E;display:none}' +
     'html.tdesk:not(.mob) nav[aria-label="주 메뉴"],html.tdesk:not(.mob) .appver,html.tdesk:not(.mob) #acUserName{display:none!important}' +
     'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) .approot>header{display:none!important}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:40px}' +
+    '#acBell{width:28px;padding:0!important;display:grid;place-items:center;position:relative}#acBell:hover{color:#B26A00;border-color:#F3D08A}#acBell.on{color:#B26A00;border-color:#F3C36A;background:#FFF6DF;animation:acBl 1.4s ease-in-out infinite}#acBell.on svg{animation:acBs 1.4s ease-in-out infinite;transform-origin:50% 10%}' +
+    '@keyframes acBl{0%,100%{box-shadow:0 0 0 0 rgba(243,170,40,.55)}50%{box-shadow:0 0 0 6px rgba(243,170,40,0),0 0 14px 2px rgba(255,190,60,.7)}}@keyframes acBs{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}25%{transform:rotate(-12deg)}40%{transform:rotate(8deg)}}' +
+    '#acBellN{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E5534B;color:#fff;font-style:normal;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box}#acBellN[hidden]{display:none}' +
+    '#acBellBox{position:absolute;top:34px;right:0;width:340px;max-height:min(520px,calc(100vh - 80px));display:flex;flex-direction:column;background:#fff;border:1px solid #E1E6E3;border-radius:16px;box-shadow:0 14px 40px rgba(23,32,28,.18);overflow:hidden;text-align:left}#acBellBox[hidden]{display:none}' +
+    '#acBellBox .bh{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}#acBellBox .bh b{font-size:15px;font-weight:600}#acBellBox .bh span{font-size:11px;color:#8A949E}#acBellBox .bx{margin-left:auto;width:26px!important}' +
+    '#acBellBox .bl{overflow:auto;padding:0 10px 12px}#acBellBox .be{padding:24px 0;text-align:center;color:#8A949E;font-size:13px}#acBellBox .bd{font-size:11px;font-weight:600;color:#5E6873;margin:10px 4px 4px}' +
+    '#acBellBox .bi{border:1px solid #EEF1F0;border-radius:12px;padding:8px 10px;margin-top:5px}#acBellBox .bi.nw{border-color:#F3C36A;background:#FFFAEC}#acBellBox .bt{display:flex;align-items:center;gap:6px}#acBellBox .bt b{font-size:13px;font-weight:600}#acBellBox .bi.nw .bt b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#F08A3C;margin-left:4px;vertical-align:top}#acBellBox .bt span{margin-left:auto;font-size:11px;color:#8A949E}#acBellBox .bb{font-size:12.5px;color:#17201C;margin-top:3px;word-break:keep-all}#acBellBox .bw{font-size:11px;color:#8A949E;margin-top:2px}' +
     '@media print{#acLogin,#acUser{display:none!important}}';
 
   // 한글 아이디 로그인: '@' 없는 아이디는 직원명부 '로그인 아이디'로 이메일을 찾아(016 SQL login_email) 로그인, 이메일도 그대로 됨
@@ -119,11 +126,43 @@
       document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut({ scope: 'local' }).then(function () { location.reload(); }); });
     }
+    if (st.role === 'owner' && !document.getElementById('acBell')) bellInit(u, st);
     // 강사 데스크탑 출석부: 메뉴 탭·이름·버전 글자 숨기고 톱니바퀴는 머리줄 오른쪽 끝, 버전은 톱니 메뉴 맨 아래
     if (st.role !== 'owner' && /attendance\.html/.test(location.pathname)) { document.documentElement.classList.add('tdesk'); if (!window.__tdy) window.__tdy = setInterval(function () { var t = document.querySelector('.tav'); if (!t) return; var r = t.getBoundingClientRect(); if (r.height) document.documentElement.style.setProperty('--tdy', Math.round(r.top + r.height / 2 - 13) + 'px'); }, 400); }
     try { var av = document.querySelector('.appver'); document.getElementById('acVer').textContent = av ? av.textContent : ''; } catch (e) {}
     document.getElementById('acUserName').innerHTML = '<b style="font-weight: 600">' + st.name + '</b> ' + (st.title || '');
     try { document.documentElement.style.setProperty('--acw', (u.offsetWidth + 16) + 'px'); } catch (e) {}   // 버전 글자(.appver)가 로그인 이름 왼쪽에 오게
+  }
+
+  // 변동 알림(관리자만): cellLog EV(출석부 이름 옆 주황 점과 같은 기록, 7일 안, 내가 한 것 빼고) → 종 아이콘, 새 것이 있으면 반짝, 열면 꺼짐('academy.bellSeen', 이 브라우저)
+  function bellList(me) {
+    var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
+    var lim = Date.now() - 7 * 86400000;
+    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; return String(e.who || '').split(' · ')[0] !== me; })
+      .sort(function (a, b) { return b.at - a.at; }).slice(0, 60);
+  }
+  function bellInit(u, st) {
+    var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var me = String(st.name || '');
+    var b = el('<button type="button" id="acBell" aria-label="변동 알림" title="변동 알림"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><i id="acBellN" hidden></i></button>');
+    var pn = el('<div id="acBellBox" role="dialog" aria-label="변동 알림" hidden></div>');
+    var g = document.getElementById('acGear'); u.insertBefore(b, g); u.appendChild(pn);
+    var seen = function () { return +(localStorage.getItem('academy.bellSeen') || 0); };
+    var upd = function () { var n = bellList(me).filter(function (e) { return e.at > seen(); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
+    var draw = function () {
+      var L = bellList(me), sv = seen(), day = '';
+      var h = '<div class="bh"><b>변동 알림</b><span>최근 7일</span><button type="button" class="bx" aria-label="닫기">×</button></div><div class="bl">';
+      if (!L.length) h += '<div class="be">새 변동이 없어요.</div>';
+      L.forEach(function (e) { var d = new Date(e.at), dk = (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; if (dk !== day) { day = dk; h += '<div class="bd">' + dk + '</div>'; }
+        h += '<div class="bi' + (e.at > sv ? ' nw' : '') + '"><div class="bt"><b>' + esc(e.name) + '</b><span>' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + '</span></div><div class="bb">' + esc(e.b) + '</div><div class="bw">' + esc(e.who || '') + (e.tab ? ' · ' + esc(e.tab) + ' 탭' : '') + '</div></div>'; });
+      pn.innerHTML = h + '</div>';
+    };
+    b.addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acMenu'); if (m) m.hidden = true; if (pn.hidden) { draw(); pn.hidden = false; try { localStorage.setItem('academy.bellSeen', String(Date.now())); } catch (x) {} upd(); } else pn.hidden = true; });
+    pn.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.bx')) pn.hidden = true; });
+    document.addEventListener('mousedown', function (e) { if (!pn.hidden && !u.contains(e.target)) pn.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pn.hidden) pn.hidden = true; });
+    window.addEventListener('storage', function (e) { if (e.key === 'academy.cellLog' || e.key === 'academy.bellSeen') upd(); });
+    upd(); setInterval(upd, 5000);
   }
 
   // quiet: 페이지를 옮길 때처럼 저장해 둔 데이터로 이미 화면을 보여 준 경우, 가리지 않고 뒤에서 새로 불러온다
