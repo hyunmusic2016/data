@@ -140,6 +140,8 @@
     var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
     var lim = Date.now() - 7 * 86400000;
     return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; if (!own && String(e.tab || '').replace(' 원장님', '') !== me) return true; return true; }).filter(function (e) { return own || String(e.tab || '').replace(' 원장님', '') === me; })
+      .map(function (e) { var b = String(e.b || ''), m = /^(수업 변경(?: 고침)?) \(([^)]*)\) 수업 (.+?) → (.+?)( · (.*))?$/.exec(b); if (!m || m[3] !== m[4]) return e; var c = Object.assign({}, e); c.b = m[6] ? m[6] + ' (' + m[2] + ')' : ''; return c; })
+      .filter(function (e) { return e.b; })
       .sort(function (a, b) { return b.at - a.at; }).slice(0, 60);
   }
   function bellInit(u, st) {
@@ -564,9 +566,11 @@
       if (k === 'academy.lessonChanges') {
         if (o && JSON.stringify(o) === JSON.stringify(e)) return;
         var pv = e.prev || {}, txt = [];
-        if (e.days) txt.push('수업 ' + (pv.days ? dayTxt(pv.days, pv.times) + ' → ' : '') + dayTxt(e.days, e.times));
+        if (e.days && !(pv.days && dayTxt(pv.days, pv.times) === dayTxt(e.days, e.times))) txt.push('수업 ' + (pv.days ? dayTxt(pv.days, pv.times) + ' → ' : '') + dayTxt(e.days, e.times));
         if (pv.stick !== undefined && e.stick !== undefined && !!pv.stick !== !!e.stick) txt.push('드럼스틱 보관 ' + (e.stick ? '함' : '안 함'));
-        addEv(e.name, (o ? '수업 변경 고침' : '수업 변경') + ' (' + md(e.from) + '부터) ' + (txt.join(' · ') || ''), e.from);
+        if (pv.days && !txt.length) return;
+        if (txt.length === 1 && txt[0].indexOf('드럼스틱') === 0) addEv(e.name, txt[0] + ' (' + md(e.from) + '부터)', e.from);
+        else addEv(e.name, (o ? '수업 변경 고침' : '수업 변경') + ' (' + md(e.from) + '부터) ' + (txt.join(' · ') || ''), e.from);
       } else {
         var lb = e.kind === 'back' && e.ticket ? (KN.back) : (KN[e.kind] || e.kind);
         if (!o) addEv(e.name, lb + ' 처리 (' + md(e.date) + ')' + (e.reason ? ' · 사유: ' + e.reason : ''), e.date);
