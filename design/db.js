@@ -31,7 +31,7 @@
     '#acMenu button{border:none!important;height:34px!important;text-align:left;border-radius:8px!important;font-size:13px!important;color:#17201C!important}#acMenu button:hover{background:#F2F5F3}#acMenu #acOut{color:#B4332B!important}' +
     '#acVer{padding:6px 10px 2px;border-top:1px solid #EEF1EF;margin-top:2px;font-size:11px;color:#8A949E;display:none}' +
     'html.tdesk:not(.mob) nav[aria-label="주 메뉴"],html.tdesk:not(.mob) .appver,html.tdesk:not(.mob) #acUserName{display:none!important}' +
-    'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) .approot>header{display:none!important}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:40px}' +
+    'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) .approot>header{display:none!important}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:14px}' +
     '#acBell{width:28px;padding:0!important;display:grid;place-items:center;position:relative}#acBell:hover{color:#B26A00;border-color:#F3D08A}#acBell.on{color:#B26A00;border-color:#F3C36A;background:#FFF6DF;animation:acBl 1.4s ease-in-out infinite}#acBell.on svg{animation:acBs 1.4s ease-in-out infinite;transform-origin:50% 10%}' +
     '@keyframes acBl{0%,100%{box-shadow:0 0 0 0 rgba(243,170,40,.55)}50%{box-shadow:0 0 0 6px rgba(243,170,40,0),0 0 14px 2px rgba(255,190,60,.7)}}@keyframes acBs{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}25%{transform:rotate(-12deg)}40%{transform:rotate(8deg)}}' +
     '@media (max-width:760px){#acBellBox{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:12px;width:calc(100vw - 24px);max-width:380px;max-height:calc(100dvh - 80px);z-index:1001}#acBellBox .bb{font-size:14px}}' +
