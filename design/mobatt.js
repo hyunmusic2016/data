@@ -300,6 +300,19 @@
   function lsClose() { var a = document.getElementById('mobLs'), b = document.getElementById('mobLsDim'); if (a) a.remove(); if (b) b.remove(); }
   function lsOpen(comp) {
     LS.comp = comp; LS.y = 0; LS.ym = ''; lsClose();
+    if (!ON && !document.getElementById('lsCss')) {
+      var st = document.createElement('style'); st.id = 'lsCss';
+      st.textContent = (CSS.match(/#mobLs[^{}]*\{[^}]*\}/g) || []).join('') +
+        'html:not(.mob) #mobLs{width:960px;max-width:calc(100vw - 48px);height:min(820px,calc(100vh - 64px))!important;border-radius:22px}' +
+        'html:not(.mob) #mobLs .lsh{padding:22px 26px 12px}html:not(.mob) #mobLs .lsh b{font-size:22px}' +
+        'html:not(.mob) #mobLs .lsy{justify-content:flex-start;padding:0 26px 12px}' +
+        'html:not(.mob) #mobLs .lst{margin:0 26px 14px;padding:14px 18px}' +
+        'html:not(.mob) #mobLs .lsl{padding:0 26px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}' +
+        'html:not(.mob) #mobLs .lsl .lse{grid-column:1/-1}html:not(.mob) #mobLs .lsm{margin:0;transition:box-shadow .15s,transform .15s}html:not(.mob) #mobLs .lsm:hover{box-shadow:0 6px 18px rgba(23,32,28,.1);transform:translateY(-1px)}' +
+        'html:not(.mob) #mobLs .lty{padding:0 26px 12px}html:not(.mob) #mobLs .ldg{grid-column:1/-1;margin:6px 0 0}html:not(.mob) #mobLs .ldr{margin:0}html:not(.mob) #mobLs .lsl:has(.ldr){grid-template-columns:repeat(2,minmax(0,1fr))}' +
+        'html:not(.mob) #mobLs .ldc>span:hover{filter:brightness(.95)}html:not(.mob) #mobLs .ldf{padding:12px 26px 18px}';
+      document.head.appendChild(st);
+    }
     var dim = document.createElement('div'); dim.id = 'mobLsDim'; dim.addEventListener('click', lsClose);
     var box = document.createElement('div'); box.id = 'mobLs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '레슨 통계'); box.className = 'noexp noprint';
     box.innerHTML = '<div class="lsin"></div>';
@@ -311,7 +324,7 @@
   window.addEventListener('storage', function (e) { if (e.key === 'academy.lessonStats') lsDraw(); });
   function render(comp) {
     window.__mobLs = function () { lsOpen(comp); };
-    window.__mobLog = function () { comp.setState({ hist: { open: true, scope: 'me' } }); };
+    if (ON) window.__mobLog = function () { comp.setState({ hist: { open: true, scope: 'me' } }); };
     if (!ON) return;
     C = comp;
     var root = ensure();
