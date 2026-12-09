@@ -8,8 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
-<script src="mobatt.js?v=83"></script>
-<script src="db.js?v=0.151.0"></script>
+<script src="mobatt.js?v=84"></script>
+<script src="db.js?v=0.151.1"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -38,7 +38,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
   <sc-if value="{{ltInfo.open}}" hint-placeholder-val="{{ false }}">
     <div class="noprint" onMouseDown="{{ltInfo.close}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.28)"></div>
     <div class="noprint" role="dialog" aria-label="레슨 유형별 횟수" style="font-family: 'Paperlogy', 'Paperlogy 4 Regular', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-variant-numeric: tabular-nums; color: #17201C; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 45; width: 460px; max-width: calc(100vw - 32px); max-height: calc(100vh - 60px); overflow: auto; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 22px; box-shadow: 0 24px 60px rgba(23, 32, 28, 0.22)">
-      <div role="tablist" aria-label="레슨횟수 보기" style="display: flex; gap: 4px; padding: 3px; background: #EEF1EF; border-radius: 11px"><button type="button" role="tab" aria-selected="true" style="flex: 1; height: 34px; border: none; border-radius: 9px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.08); color: #007E82; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ltInfo.mLabel}}</button><button type="button" role="tab" aria-selected="false" onClick="{{ltInfo.toStats}}" style="flex: 1; height: 34px; border: none; border-radius: 9px; background: transparent; color: #5E6873; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">달별</button></div>
+      <div role="tablist" aria-label="레슨횟수 보기" style="display: flex; gap: 4px; padding: 3px; background: #EEF1EF; border-radius: 11px"><button type="button" role="tab" aria-selected="true" style="flex: 1; height: 34px; border: none; border-radius: 9px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.08); color: #007E82; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ltInfo.mLabel}}</button><button type="button" role="tab" aria-selected="false" onClick="{{ltInfo.toStats}}" style="flex: 1; height: 34px; border: none; border-radius: 9px; background: transparent; color: #5E6873; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">레슨 통계</button></div>
       <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
         <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; color: #8A949E">{{ltInfo.sub}}</span><span style="font-size: 18px; font-weight: 600; color: #17201C">레슨횟수</span></span>
         <span style="display: inline-flex; align-items: baseline; gap: 3px"><span style="font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: #17201C">{{ltInfo.total}}</span><span style="font-size: 15px; font-weight: 600; color: #5E6873">회</span></span>
@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.151.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.151.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
