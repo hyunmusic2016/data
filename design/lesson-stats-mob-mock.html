@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=410,user-scalable=no">
+<title>레슨 통계 시안</title>
+<link rel="icon" href="favicon.svg">
+<style>
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2) format('woff2');font-weight:400}
+*{box-sizing:border-box}body{margin:0;background:#E9ECEB;font-family:Paperlogy,sans-serif;color:#17201C;display:flex;gap:24px;justify-content:center;padding:20px;flex-wrap:wrap}
+.ph{width:390px;height:800px;background:#F2F3F7;border-radius:36px;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.cap{text-align:center;font-size:13px;color:#5B6670;margin:8px 0}
+.top{padding:22px 18px 10px;display:flex;align-items:center;gap:8px}.top b{font-size:18px;background:linear-gradient(transparent 55%,#BFEAEB 55%)}
+.ic{width:30px;height:30px;border-radius:9px;background:#E6F6F6;display:grid;place-items:center;color:#00A6AB}
+.usr{margin-left:auto;font-size:13px;display:flex;align-items:center;gap:6px}.gear{width:28px;height:28px;border-radius:8px;border:1px solid #DDE2DF;background:#fff;display:grid;place-items:center}
+.menu{position:absolute;right:16px;top:58px;background:#fff;border:1px solid #E1E6E3;border-radius:14px;box-shadow:0 12px 30px rgba(23,32,28,.15);padding:6px;width:170px;z-index:5}
+.menu div{padding:10px 12px;border-radius:9px;font-size:14px}.menu .on{background:#E6F6F6;color:#007E82;font-weight:600}.menu .out{color:#D92D20}
+.cards{display:flex;gap:8px;padding:0 18px}.cards div{flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center;font-size:12px;color:#8A949E}.cards b{color:#17201C;font-size:14px;margin-left:4px}
+.dim{position:absolute;inset:0;background:rgba(23,32,28,.25);z-index:8}
+.dlg{position:absolute;left:12px;right:12px;top:16px;bottom:16px;background:#fff;border-radius:24px;z-index:9;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(23,32,28,.28)}
+.dh{padding:18px 18px 10px;display:flex;align-items:center;gap:10px}.dh b{font-size:18px;background:linear-gradient(transparent 55%,#BFEAEB 55%)}.dh .x{margin-left:auto;width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;display:grid;place-items:center;color:#5B6670}
+.yr{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px 10px}.yr span{width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;display:grid;place-items:center}.yr b{font-size:16px}
+.tot{margin:0 16px 10px;background:#E6F6F6;border-radius:16px;padding:12px 14px;display:flex;align-items:center}.tot small{font-size:12px;color:#007E82}.tot b{margin-left:auto;font-size:24px;color:#007E82}
+.lst{flex:1;overflow:auto;padding:0 16px 16px}
+.m{border:1px solid #E1E6E3;border-radius:14px;padding:10px 12px;margin-bottom:8px}.m.cur{border-color:#00A6AB;background:#F6FCFC}
+.mr{display:flex;align-items:center;gap:8px}.mr .mn{font-size:15px;font-weight:600;width:44px}.bar{flex:1;height:8px;border-radius:4px;background:#EEF1F0;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.mr .n{font-size:17px;font-weight:600;width:44px;text-align:right}.mr .n small{font-size:11px;color:#8A949E;font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-left:52px}.ch span{font-size:11px;padding:2px 7px;border-radius:999px}
+.sub{font-size:11px;color:#8A949E;padding-left:52px;margin-top:3px}.now{font-size:10px;background:#00A6AB;color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<div><div class="cap">① 톱니바퀴 메뉴</div><div class="ph">
+<div class="top"><div class="ic">✓</div><b>현실용음악학원 출석부</b></div>
+<div class="usr" style="position:absolute;right:16px;top:22px"><b>김강사</b> 강사 <span class="gear">⚙</span></div>
+<div class="menu"><div>기록</div><div class="on">레슨 통계</div><div>비밀번호 변경</div><div class="out">로그아웃</div></div>
+<div class="cards" style="margin-top:8px"><div>레슨횟수<b>34</b></div><div>재원<b>28</b></div></div>
+</div></div>
+<div><div class="cap">② 레슨 통계 창</div><div class="ph"><div class="dim"></div>
+<div class="dlg">
+<div class="dh"><b>레슨 통계</b><span style="font-size:13px;color:#5B6670">김강사</span><span class="x">×</span></div>
+<div class="yr"><span>‹</span><b>2026년</b><span>›</span></div>
+<div class="tot"><small>2026년 레슨횟수</small><b id="tot"></b></div>
+<div class="lst" id="lst"></div>
+</div></div></div>
+<script>
+var T=[['취미 4회','#D8F1F1','#007E82','#00A6AB'],['전문 4회','#EDE6FA','#7A5FBF','#9B83D6'],['취미 8회','#FCF1C2','#7A6200','#E0B93B'],['체험','#FDE7D2','#9A4A12','#E8915A']];
+var D=[[12,[70,18,8,2],26],[11,[66,20,8,0],27],[10,[64,16,10,3],26],[9,[60,15,6,1],24],[8,[52,14,4,2],22],[7,[58,12,6,0],23],[6,[55,12,4,1],22],[5,[50,10,6,2],21],[4,[48,10,4,0],20],[3,[44,8,4,1],19],[2,[40,8,2,0],18],[1,[38,6,2,1],17]];
+var tot=0,h='';D.forEach(function(r){var n=r[1].reduce(function(a,b){return a+b},0);tot+=n;
+h+='<div class="m'+(r[0]==12?' cur':'')+'"><div class="mr"><span class="mn">'+r[0]+'월</span><span class="bar">'+r[1].map(function(v,i){return '<i style="width:'+(v/110*100)+'%;background:'+T[i][3]+'"></i>'}).join('')+'</span><span class="n">'+n+'<small>회</small></span></div>'+
+'<div class="sub">재원 '+r[2]+'명'+(r[0]==12?'<span class="now">이번 달 · 9일까지</span>':'')+'</div><div class="ch">'+r[1].map(function(v,i){return v?'<span style="background:'+T[i][1]+';color:'+T[i][2]+'">'+T[i][0]+' '+v+'</span>':''}).join('')+'</div></div>'});
+document.getElementById('lst').innerHTML=h;document.getElementById('tot').textContent=tot.toLocaleString()+'회';
+</script></body></html>
