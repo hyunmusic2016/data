@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.8</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.9</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2296,12 +2296,15 @@ class Component extends DCLogic {
           const ks = Object.keys(ac).filter(x => /^\d{4}-\d{2}$/.test(x)).map(x => this.kOf(x + '-01')), kNow = this.kOf(this.todayYmd()), k0 = Math.min.apply(null, ks.concat([kNow]));
           // 한 칸(강사·달)씩 그리고 쉬어 가며 (위 페이지가 멈추지 않게)
           const TL = this.teacherList(), out = {}, jobs = [];
-          TL.forEach((t, ti) => { for (let k = k0; k <= kNow; k++) jobs.push([ti, k]); });
+          for (let k = kNow; k >= k0; k--) TL.forEach((t, ti) => jobs.push([ti, k]));
+          let prev = {}; try { prev = JSON.parse(localStorage.getItem('academy.lessonStats') || '{}') || {}; } catch (e) {}
+          const put = () => { try { localStorage.setItem('academy.lessonStats', JSON.stringify(Object.assign({}, prev, out, { _at: Date.now() }))); } catch (e) {} };
           this._lsRun = (this._lsRun || 0) + 1; const run = this._lsRun;
           const step = () => {
             if (run !== this._lsRun) return;
             const j = jobs.shift();
             if (!j) { out._at = Date.now(); try { localStorage.setItem('academy.lessonStats', JSON.stringify(out)); } catch (e) {} return; }
+            if (jobs.length % TL.length === 0) put();
             const ti = j[0], k = j[1];
             if ((this.state.teacher || 0) !== ti) this.setState(Object.assign({ teacher: ti, logView: null }, this.sheetFor(ti)));
             let i = this.sheetList().findIndex(x => x[1] === k);
