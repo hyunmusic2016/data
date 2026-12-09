@@ -34,7 +34,7 @@
     'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) .approot>header{display:none!important}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:var(--tdx,40px)}' +
     '#acBell{width:28px;padding:0!important;display:grid;place-items:center;position:relative}#acBell:hover{color:#B26A00;border-color:#F3D08A}#acBell.on{color:#B26A00;border-color:#F3C36A;background:#FFF6DF;animation:acBl 1.4s ease-in-out infinite}#acBell.on svg{animation:acBs 1.4s ease-in-out infinite;transform-origin:50% 10%}' +
     '@keyframes acBl{0%,100%{box-shadow:0 0 0 0 rgba(243,170,40,.55)}50%{box-shadow:0 0 0 6px rgba(243,170,40,0),0 0 14px 2px rgba(255,190,60,.7)}}@keyframes acBs{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}25%{transform:rotate(-12deg)}40%{transform:rotate(8deg)}}' +
-    '@media (max-width:760px){#acBellBox{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:12px;width:calc(100vw - 24px);max-width:380px;max-height:calc(100dvh - 80px);z-index:1001}#acBellBox .bb{font-size:14px}}' +
+    '#acBellBox.mbx{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:12px;right:12px;width:auto;max-width:none;max-height:calc(100dvh - 80px);z-index:1001}@media (max-width:760px){#acBellBox{max-height:calc(100dvh - 80px);z-index:1001}#acBellBox .bb{font-size:14px}}' +
     '#acBellN{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E5534B;color:#fff;font-style:normal;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box}#acBellN[hidden]{display:none}' +
     '#acBellBox{position:absolute;top:34px;right:0;width:340px;max-height:min(520px,calc(100vh - 80px));display:flex;flex-direction:column;background:#fff;border:1px solid #E1E6E3;border-radius:16px;box-shadow:0 14px 40px rgba(23,32,28,.18);overflow:hidden;text-align:left}#acBellBox[hidden]{display:none}' +
     '#acBellBox .bh{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}#acBellBox .bh b{font-size:15px;font-weight:600}#acBellBox .bh span{font-size:11px;color:#8A949E}#acBellBox .bx{margin-left:auto;width:26px!important}' +
@@ -160,9 +160,9 @@
         h += '<div class="bi' + (e.at > sv && !mine(e) ? ' nw' : '') + '"><div class="bt"><b>' + esc(e.name) + '</b><span>' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + '</span></div><div class="bb">' + esc(e.b) + '</div><div class="bw">' + esc(e.who || '') + (e.tab ? ' · ' + esc(e.tab) + ' 탭' : '') + '</div></div>'; });
       pn.innerHTML = h + '</div>';
     };
-    b.addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acMenu'); if (m) m.hidden = true; if (pn.hidden) { draw(); pn.hidden = false; try { var o = bsR(); o[me] = Date.now(); localStorage.setItem('academy.bellSeen', JSON.stringify(o)); } catch (x) {} upd(); } else pn.hidden = true; });
+    b.addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acMenu'); if (m) m.hidden = true; if (pn.hidden) { var mb = document.documentElement.classList.contains('mob') || window.innerWidth <= 760; pn.classList.toggle('mbx', mb); (mb ? document.body : u).appendChild(pn); draw(); pn.hidden = false; try { var o = bsR(); o[me] = Date.now(); localStorage.setItem('academy.bellSeen', JSON.stringify(o)); } catch (x) {} upd(); } else pn.hidden = true; });
     pn.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.bx')) pn.hidden = true; });
-    document.addEventListener('mousedown', function (e) { if (!pn.hidden && !u.contains(e.target)) pn.hidden = true; });
+    document.addEventListener('mousedown', function (e) { if (!pn.hidden && !u.contains(e.target) && !pn.contains(e.target)) pn.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pn.hidden) pn.hidden = true; });
     window.addEventListener('storage', function (e) { if (e.key === 'academy.cellLog' || e.key === 'academy.bellSeen') upd(); });
     upd(); setInterval(upd, 5000);
