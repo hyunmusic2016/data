@@ -104,13 +104,14 @@
     var u = document.getElementById('acUser');
     if (!u) {
       u = el('<div id="acUser"><span id="acUserName"></span><button type="button" id="acGear" aria-label="계정 메뉴" title="계정" aria-haspopup="menu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>' +
-        '<div id="acMenu" role="menu" hidden><button type="button" role="menuitem" id="acLogBtn" hidden>기록</button><button type="button" role="menuitem" id="acPwBtn">비밀번호 변경</button><button type="button" role="menuitem" id="acOut">로그아웃</button></div></div>');
+        '<div id="acMenu" role="menu" hidden><button type="button" role="menuitem" id="acLogBtn" hidden>기록</button><button type="button" role="menuitem" id="acLsBtn" hidden>레슨 통계</button><button type="button" role="menuitem" id="acPwBtn">비밀번호 변경</button><button type="button" role="menuitem" id="acOut">로그아웃</button></div></div>');
       document.body.appendChild(u);
       var menu = document.getElementById('acMenu');
       document.getElementById('acGear').addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; });
       document.addEventListener('mousedown', function (e) { if (!menu.hidden && !u.contains(e.target)) menu.hidden = true; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) menu.hidden = true; });
-      document.getElementById('acGear').addEventListener('click', function () { var lb = document.getElementById('acLogBtn'); if (lb) lb.hidden = !window.__mobLog; });
+      document.getElementById('acGear').addEventListener('click', function () { var lb = document.getElementById('acLogBtn'); if (lb) lb.hidden = !window.__mobLog; var lsb = document.getElementById('acLsBtn'); if (lsb) lsb.hidden = !window.__mobLs; });
+      document.getElementById('acLsBtn').addEventListener('click', function () { menu.hidden = true; if (window.__mobLs) window.__mobLs(); });
       document.getElementById('acLogBtn').addEventListener('click', function () { menu.hidden = true; if (window.__mobLog) window.__mobLog(); });
       document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut({ scope: 'local' }).then(function () { location.reload(); }); });

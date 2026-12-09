@@ -4,7 +4,7 @@
 (function () {
   var Q = new URLSearchParams(location.search);
   function want() {
-    if (Q.get('calc') || Q.get('sheetfor')) return false;
+    if (Q.get('calc') || Q.get('sheetfor') || Q.get('lstat')) return false;
     if (Q.get('m') === '1') return true;
     if (Q.get('m') === '0') return false;
     var desk = ''; try { desk = localStorage.getItem('attendance.desk') || ''; } catch (e) {}
@@ -121,6 +121,17 @@
     '#mobRoot.lay2 .acts,#mobRoot.lay2 .lock{grid-column:3;grid-row:1}#mobRoot.lay2 .acts{grid-template-columns:1fr 1fr;gap:2px}#mobRoot.lay2 .ab{height:36px}' +
     '#mobRoot.lay2 .ab:nth-child(3)::before{display:none}#mobRoot.lay2 .lock{margin:0;text-align:center}' +
     'html.mob [role=dialog][aria-label="변경 기록"].noexp.noprint{height:calc(100dvh - 32px)!important;z-index:1002!important}' +
+    '#mobLsDim{position:fixed;inset:0;background:rgba(23,32,28,.25);z-index:1001}#mobLs{position:fixed;inset:0;margin:auto;width:calc(100vw - 24px);max-width:440px;height:calc(100dvh - 32px)!important;max-height:none!important;background:#fff;border-radius:24px;z-index:1002;box-shadow:0 24px 60px rgba(23,32,28,.28);font-family:Paperlogy,sans-serif;color:#17201C}' +
+    '#mobLs .lsin{height:100%;display:flex;flex-direction:column}#mobLs button{font-family:inherit;cursor:pointer}' +
+    '#mobLs .lsh{padding:18px 18px 10px;display:flex;align-items:center;gap:10px}#mobLs .lsh b{font-size:18px;font-weight:600;background:linear-gradient(transparent 55%,#BFEAEB 55%)}#mobLs .lsh span{font-size:13px;color:#5B6670}#mobLs .x{margin-left:auto;width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;background:#fff;color:#5B6670;font-size:16px}' +
+    '#mobLs .lsy{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px 10px}#mobLs .lsy button{width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;background:#fff;font-size:16px}#mobLs .lsy b{font-size:16px;font-weight:600}' +
+    '#mobLs .lst{margin:0 16px 10px;background:#E6F6F6;border-radius:16px;padding:12px 14px;display:flex;align-items:center}#mobLs .lst small{font-size:12px;color:#007E82}#mobLs .lst b{margin-left:auto;font-size:24px;font-weight:600;color:#007E82}' +
+    '#mobLs .lsl{flex:1;overflow:auto;padding:0 16px 16px}#mobLs .lse{text-align:center;color:#8A949E;font-size:14px;padding:40px 0}' +
+    '#mobLs .lsm{border:1px solid #E1E6E3;border-radius:14px;padding:10px 12px;margin-bottom:8px}#mobLs .lsm.cur{border-color:#00A6AB;background:#F6FCFC}' +
+    '#mobLs .lr{display:flex;align-items:center;gap:8px}#mobLs .mn{font-size:15px;font-weight:600;width:44px}#mobLs .bar{flex:1;height:8px;border-radius:4px;background:#EEF1F0;overflow:hidden;display:flex}#mobLs .bar i{display:block;height:100%}' +
+    '#mobLs .n{font-size:17px;font-weight:600;min-width:44px;text-align:right}#mobLs .n small{font-size:11px;color:#8A949E;font-weight:400}' +
+    '#mobLs .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-left:52px}#mobLs .ch span{font-size:11px;padding:2px 7px;border-radius:999px}' +
+    '#mobLs .sub{font-size:11px;color:#8A949E;padding-left:52px;margin-top:3px}#mobLs .now{font-size:10px;background:#00A6AB;color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px}' +
     'html.mob #acUser{top:calc(env(safe-area-inset-top) + 13px);right:16px}#mobRoot .st{justify-content:center!important}' +
     'html.mob #thClStrip{gap:10px!important}html.mob #thClStrip>div{flex:0 0 84%!important;min-height:150px;padding:12px 14px!important;gap:8px!important;border-radius:12px!important}html.mob #thClStrip>div>span{font-size:15px!important;line-height:1.55!important}' +
     'html.mob #thClStrip{overflow-x:auto!important;scroll-snap-type:x mandatory!important;scrollbar-width:none;gap:0!important;padding-bottom:0!important}html.mob #thClStrip::-webkit-scrollbar{display:none}html.mob #thClStrip>div{flex:0 0 100%!important;scroll-snap-align:center!important;scroll-snap-stop:always}' +
@@ -223,7 +234,45 @@
   function curK() { var c = C.sheetList()[C.state.sheet] || []; return c[1] || 11; }
   function today() { var t = C.todayYmd(); return { k: C.kOf(t), d: +t.slice(8, 10) }; }
 
+  // 레슨 통계 (톱니바퀴 메뉴): 숨은 출석부(lstat)가 센 'academy.lessonStats'를 달별로
+  var LS = { y: 0, comp: null };
+  function lsT(comp) { var TL = comp.teacherList(); return String((TL[comp.state.teacher || 0] || [''])[0] || '').replace(' 원장님', ''); }
+  function lsData() { try { return JSON.parse(localStorage.getItem('academy.lessonStats') || '{}') || {}; } catch (e) { return {}; } }
+  function lsDraw() {
+    var box = document.getElementById('mobLs'); if (!box) return;
+    var comp = LS.comp, t = lsT(comp), D = lsData(), now = new Date(), ny = now.getFullYear(), nm = now.getMonth() + 1;
+    if (!LS.y) LS.y = ny;
+    var ms = [], tot = 0, max = 1;
+    for (var m = 12; m >= 1; m--) { var ym = LS.y + '-' + (m < 10 ? '0' : '') + m, r = D[t + '|' + ym]; if (r && (r.n || r.act)) { ms.push([m, r]); tot += r.n || 0; if ((r.n || 0) > max) max = r.n; } }
+    var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var h = '<div class="lsh"><b>레슨 통계</b><span>' + esc(t) + '</span><button type="button" class="x" aria-label="닫기">×</button></div>' +
+      '<div class="lsy"><button type="button" data-y="-1" aria-label="앞 해">‹</button><b>' + LS.y + '년</b><button type="button" data-y="1" aria-label="다음 해">›</button></div>' +
+      '<div class="lst"><small>' + LS.y + '년 레슨횟수</small><b>' + tot.toLocaleString() + '회</b></div><div class="lsl">';
+    if (!D._at) h += '<div class="lse">계산하고 있어요…</div>';
+    else if (!ms.length) h += '<div class="lse">이 해에는 레슨 기록이 없어요.</div>';
+    ms.forEach(function (x) {
+      var m = x[0], r = x[1], by = r.by || {}, ks = Object.keys(by).filter(function (k) { return by[k].n; }).sort(function (a, b) { return (by[a].o || 0) - (by[b].o || 0); }), cur = LS.y === ny && m === nm;
+      h += '<div class="lsm' + (cur ? ' cur' : '') + '"><div class="lr"><span class="mn">' + m + '월</span><span class="bar">' +
+        ks.map(function (k) { return '<i style="width:' + (by[k].n / max * 100) + '%;background:' + (by[k].fg || '#00A6AB') + '"></i>'; }).join('') +
+        '</span><span class="n">' + (r.n || 0) + '<small>회</small></span></div><div class="sub">재원 ' + (r.act || 0) + '명' + (cur ? '<span class="now">이번 달 · ' + now.getDate() + '일까지</span>' : '') + '</div><div class="ch">' +
+        ks.map(function (k) { return '<span style="background:' + (by[k].bg || '#E6F6F6') + ';color:' + (by[k].fg || '#007E82') + '">' + esc(String(by[k].name || '').replace(/ 레슨$/, '')) + ' ' + by[k].n + '</span>'; }).join('') + '</div></div>';
+    });
+    box.querySelector('.lsin').innerHTML = h + '</div>';
+  }
+  function lsClose() { var a = document.getElementById('mobLs'), b = document.getElementById('mobLsDim'); if (a) a.remove(); if (b) b.remove(); }
+  function lsOpen(comp) {
+    LS.comp = comp; LS.y = 0; lsClose();
+    var dim = document.createElement('div'); dim.id = 'mobLsDim'; dim.addEventListener('click', lsClose);
+    var box = document.createElement('div'); box.id = 'mobLs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '레슨 통계'); box.className = 'noexp noprint';
+    box.innerHTML = '<div class="lsin"></div>';
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } });
+    document.body.appendChild(dim); document.body.appendChild(box); lsDraw();
+    var f = document.getElementById('academy-lstat');
+    if (!f) { f = document.createElement('iframe'); f.id = 'academy-lstat'; f.src = 'attendance.html?lstat=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); }
+  }
+  window.addEventListener('storage', function (e) { if (e.key === 'academy.lessonStats') lsDraw(); });
   function render(comp) {
+    window.__mobLs = function () { lsOpen(comp); };
     window.__mobLog = function () { comp.setState({ hist: { open: true, scope: 'me' } }); };
     if (!ON) return;
     C = comp;
