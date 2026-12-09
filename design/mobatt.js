@@ -330,12 +330,17 @@
     box.innerHTML = '<div class="lsin"></div>';
     box.addEventListener('click', function (e) { var b = e.target.closest('button,[data-go]'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.go) { var p = b.dataset.go.split('|'), cp = LS.comp, kk = cp.kOf(LS.ym + '-01'); lsClose(); var raw = ON ? p[0] : (p[2] != null ? p[2] : p[0]), sid = isNaN(+raw) ? raw : +raw; cp.goCell(sid, kk, +p[1]); } else if (b.dataset.tomon) { var c2 = LS.comp; lsClose(); c2.setState({ ltInfo: true }); } else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } else if (b.dataset.ym) { LS.ym = b.dataset.ym; LS.ty = ''; lsDraw(); } else if (b.dataset.back) { LS.ym = ''; lsDraw(); } else if (b.dataset.ty != null) { LS.ty = b.dataset.ty; lsDraw(); } });
     document.body.appendChild(dim); document.body.appendChild(box); lsDraw();
+    lsFrame();
+  }
+  function lsFrame() {
     var f = document.getElementById('academy-lstat');
     if (!f) { f = document.createElement('iframe'); f.id = 'academy-lstat'; f.src = 'attendance.html?lstat=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); }
   }
   window.addEventListener('storage', function (e) { if (e.key === 'academy.lessonStats') lsDraw(); });
   function render(comp) {
     window.__mobLs = function () { lsOpen(comp); };
+    // 레슨 통계를 미리 세어 둠(창을 열 때 기다리지 않게): 화면을 연 지 3초 뒤 숨은 출석부를 띄움
+    if (!window.__lsPre && window === window.top && !Q.get('calc') && !Q.get('sheetfor') && !Q.get('lstat')) window.__lsPre = setTimeout(function () { try { lsFrame(); } catch (e) {} }, 3000);
     if (ON) window.__mobLog = function () { comp.setState({ hist: { open: true, scope: 'me' } }); };
     if (!ON) return;
     C = comp;
