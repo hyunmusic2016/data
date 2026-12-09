@@ -31,7 +31,7 @@
     '#acMenu button{border:none!important;height:34px!important;text-align:left;border-radius:8px!important;font-size:13px!important;color:#17201C!important}#acMenu button:hover{background:#F2F5F3}#acMenu #acOut{color:#B4332B!important}' +
     '#acVer{padding:6px 10px 2px;border-top:1px solid #EEF1EF;margin-top:2px;font-size:11px;color:#8A949E;display:none}' +
     'html.tdesk:not(.mob) nav[aria-label="주 메뉴"],html.tdesk:not(.mob) .appver,html.tdesk:not(.mob) #acUserName{display:none!important}' +
-    'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:40px}' +
+    'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) .approot>header{display:none!important}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:40px}' +
     '@media print{#acLogin,#acUser{display:none!important}}';
 
   // 한글 아이디 로그인: '@' 없는 아이디는 직원명부 '로그인 아이디'로 이메일을 찾아(016 SQL login_email) 로그인, 이메일도 그대로 됨
