@@ -291,7 +291,7 @@
         var R0 = gs[g][n], tm = String(R0.tm || '').replace(/^(\d{1,2})(?=:)/, function (x) { return String(+x > 12 ? +x - 12 : +x); });
         R0.L.sort(function (a, b) { return a.d - b.d; });
         h += '<div class="ldr"><div class="ldt"><b>' + esc(n) + '</b><span>' + esc(tm) + '</span><em>' + R0.L.length + '<small>회</small></em></div><div class="ldc">' +
-          R0.L.map(function (w) { var ab = w.k === '결'; return '<span' + (w.s != null ? ' role="button" data-go="' + esc(w.s) + '|' + w.d + '"' : '') + ' class="' + (ab ? 'ab' : '') + '"' + (ab ? '' : ' style="background:' + (K.bg || '#E6F6F6') + '"') + '><b' + (ab ? '' : ' style="background:' + (K.fg || '#007E82') + '"') + '>' + (w.c || '·') + '</b>' + mo + '/' + w.d + (ab ? ' <small>결석</small>' : '') + '</span>'; }).join('') + '</div></div>';
+          R0.L.map(function (w) { var ab = w.k === '결'; return '<span' + (w.s != null ? ' role="button" data-go="' + esc(w.s) + '|' + w.d + '|' + esc(w.i != null ? w.i : w.s) + '"' : '') + ' class="' + (ab ? 'ab' : '') + '"' + (ab ? '' : ' style="background:' + (K.bg || '#E6F6F6') + '"') + '><b' + (ab ? '' : ' style="background:' + (K.fg || '#007E82') + '"') + '>' + (w.c || '·') + '</b>' + mo + '/' + w.d + (ab ? ' <small>결석</small>' : '') + '</span>'; }).join('') + '</div></div>';
       });
     });
     var na = L.filter(function (w) { return w.k === '결'; }).length;
@@ -316,7 +316,7 @@
     var dim = document.createElement('div'); dim.id = 'mobLsDim'; dim.addEventListener('click', lsClose);
     var box = document.createElement('div'); box.id = 'mobLs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '레슨 통계'); box.className = 'noexp noprint';
     box.innerHTML = '<div class="lsin"></div>';
-    box.addEventListener('click', function (e) { var b = e.target.closest('button,[data-go]'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.go) { var p = b.dataset.go.split('|'), cp = LS.comp, kk = cp.kOf(LS.ym + '-01'); lsClose(); var sid = isNaN(+p[0]) ? p[0] : +p[0]; cp.goCell(sid, kk, +p[1]); } else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } else if (b.dataset.ym) { LS.ym = b.dataset.ym; LS.ty = ''; lsDraw(); } else if (b.dataset.back) { LS.ym = ''; lsDraw(); } else if (b.dataset.ty != null) { LS.ty = b.dataset.ty; lsDraw(); } });
+    box.addEventListener('click', function (e) { var b = e.target.closest('button,[data-go]'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.go) { var p = b.dataset.go.split('|'), cp = LS.comp, kk = cp.kOf(LS.ym + '-01'); lsClose(); var raw = ON ? p[0] : (p[2] != null ? p[2] : p[0]), sid = isNaN(+raw) ? raw : +raw; cp.goCell(sid, kk, +p[1]); } else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } else if (b.dataset.ym) { LS.ym = b.dataset.ym; LS.ty = ''; lsDraw(); } else if (b.dataset.back) { LS.ym = ''; lsDraw(); } else if (b.dataset.ty != null) { LS.ty = b.dataset.ty; lsDraw(); } });
     document.body.appendChild(dim); document.body.appendChild(box); lsDraw();
     var f = document.getElementById('academy-lstat');
     if (!f) { f = document.createElement('iframe'); f.id = 'academy-lstat'; f.src = 'attendance.html?lstat=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); }
