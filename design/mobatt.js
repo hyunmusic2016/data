@@ -315,6 +315,8 @@
         'html:not(.mob) #mobLs .lsy{justify-content:flex-start;padding:0 26px 12px}' +
         'html:not(.mob) #mobLs .lst{margin:0 26px 14px;padding:14px 18px}html:not(.mob) #mobLs .lsh2 .lst{margin:0 0 0 auto;padding:8px 16px}html:not(.mob) #mobLs .lsh2 .lsy{padding:0;justify-content:flex-start}' +
         'html:not(.mob) #mobLs .lsin{padding:0 18px}' +
+        'html:not(.mob) #mobLs .lsl:has(.ldr){gap:8px 18px!important}html:not(.mob) #mobLs .lsl .ldg{margin:20px 0 2px!important}html:not(.mob) #mobLs .lsl .ldg:first-child{margin-top:4px!important}html:not(.mob) #mobLs .ldg span{font-size:12px;padding:2px 9px}' +
+        'html:not(.mob) #mobLs .ldr{padding:8px 11px;border-radius:12px}html:not(.mob) #mobLs .ldt b,html:not(.mob) #mobLs .ldt em{font-size:14px}html:not(.mob) #mobLs .ldt span{font-size:12px}html:not(.mob) #mobLs .ldc{gap:4px;margin-top:6px}html:not(.mob) #mobLs .ldc>span{height:24px;font-size:12px;gap:4px;padding:0 8px 0 3px}html:not(.mob) #mobLs .ldc>span>b{width:18px;height:18px;font-size:10.5px}html:not(.mob) #mobLs .lty button{height:26px;font-size:12px;padding:0 10px}' +
         'html:not(.mob) #mobLs .lstab{margin:20px 26px 0;max-width:320px}html:not(.mob) #mobLs .lsg{margin:0 26px 14px;height:130px;gap:10px;padding:14px 16px 8px}html:not(.mob) #mobLs .lsg em,html:not(.mob) #mobLs .lsg small{font-size:12px}' +
         'html:not(.mob) #mobLs .lsl{padding:0 26px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}' +
         'html:not(.mob) #mobLs .lsl .lse{grid-column:1/-1}html:not(.mob) #mobLs .lsm{margin:0;transition:box-shadow .15s,transform .15s}html:not(.mob) #mobLs .lsm:hover{box-shadow:0 6px 18px rgba(23,32,28,.1);transform:translateY(-1px)}' +
