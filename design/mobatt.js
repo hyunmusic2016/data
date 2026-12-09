@@ -125,6 +125,8 @@
     '#mobLs .lsin{height:100%;display:flex;flex-direction:column}#mobLs button{font-family:inherit;cursor:pointer}' +
     '#mobLs .lsh{padding:18px 18px 10px;display:flex;align-items:center;gap:10px}#mobLs .lsh b{font-size:18px;font-weight:600;background:linear-gradient(transparent 55%,#BFEAEB 55%)}#mobLs .lsh span{font-size:13px;color:#5B6670}#mobLs .x{margin-left:auto;width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;background:#fff;color:#5B6670;font-size:16px}' +
     '#mobLs .lsy{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px 10px}#mobLs .lsy button{width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;background:#fff;font-size:16px}#mobLs .lsy b{font-size:16px;font-weight:600}' +
+    '#mobLs .lstab{display:flex;gap:4px;margin:16px 16px 0;padding:3px;background:#EEF1EF;border-radius:11px}#mobLs .lstab button{flex:1;height:34px;border:none;border-radius:9px;background:transparent;color:#5E6873;font-family:inherit;font-size:14px;font-weight:600}#mobLs .lstab .on{background:#fff;color:#007E82;box-shadow:0 1px 3px rgba(0,0,0,.08)}' +
+    '#mobLs .lsg{display:flex;align-items:flex-end;gap:4px;height:150px;margin:0 16px 12px;padding:10px 10px 6px;border:1px solid #E6EAE8;border-radius:16px}#mobLs .lsg button{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:none;background:none;padding:0;font-family:inherit;min-width:0}#mobLs .lsg .col{width:70%;max-width:34px;display:flex;flex-direction:column;border-radius:5px 5px 0 0;overflow:hidden;min-height:0;opacity:.85}#mobLs .lsg .col i{display:block;min-height:1px}#mobLs .lsg em{font-style:normal;font-size:10px;font-weight:600;color:#5E6873}#mobLs .lsg small{font-size:10px;color:#8A949E}#mobLs .lsg .cur .col{opacity:1;box-shadow:0 0 0 2px #00A6AB}#mobLs .lsg .cur small{color:#007E82;font-weight:700}#mobLs .lsg button:not([disabled]):hover .col{opacity:1}' +
     '#mobLs .lst{margin:0 16px 10px;background:#E6F6F6;border-radius:16px;padding:12px 14px;display:flex;align-items:center}#mobLs .lst small{font-size:12px;color:#007E82}#mobLs .lst b{margin-left:auto;font-size:24px;font-weight:600;color:#007E82}' +
     '#mobLs .lsl{flex:1;overflow:auto;padding:0 16px 16px}#mobLs .lse{text-align:center;color:#8A949E;font-size:14px;padding:40px 0}' +
     '#mobLs .lsm{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid #E1E6E3;border-radius:14px;padding:10px 12px;margin-bottom:8px}#mobLs .lsm.cur{border-color:#00A6AB;background:#F6FCFC}' +
@@ -256,9 +258,14 @@
     var ms = [], tot = 0, max = 1;
     for (var m = 12; m >= 1; m--) { var ym = LS.y + '-' + (m < 10 ? '0' : '') + m, r = D[t + '|' + ym]; if (r && (r.n || r.act)) { ms.push([m, r]); tot += r.n || 0; if ((r.n || 0) > max) max = r.n; } }
     var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var h = '<div class="lsh"><b>레슨 통계</b><span>' + esc(t) + '</span><button type="button" class="x" aria-label="닫기">×</button></div>' +
+    var all = [], gmax = 1;
+    for (var g = 1; g <= 12; g++) { var gy = LS.y + '-' + (g < 10 ? '0' : '') + g, gr = D[t + '|' + gy] || {}; all.push([g, gr, gy]); if ((gr.n || 0) > gmax) gmax = gr.n; }
+    var gh = '<div class="lsg">' + all.map(function (x) { var r = x[1], by = r.by || {}, ks = Object.keys(by).filter(function (k) { return by[k].n; }).sort(function (a, b) { return (by[b].o || 0) - (by[a].o || 0); }), cur = LS.y === ny && x[0] === nm;
+      return '<button type="button"' + (r.n ? ' data-ym="' + x[2] + '"' : ' disabled') + ' class="' + (cur ? 'cur' : '') + '" title="' + x[0] + '월 ' + (r.n || 0) + '회"><em>' + (r.n || '') + '</em><span class="col" style="height:' + ((r.n || 0) / gmax * 100) + '%">' + ks.map(function (k) { return '<i style="flex:' + by[k].n + ';background:' + (by[k].fg || '#00A6AB') + '"></i>'; }).join('') + '</span><small>' + x[0] + '월</small></button>'; }).join('') + '</div>';
+    var h = '<div class="lstab" role="tablist"><button type="button" role="tab" aria-selected="false" data-tomon="1">' + (window.__lsMon || nm + '월') + '</button><button type="button" role="tab" aria-selected="true" class="on">달별</button></div>' +
+      '<div class="lsh"><b>레슨 통계</b><span>' + esc(t) + '</span><button type="button" class="x" aria-label="닫기">×</button></div>' +
       '<div class="lsy"><button type="button" data-y="-1" aria-label="앞 해">‹</button><b>' + LS.y + '년</b><button type="button" data-y="1" aria-label="다음 해">›</button></div>' +
-      '<div class="lst"><small>' + LS.y + '년 레슨횟수</small><b>' + tot.toLocaleString() + '회</b></div><div class="lsl">';
+      '<div class="lst"><small>' + LS.y + '년 레슨횟수</small><b>' + tot.toLocaleString() + '회</b></div>' + gh + '<div class="lsl">';
     if (!D._at) h += '<div class="lse">계산하고 있어요…</div>';
     else if (!ms.length) h += '<div class="lse">이 해에는 레슨 기록이 없어요.</div>';
     ms.forEach(function (x) {
@@ -307,6 +314,7 @@
         'html:not(.mob) #mobLs .lsh{padding:22px 26px 12px}html:not(.mob) #mobLs .lsh b{font-size:22px}' +
         'html:not(.mob) #mobLs .lsy{justify-content:flex-start;padding:0 26px 12px}' +
         'html:not(.mob) #mobLs .lst{margin:0 26px 14px;padding:14px 18px}' +
+        'html:not(.mob) #mobLs .lstab{margin:20px 26px 0;max-width:320px}html:not(.mob) #mobLs .lsg{margin:0 26px 14px;height:190px;gap:10px;padding:14px 16px 8px}html:not(.mob) #mobLs .lsg em,html:not(.mob) #mobLs .lsg small{font-size:12px}' +
         'html:not(.mob) #mobLs .lsl{padding:0 26px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}' +
         'html:not(.mob) #mobLs .lsl .lse{grid-column:1/-1}html:not(.mob) #mobLs .lsm{margin:0;transition:box-shadow .15s,transform .15s}html:not(.mob) #mobLs .lsm:hover{box-shadow:0 6px 18px rgba(23,32,28,.1);transform:translateY(-1px)}' +
         'html:not(.mob) #mobLs .lty{padding:0 26px 12px}html:not(.mob) #mobLs .ldg{grid-column:1/-1;margin:6px 0 0}html:not(.mob) #mobLs .ldr{margin:0}html:not(.mob) #mobLs .lsl:has(.ldr){grid-template-columns:repeat(2,minmax(0,1fr))}' +
@@ -316,7 +324,7 @@
     var dim = document.createElement('div'); dim.id = 'mobLsDim'; dim.addEventListener('click', lsClose);
     var box = document.createElement('div'); box.id = 'mobLs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '레슨 통계'); box.className = 'noexp noprint';
     box.innerHTML = '<div class="lsin"></div>';
-    box.addEventListener('click', function (e) { var b = e.target.closest('button,[data-go]'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.go) { var p = b.dataset.go.split('|'), cp = LS.comp, kk = cp.kOf(LS.ym + '-01'); lsClose(); var raw = ON ? p[0] : (p[2] != null ? p[2] : p[0]), sid = isNaN(+raw) ? raw : +raw; cp.goCell(sid, kk, +p[1]); } else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } else if (b.dataset.ym) { LS.ym = b.dataset.ym; LS.ty = ''; lsDraw(); } else if (b.dataset.back) { LS.ym = ''; lsDraw(); } else if (b.dataset.ty != null) { LS.ty = b.dataset.ty; lsDraw(); } });
+    box.addEventListener('click', function (e) { var b = e.target.closest('button,[data-go]'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.go) { var p = b.dataset.go.split('|'), cp = LS.comp, kk = cp.kOf(LS.ym + '-01'); lsClose(); var raw = ON ? p[0] : (p[2] != null ? p[2] : p[0]), sid = isNaN(+raw) ? raw : +raw; cp.goCell(sid, kk, +p[1]); } else if (b.dataset.tomon) { var c2 = LS.comp; lsClose(); c2.setState({ ltInfo: true }); } else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } else if (b.dataset.ym) { LS.ym = b.dataset.ym; LS.ty = ''; lsDraw(); } else if (b.dataset.back) { LS.ym = ''; lsDraw(); } else if (b.dataset.ty != null) { LS.ty = b.dataset.ty; lsDraw(); } });
     document.body.appendChild(dim); document.body.appendChild(box); lsDraw();
     var f = document.getElementById('academy-lstat');
     if (!f) { f = document.createElement('iframe'); f.id = 'academy-lstat'; f.src = 'attendance.html?lstat=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); }

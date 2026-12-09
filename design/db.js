@@ -113,7 +113,7 @@
       document.getElementById('acGear').addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; });
       document.addEventListener('mousedown', function (e) { if (!menu.hidden && !u.contains(e.target)) menu.hidden = true; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) menu.hidden = true; });
-      document.getElementById('acGear').addEventListener('click', function () { var lb = document.getElementById('acLogBtn'); if (lb) lb.hidden = !window.__mobLog; var lsb = document.getElementById('acLsBtn'); if (lsb) lsb.hidden = !window.__mobLs; });
+      document.getElementById('acGear').addEventListener('click', function () { var lb = document.getElementById('acLogBtn'); if (lb) lb.hidden = !window.__mobLog; var lsb = document.getElementById('acLsBtn'); if (lsb) lsb.hidden = true; });
       document.getElementById('acLsBtn').addEventListener('click', function () { menu.hidden = true; if (window.__mobLs) window.__mobLs(); });
       document.getElementById('acLogBtn').addEventListener('click', function () { menu.hidden = true; if (window.__mobLog) window.__mobLog(); });
       document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
