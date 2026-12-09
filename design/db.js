@@ -29,6 +29,9 @@
     '#acUser{position:fixed}#acGear{width:28px;padding:0!important;display:grid;place-items:center}#acGear:hover{color:#007E82;border-color:#A9DCDE}' +
     '#acMenu{position:absolute;top:32px;right:0;display:flex;flex-direction:column;gap:2px;padding:6px;background:#fff;border:1px solid #E1E6E3;border-radius:12px;box-shadow:0 10px 30px rgba(23,32,28,.14);min-width:130px}#acMenu[hidden]{display:none}' +
     '#acMenu button{border:none!important;height:34px!important;text-align:left;border-radius:8px!important;font-size:13px!important;color:#17201C!important}#acMenu button:hover{background:#F2F5F3}#acMenu #acOut{color:#B4332B!important}' +
+    '#acVer{padding:6px 10px 2px;border-top:1px solid #EEF1EF;margin-top:2px;font-size:11px;color:#8A949E;display:none}' +
+    'html.tdesk:not(.mob) nav[aria-label="주 메뉴"],html.tdesk:not(.mob) .appver,html.tdesk:not(.mob) #acUserName{display:none!important}' +
+    'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:40px}' +
     '@media print{#acLogin,#acUser{display:none!important}}';
 
   // 한글 아이디 로그인: '@' 없는 아이디는 직원명부 '로그인 아이디'로 이메일을 찾아(016 SQL login_email) 로그인, 이메일도 그대로 됨
@@ -104,7 +107,7 @@
     var u = document.getElementById('acUser');
     if (!u) {
       u = el('<div id="acUser"><span id="acUserName"></span><button type="button" id="acGear" aria-label="계정 메뉴" title="계정" aria-haspopup="menu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>' +
-        '<div id="acMenu" role="menu" hidden><button type="button" role="menuitem" id="acLogBtn" hidden>기록</button><button type="button" role="menuitem" id="acLsBtn" hidden>레슨 통계</button><button type="button" role="menuitem" id="acPwBtn">비밀번호 변경</button><button type="button" role="menuitem" id="acOut">로그아웃</button></div></div>');
+        '<div id="acMenu" role="menu" hidden><button type="button" role="menuitem" id="acLogBtn" hidden>기록</button><button type="button" role="menuitem" id="acLsBtn" hidden>레슨 통계</button><button type="button" role="menuitem" id="acPwBtn">비밀번호 변경</button><button type="button" role="menuitem" id="acOut">로그아웃</button><div id="acVer"></div></div></div>');
       document.body.appendChild(u);
       var menu = document.getElementById('acMenu');
       document.getElementById('acGear').addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; });
@@ -116,6 +119,9 @@
       document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut({ scope: 'local' }).then(function () { location.reload(); }); });
     }
+    // 강사 데스크탑 출석부: 메뉴 탭·이름·버전 글자 숨기고 톱니바퀴는 머리줄 오른쪽 끝, 버전은 톱니 메뉴 맨 아래
+    if (st.role !== 'owner' && /attendance\.html/.test(location.pathname)) { document.documentElement.classList.add('tdesk'); if (!window.__tdy) window.__tdy = setInterval(function () { var t = document.querySelector('.tav'); if (!t) return; var r = t.getBoundingClientRect(); if (r.height) document.documentElement.style.setProperty('--tdy', Math.round(r.top + r.height / 2 - 13) + 'px'); }, 400); }
+    try { var av = document.querySelector('.appver'); document.getElementById('acVer').textContent = av ? av.textContent : ''; } catch (e) {}
     document.getElementById('acUserName').innerHTML = '<b style="font-weight: 600">' + st.name + '</b> ' + (st.title || '');
     try { document.documentElement.style.setProperty('--acw', (u.offsetWidth + 16) + 'px'); } catch (e) {}   // 버전 글자(.appver)가 로그인 이름 왼쪽에 오게
   }
