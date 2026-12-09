@@ -34,7 +34,7 @@
     'html.tdesk:not(.mob) #acVer{display:block}html.tdesk:not(.mob) .approot>header{display:none!important}html.tdesk:not(.mob) #acUser{top:var(--tdy,40px);right:40px}' +
     '#acBell{width:28px;padding:0!important;display:grid;place-items:center;position:relative}#acBell:hover{color:#B26A00;border-color:#F3D08A}#acBell.on{color:#B26A00;border-color:#F3C36A;background:#FFF6DF;animation:acBl 1.4s ease-in-out infinite}#acBell.on svg{animation:acBs 1.4s ease-in-out infinite;transform-origin:50% 10%}' +
     '@keyframes acBl{0%,100%{box-shadow:0 0 0 0 rgba(243,170,40,.55)}50%{box-shadow:0 0 0 6px rgba(243,170,40,0),0 0 14px 2px rgba(255,190,60,.7)}}@keyframes acBs{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}25%{transform:rotate(-12deg)}40%{transform:rotate(8deg)}}' +
-    'html.mob #acBell,html.mob #acBellBox{display:none!important}@media (max-width:760px){#acBell,#acBellBox{display:none!important}}' +
+    '@media (max-width:760px){#acBellBox{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:12px;width:calc(100vw - 24px);max-width:380px;max-height:calc(100dvh - 80px);z-index:1001}#acBellBox .bb{font-size:14px}}' +
     '#acBellN{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E5534B;color:#fff;font-style:normal;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box}#acBellN[hidden]{display:none}' +
     '#acBellBox{position:absolute;top:34px;right:0;width:340px;max-height:min(520px,calc(100vh - 80px));display:flex;flex-direction:column;background:#fff;border:1px solid #E1E6E3;border-radius:16px;box-shadow:0 14px 40px rgba(23,32,28,.18);overflow:hidden;text-align:left}#acBellBox[hidden]{display:none}' +
     '#acBellBox .bh{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}#acBellBox .bh b{font-size:15px;font-weight:600}#acBellBox .bh span{font-size:11px;color:#8A949E}#acBellBox .bx{margin-left:auto;width:26px!important}' +
@@ -139,7 +139,7 @@
   function bellList(me, own) {
     var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
     var lim = Date.now() - 7 * 86400000;
-    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; if (!own && String(e.tab || '').replace(' 원장님', '') !== me) return false; return String(e.who || '').split(' · ')[0] !== me; })
+    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; if (!own && String(e.tab || '').replace(' 원장님', '') !== me) return true; return true; }).filter(function (e) { return own || String(e.tab || '').replace(' 원장님', '') === me; })
       .sort(function (a, b) { return b.at - a.at; }).slice(0, 60);
   }
   function bellInit(u, st) {
@@ -148,17 +148,19 @@
     var b = el('<button type="button" id="acBell" aria-label="변동 알림" title="변동 알림"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><i id="acBellN" hidden></i></button>');
     var pn = el('<div id="acBellBox" role="dialog" aria-label="변동 알림" hidden></div>');
     var g = document.getElementById('acGear'); u.insertBefore(b, g); u.appendChild(pn);
-    var seen = function () { return +(localStorage.getItem('academy.bellSeen') || 0); };
-    var upd = function () { var n = bellList(me, st.role === 'owner').filter(function (e) { return e.at > seen(); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
+    var bsR = function () { try { var o = JSON.parse(localStorage.getItem('academy.bellSeen') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (x) { return {}; } };
+    var seen = function () { return +(bsR()[me] || 0); };
+    var mine = function (e) { return String(e.who || '').split(' · ')[0] === me; };
+    var upd = function () { var n = bellList(me, st.role === 'owner').filter(function (e) { return e.at > seen() && !mine(e); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
     var draw = function () {
       var L = bellList(me, st.role === 'owner'), sv = seen(), day = '';
       var h = '<div class="bh"><b>변동 알림</b><span>최근 7일</span><button type="button" class="bx" aria-label="닫기">×</button></div><div class="bl">';
       if (!L.length) h += '<div class="be">새 변동이 없어요.</div>';
       L.forEach(function (e) { var d = new Date(e.at), dk = (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; if (dk !== day) { day = dk; h += '<div class="bd">' + dk + '</div>'; }
-        h += '<div class="bi' + (e.at > sv ? ' nw' : '') + '"><div class="bt"><b>' + esc(e.name) + '</b><span>' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + '</span></div><div class="bb">' + esc(e.b) + '</div><div class="bw">' + esc(e.who || '') + (e.tab ? ' · ' + esc(e.tab) + ' 탭' : '') + '</div></div>'; });
+        h += '<div class="bi' + (e.at > sv && !mine(e) ? ' nw' : '') + '"><div class="bt"><b>' + esc(e.name) + '</b><span>' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + '</span></div><div class="bb">' + esc(e.b) + '</div><div class="bw">' + esc(e.who || '') + (e.tab ? ' · ' + esc(e.tab) + ' 탭' : '') + '</div></div>'; });
       pn.innerHTML = h + '</div>';
     };
-    b.addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acMenu'); if (m) m.hidden = true; if (pn.hidden) { draw(); pn.hidden = false; try { localStorage.setItem('academy.bellSeen', String(Date.now())); } catch (x) {} upd(); } else pn.hidden = true; });
+    b.addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acMenu'); if (m) m.hidden = true; if (pn.hidden) { draw(); pn.hidden = false; try { var o = bsR(); o[me] = Date.now(); localStorage.setItem('academy.bellSeen', JSON.stringify(o)); } catch (x) {} upd(); } else pn.hidden = true; });
     pn.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.bx')) pn.hidden = true; });
     document.addEventListener('mousedown', function (e) { if (!pn.hidden && !u.contains(e.target)) pn.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pn.hidden) pn.hidden = true; });
@@ -597,7 +599,7 @@
       else if (k === 'academy.payments') syncPays(JSON.parse(v || '[]'));
       if (k === 'academy.trials' || k === 'academy.attCells' || k === 'academy.payments') syncTrials();
       else if (k === 'academy.ticketPlans') syncPlans(JSON.parse(v || '{}'));
-      else if (k === 'academy.classLog' || k === 'academy.workLog' || k === 'academy.workMemo' || k === 'academy.attMemo') syncLogs();
+      else if (k === 'academy.classLog' || k === 'academy.workLog' || k === 'academy.workMemo' || k === 'academy.attMemo' || k === 'academy.bellSeen') syncLogs();
       else if (k === 'academy.ledger' || k === 'academy.ledgerItems') {
         if (!A.staff || A.staff.role !== 'owner') { toast('수입·지출은 원장님만 바꿀 수 있습니다'); return; }
         ledgerWrite(k, ledOld, v);
@@ -716,15 +718,18 @@
     Object.keys(M).forEach(function (ym) { if (typeof M[ym] === 'string' && M[ym]) o[['workmemo', ym, '', ''].join('|')] = M[ym]; });
     // 출석부 MEMO (강사마다 하나, 달과 상관없음): kind 'attmemo', ym '-', k1 = 강사 이름
     var T = rd('academy.attMemo'); Object.keys(T).forEach(function (t) { if (typeof T[t] === 'string' && T[t]) o[['attmemo', '-', t, ''].join('|')] = T[t]; });
+    var BS = rd('academy.bellSeen'); Object.keys(BS).forEach(function (t) { if (+BS[t]) o[['bellseen', '-', t, ''].join('|')] = String(+BS[t]); });
     return o;
   }
   function logWrite(flat) {
-    var C = {}, W = {}, M = {}, T = {};
+    var C = {}, W = {}, M = {}, T = {}, BS = {}; try { BS = JSON.parse(localStorage.getItem('academy.bellSeen') || '{}') || {}; if (typeof BS !== 'object') BS = {}; } catch (e) {}
     Object.keys(flat).forEach(function (k) { var p = k.split('|'), v = flat[k]; if (!v) return;
       if (p[0] === 'class') { var a = (C[p[1]] = C[p[1]] || {}), b = (a[p[2]] = a[p[2]] || { d: {} }); b.d[p[3]] = v; }
       else if (p[0] === 'work') (W[p[1]] = W[p[1]] || {})[p[3]] = v;
       else if (p[0] === 'workmemo') M[p[1]] = v;
-      else if (p[0] === 'attmemo') T[p[2]] = v; });
+      else if (p[0] === 'attmemo') T[p[2]] = v;
+      else if (p[0] === 'bellseen') BS[p[2]] = Math.max(+v || 0, +BS[p[2]] || 0); });
+    rawSet('academy.bellSeen', JSON.stringify(BS));
     rawSet('academy.attMemo', JSON.stringify(T));
     rawSet('academy.classLog', JSON.stringify(C)); rawSet('academy.workLog', JSON.stringify(W)); rawSet('academy.workMemo', JSON.stringify(M));
   }
