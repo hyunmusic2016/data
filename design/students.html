@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
-<script src="db.js?v=0.150.1"></script>
+<script src="db.js?v=0.150.2"></script>
 <script src="fx.js?v=10"></script>
 <style>.xrow:not(.xon),.xgrp:not(.xon){display:none!important}.expitem:hover{background:#F2F5F3!important}.shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
 @media print{.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}}
@@ -45,7 +45,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.150.1</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.150.2</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -1319,7 +1319,7 @@ class Component extends DCLogic {
   }
   menuTabs(cur, cnts) {
     // 강사 계정은 수강생대장을 볼 수 없다
-    return this.menuItems().filter(t => !t.hidden && !(['students', 'notice', 'money', 'settings'].indexOf(t.id) >= 0 && !this.can('page.' + t.id))).map(t => ({
+    return this.menuItems().filter(t => !t.hidden && !(['students', 'notice', 'money', 'settings', 'stats'].indexOf(t.id) >= 0 && !this.can('page.' + (t.id === 'stats' ? 'money' : t.id)))).map(t => ({
       label: (t.id === 'settings' ? '⚙ ' : '') + t.label, cnt: (cnts || {})[t.id] || '', href: t.href,
       style: 'display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px 8px 0 0; font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; top: 1px; ' +
         (t.id === 'settings' ? 'margin-left: 14px; ' : '') + (t.id === cur ? 'background: #F3F5F4; color: ' + (t.id === 'settings' ? '#007E82' : '#17201C') + '; font-weight: 600; border: 1px solid #C6CDC7; border-bottom: 1px solid #F3F5F4' : t.id === 'settings' ? 'background: #E6F6F6; color: #007E82; font-weight: 600; border: 1px solid #BFE3E4' : 'color: #66716A; font-weight: 500; border: 1px solid transparent')

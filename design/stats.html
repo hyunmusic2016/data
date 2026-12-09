@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
-<script src="db.js?v=0.150.1"></script>
+<script src="db.js?v=0.150.2"></script>
 <script src="fx.js?v=10"></script>
 <style>
 *{box-sizing:border-box}
@@ -106,7 +106,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.150.1</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.150.2</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
@@ -563,7 +563,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     DEF.forEach(function (d) { base[d[0]] = { id: d[0], label: d[1], href: d[2], hidden: false }; });
     (Array.isArray(cfg) ? cfg : []).forEach(function (c) { if (!c || !c.id) return; if (base[c.id]) { out.push(Object.assign({}, base[c.id], { label: c.label || base[c.id].label, hidden: c.id === 'settings' ? false : !!c.hidden })); delete base[c.id]; } else if (c.custom) out.push({ id: c.id, label: c.label || '새 탭', href: '#', hidden: !!c.hidden }); });
     DEF.forEach(function (d, i) { if (!base[d[0]]) return; var at = -1; for (var j = i - 1; j >= 0 && at < 0; j--) at = out.findIndex(function (t) { return t.id === DEF[j][0]; }); out.splice(at + 1, 0, base[d[0]]); });
-    document.getElementById('menu').innerHTML = out.filter(function (t) { return !t.hidden && !(['students', 'notice', 'money', 'settings'].indexOf(t.id) >= 0 && !can('page.' + t.id)); }).map(function (t) {
+    document.getElementById('menu').innerHTML = out.filter(function (t) { return !t.hidden && !(['students', 'notice', 'money', 'settings', 'stats'].indexOf(t.id) >= 0 && !can('page.' + (t.id === 'stats' ? 'money' : t.id))); }).map(function (t) {
       var cur = t.id === 'stats', st = 'display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px 8px 0 0; font-size: 14px; white-space: nowrap; text-decoration: none; position: relative; top: 1px; ' + (t.id === 'settings' ? 'margin-left: 14px; ' : '') +
         (cur ? 'background: #F3F5F4; color: #17201C; font-weight: 600; border: 1px solid #C6CDC7; border-bottom: 1px solid #F3F5F4' : t.id === 'settings' ? 'background: #E6F6F6; color: #007E82; font-weight: 600; border: 1px solid #BFE3E4' : 'color: #66716A; font-weight: 500; border: 1px solid transparent');
       return '<a href="' + t.href + '" style="' + st + '"' + (cur ? ' aria-current="page"' : '') + '>' + (t.id === 'settings' ? '⚙ ' : '') + esc(t.label) + '</a>'; }).join('');
