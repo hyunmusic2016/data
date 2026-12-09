@@ -127,7 +127,7 @@
       document.getElementById('acPwBtn').addEventListener('click', function () { menu.hidden = true; pwDialog(); });
       document.getElementById('acOut').addEventListener('click', function () { clearCache(); sb.auth.signOut({ scope: 'local' }).then(function () { location.reload(); }); });
     }
-    if (st.role === 'owner' && !document.getElementById('acBell')) bellInit(u, st);
+    if (!document.getElementById('acBell')) bellInit(u, st);
     // 강사 데스크탑 출석부: 메뉴 탭·이름·버전 글자 숨기고 톱니바퀴는 머리줄 오른쪽 끝, 버전은 톱니 메뉴 맨 아래
     if (st.role !== 'owner' && /attendance\.html/.test(location.pathname)) { document.documentElement.classList.add('tdesk'); if (!window.__tdy) window.__tdy = setInterval(function () { var t = document.querySelector('.tav'); if (!t) return; var r = t.getBoundingClientRect(); if (r.height) document.documentElement.style.setProperty('--tdy', Math.round(r.top + r.height / 2 - 13) + 'px'); }, 400); }
     try { var av = document.querySelector('.appver'); document.getElementById('acVer').textContent = av ? av.textContent : ''; } catch (e) {}
@@ -136,10 +136,10 @@
   }
 
   // 변동 알림(관리자만): cellLog EV(출석부 이름 옆 주황 점과 같은 기록, 7일 안, 내가 한 것 빼고) → 종 아이콘, 새 것이 있으면 반짝, 열면 꺼짐('academy.bellSeen', 이 브라우저)
-  function bellList(me) {
+  function bellList(me, own) {
     var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
     var lim = Date.now() - 7 * 86400000;
-    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; return String(e.who || '').split(' · ')[0] !== me; })
+    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; if (!own && String(e.tab || '').replace(' 원장님', '') !== me) return false; return String(e.who || '').split(' · ')[0] !== me; })
       .sort(function (a, b) { return b.at - a.at; }).slice(0, 60);
   }
   function bellInit(u, st) {
@@ -149,9 +149,9 @@
     var pn = el('<div id="acBellBox" role="dialog" aria-label="변동 알림" hidden></div>');
     var g = document.getElementById('acGear'); u.insertBefore(b, g); u.appendChild(pn);
     var seen = function () { return +(localStorage.getItem('academy.bellSeen') || 0); };
-    var upd = function () { var n = bellList(me).filter(function (e) { return e.at > seen(); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
+    var upd = function () { var n = bellList(me, st.role === 'owner').filter(function (e) { return e.at > seen(); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
     var draw = function () {
-      var L = bellList(me), sv = seen(), day = '';
+      var L = bellList(me, st.role === 'owner'), sv = seen(), day = '';
       var h = '<div class="bh"><b>변동 알림</b><span>최근 7일</span><button type="button" class="bx" aria-label="닫기">×</button></div><div class="bl">';
       if (!L.length) h += '<div class="be">새 변동이 없어요.</div>';
       L.forEach(function (e) { var d = new Date(e.at), dk = (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; if (dk !== day) { day = dk; h += '<div class="bd">' + dk + '</div>'; }
