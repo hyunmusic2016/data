@@ -127,11 +127,21 @@
     '#mobLs .lsy{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px 10px}#mobLs .lsy button{width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;background:#fff;font-size:16px}#mobLs .lsy b{font-size:16px;font-weight:600}' +
     '#mobLs .lst{margin:0 16px 10px;background:#E6F6F6;border-radius:16px;padding:12px 14px;display:flex;align-items:center}#mobLs .lst small{font-size:12px;color:#007E82}#mobLs .lst b{margin-left:auto;font-size:24px;font-weight:600;color:#007E82}' +
     '#mobLs .lsl{flex:1;overflow:auto;padding:0 16px 16px}#mobLs .lse{text-align:center;color:#8A949E;font-size:14px;padding:40px 0}' +
-    '#mobLs .lsm{border:1px solid #E1E6E3;border-radius:14px;padding:10px 12px;margin-bottom:8px}#mobLs .lsm.cur{border-color:#00A6AB;background:#F6FCFC}' +
+    '#mobLs .lsm{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid #E1E6E3;border-radius:14px;padding:10px 12px;margin-bottom:8px}#mobLs .lsm.cur{border-color:#00A6AB;background:#F6FCFC}' +
     '#mobLs .lr{display:flex;align-items:center;gap:8px}#mobLs .mn{font-size:15px;font-weight:600;width:44px}#mobLs .bar{flex:1;height:8px;border-radius:4px;background:#EEF1F0;overflow:hidden;display:flex}#mobLs .bar i{display:block;height:100%}' +
     '#mobLs .n{font-size:17px;font-weight:600;min-width:44px;text-align:right}#mobLs .n small{font-size:11px;color:#8A949E;font-weight:400}' +
     '#mobLs .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-left:52px}#mobLs .ch span{font-size:11px;padding:2px 7px;border-radius:999px}' +
     '#mobLs .sub{font-size:11px;color:#8A949E;padding-left:52px;margin-top:3px}#mobLs .now{font-size:10px;background:#00A6AB;color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px}' +
+    '#mobLs .bk{width:32px;height:32px;border:1px solid #DDE2DF;border-radius:10px;background:#fff;color:#5B6670;font-size:16px}' +
+    '#mobLs .lty{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}#mobLs .lty button{border:0;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:600}' +
+    '#mobLs .ldg,html.mob .ltg .ltgd{display:flex;align-items:center;gap:8px;margin:12px 0 6px}#mobLs .ldg span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:8px}#mobLs .ldg i{flex:1;height:2px;border-radius:1px}' +
+    '#mobLs .ldr{border:1px solid #E6EAE8;border-radius:14px;padding:10px 12px;margin-bottom:6px}#mobLs .ldt{display:flex;align-items:baseline;gap:6px}#mobLs .ldt b{font-size:16px;font-weight:600}#mobLs .ldt span{font-size:13px;color:#8A949E}#mobLs .ldt em{margin-left:auto;font-style:normal;font-size:16px;font-weight:600}#mobLs .ldt small{font-size:11px;color:#8A949E;font-weight:400}' +
+    '#mobLs .ldc{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#mobLs .ldc>span{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 3px;border-radius:999px;font-size:13px;font-weight:600}#mobLs .ldc>span>b{width:22px;height:22px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:12px}' +
+    '#mobLs .ldc .ab{background:#FDEEEE;color:#C0392B}#mobLs .ldc .ab>b{background:#E5534B}#mobLs .ldc small{font-size:11px}#mobLs .ldf{display:flex;justify-content:space-between;padding:10px 16px 16px;font-size:12px;color:#8A949E;border-top:1px solid #EEF1F0}' +
+    'html.mob .ltg{display:block!important;border-bottom:0!important;padding:0 2px}html.mob .ltg .ltgd{border-right:0!important;padding-top:0!important;justify-content:flex-start!important}' +
+    'html.mob .ltr{display:grid!important;grid-template-columns:1fr auto!important;grid-template-areas:"nm n" "ch ch";border:1px solid #E6EAE8!important;border-radius:14px;margin-bottom:6px;padding:10px 12px!important;row-gap:8px!important}' +
+    'html.mob .ltr>span:nth-child(1){grid-area:nm}html.mob .ltr>span:nth-child(1) b{font-size:16px!important}html.mob .ltr>span:nth-child(1)>span{font-size:13px!important}html.mob .ltr>span:nth-child(2){grid-area:ch;flex-wrap:wrap!important;overflow:visible!important}html.mob .ltr>span:nth-child(3){grid-area:n;font-size:16px!important}' +
+    'html.mob [aria-label="레슨 내역"] .ltg~*,html.mob [aria-label="레슨 내역"] div:has(>.ltg){border:0!important}' +
     'html.mob #acUser{top:calc(env(safe-area-inset-top) + 13px);right:16px}#mobRoot .st{justify-content:center!important}' +
     'html.mob #thClStrip{gap:10px!important}html.mob #thClStrip>div{flex:0 0 84%!important;min-height:150px;padding:12px 14px!important;gap:8px!important;border-radius:12px!important}html.mob #thClStrip>div>span{font-size:15px!important;line-height:1.55!important}' +
     'html.mob #thClStrip{overflow-x:auto!important;scroll-snap-type:x mandatory!important;scrollbar-width:none;gap:0!important;padding-bottom:0!important}html.mob #thClStrip::-webkit-scrollbar{display:none}html.mob #thClStrip>div{flex:0 0 100%!important;scroll-snap-align:center!important;scroll-snap-stop:always}' +
@@ -240,6 +250,7 @@
   function lsData() { try { return JSON.parse(localStorage.getItem('academy.lessonStats') || '{}') || {}; } catch (e) { return {}; } }
   function lsDraw() {
     var box = document.getElementById('mobLs'); if (!box) return;
+    if (LS.ym) return lsDet();
     var comp = LS.comp, t = lsT(comp), D = lsData(), now = new Date(), ny = now.getFullYear(), nm = now.getMonth() + 1;
     if (!LS.y) LS.y = ny;
     var ms = [], tot = 0, max = 1;
@@ -252,20 +263,47 @@
     else if (!ms.length) h += '<div class="lse">이 해에는 레슨 기록이 없어요.</div>';
     ms.forEach(function (x) {
       var m = x[0], r = x[1], by = r.by || {}, ks = Object.keys(by).filter(function (k) { return by[k].n; }).sort(function (a, b) { return (by[a].o || 0) - (by[b].o || 0); }), cur = LS.y === ny && m === nm;
-      h += '<div class="lsm' + (cur ? ' cur' : '') + '"><div class="lr"><span class="mn">' + m + '월</span><span class="bar">' +
+      h += '<button type="button" data-ym="' + LS.y + '-' + (m < 10 ? '0' : '') + m + '" class="lsm' + (cur ? ' cur' : '') + '"><div class="lr"><span class="mn">' + m + '월</span><span class="bar">' +
         ks.map(function (k) { return '<i style="width:' + (by[k].n / max * 100) + '%;background:' + (by[k].fg || '#00A6AB') + '"></i>'; }).join('') +
         '</span><span class="n">' + (r.n || 0) + '<small>회</small></span></div><div class="sub">재원 ' + (r.act || 0) + '명' + (cur ? '<span class="now">이번 달 · ' + now.getDate() + '일까지</span>' : '') + '</div><div class="ch">' +
-        ks.map(function (k) { return '<span style="background:' + (by[k].bg || '#E6F6F6') + ';color:' + (by[k].fg || '#007E82') + '">' + esc(String(by[k].name || '').replace(/ 레슨$/, '')) + ' ' + by[k].n + '</span>'; }).join('') + '</div></div>';
+        ks.map(function (k) { return '<span style="background:' + (by[k].bg || '#E6F6F6') + ';color:' + (by[k].fg || '#007E82') + '">' + esc(String(by[k].name || '').replace(/ 레슨$/, '')) + ' ' + by[k].n + '</span>'; }).join('') + '</div></button>';
     });
     box.querySelector('.lsin').innerHTML = h + '</div>';
   }
+  function lsDet() {
+    var box = document.getElementById('mobLs'), r = lsData()[lsT(LS.comp) + '|' + LS.ym] || {}, by = r.by || {}, W = r.who || [];
+    var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var nm = function (k) { return String((by[k] || {}).name || '').replace(/ 레슨$/, ''); };
+    var ks = Object.keys(by).filter(function (k) { return by[k].n; }).sort(function (a, b) { return (by[a].o || 0) - (by[b].o || 0); });
+    if (!LS.ty || ks.indexOf(LS.ty) < 0) LS.ty = ks[0] || '';
+    var K = by[LS.ty] || {}, L = W.filter(function (w) { return w.y === nm(LS.ty); }), mo = +LS.ym.slice(5);
+    var h = '<div class="lsh"><button type="button" class="bk" data-back="1" aria-label="뒤로">‹</button><b>' + mo + '월 레슨 내역</b><button type="button" class="x" aria-label="닫기">×</button></div>' +
+      '<div class="lty">' + ks.map(function (k) { return '<button type="button" data-ty="' + k + '" class="' + (k === LS.ty ? 'on' : '') + '" style="background:' + (by[k].bg || '#E6F6F6') + ';color:' + (by[k].fg || '#007E82') + (k === LS.ty ? ';box-shadow:0 0 0 2px ' + (by[k].fg || '#007E82') : '') + '">' + esc(nm(k)) + ' ' + by[k].n + '</button>'; }).join('') + '</div>' +
+      '<div class="lsl">';
+    var DW = ['월', '화', '수', '목', '금', '토', '일'], DC = { 월: ['#FDE2E4', '#C0392B'], 화: ['#FDE9D6', '#B4641F'], 수: ['#E3F2DF', '#3F7A35'], 목: ['#DDE9F7', '#2E5A8A'], 금: ['#ECE4F7', '#6B4FA8'], 토: ['#E1EEF8', '#2E6A9A'], 일: ['#FDE2E4', '#C0392B'] };
+    var gs = {}; L.forEach(function (w) { var g = w.g || '기타'; (gs[g] = gs[g] || {}); (gs[g][w.n] = gs[g][w.n] || { tm: w.tm, L: [] }).L.push(w); });
+    var gk = Object.keys(gs).sort(function (a, b) { var x = DW.indexOf(a), y = DW.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
+    if (!L.length) h += '<div class="lse">레슨 기록이 없어요.</div>';
+    gk.forEach(function (g) {
+      var c = DC[g] || ['#FDE7D2', '#9A4A12'];
+      h += '<div class="ldg"><span style="background:' + c[0] + ';color:' + c[1] + '">' + esc(g) + '</span><i style="background:' + c[0] + '"></i></div>';
+      Object.keys(gs[g]).sort(function (a, b) { return String(gs[g][a].tm).localeCompare(String(gs[g][b].tm)) || a.localeCompare(b); }).forEach(function (n) {
+        var R0 = gs[g][n], tm = String(R0.tm || '').replace(/^(\d{1,2})(?=:)/, function (x) { return String(+x > 12 ? +x - 12 : +x); });
+        R0.L.sort(function (a, b) { return a.d - b.d; });
+        h += '<div class="ldr"><div class="ldt"><b>' + esc(n) + '</b><span>' + esc(tm) + '</span><em>' + R0.L.length + '<small>회</small></em></div><div class="ldc">' +
+          R0.L.map(function (w) { var ab = w.k === '결'; return '<span class="' + (ab ? 'ab' : '') + '"' + (ab ? '' : ' style="background:' + (K.bg || '#E6F6F6') + '"') + '><b' + (ab ? '' : ' style="background:' + (K.fg || '#007E82') + '"') + '>' + (w.c || '·') + '</b>' + mo + '/' + w.d + (ab ? ' <small>결석</small>' : '') + '</span>'; }).join('') + '</div></div>';
+      });
+    });
+    var na = L.filter(function (w) { return w.k === '결'; }).length;
+    box.querySelector('.lsin').innerHTML = h + '</div><div class="ldf"><span>' + L.length + '회 · ' + Object.keys(L.reduce(function (o, w) { o[w.n] = 1; return o; }, {})).length + '명</span><span>출석 ' + (L.length - na) + ' · 결석 ' + na + '</span></div>';
+  }
   function lsClose() { var a = document.getElementById('mobLs'), b = document.getElementById('mobLsDim'); if (a) a.remove(); if (b) b.remove(); }
   function lsOpen(comp) {
-    LS.comp = comp; LS.y = 0; lsClose();
+    LS.comp = comp; LS.y = 0; LS.ym = ''; lsClose();
     var dim = document.createElement('div'); dim.id = 'mobLsDim'; dim.addEventListener('click', lsClose);
     var box = document.createElement('div'); box.id = 'mobLs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '레슨 통계'); box.className = 'noexp noprint';
     box.innerHTML = '<div class="lsin"></div>';
-    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } });
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.classList.contains('x')) lsClose(); else if (b.dataset.y) { LS.y += +b.dataset.y; lsDraw(); } else if (b.dataset.ym) { LS.ym = b.dataset.ym; LS.ty = ''; lsDraw(); } else if (b.dataset.back) { LS.ym = ''; lsDraw(); } else if (b.dataset.ty != null) { LS.ty = b.dataset.ty; lsDraw(); } });
     document.body.appendChild(dim); document.body.appendChild(box); lsDraw();
     var f = document.getElementById('academy-lstat');
     if (!f) { f = document.createElement('iframe'); f.id = 'academy-lstat'; f.src = 'attendance.html?lstat=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); }

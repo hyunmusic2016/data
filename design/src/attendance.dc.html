@@ -49,9 +49,9 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <span style="margin-left: auto; font-size: 13px; color: #5E6873"><b style="font-size: 20px; color: #17201C; font-weight: 600; margin-right: 2px">{{ltDetail.n}}</b>회 · {{ltDetail.people}}명</span>
       </div>
       <div style="flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid #E1E6E3; border-radius: 14px">
-        <sc-for list="{{ltDetail.groups}}" as="G" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 52px 1fr; border-bottom: 6px solid #F3F5F4">
-          <div style="display: flex; justify-content: center; padding-top: 6px; border-right: 1px solid #EEF1F0"><span style="{{G.chip}}">{{G.label}}</span></div>
-          <div><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 118px 1fr 34px; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #EEF1F0">
+        <sc-for list="{{ltDetail.groups}}" as="G" hint-placeholder-count="2"><div class="ltg" style="display: grid; grid-template-columns: 52px 1fr; border-bottom: 6px solid #F3F5F4">
+          <div class="ltgd" style="display: flex; justify-content: center; padding-top: 6px; border-right: 1px solid #EEF1F0"><span style="{{G.chip}}">{{G.label}}</span></div>
+          <div><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div class="ltr" style="display: grid; grid-template-columns: 118px 1fr 34px; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #EEF1F0">
             <span style="display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden"><b style="font-size: 15px; font-weight: 600">{{r.name}}</b><span style="font-size: 11px; color: #8A949E">{{r.time}}</span></span>
             <span class="ltscr" style="display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none"><sc-for list="{{r.chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.go}}" title="{{c.title}}" style="{{c.st}}"><span style="{{c.nst}}">{{c.n}}</span>{{c.t}}<sc-if value="{{c.abs}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #C2410C">결석</span></sc-if></button></sc-for></span>
             <span style="text-align: right; font-size: 14px; font-weight: 600">{{r.n}}<span style="font-size: 11px; color: #8A949E; font-weight: 400">회</span></span>
@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.148.4</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.149.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4285,7 +4285,7 @@ class Component extends DCLogic {
     } catch (e) {}
     { const ord = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']), by = {};
       Object.keys(lessonBy).forEach(k => { const b = lessonBy[k]; by[k] = { name: b.name, n: b.n, amt: b.amt || 0, bg: b.bg, fg: b.fg, o: ord.indexOf(k) < 0 ? 99 : ord.indexOf(k) }; });
-      const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), mk: c.o.kind === 'M' ? 1 : 0, a: +c.o.amt || 0, p: c.s.trial ? (c.s.trial.subject || '') : '' }));
+      const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), c: String(c.o.text || '').replace(/[^0-9]/g, ''), mk: c.o.kind === 'M' ? 1 : 0, a: +c.o.amt || 0, p: c.s.trial ? (c.s.trial.subject || '') : '' }));
       this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by }; }
     this._meta = { byType: Object.keys(lessonBy).map(k => lessonBy[k].name + ' ' + lessonBy[k].n).join(' / '), mon: MON, nd: ND, first: FIRST, teacher: curT[0], lessons: lessonCount, hobby: lessonHobby, pro: lessonPro, count: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length };
 
