@@ -14,6 +14,7 @@
     return { who: who, head: head, a: a, b: b, bad: /지움|삭제|취소|뺌/.test(String(l)), add: /추가|발송|수납|복귀|되살림|등록|출석/.test(String(l)) };
   }
   function lineHTML(l, C, chipFg) {
+    if (l && l.more) return '<div style="text-align: center; padding: 6px 0 4px"><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid #DDE2DF; background: #F6F7F7; color: #5B6670; font-size: 12px; font-weight: 600">' + l.more + '</span></div>';
     var x = split(l), E = /^\(?빈칸\)?$|^없음$/;
     var gone = x.a != null && E.test(String(x.b == null ? '' : x.b)) && !E.test(String(x.a)), put = x.b != null && E.test(String(x.a == null ? '' : x.a)) && !E.test(String(x.b));
     if (gone) x.bad = true; if (put) { x.bad = false; x.add = true; }

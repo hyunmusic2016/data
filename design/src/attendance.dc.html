@@ -69,7 +69,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.148.2</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.148.3</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3423,7 +3423,7 @@ class Component extends DCLogic {
     if (window.LogPanel) {
       const groups = V.slice(0, 300).map(v => { const on = H.sel === v.id, cells = v.list.filter(e => e.k !== 'EV').length;
         const lines = v.list.slice(0, on ? 50 : 3).map(e => { if (e.k === 'EV') return { who: e.name, head: e.b, add: true }; const hm = this.histMk(e), dd = hm ? hm.d : (/(\d+)$/.exec(e.k) || [])[1]; return { who: hm ? hm.who : e.name, head: (+e.ym.slice(5)) + '/' + dd + (hm ? ' ' + hm.lab : ''), a: this.cellWhat(e.k, e.a) || '빈칸', b: this.cellWhat(e.k, e.b) || '빈칸', bad: !e.b, add: !!e.b }; });
-        if (!on && v.list.length > 3) lines.push('… 외 ' + (v.list.length - 3) + '칸 (누르면 모두)');
+        if (!on && v.list.length > 3) lines.push({ more: '+' + (v.list.length - 3) + '칸 더 보기 ▾' });
         return { at: v.start, who: v.who, sel: on, n: v.list.length, count: cells ? '칸 ' + cells + '개' : v.list.length + '건', where: (H.scope || 'me') !== 'me' ? v.tab.replace(' 원장님', '') + ' 탭 · ' + this.kLabel(this.kOf(v.ym + '-01')) : '', lines: lines }; });
       const sc = (H.scope || 'me');
       clearTimeout(this._lpT);
