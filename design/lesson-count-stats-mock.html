@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레슨횟수 창 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy.css">
+<style>
+body{margin:0;background:#F3F5F4;font-family:Paperlogy,'Apple SD Gothic Neo',sans-serif;color:#17201C;padding:24px 16px}
+h1{font-size:22px;font-weight:800;margin:0 0 4px}.sub{color:#5E6873;font-size:13px;margin:0 0 24px}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.lab{font-size:15px;font-weight:700;margin:0 0 8px}.lab span{background:#FFF0A0;padding:0 4px}
+.desc{font-size:12.5px;color:#5E6873;margin:0 0 10px;max-width:440px;line-height:1.5}
+.dlg{width:440px;max-width:100%;background:#fff;border-radius:20px;box-shadow:0 12px 36px rgba(23,32,28,.16);overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.hd b{font-size:17px;font-weight:600}.x{width:28px;height:28px;border-radius:8px;border:1px solid #D9DEE3;display:grid;place-items:center;color:#5E6873}
+.tabs{display:flex;gap:4px;margin:0 18px;padding:3px;background:#EEF1EF;border-radius:10px}
+.tabs div{flex:1;text-align:center;font-size:13px;font-weight:600;padding:7px 0;border-radius:8px;color:#5E6873}
+.tabs .on{background:#fff;color:#007E82;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bd{padding:14px 18px 18px}
+.big{text-align:center;font-size:34px;font-weight:700;color:#007E82}.big small{font-size:13px;color:#5E6873;font-weight:500;display:block}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 12px}
+.card{display:flex;align-items:center;justify-content:space-between;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13px}
+.card b{font-size:18px;font-weight:700}
+.mo{border:1px solid #E6EAE8;border-radius:12px;padding:9px 12px;margin-top:6px;display:flex;align-items:center;gap:10px;font-size:13px}
+.mo .m{width:42px;font-weight:600}.mo .n{width:34px;text-align:right;font-weight:700;font-size:15px}
+.mo .b{flex:1;display:flex;height:8px;border-radius:5px;overflow:hidden;background:#F2F3F5}.mo.now{border-color:#00A6AB;background:#F2FBFB}
+.foot{display:flex;justify-content:center;margin-top:12px}
+.lnk{font-size:13px;font-weight:600;color:#007E82;border:1px solid #A9DCDE;background:#E6F6F6;border-radius:10px;padding:8px 14px}
+.yr{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:4px}
+.yr span{width:26px;height:26px;border-radius:8px;border:1px solid #D9DEE3;display:grid;place-items:center}
+.mini{display:flex;align-items:flex-end;gap:5px;height:70px;margin:8px 0 4px;padding:0 2px}
+.mini div{flex:1;border-radius:4px 4px 0 0;background:#BFEAEB}.mini .c{background:#00A6AB}
+.ml{display:flex;gap:5px;font-size:10px;color:#8A949E;padding:0 2px}.ml span{flex:1;text-align:center}
+</style></head><body>
+<h1>레슨횟수 창 + 레슨 통계 시안</h1>
+<p class="sub">머리줄 '레슨횟수 12'를 누르면 뜨는 창. 톱니바퀴의 '레슨 통계'는 빼고 이 창 안으로 옮김.</p>
+<div class="wrap">
+
+<div><p class="lab"><span>A안 · 위에 탭 두 개</span></p><p class="desc">창 위 [이번 달][달별]. '달별' 탭 = 지금 레슨 통계 내용(달 카드, 누르면 레슨 내역). 가장 단순.</p>
+<div class="dlg"><div class="hd"><b>레슨횟수 · 신순규</b><span class="x">×</span></div>
+<div class="tabs"><div>12월</div><div class="on">달별</div></div>
+<div class="bd"><div class="yr"><span>‹</span>2026년<span>›</span></div>
+<div class="mo now"><span class="m">12월</span><span class="b"><i style="width:70%;background:#00A6AB"></i><i style="width:30%;background:#B9A6E6"></i></span><span class="n">12</span></div>
+<div class="mo"><span class="m">11월</span><span class="b"><i style="width:60%;background:#00A6AB"></i><i style="width:25%;background:#B9A6E6"></i></span><span class="n">46</span></div>
+<div class="mo"><span class="m">10월</span><span class="b"><i style="width:55%;background:#00A6AB"></i><i style="width:30%;background:#B9A6E6"></i></span><span class="n">44</span></div>
+<div class="mo"><span class="m">9월</span><span class="b"><i style="width:50%;background:#00A6AB"></i><i style="width:28%;background:#B9A6E6"></i></span><span class="n">41</span></div>
+</div></div></div>
+
+<div><p class="lab"><span>B안 · 이번 달 아래 작은 그래프 (추천)</span></p><p class="desc">창은 지금처럼 이번 달이 위에. 아래에 최근 12달 막대(이번 달 진하게), 막대를 누르면 그 달 내용으로 바뀜. 맨 아래 '달별 자세히 ›' = 지금 레슨 통계 화면.</p>
+<div class="dlg"><div class="hd"><b>레슨횟수 · 신순규</b><span class="x">×</span></div>
+<div class="bd"><div class="big">12<small>2026년 12월</small></div>
+<div class="bar"><i style="width:65%;background:#00A6AB"></i><i style="width:35%;background:#B9A6E6"></i></div>
+<div class="card" style="background:#E6F6F6;color:#007E82">취미 4회 <b>8</b></div>
+<div class="card" style="background:#F1ECFB;color:#7A5FBF">전문 4회 <b>4</b></div>
+<div style="font-size:12px;color:#5E6873;margin-top:14px;font-weight:600">최근 12달</div>
+<div class="mini"><div style="height:60%"></div><div style="height:72%"></div><div style="height:66%"></div><div style="height:80%"></div><div style="height:75%"></div><div style="height:70%"></div><div style="height:78%"></div><div style="height:84%"></div><div style="height:76%"></div><div style="height:80%"></div><div style="height:88%"></div><div class="c" style="height:22%"></div></div>
+<div class="ml"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+<div class="foot"><span class="lnk">달별 자세히 ›</span></div>
+</div></div></div>
+
+</div></body></html>
