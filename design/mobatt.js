@@ -297,7 +297,8 @@
       Object.keys(gs[g]).sort(function (a, b) { return String(gs[g][a].tm).localeCompare(String(gs[g][b].tm)) || a.localeCompare(b); }).forEach(function (n) {
         var R0 = gs[g][n], tm = String(R0.tm || '').replace(/^(\d{1,2})(?=:)/, function (x) { return String(+x > 12 ? +x - 12 : +x); });
         R0.L.sort(function (a, b) { return a.d - b.d; });
-        h += '<div class="ldr"><div class="ldt"><b>' + esc(n) + '</b><span>' + esc(tm) + '</span><em>' + R0.L.length + '<small>회</small></em></div><div class="ldc">' +
+        var KC = AL ? (KN[R0.L[R0.L.length - 1].y] || {}) : K0, tint = KC.bg && KC.fg && String(KC.fg).toUpperCase() !== '#007E82';   // 취미 기본(청록) 빼고 수업 유형 색으로 카드 바탕
+        h += '<div class="ldr"' + (tint ? ' style="background:' + KC.bg + ';border-color:' + KC.bg + '"' : '') + '><div class="ldt"><b>' + esc(n) + '</b><span>' + esc(tm) + '</span><em>' + R0.L.length + '<small>회</small></em></div><div class="ldc">' +
           R0.L.map(function (w) { var ab = w.k === '결', K = AL ? (KN[w.y] || {}) : K0; return '<span' + (w.s != null ? ' role="button" data-go="' + esc(w.s) + '|' + w.d + '|' + esc(w.i != null ? w.i : w.s) + '"' : '') + ' class="' + (ab ? 'ab' : '') + '"' + (ab ? '' : ' style="background:' + (K.bg || '#E6F6F6') + '"') + '><b' + (ab ? '' : ' style="background:' + (K.fg || '#007E82') + '"') + '>' + (w.c || '·') + '</b>' + mo + '/' + w.d + (ab ? ' <small>결석</small>' : '') + '</span>'; }).join('') + '</div></div>';
       });
     });
