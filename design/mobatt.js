@@ -28,8 +28,8 @@
     '#mobRoot button{font:inherit;color:inherit;cursor:pointer}' +
     '#mobRoot .top{flex:none;background:#fff;padding:12px 22px 8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 rgba(0,0,0,.04)}' +
     '#mobRoot .trow{display:flex;align-items:center;gap:8px}' +
-    '#mobRoot .ticon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff}' +
-    '#mobRoot .ttl{font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}' +
+    '#mobRoot .ticon{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff}#mobRoot .ticon svg{width:15px;height:15px}' +
+    '#mobRoot .ttl{font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}' +
     '#mobRoot .mon{margin-left:auto;font-size:13px;font-weight:600;color:#6B7280}' +
     '#mobRoot .stats{display:flex;gap:6px;align-items:center;min-width:0}' +
     '#mobRoot .st{border:0;background:#F3F4F6;border-radius:8px;height:30px;padding:0 9px;display:flex;align-items:center;gap:5px;white-space:nowrap}' +
