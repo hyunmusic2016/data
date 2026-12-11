@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
 <script src="mobatt.js?v=93"></script>
-<script src="db.js?v=0.153.13"></script>
+<script src="db.js?v=0.153.14"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.13</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.14</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4300,7 +4300,9 @@ class Component extends DCLogic {
     { const ord = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']), by = {};
       Object.keys(lessonBy).forEach(k => { const b = lessonBy[k]; by[k] = { name: b.name, n: b.n, amt: b.amt || 0, bg: b.bg, fg: b.fg, o: ord.indexOf(k) < 0 ? 99 : ord.indexOf(k) }; });
       const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), c: String(c.o.text || '').replace(/[^0-9]/g, ''), s: c.s.sid || c.s.id, i: c.s.id, mk: c.o.kind === 'M' ? 1 : 0, a: +c.o.amt || 0, p: c.s.trial ? (c.s.trial.subject || '') : '' }));
-      this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by }; }
+      this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by };
+      // 맨 위 창: 지금 보고 있는 강사·달 레슨 통계를 바로 저장 (숨은 출석부를 기다리지 않음)
+      if (window === window.top && !this.state.logView && this.dbMode() && this._lsRec.t) { const r9 = this._lsRec, js9 = JSON.stringify(r9); if (js9 !== this._lsLast) { this._lsLast = js9; setTimeout(() => { try { const X = JSON.parse(localStorage.getItem('academy.lessonStats') || '{}') || {}; X[r9.t + '|' + r9.ym] = r9; if (!X._at) X._at = Date.now(); localStorage.setItem('academy.lessonStats', JSON.stringify(X)); } catch (e) {} }, 0); } } }
     this._meta = { byType: Object.keys(lessonBy).map(k => lessonBy[k].name + ' ' + lessonBy[k].n).join(' / '), mon: MON, nd: ND, first: FIRST, teacher: curT[0], lessons: lessonCount, hobby: lessonHobby, pro: lessonPro, count: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length };
 
     return {
