@@ -54,10 +54,10 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       <div style="flex: 1 1 auto; min-height: 0; overflow: auto">
         <sc-for list="{{ltDetail.groups}}" as="G" hint-placeholder-count="2"><div class="ltg">
           <div class="ltgd" style="display: flex; align-items: center; gap: 8px; margin: 12px 0 4px"><span style="{{G.chip}}">{{G.label}}</span><span style="font-size: 13px; color: #8A949E">{{G.sum}}</span><i style="flex: 1; height: 1px; background: #E6EAE8"></i></div>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div class="ltr" style="display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'nm n' 'ch ch'; align-items: center; row-gap: 8px; padding: 10px 12px; border: 1px solid #E6EAE8; border-radius: 14px">
-            <span style="grid-area: nm; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden"><b style="font-size: 16px; font-weight: 600">{{r.name}}</b><span style="font-size: 13px; color: #8A949E">{{r.time}}</span></span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div class="ltr" style="display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'nm n' 'ch ch'; align-items: center; row-gap: 5px; padding: 7px 10px; border: 1px solid #E6EAE8; border-radius: 12px">
+            <span style="grid-area: nm; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden"><b style="font-size: 15px; font-weight: 600">{{r.name}}</b><span style="font-size: 12px; color: #8A949E">{{r.time}}</span></span>
             <span class="ltscr" style="grid-area: ch; display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{r.chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.go}}" title="{{c.title}}" style="{{c.st}}"><span style="{{c.nst}}">{{c.n}}</span>{{c.t}}<sc-if value="{{c.abs}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #C2410C">결석</span></sc-if></button></sc-for></span>
-            <span style="grid-area: n; text-align: right; font-size: 16px; font-weight: 600">{{r.n}}<span style="font-size: 12px; color: #8A949E; font-weight: 400">회</span></span>
+            <span style="grid-area: n; text-align: right; font-size: 15px; font-weight: 600">{{r.n}}<span style="font-size: 12px; color: #8A949E; font-weight: 400">회</span></span>
           </div></sc-for></div>
         </div></sc-for>
       </div>
@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.20</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.21</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4739,8 +4739,8 @@ class Component extends DCLogic {
           const L = x.L.slice().sort((a, c) => a.d - c.d);
           G.rows.push({ name: x.s.name.replace('$', ''), time: String(x.s.time || '').replace(/^(\d{1,2})(?=:)/, h => String(+h > 12 ? +h - 12 : +h)), n: L.length, chips: L.map(o => { const ab = o.kind === '결', b = lessonBy[o.cnt] || {}; return { t: this.kM(o.m) + '/' + o.d, n: String(o.text || '').replace(/[^0-9]/g, '') || '·', abs: ab,
             go: () => this.goCell(x.s.id, o.m, o.d), title: this.kM(o.m) + '/' + o.d + ' (' + WD[new Date(this.kY(o.m), this.kM(o.m) - 1, o.d).getDay()] + ') ' + (ab ? '결석' : '출석') + ' · 출석부 그 칸으로 가기',
-            st: 'flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 4px; border: none; border-radius: 15px; font-family: inherit; font-size: 14px; font-weight: 600; color: #17201C; white-space: nowrap; cursor: pointer; background: ' + (ab ? '#FDEBE4' : b.bg),
-            nst: 'min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; display: inline-grid; place-items: center; font-size: 11px; color: #FFFFFF; background: ' + (ab ? '#E0605A' : b.fg) }; }) }); });
+            st: 'flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px 0 3px; border: none; border-radius: 13px; font-family: inherit; font-size: 13px; font-weight: 600; color: #17201C; white-space: nowrap; cursor: pointer; background: ' + (ab ? '#FDEBE4' : b.bg),
+            nst: 'min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; display: inline-grid; place-items: center; font-size: 11px; color: #FFFFFF; background: ' + (ab ? '#E0605A' : b.fg) }; }) }); });
         groups.forEach(G => { const c = GW[G.g] || ['#EEF1F0', '#5E6873']; G.chip = 'width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: ' + c[0] + '; color: ' + c[1]; G.chip = 'height: 28px; padding: 0 12px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; background: ' + c[0] + '; color: ' + c[1]; G.label = G.g; G.sum = G.rows.length + '명 · ' + G.rows.reduce((a, r) => a + r.n, 0) + '회'; });
         const all = [].concat.apply([], list.map(x => x.L)), nAbs = all.filter(o => o.kind === '결').length;
         const tot = K0.reduce((a, q) => a + lessonBy[q].n, 0), tst = (on, bg, fg) => 'height: 32px; padding: 0 14px; border-radius: 16px; border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600; background: ' + bg + '; color: ' + fg + (on ? '; box-shadow: 0 0 0 2px ' + (bg === '#17201C' ? '#17201C' : fg) : '; opacity: .85');
