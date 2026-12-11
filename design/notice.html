@@ -42,7 +42,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -443,7 +443,12 @@ class Component extends DCLogic {
     const A = window.academy;
     if (hit || !(A && A.data && Array.isArray(A.data.students))) return hit;
     const r = A.data.students.find(x => x.name === name);
-    return r ? { name: r.name, teacher: r.teacher || '', day: r.day || (r.days || []).join('·') } : null;
+    if (!r) return null;
+    // 과목 1을 수업 종료한 두 과목 원생: 남은 첫 과목 강사·요일
+    const ex = r.extra || {}, t0 = new Date(), td = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
+    const L = ex.mainEnd && ex.mainEnd < td && (ex.lines || []).find(x => x && +x.n > 1 && x.teacher && (!x.end || x.end >= td));
+    if (L) return { name: r.name, teacher: L.teacher, day: (L.days || []).map(d => d === '변동' ? 'R' : (L.days.length > 1 ? d[0] : d)).join('·') };
+    return { name: r.name, teacher: r.teacher || '', day: r.day || (r.days || []).join('·') };
   }
   // 출석부가 계산해 둔 수강권 ('academy.tickets', 이름별). due = 수업완료 또는 미납 중인 재원생
   readTickets() { try { return JSON.parse(localStorage.getItem('academy.tickets') || '{}') || {}; } catch (e) { return {}; } }

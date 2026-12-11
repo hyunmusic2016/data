@@ -106,7 +106,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.0</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.1</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
@@ -135,7 +135,10 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function can(k) { var A = window.academy; return !A || !A.can ? true : A.can(k); }
 
   // ---------- 재료 ----------
-  function students() { var A = window.academy, L = (A && A.data && A.data.students) || []; if (!L.length) { var c = jp('academy.cache', null); L = (c && c.data && c.data.students) || []; } return L; }
+  // 과목 1을 수업 종료한 원생: 그 날 뒤로는 남은 첫 과목 강사·과목이 담당
+  function lineNow(r, ymd) { var ex = (r && r.extra) || {}; if (!ex.mainEnd || ex.mainEnd >= ymd) return null; return (ex.lines || []).filter(function (L) { return L && +L.n > 1 && L.teacher && (!L.end || L.end >= ymd); })[0] || null; }
+  function students() { var A = window.academy, L = (A && A.data && A.data.students) || []; if (!L.length) { var c = jp('academy.cache', null); L = (c && c.data && c.data.students) || []; }
+    var td = new Date(), ty = td.getFullYear() + '-' + pad(td.getMonth() + 1) + '-' + pad(td.getDate()); return L.map(function (r) { var ln = lineNow(r, ty); return ln ? Object.assign({}, r, { teacher: ln.teacher, part: ln.part || r.part, _t0: r.teacher, _p0: r.part }) : r; }); }
   function statusList() { return (jp('academy.statusChanges', []) || []).filter(Boolean); }
   // 그 날짜 끝에 원생 상태: 입원 전 = null, 아니면 그 날까지 기록(날짜순·같은 날은 처리순) 마지막
   function stateOn(r, ymd, SL) {
@@ -181,9 +184,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       var r = bySid[sid]; if (!r) return; var C = M[sid] || {};
       Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {}, g = row.split('-')[1] || '';
         // 두 과목 원생의 추가 과목 줄('D12#2-목'): 강사·과목은 그 과목 것
-        var lm = /#(\d+)-/.exec(row), LN = lm ? ((r.extra || {}).lines || []).filter(function (x) { return x && +x.n === +lm[1]; })[0] : null, rr = LN ? Object.assign({}, r, { teacher: LN.teacher, part: LN.part || r.part }) : r;
+        var lm = /#(\d+)-/.exec(row), LN = lm ? ((r.extra || {}).lines || []).filter(function (x) { return x && +x.n === +lm[1]; })[0] : null, rr = LN ? Object.assign({}, r, { teacher: LN.teacher, part: LN.part || r.part }) : r._t0 ? Object.assign({}, r, { teacher: r._t0, part: r._p0 }) : r;
         Object.keys(e).forEach(function (q) { if (!/^\d+$/.test(q)) return; var v = e[q], kind = v === '수' ? 'att' : v === '결' ? 'abs' : v === '보' ? 'mk' : v === '연' ? 'pp' : v === 'M' ? (e['s' + q] === '수' ? 'att' : e['s' + q] === '결' ? 'abs' : '') : ''; if (!kind) return;
-          var t = LN ? (e['by' + q] || LN.teacher || '') : MV[r.name] ? (e['by' + q] || MV[r.name].prev.teacher) : (r.teacher || ''); if (S.t && t !== S.t) return;
+          var t = LN ? (e['by' + q] || LN.teacher || '') : MV[r.name] ? (e['by' + q] || MV[r.name].prev.teacher) : (e['by' + q] || r._t0 || r.teacher || ''); if (S.t && t !== S.t) return;
           var ymd = ym + '-' + pad(q), w = W7[new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, +q).getDay()];
           out.push({ r: rr, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
     });
@@ -383,7 +386,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       card(4, '#00A6AB', '유지율', 'N달 전 재원생 중 ' + NL + '에도 다니는 비율', hbars(ret, '%', 100)) + stuMore(F, SL, now, durs, card(12, '#00A6AB', '원생 구성', NL + ' 재원생 ' + now.length + '명', comp)) + '</div>';
   }
   // 원생 탭 추가 카드 6개
-  function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); return t; }
+  function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); var ln = lineNow(r, ymd); return ln ? ln.teacher : t; }
   function hb2(lb, txt, w, c) { return '<div class="hb"><span>' + esc(lb) + '</span><div><i style="width:' + Math.min(100, w) + '%;background:' + c + '"></i></div><b style="width:auto;min-width:72px">' + txt + '</b></div>'; }
   function md(d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
   function stuMore(F, SL, now, durs, compCard) { var Y = S.ym.slice(0, 4), END = Y + '-12-31' > TODAY ? TODAY : Y + '-12-31', NL = END === TODAY ? '지금' : Y + '년 말';

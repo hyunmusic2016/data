@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4310,7 +4310,7 @@ class Component extends DCLogic {
         // 수납 안내 탭: 재원생이 마지막 회차를 쓴 순간(수업완료) 또는 미납 중이면 due. cyc = 마지막 수납 날짜(새로 수납하면 바뀌어 발송 기록이 새로 시작)
         const pool0 = sm ? null : this.sibPool(nm, calcOf(mm), baseAll);
         const dueNow = !sm && s0.dbStatus !== 'rest' && s0.dbStatus !== 'out' && (pool0 ? pool0.due && (this.sibGroups().find(g => g.indexOf(nm) >= 0) || [nm])[0] === nm : ((x.paid && x.used >= x.T && !qn) || (!x.paid && !(x.newReg && x.used === 0))));
-        tks[nm] = { due: dueNow, stKind: sm && stx ? stx.kind : '', stDate: sm && stx ? String(stx.date || '') : '', stAt: sm && stx ? (stx.at || 0) : 0, cyc: String(x.payDate == null ? '' : x.payDate), teacher: s0.teacher || '', days: baseAll.filter(z => (z.sid || z.id) === (s0.sid || s0.id)).map(z => z.g), left: x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, n: !x.paid && !(x.newReg && x.used === 0) ? x.used : 0, diffLeft: Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0)), unit: (s0.reg != null && this.unitOn(s0, tdy)) || (proT ? 62500 : 40000), pro: proT, rid: s0.id, sm: sm, text: doneOut ? '수업완료' : text, line: doneOut ? '수업완료' : v.subParts.map(p => p.t).join('') + (v.lateLine ? ' · ' + v.lateLine : ''),
+        tks[nm] = { due: dueNow, stKind: sm && stx ? stx.kind : '', stDate: sm && stx ? String(stx.date || '') : '', stAt: sm && stx ? (stx.at || 0) : 0, cyc: String(x.payDate == null ? '' : x.payDate), teacher: (() => { const A9 = window.academy, st9 = A9 && A9.data && (A9.data.students || []).find(z => z && z.dbId === s0.dbId), ex9 = (st9 && st9.extra) || {}, td9 = this.todayYmd(); const L9 = ex9.mainEnd && ex9.mainEnd < td9 && (ex9.lines || []).find(L => L && +L.n > 1 && L.teacher && (!L.end || L.end >= td9)); return L9 ? L9.teacher : (s0.teacher || ''); })(), days: baseAll.filter(z => (z.sid || z.id) === (s0.sid || s0.id)).map(z => z.g), left: x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, n: !x.paid && !(x.newReg && x.used === 0) ? x.used : 0, diffLeft: Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0)), unit: (s0.reg != null && this.unitOn(s0, tdy)) || (proT ? 62500 : 40000), pro: proT, rid: s0.id, sm: sm, text: doneOut ? '수업완료' : text, line: doneOut ? '수업완료' : v.subParts.map(p => p.t).join('') + (v.lateLine ? ' · ' + v.lateLine : ''),
           dotLines: (pool0 ? pool0.lines : v.dotLines).map(l => ({ groups: l.groups.map(g => ({ dots: g.dots.map(d => ({ style: d.style, bw: d.bw || '' })) })) })),
           // 형제 묶음 원생은 수납 안내·수강생대장에도 형제 합계 동그라미 + '5/8'
           subParts: pool0 ? [] : doneOut ? [{ t: '수업완료', style: 'color: #007E82; font-weight: 600' }] : v.subParts, lateLine: pool0 ? '' : v.lateLine, queueTxt: pool0 ? '' : v.queueTxt };
