@@ -192,6 +192,11 @@
       });
     });
   }
+  // 두 과목 원생: 과목 2부터(lines)·과목 1 종료일(mainEnd)은 students 표에 칸이 없어 app_settings 'stuLines' {등록번호: {lines, mainEnd}}에 둠
+  function applyLines() { var L = {}; try { L = JSON.parse(localStorage.getItem('academy.stuLines') || '{}') || {}; } catch (e) {} if (!A.data || !Array.isArray(A.data.students)) return;
+    A.data.students.forEach(function (s) { var v = L[s.id]; if (!s) return; s.extra = Object.assign({}, s.extra); if (v && Array.isArray(v.lines) && v.lines.length) { s.extra.lines = v.lines; s.extra.mainEnd = v.mainEnd || ''; } else { delete s.extra.lines; delete s.extra.mainEnd; } }); }
+  function linesPut(reg, ex) { if (!ex || !('lines' in ex)) return; var L = {}; try { L = JSON.parse(localStorage.getItem('academy.stuLines') || '{}') || {}; } catch (e) {} var v = (ex.lines || []).length ? { lines: ex.lines, mainEnd: ex.mainEnd || '' } : undefined;
+    if (JSON.stringify(L[reg]) === JSON.stringify(v)) return; if (v) L[reg] = v; else delete L[reg]; localStorage.setItem('academy.stuLines', JSON.stringify(L)); }
   function rerender() { try { if (typeof comp !== 'undefined' && comp && comp.setState) comp.setState({}); } catch (e) {} }
   function clearCache() { try { localStorage.removeItem('academy.cache'); } catch (e) {} }
   A.check = check;
@@ -228,7 +233,7 @@
   }
   function rawSet(k, v) { safeSet(localStorage, k, v); }
   // 여러 기기(컴퓨터·휴대폰)에서 같은 설정을 고칠 때 서로 덮지 않게: 이 기기에서 바뀐 항목만 서버 최신 값에 얹어 저장 (설정마다 차례대로)
-  var MERGE_KEYS = { 'academy.payNotice': 1, 'academy.monthClose': 1, 'academy.sibFrom': 1, 'academy.noticeNew': 1 }, mergeQ = {};
+  var MERGE_KEYS = { 'academy.stuLines': 1, 'academy.payNotice': 1, 'academy.monthClose': 1, 'academy.sibFrom': 1, 'academy.noticeNew': 1 }, mergeQ = {};
   function mergeSet(key, oldStr, newStr, what) {
     var o, n; try { o = JSON.parse(oldStr || '{}') || {}; n = JSON.parse(newStr || '{}') || {}; } catch (e) { return; }
     var ch = {}, any = false; Object.keys(Object.assign({}, o, n)).forEach(function (x) { if (JSON.stringify(o[x]) !== JSON.stringify(n[x])) { ch[x] = n[x] === undefined ? null : n[x]; any = true; } });
@@ -310,6 +315,7 @@
       var status = stats.map(function (e) { var s = byId[e.student_id]; return s ? { id: 'S' + e.id, at: msOf(e.created_at), name: s.name, kind: e.kind, date: e.date, reason: e.reason || '', ticket: e.ticket || '' } : null; }).filter(Boolean);
       logs.forEach(function (g) { var s = byId[g.student_id]; if (!s || !g.detail) return; (log[s.reg_no] = log[s.reg_no] || []).push(Object.assign({ at: msOf(g.at) }, g.detail)); });
       A.data = { students: list, byId: byId, byName: byName, hist: hist, log: log };
+      applyLines();
       known.shared = {}; shared.forEach(function (e) { known.shared[e.id] = e; });
       known.status = {}; status.forEach(function (e) { known.status[e.id] = e; });
       // 아직 서버에 못 보낸 이 화면의 기록은 다시 불러와도 남김 (다음에 다시 보냄)
@@ -390,7 +396,7 @@
           rawSet('academy.ticketPlans', JSON.stringify(tp)); known.tkp = tp;
         }
         var q = qs[0];
-        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'stickBox') rawSet('academy.stickBox', JSON.stringify(r.value)); if (r.key === 'holNotice') rawSet('academy.holNotice', JSON.stringify(r.value)); if (r.key === 'holNoticeCfg') rawSet('academy.holNoticeCfg', JSON.stringify(r.value)); if (r.key === 'staffLogs') rawSet('academy.staffLogs', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'noticeNew' && r.value && typeof r.value === 'object') rawSet('academy.noticeNew', JSON.stringify(r.value)); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
+        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'stuLines' && r.value && typeof r.value === 'object') { rawSet('academy.stuLines', JSON.stringify(r.value)); applyLines(); } if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'stickBox') rawSet('academy.stickBox', JSON.stringify(r.value)); if (r.key === 'holNotice') rawSet('academy.holNotice', JSON.stringify(r.value)); if (r.key === 'holNoticeCfg') rawSet('academy.holNoticeCfg', JSON.stringify(r.value)); if (r.key === 'staffLogs') rawSet('academy.staffLogs', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'noticeNew' && r.value && typeof r.value === 'object') rawSet('academy.noticeNew', JSON.stringify(r.value)); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
         // 형제 기록 한 번 비우기 (v0.119.9, 원장님 요청): 형제 정리 기록·합계 시작일만, 형제 묶음·출석·수납은 그대로. app_settings 'sibReset1' 있으면 다시 안 함
         if (!q.error && A.staff && A.staff.role === 'owner' && !(q.data || []).some(function (r) { return r.key === 'sibReset1'; })) { var nowIso = new Date().toISOString(); rawSet('academy.sibEnds', '[]'); rawSet('academy.sibFrom', '{}'); sb.from('app_settings').upsert([{ key: 'sibEnds', value: [], updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibFrom', value: {}, updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibReset1', value: true, updated_by: A.staff.id, updated_at: nowIso }]).then(function (r) { report(r, '형제 기록 비우기'); }); };
         // 직원명부·수강과목 (표가 아직 없으면 건너뜀)
@@ -612,6 +618,7 @@
         if (!A.staff || A.staff.role !== 'owner') return;
         setUp('sibEnds', v, '[]', '형제 정리');
       }
+      else if (k === 'academy.stuLines') { mergeSet('stuLines', mgOld, v, '두 과목 수업'); applyLines(); }
       else if (k === 'academy.sibFrom') {
         if (!A.staff || A.staff.role !== 'owner') { toast('형제 합계 시작일은 원장님만 바꿀 수 있습니다'); return; }
         mergeSet('sibFrom', mgOld, v, '형제 합계 시작일');
@@ -877,6 +884,7 @@
   A.addStudent = function (rec) {
     try { addEv(rec.name, '신규 등록 (' + md(anyToYmd(rec.join) || '') + ') · ' + (rec.teacher || '') + ' ' + dayTxt(rec.days || [], (rec.extra || {}).times), anyToYmd(rec.join)); } catch (e) {}
     var raw = Object.assign({}, rec, { dbId: null });
+    try { linesPut(rec.id, rec.extra); } catch (e) {}
     A.data.students.push(raw);
     A.busy++;
     var end = function (v) { A.busy = Math.max(0, A.busy - 1); return v; };
@@ -891,6 +899,7 @@
   // 원생 정보 수정: 기본 정보는 바로, 수강료·현금영수증 날짜별 변경은 student_terms에 (수업 정보는 lessonChanges로 따로 저장됨)
   A.saveEdit = function (reg, basic, newHist, dropHids) {
     var sid = sidOfReg(reg); if (!sid) return;
+    try { linesPut(reg, (basic || {}).extra); } catch (e) {}
     var raw = A.data.students.find(function (x) { return x.id === reg; });
     try { var SN = { lesson: '수업 정보', fee: '수강료·반', cash: '현금영수증' }; addEv((basic && basic.name) || (raw && raw.name) || '', '원생 정보 수정' + ((newHist || []).length ? ' · ' + newHist.map(function (h) { return (SN[h.sec] || h.sec) + ' 변경 (' + md(h.from) + '부터)'; }).join(', ') : '') + ((dropHids || []).length ? ' · 예정 변경 취소' : ''), (newHist && newHist[0] && newHist[0].from) || ''); } catch (e) {}
     if (raw) { var keep = Object.assign({}, raw.extra); Object.assign(raw, mergeRec(raw, basic)); raw.extra = Object.assign(keep, (basic || {}).extra); }
