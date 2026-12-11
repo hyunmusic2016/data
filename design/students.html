@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=11"></script>
-<script src="db.js?v=0.159.15"></script>
+<script src="db.js?v=0.159.16"></script>
 <script src="fx.js?v=10"></script>
 <style>.xrow:not(.xon),.xgrp:not(.xon){display:none!important}.expitem:hover{background:#F2F5F3!important}.shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
 @media print{.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}}
@@ -45,7 +45,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.160.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.160.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -798,6 +798,7 @@ class Component extends DCLogic {
     // 출석부 체험레슨 '정식 등록': 이름·연락처·강사·과목을 채운 원생 등록 창을 연다 (2분 안에 넘어온 것만)
     try { const pf = JSON.parse(localStorage.getItem('students.prefill') || 'null'); localStorage.removeItem('students.prefill');
       if (pf && Date.now() - (pf.at || 0) < 120000) setTimeout(() => { this.openReg(); const R = this.state.reg; if (!R) return; const fee = pf.cls === 'pro' ? this.regDefaults('pro') : {}; this.setState({ reg: Object.assign({}, R, fee, { cls: pf.cls || R.cls, name: pf.name || '', phone: pf.phone || '', teacher: pf.teacher || '', part: pf.part || '' }) }); }, 400); } catch (e) {}
+    try { const nm = new URLSearchParams(location.search).get('sgo'); if (nm) { history.replaceState(null, '', location.pathname); let n = 0; const go = () => { const s = this.students().map(x => this.enrich(x)).find(x => x.name === nm); if (!s) { if (++n < 30) setTimeout(go, 500); return; } this.flashRow(s.id, 'edit'); this.setState({ tab: s.status || 'act', q: '', filt: {} }); }; setTimeout(go, 300); } } catch (e) {}
     if (window.academy && window.academy.data) this._dbl();
   }
   componentWillUnmount() { window.removeEventListener('storage', this._st); }
