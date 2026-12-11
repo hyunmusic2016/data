@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.27</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.28</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2310,6 +2310,8 @@ class Component extends DCLogic {
           if (s) { this.openTkHist(s); try { history.replaceState(null, '', location.pathname); } catch (e) {} return; }
           if (tries < 20) setTimeout(tryOpen, 500); };
         setTimeout(tryOpen, 300); } }
+    if (window.top === window && !new URLSearchParams(location.search).get('calc')) { window.__bellGo = g => this.bellGo(g);
+      const bg = new URLSearchParams(location.search).get('bgo'); if (bg) { let g = {}; try { g = JSON.parse(bg) || {}; } catch (e) {} let n = 0; const go = () => { n++; if (this.teacherList().length > 1 || n > 12) { this.bellGo(g); try { history.replaceState(null, '', location.pathname); } catch (e) {} } else setTimeout(go, 400); }; setTimeout(go, 400); } }
     // 수입·지출 수입 줄을 누르면 (?pgo=이름&pd=YYYY-MM-DD): 그 원생이 있는 강사 탭·그 달로 가서 그 날 칸을 골라 보여 줌
     { const SPg = new URLSearchParams(location.search), gn = SPg.get('pgo'), gd = SPg.get('pd') || '';
       if (gn && /^\d{4}-\d{2}-\d{2}$/.test(gd) && window.top === window) { let tries = 0;
@@ -3453,6 +3455,18 @@ class Component extends DCLogic {
       if (last && last.who === e.who && tn(last.tab) === tn(e.tab) && last.ym === e.ym && e.at - last.end < 3 * 60 * 1000) { last.list.push(e); last.end = e.at; }
       else V.push({ id: e.id, who: e.who, tab: e.tab, ym: e.ym, start: e.at, end: e.at, list: [e] }); });
     return V.reverse();
+  }
+  // 변동 알림 카드를 누르면: 그 강사 탭·그 달로 가서 그 원생 줄로 스크롤
+  bellGo(g) {
+    const patch = { sel: null, logView: null, hist: null };
+    const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === String(g.t || '').replace(' 원장님', ''));
+    if (ti >= 0 && ti !== (this.state.teacher || 0)) Object.assign(patch, { teacher: ti }, this.sheetFor(ti));
+    this._wantT = false; this._wantK = 0; this.setState(patch);
+    if (/^\d{4}-\d{2}$/.test(g.y || '')) { const m = this.kOf(g.y + '-01'); let j = this.sheetList().findIndex(x => x[1] === m); if (j < 0) { this.setState({ extra: this.state.extra.concat([m]).sort((a, b) => b - a) }); j = this.sheetList().findIndex(x => x[1] === m); } if (j >= 0) this.setState({ sheet: j }); }
+    const nm = String(g.n || '');
+    [120, 450].forEach(ms => setTimeout(() => { let el = [...document.querySelectorAll('.arow span')].find(x => x.childNodes[0] && x.childNodes[0].nodeType === 3 && x.childNodes[0].nodeValue.trim() === nm);
+      if (!el) el = [...document.querySelectorAll('#mobRoot b, #mobRoot .nm')].find(x => x.textContent.trim() === nm);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, ms));
   }
   histPick(v) {
     const hl = {}; v.list.forEach(e => { const d = (/(\d+)$/.exec(e.k) || [])[1]; if (d) hl[e.rid + '|' + this.kOf(e.ym + '-01') + '|' + d] = true; });

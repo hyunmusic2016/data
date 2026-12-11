@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
 <script src="mobatt.js?v=103"></script>
-<script src="db.js?v=0.159.9"></script>
+<script src="db.js?v=0.159.10"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.27</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.28</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2320,6 +2320,8 @@ class Component extends DCLogic {
           if (s) { this.openTkHist(s); try { history.replaceState(null, '', location.pathname); } catch (e) {} return; }
           if (tries < 20) setTimeout(tryOpen, 500); };
         setTimeout(tryOpen, 300); } }
+    if (window.top === window && !new URLSearchParams(location.search).get('calc')) { window.__bellGo = g => this.bellGo(g);
+      const bg = new URLSearchParams(location.search).get('bgo'); if (bg) { let g = {}; try { g = JSON.parse(bg) || {}; } catch (e) {} let n = 0; const go = () => { n++; if (this.teacherList().length > 1 || n > 12) { this.bellGo(g); try { history.replaceState(null, '', location.pathname); } catch (e) {} } else setTimeout(go, 400); }; setTimeout(go, 400); } }
     // 수입·지출 수입 줄을 누르면 (?pgo=이름&pd=YYYY-MM-DD): 그 원생이 있는 강사 탭·그 달로 가서 그 날 칸을 골라 보여 줌
     { const SPg = new URLSearchParams(location.search), gn = SPg.get('pgo'), gd = SPg.get('pd') || '';
       if (gn && /^\d{4}-\d{2}-\d{2}$/.test(gd) && window.top === window) { let tries = 0;
@@ -3463,6 +3465,18 @@ class Component extends DCLogic {
       if (last && last.who === e.who && tn(last.tab) === tn(e.tab) && last.ym === e.ym && e.at - last.end < 3 * 60 * 1000) { last.list.push(e); last.end = e.at; }
       else V.push({ id: e.id, who: e.who, tab: e.tab, ym: e.ym, start: e.at, end: e.at, list: [e] }); });
     return V.reverse();
+  }
+  // 변동 알림 카드를 누르면: 그 강사 탭·그 달로 가서 그 원생 줄로 스크롤
+  bellGo(g) {
+    const patch = { sel: null, logView: null, hist: null };
+    const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === String(g.t || '').replace(' 원장님', ''));
+    if (ti >= 0 && ti !== (this.state.teacher || 0)) Object.assign(patch, { teacher: ti }, this.sheetFor(ti));
+    this._wantT = false; this._wantK = 0; this.setState(patch);
+    if (/^\d{4}-\d{2}$/.test(g.y || '')) { const m = this.kOf(g.y + '-01'); let j = this.sheetList().findIndex(x => x[1] === m); if (j < 0) { this.setState({ extra: this.state.extra.concat([m]).sort((a, b) => b - a) }); j = this.sheetList().findIndex(x => x[1] === m); } if (j >= 0) this.setState({ sheet: j }); }
+    const nm = String(g.n || '');
+    [120, 450].forEach(ms => setTimeout(() => { let el = [...document.querySelectorAll('.arow span')].find(x => x.childNodes[0] && x.childNodes[0].nodeType === 3 && x.childNodes[0].nodeValue.trim() === nm);
+      if (!el) el = [...document.querySelectorAll('#mobRoot b, #mobRoot .nm')].find(x => x.textContent.trim() === nm);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, ms));
   }
   histPick(v) {
     const hl = {}; v.list.forEach(e => { const d = (/(\d+)$/.exec(e.k) || [])[1]; if (d) hl[e.rid + '|' + this.kOf(e.ym + '-01') + '|' + d] = true; });
