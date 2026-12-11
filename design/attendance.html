@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
 <script src="mobatt.js?v=93"></script>
-<script src="db.js?v=0.153.15"></script>
+<script src="db.js?v=0.154.0"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.15</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.154.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -885,7 +885,7 @@ class Component extends DCLogic {
   }
   buildCells() {
     // 줄 id 'D12-화' → 원생 키 'D12' (로그인 사이트 원생 줄만 저장)
-    const st = this.state, ac = {}, skOf = rid => { const m = /^([DX]\d+)(-|$)/.exec(String(rid)); return m ? m[1] : null; };
+    const st = this.state, ac = {}, skOf = rid => { const m = /^([DX]\d+)(#\d+)?(-|$)/.exec(String(rid)); return m ? m[1] : null; };
     const put = (m, sk) => { const ym = this.ymK(m); ac[ym] = ac[ym] || {}; return (ac[ym][sk] = ac[ym][sk] || {}); };
     [[11, st.ev]].concat(Object.keys(st.evByMonth || {}).filter(m => +m !== 11).map(m => [+m, st.evByMonth[m]])).forEach(p => {
       Object.keys(p[1] || {}).forEach(rid => { const r = p[1][rid], sk = skOf(rid); if (sk && r && Object.keys(r).length) put(p[0], sk)[rid] = r; });
@@ -1523,23 +1523,23 @@ class Component extends DCLogic {
     const pmT = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); if (!m) return undefined; const h = +m[1]; return String(h >= 1 && h < 12 ? h + 12 : h).padStart(2, '0') + ':' + m[2]; };
     const done = {}, out = [];
     base.forEach(r => {
-      const key = String(r.sid || r.id);
-      const P = shared.filter(e => e.name === nm(r) && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
+      const key = String(r.sid || r.id), lk = key + (r.line > 1 ? '#' + r.line : '');
+      const P = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
       if (!P.length || r.g === '퇴휴') { out.push(r); return; }
-      if (done[key]) return;
-      done[key] = 1;
+      if (done[lk]) return;
+      done[lk] = 1;
       const act = P[P.length - 1];
-      const rows = base.filter(x => String(x.sid || x.id) === key && x.g !== '퇴휴');
+      const rows = base.filter(x => String(x.sid || x.id) === key && (x.line || 1) === (r.line || 1) && x.g !== '퇴휴');
       const first = rows[0];
       const spare = rows.filter(x => act.days.indexOf(x.g) < 0);
       const ev = MON === 11 ? (this.state.ev || {}) : (this.state.evByMonth[MON] || {});
       const list = act.days.map(d => {
         const ex = rows.find(x => x.g === d) || spare.shift();
-        return Object.assign({}, ex || first, { id: ex ? ex.id : key + '-' + d, g: d, time: pmT(act.times[d]), stick: !!act.stick });
+        return Object.assign({}, ex || first, { id: ex ? ex.id : lk + '-' + d, g: d, time: pmT(act.times[d]), stick: !!act.stick });
       });
       // 요일 수가 줄었는데 남은 줄에 이번 달 출결이 있으면 지우지 않고 둔다
       spare.forEach(x => { if (Object.keys(ev[x.id] || {}).length) list.push(Object.assign({}, x)); });
-      list.forEach(x => { x.sid = list.length > 1 ? (first.dbId ? first.sid : 'K' + key) : undefined; if (list.length === 1 && first.sid) x.sid = first.sid; out.push(x); });
+      list.forEach(x => { x.sid = list.length > 1 ? (first.dbId ? first.sid : 'K' + key) : undefined; if ((list.length === 1 || r.line > 1) && first.sid) x.sid = first.sid; out.push(x); });
     });
     return this.applyStatusList(this.applyTransfers(out, shared, MON, mEnd), MON, mEnd);
   }
@@ -1620,11 +1620,11 @@ class Component extends DCLogic {
     const last = {};
     shared.filter(e => e.teacher && e.prev && e.prev.teacher && e.teacher !== e.prev.teacher && e.from <= mEnd)
       .sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0))
-      .forEach(e => { last[e.name] = e; });
+      .forEach(e => { last[e.name + '|' + (e.line || 1)] = e; });
     if (!Object.keys(last).length) return rows;
     const out = [];
     rows.forEach(r => {
-      const t = last[nm(r)];
+      const t = last[nm(r) + '|' + (r.line || 1)];
       if (!t || r.g === '퇴휴') { out.push(r); return; }
       const sameMon = this.kOf(t.from) === MON, day = +t.from.slice(8, 10);
       const mvT = { from: t.from, prev: t.prev.teacher, to: t.teacher, me: me };
@@ -1939,6 +1939,18 @@ class Component extends DCLogic {
           stick: !!ex.stickBox, teacher: r.teacher || '', join: db.join_date || '', dbStatus: db.status || 'act', tickets: cnt,
           rowBg: fl.pro ? '#E9E1F7' : undefined, cashNo: ex.cashNo || '' });
       });
+      // 두 번째 과목부터(extra.lines): 과목마다 강사·요일·시간 따로, 수강권은 원생 하나(sid 같음). 줄 id 'D12#2-화'
+      (Array.isArray(ex.lines) ? ex.lines : []).forEach(L => {
+        if (!L || !(+L.n > 1) || L.end) return;
+        const n = +L.n, ld = (L.days && L.days.length ? L.days : ['변동']).map(d => SH[d] || (LG[d] ? d : null)).filter(Boolean);
+        ld.forEach(g => {
+          const m = /^(\d{1,2}):(\d{2})$/.exec((L.times || {})[LG[g]] || '');
+          const time = m ? String(+m[1] < 12 ? +m[1] + 12 : +m[1]).padStart(2, '0') + ':' + m[2] : undefined;
+          out.push({ id: 'D' + r.dbId + '#' + n + '-' + g, sid: 'D' + r.dbId, line: n, part: L.part || '', dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (this.cashAt(r, this.todayYmd()).on ? '$' : ''), start: 0, fresh: true, time: time,
+            stick: !!L.stickBox, teacher: L.teacher || '', join: L.from || db.join_date || '', dbStatus: db.status || 'act', tickets: cnt,
+            rowBg: fl.pro ? '#E9E1F7' : undefined, cashNo: ex.cashNo || '' });
+        });
+      });
     });
     return out;
   }
@@ -1950,7 +1962,7 @@ class Component extends DCLogic {
     const nm = r => r.name.replace('$', '');
     return base.filter(r => {
       if (r.join && r.join > mEnd) return false;
-      const ch = shared.filter(e => e.name === nm(r) && e.teacher && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
+      const ch = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
       const t = ch.length ? ch[ch.length - 1].teacher : r.teacher;
       const movedOut = ch.some(e => e.prev && e.prev.teacher === me && this.kOf(e.from) === MON);
       if (t !== me && !movedOut) return false;
@@ -1959,7 +1971,7 @@ class Component extends DCLogic {
       return true;
     }).map(r => {
       // 이 강사에게서 다른 강사로 옮긴 원생('이동' 줄): 옮기기 전날 기준 반으로 보여 준다
-      const mv = shared.filter(e => e.name === nm(r) && e.teacher && e.teacher !== me && e.prev && e.prev.teacher === me && e.from <= mEnd).sort((a, b) => a.from < b.from ? 1 : -1)[0];
+      const mv = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.teacher !== me && e.prev && e.prev.teacher === me && e.from <= mEnd).sort((a, b) => a.from < b.from ? 1 : -1)[0];
       const at = mv && this.kOf(mv.from) === MON ? new Date(new Date(mv.from + 'T00:00:00').getTime() - 864e5).toISOString().slice(0, 10) : mEnd;
       return Object.assign({}, r, { rowBg: this.proOn(r, mv && at !== mEnd ? (() => { const d = new Date(mv.from + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })() : mEnd) ? '#E9E1F7' : undefined });
     });
