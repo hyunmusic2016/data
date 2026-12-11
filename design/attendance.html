@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=9"></script>
-<script src="mobatt.js?v=94"></script>
+<script src="mobatt.js?v=95"></script>
 <script src="db.js?v=0.159.3"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.6</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.7</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1046,13 +1046,13 @@ class Component extends DCLogic {
   ymOf(m) { return this.ymK(m); }
   // 출석부와 같은 순서: 요일 묶음(월~토, R, 휴원·퇴원·이동) 안에서 시간 순서, 시간 없으면 가나다
   attOrder(all) {
-    const GROUPS = ['월', '화', '수', '목', '금', '토', 'R', '체험', '휴원', '퇴원', '이동'];
-    const OUTG = { '휴원': '휴원', '퇴원': '퇴원', '강사 변경': '이동' };
+    const GROUPS = ['월', '화', '수', '목', '금', '토', 'R', '체험', '휴원', '퇴원', '이동', '종료'];
+    const OUTG = { '휴원': '휴원', '퇴원': '퇴원', '강사 변경': '이동', '수업 종료': '종료' };
     const grpOf = s => s.g === '퇴휴' ? (OUTG[s.status] || '퇴원') : s.g;
     const tmin = s => { const m0 = /^(\d{1,2}):(\d{2})$/.exec(s.time || ''); return m0 ? +m0[1] * 60 + +m0[2] : Infinity; };
     const sortName = s => s.name.replace('$', '').replace(/^[A-Za-z]\)/, '');
     return GROUPS.map(g => {
-      const isOut = ['휴원', '퇴원', '이동'].indexOf(g) >= 0;
+      const isOut = ['휴원', '퇴원', '이동', '종료'].indexOf(g) >= 0;
       const rows = all.filter(s => grpOf(s) === g).sort((a, b) => isOut
         ? ((a.outDate || '') < (b.outDate || '') ? -1 : (a.outDate || '') > (b.outDate || '') ? 1 : sortName(a).localeCompare(sortName(b), 'ko'))
         : ((tmin(a) - tmin(b)) || sortName(a).localeCompare(sortName(b), 'ko')));
@@ -1107,7 +1107,7 @@ class Component extends DCLogic {
           openAll: () => this.setState({ clAll: { s: s } }),
           rowStyle: 'border-top: 1px solid #EEF1F0; background: ' + (s.rowBg ? '#F7F4FD' : '#FFFFFF'), weeks: weeks.filter((x, i) => KEEP[i]), pv: pvOpen ? this.clPrevVals(s, key, m, E, allRows) : {} };
       });
-      const isOutG = ['휴원', '퇴원', '이동'].indexOf(G.g) >= 0;
+      const isOutG = ['휴원', '퇴원', '이동', '종료'].indexOf(G.g) >= 0;
       const sep = isOutG && !this._clSep; if (sep) this._clSep = 1;
       return { day: G.g, rows: rows, sep: sep,
         dayChip: 'display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; font-size: ' + (G.g.length > 1 ? 13 : 16) + 'px; font-weight: 600; background: ' + dc[0] + '; color: ' + dc[1] };
@@ -1508,7 +1508,11 @@ class Component extends DCLogic {
     this.setState({ tr: null });
     location.href = 'students.html';
   }
-  students() { return this.studentsCore().concat(this.trialRows()); }
+  students() {
+    // 두 과목 원생의 수업 종료한 과목 줄: 종료한 달에는 맨 아래 '수업 종료' 묶음으로
+    const SC = this.sheetList()[Math.min(this.state.sheet, this.sheetList().length - 1)] || [], MON = SC[1] || SC[3] || 11;
+    return this.studentsCore().map(r => r.lineEnd && r.g !== '퇴휴' && this.kOf(r.lineEnd) === MON ? Object.assign({}, r, { g: '퇴휴', origG: r.g, status: '수업 종료', lnEnded: true, outDate: r.lineEnd }) : r).concat(this.trialRows());
+  }
   studentsCore() {
     // 수업 요일·시간·드럼스틱 변경(수강생대장과 같이 쓰는 기록)을 적용 날짜가 들어 있는 달부터 반영한다.
     // 그 달은 처음부터 새 요일로 옮기고(이미 입력한 출결은 그대로 따라감), 그 전 달은 예전 요일 그대로.
@@ -3364,7 +3368,7 @@ class Component extends DCLogic {
     this._exp.forEach(x => { const g = groups[groups.length - 1]; if (g && g.g === x.g) g.rows.push(x); else groups.push({ g: x.g, label: x.label, rows: [x] }); });
     let sepDone = false;
     groups.forEach(g => {
-      if (!sepDone && ['휴원', '퇴원', '이동'].indexOf(g.g) >= 0) { sepDone = true; r++; }
+      if (!sepDone && ['휴원', '퇴원', '이동', '종료'].indexOf(g.g) >= 0) { sepDone = true; r++; }
       const start = r;
       g.rows.forEach(x => {
         const fill = x.pro ? 'F5F1FC' : undefined;
@@ -3921,7 +3925,7 @@ class Component extends DCLogic {
     return { dots: dots, dotGroups: dotGroups, dotLines: dotLines, canPlan: canPlan, plan: plan, tk: tk, subParts: subParts, lateLine: lateLine, diffLine: diffLine[0], diffStyle: 'font-size: 10px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; ' + diffLine[1], queueTxt: '' };
     };
     const all = this.students();
-    const GROUPS = [['월', '월'], ['화', '화'], ['수', '수'], ['목', '목'], ['금', '금'], ['토', '토'], ['R', 'R'], ['체험', '체험\n레슨'], ['휴원', '휴원'], ['퇴원', '퇴원'], ['이동', '이동']];
+    const GROUPS = [['월', '월'], ['화', '화'], ['수', '수'], ['목', '목'], ['금', '금'], ['토', '토'], ['R', 'R'], ['체험', '체험\n레슨'], ['휴원', '휴원'], ['퇴원', '퇴원'], ['이동', '이동'], ['종료', '수업\n종료']];
     const SEL = st.sel ? { r1: Math.min(st.sel.r1, st.sel.r2), r2: Math.max(st.sel.r1, st.sel.r2), c1: Math.min(st.sel.c1, st.sel.c2), c2: Math.max(st.sel.c1, st.sel.c2) } : null;
     const BLUE = '#8AB4E8';
     let rowIdx = 0;
@@ -3939,9 +3943,9 @@ class Component extends DCLogic {
       const sortName = s => s.name.replace('$', '').replace(/^[A-Za-z]\)/, '');
       // 시간이 있는 원생은 시간 순서, 시간이 없는 원생은 그 아래 가나다 순서
       // 맨 아래 휴원·퇴원·이동(강사 이동) 묶음: 그 달에 해당 원생이 있을 때만 생기고, 처리 날짜가 오래된 것이 위
-      const OUTG = { '휴원': '휴원', '퇴원': '퇴원', '강사 변경': '이동' };
+      const OUTG = { '휴원': '휴원', '퇴원': '퇴원', '강사 변경': '이동', '수업 종료': '종료' };
       const grpOf = s => s.g === '퇴휴' ? (OUTG[s.status] || '퇴원') : s.g;
-      const isOut = ['휴원', '퇴원', '이동'].indexOf(gp[0]) >= 0;
+      const isOut = ['휴원', '퇴원', '이동', '종료'].indexOf(gp[0]) >= 0;
       const list = all.filter(s => grpOf(s) === gp[0]).sort((a, b) => isOut
         ? ((a.outDate || '') < (b.outDate || '') ? -1 : (a.outDate || '') > (b.outDate || '') ? 1 : sortName(a).localeCompare(sortName(b), 'ko'))
         : ((tmin(a) - tmin(b)) || sortName(a).localeCompare(sortName(b), 'ko')));
@@ -3994,23 +3998,23 @@ class Component extends DCLogic {
         return {
           pool: pool ? { lines: pool.lines, title: pool.title, cnt: Math.min(pool.fill, pool.cap) + '/' + pool.cap } : null,
           name: s.name.replace('$', ''), mR: R, mSid: s.sid || s.id, mPro: !!s.rowBg, mLtC: d => (this.ltStyle(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')) || {}).dot || '#00A6AB', mTr: s.trial ? (d => this.trSesAt(s.trial, this.ymK(MON) + '-' + String(d).padStart(2, '0'))) : null, mProOn: d => !s.trial && this.proOn(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')),
-          quick: () => { if (s.trial) { this.openTrial(s.trial); return; } if (s.g !== '퇴휴') this.openQuick(s); else if (s.canBack) this.openBack(s); else if (s.canInfo) this.setState({ tinfo: Object.assign({ rowId: s.id, name: s.name.replace('$', ''), ticket: (this._tk || {})[s.id] || '' }, s.tInfo) }); setTimeout(() => { const d = document.getElementById('tiDlg'); if (d) d.focus(); }, 30); },
+          quick: () => { if (s.trial) { this.openTrial(s.trial); return; } if (s.g !== '퇴휴' || s.lnEnded) this.openQuick(s); else if (s.canBack) this.openBack(s); else if (s.canInfo) this.setState({ tinfo: Object.assign({ rowId: s.id, name: s.name.replace('$', ''), ticket: (this._tk || {})[s.id] || '' }, s.tInfo) }); setTimeout(() => { const d = document.getElementById('tiDlg'); if (d) d.focus(); }, 30); },
           rowCls: 'arow' + (this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') ? ' aflash' : ''),
           flashTag: this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') ? this._flash.tag : '',
-          nameCls: (s.g !== '퇴휴' || s.canBack || s.canInfo) ? 'qname' + ((st.qe && st.qe.rowId === s.id) || (st.ast && st.ast.rowId === s.id) || (st.tinfo && st.tinfo.rowId === s.id) ? ' qsel' : '') : '',
+          nameCls: (s.g !== '퇴휴' || s.lnEnded || s.canBack || s.canInfo) ? 'qname' + ((st.qe && st.qe.rowId === s.id) || (st.ast && st.ast.rowId === s.id) || (st.tinfo && st.tinfo.rowId === s.id) ? ' qsel' : '') : '',
           // 이름에 마우스를 올려도 설명 말풍선은 띄우지 않음
           nameTitle: '',
           cash: s.name.indexOf('$') >= 0,
           chgTip: s.trial ? '' : (CHG[s.name.replace('$', '')] || []).join('\n'),
           // 휴원·퇴원·이동으로 내려간 원생은 시간 왼쪽에 직전 요일
-          stTxt: (s.status === '휴원' || s.status === '퇴원') && s.outDate ? (+s.outDate.slice(5, 7)) + '/' + (+s.outDate.slice(8, 10)) + ' ' + s.status : '', stStyle: 'font-size: 12px; font-weight: 600; color: ' + (s.status === '휴원' ? '#9A5B00' : '#B4332B'),
+          stTxt: (s.status === '휴원' || s.status === '퇴원' || s.status === '수업 종료') && s.outDate ? (+s.outDate.slice(5, 7)) + '/' + (+s.outDate.slice(8, 10)) + ' ' + s.status : '', stStyle: 'font-size: 12px; font-weight: 600; color: ' + (s.status === '휴원' ? '#9A5B00' : s.status === '수업 종료' ? '#5E6873' : '#B4332B'),
           hasTime: !!s.time || !!s.origG, time: ((s.origG ? s.origG + ' ' : '') + (s.time || '').replace(/^(\d{1,2})/, h => String((+h % 12) || 12))).trim(),
           // 신규: 등록한 달 동안 이름 옆 파란 '신규' (수강생대장 입원 연월일이 이 달이거나, 아직 입금 전 신규)
           // 다른 강사에게서 넘어온 원생(옮긴 달): '신규' 대신 '← 예전 강사'
           isNew: (() => { if (s.trial) return false; if (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to) return false; if (s.newReg) return true; const inf = NEWI[s.name.replace('$', '')] || this.stuInfo(s.name.replace('$', '')); const m = /^(\d{2})\.(\d{2})\./.exec((inf && inf.join) || ''); return !!m && (2000 + +m[1] - 2026) * 12 + +m[2] === MON; })(),
           bw: this.ltStyle(s, this.ymK(MON) + '-31').pro ? 'pro' : '',
           nameStyle: base + 'background: ' + rowBg + '; border-right: 1px solid ' + SPLIT + '; justify-content: flex-start; gap: 4px; padding-left: 10px; font-size: 14px; font-weight: 600' + (((s.status === '휴원' || s.status === '퇴원') && s.outDate) ? '; height: auto; min-height: 58px; padding-top: 7px; padding-bottom: 7px' : ''),
-          check: s.status === '강사 변경' ? '→ ' + s.moveTo : (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to) ? '← ' + s.mvT.prev : ((s.status === '휴원' || s.status === '퇴원') ? '' : (s.status || s.backTag || '')), checkChip: ((s.status === '강사 변경' || (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to)) ? pill('#E3ECFD', '#2952A3') : (!s.status && s.backTag) ? (s.backTag === '체험' ? pill('#FDE7D2', '#9A4A12') : pill('#E6F6F6', '#007E82')) : 'display: none'),
+          check: s.status === '강사 변경' ? '→ ' + s.moveTo : (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to) ? '← ' + s.mvT.prev : ((s.status === '휴원' || s.status === '퇴원' || s.status === '수업 종료') ? '' : (s.status || s.backTag || '')), checkChip: ((s.status === '강사 변경' || (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to)) ? pill('#E3ECFD', '#2952A3') : (!s.status && s.backTag) ? (s.backTag === '체험' ? pill('#FDE7D2', '#9A4A12') : pill('#E6F6F6', '#007E82')) : 'display: none'),
           // 휴원·퇴원은 왼쪽 묶음 칸에 이미 보이므로 이름 옆 배지는 없음
           // 넘어온 원생이 복귀·재등록하면 '← 예전 강사' 옆에 복귀·재등록 배지를 따로
           ...(() => { const T = this.subjTagOf(s); return { subjTag: T ? T.t : '', subjChip: T ? T.st : '', subjIcon: T ? T.icon : '', sibTip: s.trial ? '' : (() => { const L = this.sibsOf(String(s.name || '').replace('$', '')); return L.length ? '형제: ' + L.join(', ') : ''; })() }; })(),
@@ -4441,7 +4445,7 @@ class Component extends DCLogic {
       days: days,
       // 맨 아래 휴원·퇴원·이동 묶음은 위쪽 재원생 묶음과 띄워서 구분 (첫 묶음 앞에 구분 띠)
       groups: (this._pgList = groups.filter(g => g.rows.length)).map((g, i, arr) => {
-        const OUTK = ['휴원', '퇴원', '이동'];
+        const OUTK = ['휴원', '퇴원', '이동', '종료'];
         const sep = OUTK.indexOf(g.key) >= 0 && (i === 0 || OUTK.indexOf(arr[i - 1].key) < 0);
         return Object.assign({}, g, { sep: sep, sepStyle: 'display: flex; align-items: center; gap: 8px; height: 30px; margin-top: 18px; padding: 0 16px; background: #F1F3F2; border-top: 2px solid #C6CDC7; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: #5E6873' });
       }),
