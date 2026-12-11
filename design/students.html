@@ -45,7 +45,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.154.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.155.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -268,6 +268,19 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
             </div></div>
           </sc-if>
           <button type="button" disabled="{{reg.lock.lesson}}" role="checkbox" aria-checked="{{reg.stickOn}}" onClick="{{reg.stickToggle}}" style="{{reg.stickStyle}}"><span style="{{reg.stickBox}}">✓</span>드럼스틱 보관함 사용</button>
+          <sc-for list="{{reg.lines}}" as="ln" hint-placeholder-count="0">
+            <div role="group" aria-label="추가 과목" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 14px; border: 1.5px dashed #A9C3EE; background: #F6F9FE">
+              <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600; color: #2952A3">추가 과목 {{ln.no}}</span><button type="button" aria-label="추가 과목 지우기" onClick="{{ln.del}}" style="margin-left: auto; width: 32px; height: 32px; border: none; border-radius: 8px; background: transparent; color: #8A949E; font-size: 18px; cursor: pointer">×</button></div>
+              <label style="{{reg.lbl}}">담당 강사<select id="{{ln.tid}}" onChange="{{ln.setT}}" style="{{reg.inp}}"><sc-for list="{{ln.topts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for></select></label>
+              <div style="{{reg.lbl}}">수강 과목<div style="display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; align-items: center"><sc-for list="{{ln.parts}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></div>
+              <div style="{{reg.lbl}}">수업 요일<div role="group" aria-label="추가 과목 수업 요일" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ln.days}}" as="o" hint-placeholder-count="7"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}; padding: 0">{{o.label}}</button></sc-for></div></div>
+              <sc-if value="{{ln.hasTimes}}" hint-placeholder-val="{{ true }}">
+                <div style="{{reg.lbl}}">수업 시간<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{ln.times}}" as="t" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 8px"><span style="{{t.chip}}">{{t.label}}</span><input id="{{t.hid}}" aria-label="시" type="number" min="1" max="12" defaultValue="{{t.h}}" onInput="{{t.setH}}" style="{{reg.inp}}; width: 90px; text-align: center"><span style="font-size: 15px; color: #5E6873">시</span><input id="{{t.mid}}" aria-label="분" type="number" min="0" max="59" step="10" defaultValue="{{t.m}}" onInput="{{t.setM}}" style="{{reg.inp}}; width: 90px; text-align: center"><span style="font-size: 15px; color: #5E6873">분</span></div></sc-for></div></div>
+              </sc-if>
+              <label style="{{reg.lbl}}">수강 시작일<input id="{{ln.fid}}" type="date" defaultValue="{{ln.from}}" onChange="{{ln.setF}}" style="{{reg.inp}}"></label>
+            </div>
+          </sc-for>
+          <button type="button" onClick="{{reg.addLine}}" style="height: 44px; flex: none; border-radius: 12px; border: 1.5px dashed #8FB0E6; background: #FFFFFF; color: #2952A3; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ 과목 추가</button>
         </section>
 
         <section aria-label="수강료" style="{{reg.card}}; grid-column: span 2">
@@ -827,6 +840,17 @@ class Component extends DCLogic {
     const t = new Date();
     return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   }
+  // 추가 과목(둘째 과목부터): 창 값 → 저장 모양 [{n,teacher,part,days,times:'h:mm',from,stickBox,end}]
+  linesOut(r) {
+    const DORD = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '변동'];
+    return (r.lines || []).filter(L => L.teacher || L.end).map(L => { const days = (L.days || []).slice().sort((x, y) => DORD.indexOf(x) - DORD.indexOf(y)), times = {};
+      days.forEach(d => { const t = (L.times || {})[d] || {}; if (t.h) times[d] = t.h + ':' + String(t.m || '0').padStart(2, '0'); });
+      const o = { n: L.n, teacher: L.teacher, part: L.part || '', days: days.length ? days : ['변동'], times: times, from: L.from || '', stickBox: !!L.stick }; if (L.end) o.end = L.end; return o; });
+  }
+  linesIn(ex) {
+    return ((ex || {}).lines || []).map(L => { const times = {}; Object.keys(L.times || {}).forEach(d => { const m = /(\d{1,2}):(\d{2})/.exec(L.times[d] || ''); if (m) times[d] = { h: m[1], m: m[2] }; });
+      return { n: L.n, teacher: L.teacher || '', part: L.part || '', days: (L.days || []).slice(), times: times, from: L.from || '', stick: !!L.stickBox, end: L.end || '' }; });
+  }
   formParts(r) {
     // 등록 창 값 → 기본 정보 / 수업 정보 / 수강료 / 현금영수증 묶음별 변경 내용
     const DORD = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '변동'];
@@ -835,7 +859,7 @@ class Component extends DCLogic {
     days.forEach(dd => { const t = (r.times || {})[dd] || {}; if (t.h) times[dd] = t.h + ':' + String(t.m || '0').padStart(2, '0'); });
     const jm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.join || '');
     return {
-      basic: { note: (r.note || '').trim(), name: (r.name || '').trim(), guardian: (r.guardian || '').trim(), age: r.age, phone: (r.phone || '').trim(), gphone: (r.gphone || '').trim(), join: jm ? jm[1].slice(2) + '.' + jm[2] + '.' + jm[3] : '', extra: { birth: r.birth, addr: r.addr, gender: r.gender } },
+      basic: { note: (r.note || '').trim(), name: (r.name || '').trim(), guardian: (r.guardian || '').trim(), age: r.age, phone: (r.phone || '').trim(), gphone: (r.gphone || '').trim(), join: jm ? jm[1].slice(2) + '.' + jm[2] + '.' + jm[3] : '', extra: { lines: this.linesOut(r), birth: r.birth, addr: r.addr, gender: r.gender } },
       lesson: { part: r.part, teacher: r.teacher, day: days.length ? days.map(x => x === '변동' ? (days.length > 1 ? 'R' : '변동') : (days.length > 1 ? x[0] : x)).join('·') : '변동', days: days.length ? days : ['변동'], extra: { times: times, stickBox: !!r.stick } },
       fee: { flags: { pro: r.cls === 'pro' ? 1 : 0 }, extra: { count: r.count, dur: r.dur, unit: r.unit, pay: r.pay, total: r.total } },
       cash: { flags: { cash: r.cash ? 1 : 0 }, extra: { cashType: r.cashType, cashNo: r.cash ? r.cashNo : '' } }
@@ -859,7 +883,7 @@ class Component extends DCLogic {
       editId: s.id, name0: s.name, multiDay: (s.days || []).length > 1, note: s.note || '', cls: s.cls, name: s.name, guardian: s.guardian || '', phone: digits(s.phone), gphone: digits(s.gphone), birth: ymd(s.birth), addr: s.addr || '',
       gender: s.gender || '', age: s.age, teacher: s.teacher, part: s.part, days: days[0] === '변동' && !s.extra ? ['변동'] : days, times: times, idVal: null,
       stick: !!s.stick, join: ymd(s.join), cash: !!s.cashOn, cashType: ex.cashType || 'person', cashNo: ex.cashNo || '', err: '',
-      count: s.count, dur: s.dur, unit: s.unit, pay: s.pay, total: s.total
+      count: s.count, dur: s.dur, unit: s.unit, pay: s.pay, total: s.total, lines: this.linesIn(ex)
     };
     this.setState({ reg: Object.assign({}, regObj, { dates: { lesson: this.todayYmd(), fee: this.todayYmd(), cash: this.todayYmd() }, orig: JSON.parse(JSON.stringify(regObj)) }) });
   }
@@ -944,7 +968,7 @@ class Component extends DCLogic {
       ['원생 메모', p => p.note], ['이름', p => p.name], ['보호자 이름', p => p.guardian], ['연령', p => p.age], ['성별', p => X(p).gender], ['원생 연락처', p => p.phone], ['보호자 연락처', p => p.gphone],
       ['생년월일', p => X(p).birth], ['주소', p => X(p).addr], ['입원 연월일', p => p.join],
       ['담당 강사', p => p.teacher], ['수강 과목', p => p.part], ['수업 요일', p => p.day],
-      ['수업 시간', p => X(p).times && tTxt(X(p).times)], ['드럼스틱 보관함', p => X(p).stickBox == null ? undefined : X(p).stickBox ? '사용' : '사용 안 함'],
+      ['수업 시간', p => X(p).times && tTxt(X(p).times)], ['추가 과목', p => X(p).lines && (X(p).lines.filter(L => !L.end).map(L => L.teacher + ' ' + (L.part || '') + ' ' + tTxt(L.times) + (L.from ? ' (' + L.from + '부터)' : '')).join(' / ') || '없음')], ['드럼스틱 보관함', p => X(p).stickBox == null ? undefined : X(p).stickBox ? '사용' : '사용 안 함'],
       ['반 구분', p => FL(p).pro == null ? undefined : FL(p).pro ? '전문반' : '취미반'], ['수강 횟수', p => X(p).count == null ? undefined : X(p).count + '회'], ['수강 시간', p => X(p).dur == null ? undefined : X(p).dur + '분'],
       ['회당 수업료', p => X(p).unit == null ? undefined : won(X(p).unit)], ['수강료 합계', p => X(p).total == null ? undefined : won(X(p).total)],
       ['현금영수증', p => FL(p).cash == null ? undefined : FL(p).cash ? '발급' : '발급 안 함'], ['용도', p => FL(p).cash == null ? undefined : FL(p).cash ? (X(p).cashType === 'biz' ? '사업자 (지출증빙)' : '개인 (소득공제)') : '—'], ['발급 번호', p => X(p).cashNo == null ? undefined : (X(p).cashNo || '—')]
@@ -1270,7 +1294,7 @@ class Component extends DCLogic {
   }
   openReg() {
     const fee = this.regDefaults('hobby');
-    this.setState({ reg: Object.assign({ cls: 'hobby', name: '', guardian: '', phone: '', gphone: '', birth: '', addr: '', gender: '', age: '', teacher: '', part: '', days: [], multiDay: false, times: {}, idVal: null, stick: false, join: (() => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })(), cash: false, cashType: 'person', cashNo: '', note: '', err: '' }, fee) });
+    this.setState({ reg: Object.assign({ lines: [], cls: 'hobby', name: '', guardian: '', phone: '', gphone: '', birth: '', addr: '', gender: '', age: '', teacher: '', part: '', days: [], multiDay: false, times: {}, idVal: null, stick: false, join: (() => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })(), cash: false, cashType: 'person', cashNo: '', note: '', err: '' }, fee) });
   }
   // 입력칸 도우미: 글자를 칠 때마다 화면을 새로 그리면 커서가 풀리고 한글이 자음·모음으로 따로 들어간다 (맥·윈도우 모두).
   // 그래서 글자 칸은 화면을 다시 그리지 않고 값만 기억하고(quiet), 다른 칸이 같이 바뀌어야 하는 숫자 칸만 다시 그린 뒤 커서 자리를 되살린다(keepCaret).
@@ -1433,6 +1457,7 @@ class Component extends DCLogic {
       return;
     }
     const rec = { note: (r.note || '').trim(), id: manual || this.nextId(), manualId: !!manual, part: r.part, name: r.name.trim(), guardian: r.guardian.trim(), teacher: r.teacher, day: days.length ? days.map(x => x === '변동' ? (days.length > 1 ? 'R' : '변동') : (days.length > 1 ? x[0] : x)).join('·') : '변동', days: days.length ? days : ['변동'], age: r.age, phone: r.phone.trim(), gphone: r.gphone.trim(), join: join, leave: '', memo: r.stick ? '스틱 보관함' : '', rest: '', status: 'act', flags: { pro: r.cls === 'pro' ? 1 : 0, cash: r.cash ? 1 : 0 }, extra: { birth: r.birth, addr: r.addr, gender: r.gender, times: times, dur: r.dur, count: r.count, unit: r.unit, pay: r.pay, total: r.total, cashType: r.cashType, cashNo: r.cashNo, stickBox: !!r.stick } };
+    { const LO = this.linesOut(r); if (LO.length) rec.extra = Object.assign({}, rec.extra, { lines: LO }); }
     this.flashRow(rec.id, 'new');
     const A2 = window.academy; const toDb = !!(A2 && A2.data);
     if (toDb) A2.addStudent(rec);
@@ -1472,6 +1497,10 @@ class Component extends DCLogic {
     // 줄 높이: 한 화면에 15~20명 보이게 (v0.54.0, 예전 46px)
     const cell = 'min-height: 30px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 8px; border-bottom: 1px solid #EEF1F0; white-space: nowrap; overflow: hidden';
     const all = this.students().map(s => this.enrich(s));
+    // 추가 과목(둘째 과목부터): 재원생은 강사마다 한 줄 더 (원생은 하나 — 수정·기록은 같은 원생, 명수는 원생 수로 셈)
+    all.slice().forEach(s => { if (s.status !== 'act') return; ((s.extra || {}).lines || []).filter(L => L && L.n > 1 && !L.end && L.teacher).forEach(L => {
+      const ln = Object.assign({}, s, { extra: Object.assign({}, s.extra, { times: L.times || {} }), days: L.days || ['변동'], day: undefined, teacher: L.teacher, part: L.part || '' });
+      const e2 = this.enrich(ln); const dd = e2.days; all.push(Object.assign(e2, { lineN: L.n, day: dd.length ? dd.map(x => x === '변동' ? (dd.length > 1 ? 'R' : '변동') : (dd.length > 1 ? x[0] : x)).join('·') : '변동' })); }); });
     const q = (st.q || '').replace(/[-\s]/g, '').toLowerCase();
     const match = s => (!q || st.qEdit || [s.name, s.guardian, s.phone, s.gphone, String(s.id)].some(v => String(v || '').replace(/[-\s]/g, '').toLowerCase().indexOf(q) >= 0));
     const PORDER = ['드럼', '보컬', '기타', '베이스', '피아노', '우쿨렐레'];
@@ -1678,7 +1707,7 @@ class Component extends DCLogic {
     const fltRes = { on: FG.some(g => (F[g[0]] || []).length), n: curList.filter(pass).length,
       style: 'display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid #A9DCDE; background: #FFFFFF; color: #007E82; font-size: 13px; white-space: nowrap' };
     const cur = {
-      id: curSec[2], title: curSec[1], count: curList.length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)), canReg: curSec[0] === 'act',
+      id: curSec[2], title: curSec[1], count: curList.filter(s => !s.lineN).length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)), canReg: curSec[0] === 'act',
       bandStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 22px; background: ' + curSec[4] + '; border-bottom: 1px solid #E1E6E3',
       dotStyle: 'width: 10px; height: 10px; border-radius: 50%; background: ' + curSec[3],
       countStyle: 'display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600; color: ' + curSec[5]
@@ -1775,7 +1804,7 @@ class Component extends DCLogic {
       const snap = JSON.stringify(all.map(s => ({ id: s.id, join: s.join, name: s.name, cls: s.cls, part: s.part, teacher: s.teacher, day: s.day, timeTxt: s.timeTxt, count: s.count, dur: s.dur, unit: s.unit, total: s.total, pay: s.pay, cashOn: s.cashOn, cashType: (s.extra || {}).cashType || 'person', cashNo: (s.extra || {}).cashNo || '', phone: s.phone, guardian: s.guardian, gphone: s.gphone, status: s.status })));
       if (snap !== this._snap) { this._snap = snap; localStorage.setItem('academy.students', snap); }
     } catch (e) {}
-    const cnt = k => all.filter(s => s.status === k).length;
+    const cnt = k => all.filter(s => s.status === k && !s.lineN).length;
     const R = st.reg;
     // 담당 강사·수강 과목 = 직원명부(해임 안 한 직원)와 그 직원의 수강과목
     const EMP = this.staffOrdered().filter(e => e.use && !this.isDismissed(e));
@@ -1837,6 +1866,24 @@ class Component extends DCLogic {
           // 중복 선택이 꺼져 있으면 한 요일만
           this.setReg({ days: on ? R.days.filter(x => x !== d[0]) : (R.multiDay ? R.days.concat([d[0]]) : [d[0]]) });
         }, DAY[d[0]])),
+        lines: (R.lines || []).filter(L => !L.end).map(L => {
+          const n = L.n, put = p => this.setReg({ lines: (this.state.reg.lines || []).map(x => x.n === n ? Object.assign({}, x, p) : x) });
+          const quiet = (k, v) => { const x = (this.state.reg.lines || []).find(y => y.n === n); if (x) x[k] = v; };
+          const pl = TEACH[L.teacher] || [];
+          return { no: n, tid: 'ln_t_' + n, fid: 'ln_f_' + n, from: L.from || '',
+            del: () => { if (!confirm('추가 과목 ' + n + '을(를) 지우시겠습니까?')) return; this.setReg({ lines: (this.state.reg.lines || []).filter(x => x.n !== n) }); },
+            topts: [{ v: '', label: '강사 선택', sel: !L.teacher }].concat(Object.keys(TEACH).map(t => ({ v: t, label: t + (ROLE[t] === '원장' ? ' 원장님' : ' 강사') + (TEACH[t].length ? ' · ' + TEACH[t].join('·') : ''), sel: L.teacher === t }))),
+            setT: e => { const t = e.target.value, ps = TEACH[t] || []; put({ teacher: t, part: ps.indexOf(L.part) >= 0 ? L.part : (ps[0] || '') }); },
+            parts: pl.map(p => ropt(p, L.part === p, () => put({ part: p }), PART[p])),
+            days: [['월요일', '월'], ['화요일', '화'], ['수요일', '수'], ['목요일', '목'], ['금요일', '금'], ['토요일', '토'], ['변동', 'R']].map(d => ropt(d[1], (L.days || []).indexOf(d[0]) >= 0, () => { const on = (L.days || []).indexOf(d[0]) >= 0; put({ days: on ? L.days.filter(x => x !== d[0]) : (L.days || []).concat([d[0]]) }); }, DAY[d[0]])),
+            times: ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '변동'].filter(x => (L.days || []).indexOf(x) >= 0).map(x => { const t = (L.times || {})[x] || { h: '', m: '00' };
+              const st = (k, v) => { const x0 = (this.state.reg.lines || []).find(y => y.n === n); if (x0) x0.times = Object.assign({}, x0.times, { [x]: Object.assign({ h: '', m: '00' }, (x0.times || {})[x] || {}, { [k]: v }) }); };
+              return { label: x === '변동' ? 'R' : x[0], hid: 'ln_h' + n + '_' + x[0].charCodeAt(0), mid: 'ln_m' + n + '_' + x[0].charCodeAt(0), h: t.h, m: t.m, setH: e => st('h', e.target.value), setM: e => st('m', e.target.value),
+                chip: 'display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex: none; border-radius: 12px; font-size: 15px; font-weight: 600; background: ' + DAY[x][0] + '; color: ' + DAY[x][1] }; }),
+            hasTimes: (L.days || []).length > 0,
+            setF: e => quiet('from', e.target.value) };
+        }),
+        addLine: () => { const ls = this.state.reg.lines || [], n = Math.max(1, ...ls.map(x => +x.n || 1)) + 1; this.setReg({ lines: ls.concat([{ n: n, teacher: '', part: '', days: [], times: {}, from: this.todayYmd(), stick: false }]) }); },
         stickOn: R.stick ? 'true' : 'false',
         stickToggle: () => this.setReg({ stick: !R.stick }),
         stickStyle: 'display: flex; align-items: center; gap: 12px; height: 50px; margin-top: auto; flex: none; padding: 0 16px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; ' + (R.stick ? 'background: #D7EFDD; color: #2F6B43; border: 2px solid #2F6B43' : 'background: #FAFBFA; color: #3A4450; border: 1px solid #D5DBD8'),
