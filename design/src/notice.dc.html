@@ -38,7 +38,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.9</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.10</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -436,8 +436,8 @@ class Component extends DCLogic {
     const A = window.academy; if (!(A && A.data && Array.isArray(A.data.students))) return [];
     const r = A.data.students.find(x => x.name === name); if (!r) return [];
     const ex = r.extra || {}, t0 = new Date(), td = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
-    const out = (!ex.mainEnd || ex.mainEnd >= td) && r.teacher ? [r.teacher] : [];
-    (ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end >= td)) out.push(x.teacher); });
+    const out = (!ex.mainEnd || ex.mainEnd > td) && r.teacher ? [r.teacher] : [];
+    (ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end > td)) out.push(x.teacher); });
     return out;
   }
   stuInfo(name) {

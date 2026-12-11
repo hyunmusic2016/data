@@ -463,8 +463,8 @@ class Component extends DCLogic {
     const A = window.academy; if (!(A && A.data && Array.isArray(A.data.students))) return [];
     const r = A.data.students.find(x => x.name === name); if (!r) return [];
     const ex = r.extra || {}, t0 = new Date(), td = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
-    const out = (!ex.mainEnd || ex.mainEnd >= td) && r.teacher ? [r.teacher] : [];
-    (ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end >= td)) out.push(x.teacher); });
+    const out = (!ex.mainEnd || ex.mainEnd > td) && r.teacher ? [r.teacher] : [];
+    (ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end > td)) out.push(x.teacher); });
     return out;
   }
   stuInfo(name) {
