@@ -153,7 +153,7 @@
     var bsR = function () { try { var o = JSON.parse(localStorage.getItem('academy.bellSeen') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (x) { return {}; } };
     var seen = function () { return +(bsR()[me] || 0); };
     var mine = function (e) { return String(e.who || '').split(' · ')[0] === me; };
-    var upd = function () { var n = bellList(me, st.role === 'owner').filter(function (e) { return e.at > seen() && !mine(e); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
+    var upd = function () { var n = !A.logReady ? 0 : bellList(me, st.role === 'owner').filter(function (e) { return e.at > seen() && !mine(e); }).length, c = document.getElementById('acBellN'); b.classList.toggle('on', n > 0); c.hidden = !n; c.textContent = n > 99 ? '99+' : n; };
     var draw = function () {
       var L = bellList(me, st.role === 'owner'), sv = seen(), day = '';
       var h = '<div class="bh"><b>변동 알림</b><span>최근 7일</span><button type="button" class="bx" aria-label="닫기">×</button></div><div class="bl">';
@@ -387,7 +387,7 @@
           if (first) Object.keys(mine).forEach(function (k) { if (!(k in srv) && mine[k]) { srv[k] = mine[k]; add.push(k); } });
           known.logs = Object.assign({}, srv);
           if (A.unsentCount()) Object.keys(unsent).forEach(function (u) { var m = /^log:(.+)$/.exec(u); if (!m) return; if (mine[m[1]]) srv[m[1]] = mine[m[1]]; else delete srv[m[1]]; });
-          logWrite(srv);
+          logWrite(srv); setTimeout(syncLogs, 0);   // 불러오기 전에 확인한 변동 알림(bellSeen) 등 이 기기 값이 더 새로우면 서버로
           if (add.length) logPush(add.map(function (k) { return [k, srv[k]]; }));
           if (first) rawSet('academy.logsUp', '1');
         }
