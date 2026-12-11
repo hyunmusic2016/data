@@ -106,12 +106,20 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.160.1</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.161.0</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
   <button type="button" id="bSheet" class="noexp" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
   <button type="button" id="bPrint" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>인쇄</button>
+  <span class="noexp" style="position: relative; display: inline-flex">
+  <button type="button" id="bExp" aria-haspopup="menu" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg><span id="bExpL">내보내기</span></button>
+  <div id="expMenu" role="menu" aria-label="내보내기" hidden style="position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 61; width: 200px; box-sizing: border-box; padding: 6px; flex-direction: column; gap: 2px; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 12px; box-shadow: 0 12px 32px rgba(23, 32, 28, 0.16)">
+    <button type="button" role="menuitem" class="expitem" data-ex="img" style="height: 38px; padding: 0 12px; border: none; border-radius: 9px; background: transparent; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer">이미지로 내보내기</button>
+    <button type="button" role="menuitem" class="expitem" data-ex="pdf" style="height: 38px; padding: 0 12px; border: none; border-radius: 9px; background: transparent; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer">PDF로 내보내기</button>
+    <button type="button" role="menuitem" class="expitem" data-ex="xls" style="height: 38px; padding: 0 12px; border: none; border-radius: 9px; background: transparent; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer">엑셀로 내보내기</button>
+  </div>
+  </span>
 </div>
 </main>
 </div>
@@ -560,6 +568,40 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function putSheet() { try { var js = JSON.stringify(sheetData()); if (js !== shJs) { shJs = js; localStorage.setItem('sheet.stats', js); } } catch (e) {} }
   document.getElementById('bSheet').onclick = function () { putSheet(); shWin = window.open('sheet.html?k=stats', '_blank'); clearInterval(window._shT); window._shT = setInterval(function () { if (!shWin || shWin.closed) { clearInterval(window._shT); return; } putSheet(); }, 1500); };
   document.getElementById('bPrint').onclick = function () { window.print(); };
+  // ---------- 내보내기 (이미지 PNG / PDF A4 가로 / 엑셀) ----------
+  (function () {
+    var bx = document.getElementById('bExp'), mn = document.getElementById('expMenu'), lb = document.getElementById('bExpL');
+    var css = document.createElement('style'); css.textContent = '#expMenu:not([hidden]){display:flex}#expMenu .expitem:hover{background:#F2F4F3!important}'; document.head.appendChild(css);
+    var show = function (on) { mn.hidden = !on; bx.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    bx.onclick = function (e) { e.stopPropagation(); show(mn.hidden); };
+    document.addEventListener('mousedown', function (e) { if (!mn.hidden && !mn.contains(e.target) && !bx.contains(e.target)) show(false); });
+    var lib = function (src, name) { return new Promise(function (res, rej) { if (window[name]) return res(window[name]); var sc = document.createElement('script'); sc.src = src; sc.onload = function () { res(window[name]); }; sc.onerror = function () { rej(new Error('load ' + src)); }; document.head.appendChild(sc); }); };
+    var fname = function (ext) { var t = { sum: '요약', mon: '수입·지출', stu: '원생', les: '수업', cnt: '수업', sub: '과목' }[S.tab] || ''; return '통계_' + t + (S.tab === 'cnt' && S.by === 'sub' ? '_과목별' : '') + '_' + perLabel().replace(/\s/g, '') + '.' + ext; };
+    var save = function (fn, blob) { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1000); };
+    var snap = function () { return lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'html2canvas').then(function (h2c) { var el = document.getElementById('sec');
+      return h2c(el, { scale: 2, backgroundColor: '#FFFFFF', useCORS: true, logging: false,
+        ignoreElements: function (e) { return !!(e.classList && (e.classList.contains('noprint') || e.classList.contains('noexp')) && e !== el && el.contains(e)); },
+        onclone: function (doc) { var st = doc.createElement('style'); st.textContent = '#sec,#sec *{animation:none!important;transition:none!important}#sec{height:auto!important;max-height:none!important;flex:none!important;overflow:visible!important}#sec .shellscroll{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}'; doc.head.appendChild(st);
+          var c = doc.getElementById('sec'); if (c) { c.style.width = el.offsetWidth + 'px'; var tg = doc.createElement('div'); tg.textContent = perLabel() + ' · ' + ({ stu: '원생' }[S.tab] || ('수업 · ' + (S.by === 'sub' ? '과목별' : '강사별'))); tg.style.cssText = 'padding:10px 24px 0;font-size:18px;font-weight:600;color:#5B86C9'; c.insertBefore(tg, c.children[1] || null); } } }); }); };
+    var busy = function (on) { lb.textContent = on ? '내보내는 중…' : '내보내기'; bx.disabled = !!on; };
+    var run = function (k) { show(false); busy(true); var p;
+      if (k === 'img') p = snap().then(function (cv) { return new Promise(function (r) { cv.toBlob(r, 'image/png'); }); }).then(function (b) { save(fname('png'), b); });
+      else if (k === 'pdf') p = Promise.all([snap(), lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'jspdf')]).then(function (a) { var cv = a[0], pdf = new a[1].jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        var M = 7, PW = 297 - M * 2, PH = 210 - M * 2, ppm = cv.width / PW, sh = Math.floor(PH * ppm);
+        for (var y = 0, pg = 0; y < cv.height; y += sh, pg++) { var h = Math.min(sh, cv.height - y), pc = document.createElement('canvas'); pc.width = cv.width; pc.height = h; var g = pc.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, pc.width, h); g.drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h); if (pg) pdf.addPage(); pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, PW, h / ppm); }
+        save(fname('pdf'), pdf.output('blob')); });
+      else p = lib('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js', 'XLSX').then(function (X) { var D = sheetData(), rows = [[{ v: D.title, s: { font: { bold: true, sz: 14 } } }], [{ v: D.sub || '' }], []], merges = [];
+        var hx = function (c) { return c && /^#[0-9A-Fa-f]{6}$/.test(c) ? c.slice(1).toUpperCase() : null; };
+        D.grid.forEach(function (row, ri) { var out = []; (row || []).forEach(function (c) { var o = c && typeof c === 'object' ? c : { v: c }, v = o.v == null ? '' : o.v, num = typeof v === 'number', st = { font: { bold: !!o.b, color: hx(o.fg) ? { rgb: hx(o.fg) } : undefined }, alignment: { horizontal: o.al || (num ? 'right' : 'left'), vertical: 'center' }, border: v === '' && !o.bg ? {} : { top: { style: 'thin', color: { rgb: 'D9DEE3' } }, bottom: { style: 'thin', color: { rgb: 'D9DEE3' } }, left: { style: 'thin', color: { rgb: 'D9DEE3' } }, right: { style: 'thin', color: { rgb: 'D9DEE3' } } } };
+            if (hx(o.bg)) st.fill = { patternType: 'solid', fgColor: { rgb: hx(o.bg) } };
+            var cell = { v: v, t: num ? 'n' : 's', s: st }; if (num) cell.z = '#,##0';
+            if (o.span > 1) merges.push({ s: { r: ri + 3, c: out.length }, e: { r: ri + 3, c: out.length + o.span - 1 } });
+            out.push(cell); for (var i = 1; i < (o.span || 1); i++) out.push({ v: '', t: 's', s: st }); }); rows.push(out); });
+        var ws = X.utils.aoa_to_sheet(rows); ws['!merges'] = merges; ws['!cols'] = (D.widths || []).map(function (w) { return { wpx: w }; });
+        var wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '통계'); X.writeFile(wb, fname('xlsx')); });
+      p.catch(function (e) { window.console && console.warn('내보내지 못했습니다', e); alert('내보내지 못했습니다. 잠시 뒤 다시 해 주세요.'); }).then(function () { busy(false); }); };
+    mn.addEventListener('click', function (e) { var b = e.target.closest('[data-ex]'); if (b) run(b.getAttribute('data-ex')); });
+  })();
 
   // ---------- 그리기 ----------
   function menu() {
