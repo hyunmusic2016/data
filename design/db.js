@@ -1231,7 +1231,7 @@
       var g = groups[groups.length - 1];   // 같은 사람이 3분 안에 이어서 바꾼 것은 한 묶음
       if (g && g.who === x.who && g.last - x.at < 180000) { g.lines = x.lines.concat(g.lines); g.last = x.at; } else groups.push({ who: x.who, at: x.at, last: x.at, lines: x.lines.slice() });
     });
-    LogPanel.render({ sub: CL_PAGE_NAME[clPage()] || '', color: C, chipFg: nt ? '#3C1E1E' : C[0], iconBg: nt ? '#FEE500' : C[0], iconFg: nt ? '#3C1E1E' : '#FFFFFF', tagFg: nt ? '#FEE500' : '#FFFFFF', countFg: nt ? '#8A6410' : C[0], focus: nt ? '#C9A400' : C[0],
+    LogPanel.render({ whoTag: nt ? function (n) { var tk = {}; try { tk = (JSON.parse(localStorage.getItem('academy.tickets') || '{}') || {})[n] || {}; } catch (e) {} var DC = { '월': ['#F9D9D6', '#9A3A31'], '화': ['#D6E6F7', '#2E5A8A'], '수': ['#FCF1C2', '#7A6200'], '목': ['#D7EFDD', '#2F6B43'], '금': ['#FBE0CC', '#8A4A1C'], '토': ['#E6DFF5', '#5B4A8B'], '일': ['#F9D9D6', '#9A3A31'] }; return (tk.days || []).filter(function (g) { return DC[g]; }).map(function (g) { return '<span style="display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 5px; background: ' + DC[g][0] + '; color: ' + DC[g][1] + '; font-size: 11px; font-weight: 600; line-height: 18px">' + g + '요일</span>'; }).join(''); } : null, sub: CL_PAGE_NAME[clPage()] || '', color: C, chipFg: nt ? '#3C1E1E' : C[0], iconBg: nt ? '#FEE500' : C[0], iconFg: nt ? '#3C1E1E' : '#FFFFFF', tagFg: nt ? '#FEE500' : '#FFFFFF', countFg: nt ? '#8A6410' : C[0], focus: nt ? '#C9A400' : C[0],
       groups: groups, note: A.clReady === false ? 'Supabase에서 014 SQL을 실행하면 다른 컴퓨터와 같이 봅니다 (지금은 이 브라우저에만)' : '', noteWarn: true, onClose: function () {} });
   }
   function clOpen() {

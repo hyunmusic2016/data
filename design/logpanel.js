@@ -13,7 +13,7 @@
     if (i > 0) { var left = body.slice(0, i), sp = left.lastIndexOf(' '); head = sp > 0 ? left.slice(0, sp) : ''; a = sp > 0 ? left.slice(sp + 1) : left; b = body.slice(i + 3); }
     return { who: who, head: head, a: a, b: b, bad: /지움|삭제|취소|뺌/.test(String(l)), add: /추가|발송|수납|복귀|되살림|등록|출석/.test(String(l)) };
   }
-  function lineHTML(l, C, chipFg) {
+  function lineHTML(l, C, chipFg, o) {
     if (l && l.more) return '<div style="text-align: center; padding: 6px 0 4px"><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid #DDE2DF; background: #F6F7F7; color: #5B6670; font-size: 12px; font-weight: 600">' + l.more + '</span></div>';
     var x = split(l), E = /^\(?빈칸\)?$|^없음$/;
     var gone = x.a != null && E.test(String(x.b == null ? '' : x.b)) && !E.test(String(x.a)), put = x.b != null && E.test(String(x.a == null ? '' : x.a)) && !E.test(String(x.b));
@@ -26,7 +26,7 @@
     return '<div style="display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-top: 1px dashed #EEF1EF">'
       + '<span style="flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: ' + dot + '"></span>'
       + '<span style="min-width: 0; font-size: 13px; line-height: 1.85; color: #3A4450; word-break: keep-all; overflow-wrap: anywhere">'
-      + (x.who ? '<span style="display: inline-block; margin-right: 5px; padding: 0 7px; border-radius: 6px; background: ' + C[1] + '; color: ' + chipFg + '; font-size: 12px; font-weight: 600; line-height: 20px">' + esc(x.who) + '</span>' : '')
+      + (x.who && o && o.whoTag ? o.whoTag(x.who) + '<span style="margin-right: 5px; font-weight: 600; color: #17201C">' + esc(x.who) + '</span>' : '') + (x.who && !(o && o.whoTag) ? '<span style="display: inline-block; margin-right: 5px; padding: 0 7px; border-radius: 6px; background: ' + C[1] + '; color: ' + chipFg + '; font-size: 12px; font-weight: 600; line-height: 20px">' + esc(x.who) + '</span>' : '')
       + esc(x.head) + val
       + '</span></div>';
   }
@@ -50,7 +50,7 @@
         + '<div style="flex: 1; min-width: 0; padding: 10px 12px 6px; border-radius: 14px; border: 1px solid ' + (g.sel ? '#7FCF95' : '#E6EAE8') + '; background: ' + (g.sel ? '#F1FAF3' : '#FFFFFF') + '; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)">'
         + '<div style="display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px"><span style="font-size: 14px; font-weight: 600; color: #17201C">' + esc(who || '알 수 없음') + '</span>' + (lpAdm(who) ? '<span style="padding: 0 7px; border-radius: 999px; background: #F3E6C4; color: #7A5C12; font-size: 11px; font-weight: 600; line-height: 18px">관리자</span>' : '') + (utag ? '<span style="padding: 0 7px; border-radius: 999px; background: #FDEBD8; color: #B4641F; font-size: 11px; font-weight: 600; line-height: 18px">↶ ' + utag + '</span>' : '') + '<span style="font-size: 12px; color: #8A949E">' + tm + '</span></div>'
         + (g.where ? '<div style="font-size: 12px; color: #2952A3; margin-bottom: 2px">' + esc(g.where) + '</div>' : '')
-        + lines.map(function (l) { return lineHTML(l, C, chipFg); }).join('') + '</div></div>';
+        + lines.map(function (l) { return lineHTML(l, C, chipFg, o); }).join('') + '</div></div>';
     });
     var list = el.querySelector('[data-lp-list]'), top = list.scrollTop;
     list.innerHTML = h || '<div style="padding: 48px 12px; text-align: center; color: #8A949E"><div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 14px; background: ' + C[1] + '; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + chipFg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"></path><circle cx="12" cy="12" r="9"></circle></svg></div><div style="font-size: 13px">' + (qq ? '찾는 기록이 없습니다' : (o.empty || '아직 기록이 없습니다')) + '</div></div>';
