@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.10</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.11</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1501,7 +1501,7 @@ class Component extends DCLogic {
   students() {
     // 두 과목 원생의 수업 종료한 과목 줄: 종료한 달에는 맨 아래 '수업 종료' 묶음으로
     const SC = this.sheetList()[Math.min(this.state.sheet, this.sheetList().length - 1)] || [], MON = SC[1] || SC[3] || 11;
-    return this.studentsCore().map(r => r.lineEnd && r.g !== '퇴휴' && this.kOf(r.lineEnd) === MON ? Object.assign({}, r, { g: '퇴휴', origG: r.g, status: '수업 종료', lnEnded: true, outDate: r.lineEnd }) : r).concat(this.trialRows());
+    return this.studentsCore().map(r => r.lineEnd && r.g !== '퇴휴' && this.kOf(r.lineEnd) === MON ? Object.assign({}, r, { g: '퇴휴', origG: r.g, status: '수업 종료', lnEnded: true, outDate: r.lineEnd, endTo: this.lineEndTo(r) }) : r).concat(this.trialRows());
   }
   studentsCore() {
     // 수업 요일·시간·드럼스틱 변경(수강생대장과 같이 쓰는 기록)을 적용 날짜가 들어 있는 달부터 반영한다.
@@ -1924,6 +1924,12 @@ class Component extends DCLogic {
     if (!(ex.lines || []).length) return null;
     const n = s.line || 1, L0 = n === 1 ? null : ex.lines.find(x => +x.n === n);
     return { s: s, st: st, ex: ex, n: n, ended: (n === 1 ? ex.mainEnd : (L0 && L0.end)) || '' };
+  }
+  // 수업 종료한 과목 줄: 수강을 이어 쓰는 남은 과목 강사
+  lineEndTo(r) {
+    const A = window.academy, st = A && A.data && (A.data.students || []).find(x => x && x.dbId === r.dbId); if (!st) return '';
+    const ex = st.extra || {}, d = r.lineEnd, L = [{ n: 1, teacher: st.teacher, end: ex.mainEnd }].concat((ex.lines || []).map(x => ({ n: +x.n, teacher: x.teacher, end: x.end })));
+    const o = L.find(x => x.n !== (r.line || 1) && x.teacher && (!x.end || x.end > d)); return o ? o.teacher : '';
   }
   endLine(ok) {
     const Q = this.state.qe, I = this.lineInfo(); if (!I) return;
@@ -3967,7 +3973,7 @@ class Component extends DCLogic {
         const mini = (bg, fg) => 'display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; font-size: 10px; font-weight: 600; background: ' + bg + '; color: ' + fg;
         // 강사 이동: 예전 강사 탭 '이동' 줄의 수강은 새 강사에게 통째로 넘김 (동그라미·미납·차액 없이 '수강 → 새 강사'만)
         const movedAway = s.status === '강사 변경';
-        const V = movedAway ? Object.assign({}, tkView(s, r), { dots: [], dotGroups: [], dotLines: [], canPlan: false, plan: null, subParts: [{ t: '수강 → ' + (s.moveTo || '새 강사'), style: 'color: #8A949E; font-weight: 600' }], lateLine: '', diffLine: '', queueTxt: '' }) : tkView(s, r);
+        const V = s.lnEnded ? Object.assign({}, tkView(s, r), { dots: [], dotGroups: [], dotLines: [], canPlan: false, plan: null, subParts: [{ t: '수강 → ' + (s.endTo || '남은 과목'), style: 'color: #8A949E; font-weight: 600' }], lateLine: '', diffLine: '', queueTxt: '' }) : movedAway ? Object.assign({}, tkView(s, r), { dots: [], dotGroups: [], dotLines: [], canPlan: false, plan: null, subParts: [{ t: '수강 → ' + (s.moveTo || '새 강사'), style: 'color: #8A949E; font-weight: 600' }], lateLine: '', diffLine: '', queueTxt: '' }) : tkView(s, r);
         if (movedAway) { this._unpaid[s.id] = 0; (this._diffLeft = this._diffLeft || {})[s.id] = 0; (this._remain = this._remain || {})[s.id] = 0; }
         const pool = movedAway || s.trial ? null : this.sibPool(s.name.replace('$', ''), (this._poolCalc = this._poolCalc && this._poolCalc.m === EV ? this._poolCalc : { m: EV, f: mkCalc(MON, EV, this.baseRows(), false) }).f, this.baseRows());
         const poolOk = !!(pool && !pool.due && !r.paid);
