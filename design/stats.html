@@ -106,7 +106,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.157.0</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.158.0</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
@@ -180,10 +180,12 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     Object.keys(M).forEach(function (sid) {
       var r = bySid[sid]; if (!r) return; var C = M[sid] || {};
       Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {}, g = row.split('-')[1] || '';
+        // 두 과목 원생의 추가 과목 줄('D12#2-목'): 강사·과목은 그 과목 것
+        var lm = /#(\d+)-/.exec(row), LN = lm ? ((r.extra || {}).lines || []).filter(function (x) { return x && +x.n === +lm[1]; })[0] : null, rr = LN ? Object.assign({}, r, { teacher: LN.teacher, part: LN.part || r.part }) : r;
         Object.keys(e).forEach(function (q) { if (!/^\d+$/.test(q)) return; var v = e[q], kind = v === '수' ? 'att' : v === '결' ? 'abs' : v === '보' ? 'mk' : v === '연' ? 'pp' : v === 'M' ? (e['s' + q] === '수' ? 'att' : e['s' + q] === '결' ? 'abs' : '') : ''; if (!kind) return;
-          var t = MV[r.name] ? (e['by' + q] || MV[r.name].prev.teacher) : (r.teacher || ''); if (S.t && t !== S.t) return;
+          var t = LN ? (e['by' + q] || LN.teacher || '') : MV[r.name] ? (e['by' + q] || MV[r.name].prev.teacher) : (r.teacher || ''); if (S.t && t !== S.t) return;
           var ymd = ym + '-' + pad(q), w = W7[new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, +q).getDay()];
-          out.push({ r: r, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
+          out.push({ r: rr, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
     });
     return out;
   }
@@ -280,9 +282,9 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function akm(by, k) { return by && by._a ? (by._a[k] || 0) : (by[k] || 0) * unitOf(k); }
   function aUnit(by, k) { return by && by._a ? Math.round((by._a[k] || 0) / ((by[k] || 1))) : unitOf(k); }
   // 출석부가 센 수업(lessonStats who)을 원생 수강과목별로: {과목: {달: {유형: 횟수, _a: 금액, _o}}}, 금액 = 그 강사·달·유형 평균 회당
-  function lsBySub(recs) { var P = {}, TS = {}, out = {}; students().forEach(function (r) { P[String(r.name || '').replace('$', '')] = r.part || '기타'; }); (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.name) TS[t.name] = t.subject || '기타'; });
+  function lsBySub(recs) { var P = {}, TS = {}, out = {}; students().forEach(function (r) { var n0 = String(r.name || '').replace('$', ''); P[n0] = r.part || '기타'; ((r.extra || {}).lines || []).forEach(function (L) { if (L && L.teacher) P[n0 + '|' + L.teacher] = L.part || P[n0]; }); }); (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.name) TS[t.name] = t.subject || '기타'; });
     recs.forEach(function (rec) { var U = {}; Object.keys(rec.by || {}).forEach(function (k) { var b = rec.by[k], nm = b.name.replace(/ 레슨$/, ''); U[nm] = { u: b.n ? (b.amt || 0) / b.n : 0, b: b }; LCOL[nm] = [b.bg, b.fg, b.fg]; });
-      (rec.who || []).forEach(function (w) { var u = U[w.y]; if (!u) return; var sj = w.tr ? (w.p || TS[w.n] || '기타') : (P[w.n] || '기타'), m = ((out[sj] = out[sj] || {})[rec.ym] = out[sj][rec.ym] || { _a: {}, _o: {} }); m[w.y] = (m[w.y] || 0) + 1; m._a[w.y] = (m._a[w.y] || 0) + (w.a != null ? w.a : u.u); m._o[w.y] = u.b.o; }); });
+      (rec.who || []).forEach(function (w) { var u = U[w.y]; if (!u) return; var sj = w.tr ? (w.p || TS[w.n] || '기타') : (P[w.n + '|' + rec.t] || P[w.n] || '기타'), m = ((out[sj] = out[sj] || {})[rec.ym] = out[sj][rec.ym] || { _a: {}, _o: {} }); m[w.y] = (m[w.y] || 0) + 1; m._a[w.y] = (m._a[w.y] || 0) + (w.a != null ? w.a : u.u); m._o[w.y] = u.b.o; }); });
     Object.keys(out).forEach(function (sj) { Object.keys(out[sj]).forEach(function (ym) { var m = out[sj][ym]; Object.keys(m._a).forEach(function (k) { m._a[k] = Math.round(m._a[k]); }); }); }); return out; }
   function subjNames() { return H.subjectList().map(function (x) { return x.name; }); }
   function lsMrg(d, m) { d._a = d._a || {}; d._o = d._o || {}; tyKeysOf(m).forEach(function (k) { d[k] = (d[k] || 0) + m[k]; d._a[k] = (d._a[k] || 0) + (m._a[k] || 0); d._o[k] = m._o[k]; }); }
