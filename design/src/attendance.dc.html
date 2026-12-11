@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.12</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.13</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2986,9 +2986,12 @@ class Component extends DCLogic {
   tkHistData(T) {
     const p2 = n => String(n).padStart(2, '0');
     const months = [11].concat(Object.keys(this.state.evByMonth || {}).map(Number)).filter((m, i, a) => m > 0 && a.indexOf(m) === i);
-    const isMine = k => T.ids.indexOf(String(k)) >= 0 || (/^[A-Z]\d+$/.test(T.key) && String(k).indexOf(T.key + '-') === 0);
+    const isMine = k => T.ids.indexOf(String(k)) >= 0 || (/^[A-Z]\d+$/.test(T.key) && (String(k).indexOf(T.key + '-') === 0 || String(k).indexOf(T.key + '#') === 0));
     const lessons = [], others = [];
-    months.forEach(m => { const ev = this.monthEvents(m) || {}; Object.keys(ev).filter(isMine).forEach(k => { const e = ev[k] || {}; Object.keys(e).forEach(d => { if (!/^\d+$/.test(d)) return; const ymd = this.ymK(m) + '-' + p2(+d); if (e[d] === '수' || e[d] === '결') lessons.push({ ymd: ymd, kind: e[d], nAdj: e['nm' + d] === 'show' ? 0 : (+e['n' + d] || 0), nShow: e['nm' + d] === 'show' ? (+e['n' + d] || 0) : 0 }); else if (e[d] === '연' || e[d] === '보' || (e[d] === 'M' && (e['s' + d] === '수' || e['s' + d] === '결'))) others.push({ ymd: ymd, kind: e[d], ms: e['s' + d] || '' }); }); }); });
+    // 두 과목 원생: 줄 키 'D12#2-목'의 과목 번호 → 수강과목
+    const SUB = (() => { const A = window.academy, s = T.s || {}, st = s.dbId && A && A.data && (A.data.students || []).find(x => x && x.dbId === s.dbId), ex = (st && st.extra) || {}; if (!st || !(ex.lines || []).length) return null; const o = { 1: st.part || '' }; ex.lines.forEach(L => { if (L) o[+L.n] = L.part || ''; }); return o; })();
+    const subOf = k => { if (!SUB) return ''; const m = /#(\d+)-/.exec(String(k)); return SUB[m ? +m[1] : 1] || ''; };
+    months.forEach(m => { const ev = this.monthEvents(m) || {}; Object.keys(ev).filter(isMine).forEach(k => { const e = ev[k] || {}; Object.keys(e).forEach(d => { if (!/^\d+$/.test(d)) return; const ymd = this.ymK(m) + '-' + p2(+d); if (e[d] === '수' || e[d] === '결') lessons.push({ sub: subOf(k), ymd: ymd, kind: e[d], nAdj: e['nm' + d] === 'show' ? 0 : (+e['n' + d] || 0), nShow: e['nm' + d] === 'show' ? (+e['n' + d] || 0) : 0 }); else if (e[d] === '연' || e[d] === '보' || (e[d] === 'M' && (e['s' + d] === '수' || e['s' + d] === '결'))) others.push({ sub: subOf(k), ymd: ymd, kind: e[d], ms: e['s' + d] || '' }); }); }); });
     lessons.sort((a, b) => a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : 0);
     const TR = T.s && T.s.trial;
     let pays = this.readPays().filter(p => p && (TR ? p.trial === TR.id : (p.name === T.name && p.kind !== 'trial' && p.kind !== 'repay'))).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0)));
@@ -4401,7 +4404,7 @@ class Component extends DCLogic {
                     const out = []; let cur = null;
                     seq.forEach(x => { if (!cur || (x.k >= 0 && x.k % GS === 0 && cur.items.some(y => y.cnt))) out.push(cur = { items: [] }); const l = x.l, wd0 = '일월화수목금토'[new Date(l.ymd + 'T12:00:00').getDay()];
                       const K = { '수': ['출석', this.ltStyle(T.s, l.ymd).bg, bcol(x.k)], '결': ['결석', '#FDEBE4', '#E0605A'], '연': ['연기', '#EEF1F0', '#5E6873'], '보': ['보강 예정', '#E3ECFD', '#1E4FA8'], 'M': [l.ms === '수' ? '보강 출석' : l.ms === '결' ? '보강 결석' : '보강', '#E3ECFD', '#1E4FA8'] }[l.kind];
-                      cur.items.push({ go: () => this.goLesson(l.ymd), cnt: x.k >= 0, n: x.k >= 0 ? String(l.no || x.k + 1) : l.kind === '연' ? '연' : '보', t: md(l.ymd) + ' (' + wd0 + ')', w: K[0],
+                      cur.items.push({ go: () => this.goLesson(l.ymd), cnt: x.k >= 0, n: x.k >= 0 ? String(l.no || x.k + 1) : l.kind === '연' ? '연' : '보', t: md(l.ymd) + ' (' + wd0 + ')', w: (l.sub ? l.sub + ' ' : '') + K[0],
                         st: 'display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 5px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #17201C; background: ' + K[1] + (x.k < 0 ? '; border: 1px dashed #C9D0CC' : ''),
                         nst: 'display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; font-size: 11px; color: #FFFFFF; background: ' + K[2],
                         wst: 'font-size: 11px; font-weight: 600; color: ' + K[2] }); });
