@@ -54,10 +54,10 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       <div style="flex: 1 1 auto; min-height: 0; overflow: auto">
         <sc-for list="{{ltDetail.groups}}" as="G" hint-placeholder-count="2"><div class="ltg">
           <div class="ltgd" style="display: flex; align-items: center; gap: 8px; margin: 12px 0 4px"><span style="{{G.chip}}">{{G.label}}</span><span style="font-size: 13px; color: #8A949E">{{G.sum}}</span><i style="flex: 1; height: 1px; background: #E6EAE8"></i></div>
-          <div><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div class="ltr" style="display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: 8px; padding: 10px 4px; border-bottom: 1px solid #F0F2F1">
-            <span style="display: flex; flex-direction: column; white-space: nowrap; overflow: hidden"><b style="font-size: 17px; font-weight: 600">{{r.name}}</b><span style="font-size: 13px; color: #8A949E">{{r.time}}</span></span>
-            <span class="ltscr" style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{r.chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.go}}" title="{{c.title}}" style="{{c.st}}"><span style="{{c.nst}}">{{c.n}}</span>{{c.t}}<sc-if value="{{c.abs}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #C2410C">결석</span></sc-if></button></sc-for></span>
-            <span style="text-align: right; font-size: 19px; font-weight: 600">{{r.n}}<span style="font-size: 12px; color: #8A949E; font-weight: 400">회</span></span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{G.rows}}" as="r" hint-placeholder-count="2"><div class="ltr" style="display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'nm n' 'ch ch'; align-items: center; row-gap: 8px; padding: 10px 12px; border: 1px solid #E6EAE8; border-radius: 14px">
+            <span style="grid-area: nm; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden"><b style="font-size: 16px; font-weight: 600">{{r.name}}</b><span style="font-size: 13px; color: #8A949E">{{r.time}}</span></span>
+            <span class="ltscr" style="grid-area: ch; display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{r.chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.go}}" title="{{c.title}}" style="{{c.st}}"><span style="{{c.nst}}">{{c.n}}</span>{{c.t}}<sc-if value="{{c.abs}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #C2410C">결석</span></sc-if></button></sc-for></span>
+            <span style="grid-area: n; text-align: right; font-size: 16px; font-weight: 600">{{r.n}}<span style="font-size: 12px; color: #8A949E; font-weight: 400">회</span></span>
           </div></sc-for></div>
         </div></sc-for>
       </div>
@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.19</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.20</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
