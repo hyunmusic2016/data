@@ -72,7 +72,7 @@
     el.innerHTML = '<div style="padding: 18px 18px 12px; background: #FFFFFF; border-bottom: 1px solid #E6EAE8; display: flex; flex-direction: column; gap: 10px">'
       + '<div style="display: flex; align-items: center; gap: 10px">'
       + '<span data-lp-icon style="width: 32px; height: 32px; flex: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(23, 32, 28, 0.12)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg></span>'
-      + '<span style="display: flex; flex-direction: column; gap: 1px"><span data-lp-title style="font-size: 18px; font-weight: 600; letter-spacing: -0.2px; padding: 0 2px">변경 기록</span><span style="font-size: 12px; color: #8A949E"><span data-lp-sub></span> <span data-lp-count style="font-weight: 600"></span></span></span>'
+      + '<span style="display: flex; flex-direction: column; gap: 1px"><span style="display: flex; align-items: center; gap: 8px"><span data-lp-title style="font-size: 18px; font-weight: 600; letter-spacing: -0.2px; padding: 0 2px">변경 기록</span><span data-lp-who style="display: none; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; align-items: center; white-space: nowrap"></span></span><span style="font-size: 12px; color: #8A949E"><span data-lp-sub></span> <span data-lp-count style="font-weight: 600"></span></span></span>'
       + '<button type="button" data-lp-close aria-label="닫기" style="margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; font-family: ' + FONT + '; font-size: 17px; cursor: pointer">×</button></div>'
       + '<div data-lp-scopes style="display: none; gap: 6px; flex-wrap: wrap"></div>'
       + '<div style="position: relative"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2.2" stroke-linecap="round" style="position: absolute; left: 11px; top: 10px"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="lp_search" type="text" data-noclear="1" placeholder="" aria-label="기록 찾기" style="width: 100%; box-sizing: border-box; height: 36px; padding: 0 12px 0 32px; border-radius: 10px; border: 1px solid #DDE2DF; background: #F7F9F8; font-family: ' + FONT + '; font-size: 13px; color: #17201C; outline: none"></div>'
@@ -99,6 +99,7 @@
       var ic = el.querySelector('[data-lp-icon]'); ic.style.background = o.iconBg || C[0]; ic.style.color = o.iconFg || '#FFFFFF';
       el.querySelector('[data-lp-title]').style.background = 'linear-gradient(transparent 60%, ' + C[2] + ' 60%)';
       el.querySelector('[data-lp-sub]').textContent = o.sub || '';
+      var wh = el.querySelector('[data-lp-who]'); wh.textContent = o.who ? o.who.name : ''; wh.style.display = o.who ? 'inline-flex' : 'none'; if (o.who) { wh.style.background = o.who.bg || '#EEF1F0'; wh.style.color = o.who.fg || '#3A4450'; }
       el.querySelector('[data-lp-count]').style.color = o.countFg || C[0];
       draw();
     },
