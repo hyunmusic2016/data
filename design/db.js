@@ -878,8 +878,9 @@
   }, true);
   // 다른 탭(창)에서 데이터를 새로 불러오면 이 탭도 바로 바꾼다 (원생 등록·삭제 등)
   window.addEventListener('storage', function (e) {
+    if (e.key === 'academy.stuLines' && A.data) { applyLines(); document.dispatchEvent(new CustomEvent('academy:data')); rerender(); return; }
     if (e.key !== 'academy.cache' || !e.newValue || !A.data) return;
-    try { var c = JSON.parse(e.newValue); if (c && c.data) { A.data = c.data; document.dispatchEvent(new CustomEvent('academy:data')); rerender(); } } catch (x) {}
+    try { var c = JSON.parse(e.newValue); if (c && c.data) { A.data = c.data; applyLines(); document.dispatchEvent(new CustomEvent('academy:data')); rerender(); } } catch (x) {}
   });
   A.addStudent = function (rec) {
     try { addEv(rec.name, '신규 등록 (' + md(anyToYmd(rec.join) || '') + ') · ' + (rec.teacher || '') + ' ' + dayTxt(rec.days || [], (rec.extra || {}).times), anyToYmd(rec.join)); } catch (e) {}
