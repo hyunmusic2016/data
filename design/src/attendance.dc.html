@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.155.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.156.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3674,8 +3674,16 @@ class Component extends DCLogic {
       const CARRY = (this._carry || {})[s0.name.replace('$', '')];
       let cyLeft = 0;   // 형제 합계가 끝나고 받은 남은 회차: 그 수업들은 레슨시작일에 넣지 않음
       const FRESH = (this.state.statusList || []).filter(e => e.name === s0.name.replace('$', '') && e.kind === 'back' && e.ticket === 'NEW').map(e => e.date);
+      // 두 과목 원생: 다른 강사 탭 과목 줄(같은 원생 번호, 다른 과목 번호)의 출결·수납도 날짜순으로 같이 셈 (통합 수강권). 같은 날이면 시간이 이른 줄이 먼저
+      const sibLn = {}; sibs.forEach(x => { sibLn[x.line || 1] = 1; });
+      const tMin = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return 9999; let h = +m[1]; if (h < 12) h += 12; return h * 60 + +m[2]; };
+      let brC = null; const phRow = id => { brC = brC || this.baseRows(); return brC.find(r => r.id === id); };
+      const sbOf = EVm => { if (s0.trial || !/^D\d+$/.test(String(k))) return sibs;
+        const ph = Object.keys(EVm || {}).filter(id => { const m = /^(D\d+)(?:#(\d+))?-/.exec(id); return m && m[1] === k && !sibLn[+(m[2] || 1)] && !sibs.some(x => x.id === id); }).map(id => { const r = phRow(id) || {}; return { id: id, g: r.g || id.split('-').pop(), time: r.time || '', _ph: true }; });
+        return ph.length ? sibs.concat(ph).sort((a, b) => tMin(a.time) - tMin(b.time)) : sibs; };
       const runMonth = (Mm, cur) => {
         const EVm = cur ? EV : this.monthEvents(Mm);
+        const SB = sbOf(EVm);
         const NDm = new Date(2026, Mm, 0).getDate();
         for (let d = 1; d <= NDm; d++) {
           // 형제 정리: 형제 합계가 끝난 날부터 각자 수강권으로 (받은 남은 회차만큼 남기고, 못 받은 아이는 다 쓴 상태)
@@ -3685,7 +3693,7 @@ class Component extends DCLogic {
             const u0 = this.unitOn(s0, d > 1 ? ymdOf(Mm, d - 1) : ymdOf(Mm - 1, new Date(2026, Mm - 1, 0).getDate())), u1 = this.unitOn(s0, ymdOf(Mm, d));
             if (u0 && u1 && u0 !== u1 && paid && used < T && !(s0.dimFrom && cur && d >= s0.dimFrom)) { diffDue += (T - used) * (u1 - u0); diffSeq = tkSeq; diffIdx = used; diffT = T; }
           }
-          sibs.forEach(x => {
+          SB.forEach(x => {
           const e = EVm[x.id] || {};
           const raw = e[d];
           const pay = !!(e['p' + d] || raw === 'V');
@@ -3704,7 +3712,7 @@ class Component extends DCLogic {
             if (benNow) { o.ben = benNow.kind; o.benBg = Lm.cellBg; o.benDot = Lm.dot; }
             if (cyLeft > 0) cyLeft--; else if (used === 1) firstDate = this.kM(Mm) + '/' + d;
             lastLesson = new Date(2026, Mm - 1, d);
-            if (cur && counting && this.cellMine(s0, e, Mm, d)) { lessonCount++; if (this.proOn(s0, this.ymK(Mm) + '-' + String(d).padStart(2, '0'))) lessonPro++; else lessonHobby++; addCnt(o, Lm); }
+            if (cur && counting && !x._ph && this.cellMine(s0, e, Mm, d)) { lessonCount++; if (this.proOn(s0, this.ymK(Mm) + '-' + String(d).padStart(2, '0'))) lessonPro++; else lessonHobby++; addCnt(o, Lm); }
             for (let mi = 0; mi < used - 1; mi++) if (marks[mi] == null) marks[mi] = marks[used - 1];
             if (nAdj > 0 || nShow > 0) o.adj = true;
             const shown = nShow > 0 ? nShow : used;
@@ -3738,11 +3746,11 @@ class Component extends DCLogic {
             o.what = (o.what ? o.what + ' · ' : '') + '차액 수납 ' + (+e['dp' + d]).toLocaleString('ko-KR') + '원';
           }
           if (s0.trial && !o.text && this.trSesAt(s0.trial, ymdOf(Mm, d))) { const tm = /^(\d{1,2}):(\d{2})$/.exec(this.trSesAt(s0.trial, ymdOf(Mm, d)).time || ''); o.text = '체험' + (tm ? '\n' + ((+tm[1] % 12) || 12) + ':' + tm[2] : ''); o.plan = true; o.what = '체험레슨 예정' + (tm ? ' ' + o.text.slice(3) : ''); }
-          if (cur) outs[x.id].push(o);
+          if (cur && outs[x.id]) outs[x.id].push(o);
           });
         }
         // 휴원·퇴원 원생이 이 달이 지난 뒤 낸 미납금액 수납: 출석부 칸에는 표시하지 않고 수강권에만 반영
-        sibs.forEach(x => {
+        SB.forEach(x => {
           const e = EVm[x.id] || {};
           // 수강생대장에서 나중에 받은 차액: 'LD'+날짜 = 금액
           Object.keys(e).filter(k => /^LD\d{4}-\d{2}-\d{2}$/.test(k)).forEach(k => { diffPaid += +e[k] || 0; const p = k.slice(2).split('-').map(Number); diffDate = p[1] + '/' + p[2]; diffDateM = p[1]; });
