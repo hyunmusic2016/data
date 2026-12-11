@@ -38,7 +38,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.7</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.8</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -79,7 +79,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
               <span role="cell" style="{{c.cc}}; flex-direction: column; gap: 0; font-weight: 600"><span style="position: relative">{{r.name}}<sc-if value="{{r.isNew}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{r.newTip}}" aria-label="최근 3일 안에 새로 들어옴" style="position: absolute; top: -2px; right: -8px; width: 7px; height: 7px; border-radius: 50%; background: #F08A3C"></span></sc-if></span><sc-if value="{{r.stTag}}" hint-placeholder-val="{{ false }}"><span style="{{r.stStyle}}">{{r.stTag}}</span></sc-if></span>
               <span role="cell" style="{{c.cc}}"><sc-for list="{{r.sends}}" as="sd" hint-placeholder-count="1"><button type="button" data-fxk="nd:{{r.name}}" onClick="{{sd.del}}" aria-label="{{sd.delLabel}}" title="눌러서 이 발송 기록 지우기" style="{{sd.style}}">{{sd.t}}</button></sc-for><sc-if value="{{r.noSend}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #B7C0BC">-</span></sc-if></span>
               <span role="cell" style="{{c.cc}}"><span style="{{r.cntStyle}}">{{r.cnt}}</span></span>
-              <span role="cell" style="{{c.cc}}"><span style="{{r.tStyle}}">{{r.teacher}}</span></span>
+              <span role="cell" style="{{c.cc}}"><span style="display: flex; flex-direction: column; align-items: center"><sc-for list="{{r.tchips}}" as="tc" hint-placeholder-count="1"><span style="{{tc.style}}">{{tc.t}}</span></sc-for></span></span>
               <span role="cell" style="{{c.cl}}"><span style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start; padding: 3px 0"><span style="display: flex; align-items: flex-end; gap: 5px"><span style="display: flex; flex-direction: column; gap: 3px"><sc-for list="{{r.tk.dotLines}}" as="dl" hint-placeholder-count="1"><span style="display: flex; align-items: center; gap: 5px"><sc-for list="{{dl.groups}}" as="dg" hint-placeholder-count="2"><span style="display: flex; gap: 2px"><sc-for list="{{dg.dots}}" as="dd" hint-placeholder-count="4"><span style="{{dd.style}}"></span></sc-for></span></sc-for></span></sc-for></span><sc-if value="{{r.tk.queueTxt}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; height: 15px; padding: 0 5px; border-radius: 5px; background: #F3E6C4; color: #7A5C12; font-size: 9px; font-weight: 600; white-space: nowrap">{{r.tk.queueTxt}}</span></sc-if></span><span style="font-size: 11px; letter-spacing: -0.02em; white-space: normal; line-height: 1.25; text-align: left"><sc-for list="{{r.tk.subParts}}" as="sp" hint-placeholder-count="1"><span style="{{sp.style}}">{{sp.t}}</span></sc-for></span></span></span>
               <span role="cell" style="{{c.cl}}"><input id="{{r.memoId}}" type="text" defaultValue="{{r.memo}}" onChange="{{r.saveMemo}}" aria-label="{{r.memoLabel}}" style="width: 100%; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; border: 1px solid transparent; background: transparent; font-family: inherit; font-size: 13px; color: #17201C" class="memoInp"></span>
               <span role="cell" class="noexp" style="{{c.cc}}; gap: 4px; flex-wrap: nowrap"><button type="button" onClick="{{r.logOpen}}" disabled="{{r.logOff}}" style="{{r.logStyle}}">기록</button><button type="button" onClick="{{r.hide}}" aria-label="{{r.hideLabel}}" style="{{r.hideStyle}}">{{r.hideTxt}}</button></span>
@@ -431,6 +431,15 @@ class Component extends DCLogic {
   }
   todayYmd() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   // 원생 정보 (수강생대장이 저장해 둔 'academy.students', 로그인 사이트는 Supabase 원생)
+  // 두 과목 원생: 지금 수업 중인 다른 과목 강사들
+  moreTeachers(name) {
+    const A = window.academy; if (!(A && A.data && Array.isArray(A.data.students))) return [];
+    const r = A.data.students.find(x => x.name === name); if (!r) return [];
+    const ex = r.extra || {}, t0 = new Date(), td = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
+    const out = (!ex.mainEnd || ex.mainEnd >= td) && r.teacher ? [r.teacher] : [];
+    (ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end >= td)) out.push(x.teacher); });
+    return out;
+  }
   stuInfo(name) {
     let hit = null;
     try { const v = JSON.parse(localStorage.getItem('academy.students') || '[]'); hit = (Array.isArray(v) ? v : []).find(x => x.name === name) || null; } catch (e) {}
@@ -476,9 +485,10 @@ class Component extends DCLogic {
       if (!days.length) days = String(info.day || '').split(/[·,\s]+/).map(d => d === '변동' ? 'R' : d.charAt(0)).filter(g => DAYS.indexOf(g) >= 0);
       days = days.filter((g, i) => days.indexOf(g) === i).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b));
       const teacher = info.teacher || tk.teacher || '';
+      const tchs = [teacher].concat(this.moreTeachers(name)).filter((t, i, a) => t && a.indexOf(t) === i);
       const grp = outOwe && !tk.due ? (tk.stKind === 'out' ? 2 : 1) : 0;
       // 뺀 원생은 맨 아래 '목록에서 뺀 원생' 묶음 (수납하면 cyc가 바뀌어 저절로 사라짐)
-      out.push({ name: name, tk: tk, grp: this.noticeOf(PN, name, tk).hidden ? 3 : grp, sg: grp, days: days, teacher: teacher, d0: days.length ? DAYS.indexOf(days[0]) : 9, t0: order.indexOf(teacher) < 0 ? 99 : order.indexOf(teacher) });
+      out.push({ name: name, tk: tk, grp: this.noticeOf(PN, name, tk).hidden ? 3 : grp, sg: grp, days: days, teacher: teacher, tchs: tchs, d0: days.length ? DAYS.indexOf(days[0]) : 9, t0: order.indexOf(teacher) < 0 ? 99 : order.indexOf(teacher) });
     });
     // 구글시트처럼 요일 → 강사(직원 순서) → 이름
     out.sort((a, b) => a.grp - b.grp || a.d0 - b.d0 || a.t0 - b.t0 || a.name.localeCompare(b.name, 'ko'));
@@ -584,7 +594,7 @@ class Component extends DCLogic {
         // 끄는 동안: 시작 줄부터 지금 줄까지만 바뀜 → 다시 거슬러 올라가면 지나온 줄은 원래대로
         dragOver: () => { if (this._drag == null) return; const s2 = Object.assign({}, this._dragBase || {}); L.slice(Math.min(this._dragA, i), Math.max(this._dragA, i) + 1).forEach(x => { if (this._drag) s2[x.name] = 1; else delete s2[x.name]; }); this.setState({ sel: s2 }); },
         days: (r.days.length ? r.days : ['R']).map(g => ({ t: DL[g], style: 'display: inline-flex; align-items: center; height: 20px; padding: 0 6px; margin: 1px; border-radius: 5px; font-size: 11px; font-weight: 600; background: ' + this.dayColor(g)[0] + '; color: ' + this.dayColor(g)[1] })),
-        teacher: r.teacher || '-', tStyle: 'display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; font-weight: 600; background: ' + tc[0] + '; color: ' + tc[1],
+        teacher: r.teacher || '-', tchips: (r.tchs && r.tchs.length ? r.tchs : [r.teacher || '-']).map(t => { const c = this.teacherColor(t); return { t: t, style: 'display: inline-flex; align-items: center; height: 20px; margin: 1px; padding: 0 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; font-weight: 600; background: ' + c[0] + '; color: ' + c[1] }; }), tStyle: 'display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; font-weight: 600; background: ' + tc[0] + '; color: ' + tc[1],
         tk: { dotLines: r.tk.dotLines || [], subParts: r.tk.subParts || [{ t: r.tk.text || '', style: '' }], queueTxt: r.tk.queueTxt || '' },
         // 발송 칸은 가장 최근 날짜만 (그 날 요일 색). 전체는 '기록'
         sends: sends.slice(-1).map(d => { const c = this.dateColor(d); return { t: this.md(d), style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: none; border-radius: 999px; font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; background: ' + c[0] + '; color: ' + c[1], del: () => this.setState({ ask: { kind: 'send', name: r.name, tk: r.tk, d: d } }), delLabel: r.name + ' ' + this.md(d) + ' 발송 기록 지우기' }; }), noSend: !sends.length,
@@ -598,7 +608,7 @@ class Component extends DCLogic {
         memo: e.memo || '', memoId: 'nt_memo_' + i, memoLabel: r.name + ' 메모',
         saveMemo: ev => this.saveMemo(r.name, r.tk, ev.target.value),
         rowStyle: COLS + '; border-bottom: 1px solid #EEF1EF; background: ' + (sel[r.name] ? '#F2FAFA' : '#FFFFFF') + (r.grp === 3 ? '; opacity: 0.6' : ''),
-        print: [DL[r.days[0] || 'R'] + (r.days.length > 1 ? ' 외' : ''), r.name + (r.sg ? (r.sg === 2 ? ' (퇴원)' : ' (휴원)') : '') + (r.grp === 3 ? ' (뺌)' : ''), sends.map(d => this.md(d)).join(', '), sends.length + '회', r.teacher, (r.tk.subParts || []).map(p => p.t).join('') || r.tk.text || '', e.memo || '']
+        print: [DL[r.days[0] || 'R'] + (r.days.length > 1 ? ' 외' : ''), r.name + (r.sg ? (r.sg === 2 ? ' (퇴원)' : ' (휴원)') : '') + (r.grp === 3 ? ' (뺌)' : ''), sends.map(d => this.md(d)).join(', '), sends.length + '회', (r.tchs || [r.teacher]).join('·'), (r.tk.subParts || []).map(p => p.t).join('') || r.tk.text || '', e.memo || '']
       };
     });
     const d = new Date();
