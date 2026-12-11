@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.14</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.153.15</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2291,7 +2291,7 @@ class Component extends DCLogic {
         let sig0 = '', tm = null;
         const sweep = () => {
           const sig = KEYS.map(k => (localStorage.getItem(k) || '').length).join(',');
-          if (sig === sig0 || document.querySelector('[data-busy]')) return; sig0 = sig;
+          if (sig === sig0 || document.querySelector('[data-busy]') || (window.academy && !this.dbMode())) return; sig0 = sig;
           let ac = {}; try { ac = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (e) {}
           const ks = Object.keys(ac).filter(x => /^\d{4}-\d{2}$/.test(x)).map(x => this.kOf(x + '-01')), kNow = this.kOf(this.todayYmd()), k0 = Math.min.apply(null, ks.concat([kNow]));
           // 한 칸(강사·달)씩 그리고 쉬어 가며 (위 페이지가 멈추지 않게)
