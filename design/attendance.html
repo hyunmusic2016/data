@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.31</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.32</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3519,7 +3519,7 @@ class Component extends DCLogic {
         window.LogPanel.render({ sub: '출석부', color: ['#00A6AB', '#E6F6F6', '#BFEAEB'], groups: groups,
           scopes: [],
           onScope: i => { const s = scopeL[i]; this.setState({ hist: Object.assign({}, H, { scope: s[0], sel: null, hl: null, stu: s[0] === 'stu' ? (curStu || H.stu || '') : H.stu }) }); },
-          note: sc === 'stu' ? (H.stu ? H.stu + ' 원생의 모든 기록' : '출석부에서 원생 칸을 하나 고른 뒤 다시 누르세요') : '누르면 그 칸이 초록색',
+          note: sc === 'stu' ? (H.stu ? H.stu + ' 원생의 모든 기록' : '출석부에서 원생 칸을 하나 고른 뒤 다시 누르세요') : '',
           onPick: i => this.histPick(V[i]), onClose: () => { this._lpOn = false; this.setState({ hist: null }); } });
       }, 0);
     }
