@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.4</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.5</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -377,6 +377,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
       <div style="display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed #E1E6E3">
         <span style="font-size: 13px; font-weight: 600; color: #5E6873">원생 상태</span>
         <span style="flex: 1"></span>
+        <sc-if value="{{qe.twoSubj}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{qe.lnEnd}}" style="height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CFCC; background: #F4F5F4; color: #3A4450; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">수업 종료</button></sc-if>
         <button type="button" onClick="{{qe.rest}}" style="height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #F0D4A4; background: #FFF4E0; color: #9A5B00; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">휴원</button>
         <button type="button" onClick="{{qe.out}}" style="height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #F2C6C2; background: #FCEBEA; color: #B4332B; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">퇴원</button>
       </div>
@@ -1911,6 +1912,26 @@ class Component extends DCLogic {
     this.focusSheet();
   }
   // 로그인 사이트: 출석부 원생 줄 = 수강생대장(DB) 원생. 요일마다 한 줄, 출결·수납은 원생별 키 'D'+원생번호로 묶음
+  // 두 과목 원생: 이름 창에서 지금 탭 과목만 수업 종료 (날짜 = 적용 날짜, 'academy.stuLines'에 저장)
+  lineInfo() {
+    const Q = this.state.qe, A = window.academy; if (!Q || !(A && A.data)) return null;
+    const s = (this.students() || []).find(x => x.id === Q.rowId); if (!s || !s.dbId) return null;
+    const st = (A.data.students || []).find(z => z && z.dbId === s.dbId); const ex = (st && st.extra) || {};
+    if (!(ex.lines || []).length) return null;
+    return { s: s, st: st, ex: ex, n: s.line || 1 };
+  }
+  endLine(ok) {
+    const Q = this.state.qe, I = this.lineInfo(); if (!I) return;
+    const d = Q.date; if (!d) { this.setState({ qe: Object.assign({}, Q, { err: '적용 날짜를 골라 주세요.' }) }); return; }
+    const alive = [{ n: 1, end: I.ex.mainEnd }].concat(I.ex.lines.map(L => ({ n: +L.n, end: L.end }))).filter(x => x.n !== I.n && (!x.end || x.end > d));
+    if (!alive.length) { this.setState({ qe: Object.assign({}, Q, { err: '모든 과목을 끝내려면 퇴원 처리해 주세요.' }) }); return; }
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d) || [];
+    if (!ok) { this.setState({ mcDlg: { kind: 'lnEnd', text: Q.name + ' 원생의 ' + (I.s.part || '이 과목') + ' 수업(' + this.tKey().replace(' 원장님', '') + ')을 ' + m[1] + '년 ' + (+m[2]) + '월 ' + (+m[3]) + '일까지 하고 종료합니다.\n\n이 날짜가 맞습니까?' } }); return; }
+    let L = {}; try { L = JSON.parse(localStorage.getItem('academy.stuLines') || '{}') || {}; } catch (e) {}
+    const v = { lines: I.ex.lines.map(x => +x.n === I.n ? Object.assign({}, x, { end: d }) : x), mainEnd: I.n === 1 ? d : (I.ex.mainEnd || '') };
+    L[I.st.id] = v; try { localStorage.setItem('academy.stuLines', JSON.stringify(L)); } catch (e) {}
+    this.setState({ qe: null });
+  }
   dbRows() {
     const A = window.academy;
     const SH = { '월요일': '월', '화요일': '화', '수요일': '수', '목요일': '목', '금요일': '금', '토요일': '토', '변동': 'R' };
@@ -4526,6 +4547,7 @@ class Component extends DCLogic {
           ended: ['수업 종료한 과목', '이 과목은 수업 종료일이 지나서 출결을 넣을 수 없어요.\n\n종료일을 바꾸려면 수강생대장 원생 수정 창에서 고쳐 주세요.', '확인'],
           moved: ['다른 강사 칸', ((D && D.who) || '다른') + ' 강사님 출석부 칸입니다.\n\n강사 이동 전후 칸이라 여기서는 출결·보강·연기·수납을 넣을 수 없어요. ' + ((D && D.who) || '그') + ' 강사님 탭에서 입력·수정해 주세요.', '확인'],
           stConfirm: [((D && D.label) || '') + ' 날짜 확인', (D && D.text) || '', '네, 맞습니다'],
+          lnEnd: ['수업 종료 날짜 확인', (D && D.text) || '', '네, 종료합니다'],
           lock: ['입력할 수 없는 날', '휴원·퇴원 기간에는 출결(출석·결석·보강·연기)을 넣을 수 없습니다.\n\n수납은 할 수 있어요. 기간이 잘못됐으면 휴원·퇴원 줄의 이름을 눌러 날짜를 고쳐 주세요.', '확인'],
           note: ['마감된 달', this.kM(MON) + '월은 마감된 출석부입니다.\n\n여기서 고친 내용은 ' + this.kM(MON) + '월 안에서만 바뀌고, 다음 달과 그 뒤 출석부에는 영향을 주지 않습니다.', '확인'] };
         const tx = D ? TT[D.kind] : ['', '', ''];
@@ -4535,7 +4557,7 @@ class Component extends DCLogic {
           btnStyle: 'height: 36px; padding: 0 16px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (C ? 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450' : 'border: none; background: #00A6AB; color: #FFFFFF'),
           hint: C ? '' : (owner ? '마감하면 이 달을 고쳐도 다음 달에 영향을 주지 않습니다' : ''),
           open: !!D, title: tx[0], msg: tx[1], okLabel: tx[2], hasOk: !!D && D.kind !== 'note' && D.kind !== 'lock' && D.kind !== 'moved' && D.kind !== 'ended', close: close,
-          ok: () => { if (!D) return; if (D.kind === 'stConfirm') { this.setState({ mcDlg: null }); this.applyAStatus(true); return; } if (D.kind === 'close') this.saveClose(ck, true); else if (D.kind === 'open') this.saveClose(ck, false); else close(); },
+          ok: () => { if (!D) return; if (D.kind === 'stConfirm') { this.setState({ mcDlg: null }); this.applyAStatus(true); return; } if (D.kind === 'lnEnd') { this.setState({ mcDlg: null }); this.endLine(true); return; } if (D.kind === 'close') this.saveClose(ck, true); else if (D.kind === 'open') this.saveClose(ck, false); else close(); },
           key: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } }
         };
       })(),
@@ -4621,6 +4643,7 @@ class Component extends DCLogic {
           save: () => this.saveQuick(),
           hist: () => this.openHist(Q.name),
           rest: () => this.openAStatus('rest'),
+          lnEnd: () => this.endLine(false), twoSubj: !!this.lineInfo(),
           out: () => this.openAStatus('out'),
           key: e => { e.stopPropagation(); if (e.key === 'Escape') { this.setState({ qe: null }); this.focusSheet(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); this.saveQuick(); } },
           setDate: e => upd({ date: e.target.value }),
