@@ -57,8 +57,11 @@
     list.scrollTop = top;
     el.querySelector('[data-lp-count]').textContent = total ? total + '건' : '';
     var sc = el.querySelector('[data-lp-scopes]');
-    sc.style.display = o.scopes && o.scopes.length ? 'flex' : 'none';
+    sc.style.display = (o.scopes && o.scopes.length) || o.month ? 'flex' : 'none';
     sc.innerHTML = (o.scopes || []).map(function (s, i) { return '<button type="button" data-lp-s="' + i + '" style="height: 30px; padding: 0 11px; border-radius: 999px; font-family: ' + FONT + '; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid ' + (s.on ? C[0] + '; background: ' + C[1] + '; color: ' + chipFg : '#DDE2DF; background: #FFFFFF; color: #5E6873') + '">' + esc(s.label) + '</button>'; }).join('');
+    // 달 옮기기 (출석부): ‹ 2026년 12월 ›
+    if (o.month) { var mb = 'width: 30px; height: 30px; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; font-family: ' + FONT + '; font-size: 15px; cursor: pointer';
+      sc.style.alignItems = 'center'; sc.innerHTML = '<button type="button" data-lp-m="-1" aria-label="앞 달" style="' + mb + '">‹</button><b style="min-width: 104px; text-align: center; font-size: 14px; font-weight: 600; color: #17201C">' + esc(o.month.label) + '</b><button type="button" data-lp-m="1" aria-label="다음 달" style="' + mb + '">›</button>'; }
     var nt = el.querySelector('[data-lp-note]'); nt.textContent = o.note || ''; nt.style.display = o.note ? 'block' : 'none'; nt.style.background = o.noteWarn ? '#FFF4E0' : 'transparent'; nt.style.color = o.noteWarn ? '#9A5B00' : '#8A949E'; nt.style.padding = o.noteWarn ? '8px 10px' : '0 2px';
   }
   function build() {
@@ -83,6 +86,7 @@
     inp.oninput = function () { q = inp.value; draw(); };
     el.querySelector('[data-lp-close]').onclick = function () { var f = last.onClose; LogPanel.close(); if (f) f(); };
     el.addEventListener('click', function (e) {
+      var mv = e.target.closest('[data-lp-m]'); if (mv && last.month && last.month.go) { last.month.go(+mv.getAttribute('data-lp-m')); return; }
       var s = e.target.closest('[data-lp-s]'); if (s && last.onScope) { last.onScope(+s.getAttribute('data-lp-s')); return; }
       var g = e.target.closest('[data-lp-g]'); if (g && last.onPick) last.onPick(+g.getAttribute('data-lp-g'));
     });
