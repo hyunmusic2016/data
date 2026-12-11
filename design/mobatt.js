@@ -192,7 +192,7 @@
     '#mobRoot .grp .card.mkd.mkd[class]{box-shadow:0 0 0 2px #5B86C9,0 6px 18px rgba(91,134,201,.2)!important}#mobRoot .grp .card.mkd.flash[class]{box-shadow:0 0 0 2px #3DBE6E,0 6px 18px rgba(61,190,110,.2)!important}' +
     '#mobRoot .alb{width:calc(100% - 24px);margin:2px 12px 8px;flex:none;display:flex;flex-direction:column;gap:6px}' +
     '#mobRoot .grp.topbox{background:var(--ab);border:2px solid var(--ac);border-radius:20px;padding:10px 8px 10px;margin:16px 10px 0}#mobRoot .grp.topbox + .grp.topbox{margin-top:12px}#mobRoot .tbh{display:flex;align-items:center;gap:8px;margin:0 4px 8px}#mobRoot .tbi{width:26px;height:26px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}#mobRoot .tbh b{font-size:16px;font-weight:700;color:var(--af)}#mobRoot .tbn{margin-left:auto;font-size:12px;font-weight:600;color:var(--af);background:#fff;border-radius:999px;padding:2px 10px}#mobRoot .topbox .mkc{background:#5B86C9;color:#fff}#mobRoot .topbox .trc{background:#E8914A;color:#fff}' +
-    '#mobRoot .aln{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:14px;padding:7px 10px;box-shadow:0 0 0 1.5px var(--ac)}' +
+    '#mobRoot .gpx{margin-left:6px;padding:1px 7px;border-radius:7px;font-size:12px;font-weight:700}#mobRoot .gpx.mk{background:#E3ECFD;color:#2952A3}#mobRoot .gpx.tr{background:#FDE7D2;color:#9A4A12}#mobRoot .aln{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:14px;padding:7px 10px;box-shadow:0 0 0 1.5px var(--ac)}' +
     '#mobRoot .aln .mkic{width:26px;height:26px;font-size:13px;background:var(--ac)}#mobRoot .alw{font-size:13.5px;font-weight:700;white-space:nowrap;line-height:26px;color:var(--af)}' +
     '#mobRoot .alc{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1;max-height:26px;overflow:hidden}#mobRoot .aln.open .alc{max-height:none}' +
     '#mobRoot .alc button{height:26px;border:0;border-radius:8px;padding:0 8px;background:var(--ab);color:var(--af);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}' +
@@ -403,18 +403,31 @@
     var boxH = function (L, ic, word, ac, ab, af) { if (!L.length) return; any = true;
       h += '<section class="grp topbox" style="--ac:' + ac + ';--ab:' + ab + ';--af:' + af + '"><div class="tbh"><span class="tbi">' + ic + '</span><b>' + word + '</b><span class="tbn">' + L.length + '명</span></div><div class="cards">';
       L.forEach(function (x) { cardH(x[0], x[1], x[2], 1); }); h += '</div></section>'; };
-    boxH(mkR, '보', mkWord, '#5B86C9', '#EAF1FD', '#2952A3');
-    boxH(trR, '체', isToday ? '오늘 체험' : M + '/' + D + ' 체험', '#E8914A', '#FDF1E6', '#9A4A12');
-    groups.forEach(function (g) {
+    // 이 날 보강·체험 원생은 그 날 요일 묶음의 시간 자리로 (원래 묶음에서는 뺌). 그 요일 묶음이 없으면 새로 만듦
+    var WO = '월화수목금토일', mvL = mkR.concat(trR), hlDone = false;
+    var gl0 = groups.slice();
+    if (mvL.length && !groups.some(function (g) { return String(g.label || '').replace(/\n/g, '') === wd; })) {
+      var at = gl0.length; for (var gi = 0; gi < gl0.length; gi++) { var lb = String(gl0[gi].label || '').replace(/\n/g, ''), wi = WO.indexOf(lb); if (lb.length !== 1 || wi < 0 || wi > WO.indexOf(wd)) { at = gi; break; } }
+      gl0.splice(at, 0, { key: '__mv', label: wd, rows: [] });
+    }
+    gl0.forEach(function (g) {
       var rows = g.rows || [];
       var vis = []; rows.forEach(function (r, i) { if (!mvSet[r.mR]) vis.push([r, i]); });
+      var lab0 = String(g.label || '').replace(/\n/g, ''), nMk = 0, nTr = 0;
+      if (lab0 === wd && !hlDone && mvL.length) { hlDone = true;
+        var all = vis.map(function (x) { return { g: g, r: x[0], i: x[1], t: tmK(x[0].time) }; });
+        mkR.forEach(function (x) { nMk++; all.push({ g: x[0], r: x[1], i: x[2], t: tmOf(x) }); });
+        trR.forEach(function (x) { nTr++; all.push({ g: x[0], r: x[1], i: x[2], t: tmOf(x) }); });
+        all.forEach(function (x, j) { x.j = j; }); all.sort(function (a, b) { return a.t - b.t || a.j - b.j; });
+        vis = all.map(function (x) { return [x.r, x.i, x.g]; });
+      }
       if (!vis.length) return;
       any = true;
       var out = ['휴원', '퇴원', '이동', '종료'].indexOf(g.key) >= 0;
       if (out && !sepDone) { sepDone = true; h += '<div class="sep">휴원 · 퇴원 · 이동</div>'; }
       var lab = String(g.label || '').replace(/\n/g, ''), hl = lab === wd;
-      h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"' + (DCOL[lab] ? ' style="border-bottom-color:' + DCOL[lab][0] + '"' : '') + '><span class="wchip"' + (DCOL[lab] ? ' style="background:' + DCOL[lab][0] + ';color:' + DCOL[lab][1] + '"' : '') + '>' + esc(lab) + '</span>' + vis.length + '명' + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
-      vis.forEach(function (x) { cardH(g, x[0], x[1]); });
+      h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"' + (DCOL[lab] ? ' style="border-bottom-color:' + DCOL[lab][0] + '"' : '') + '><span class="wchip"' + (DCOL[lab] ? ' style="background:' + DCOL[lab][0] + ';color:' + DCOL[lab][1] + '"' : '') + '>' + esc(lab) + '</span>' + ((vis.length - nMk - nTr) ? (vis.length - nMk - nTr) + '명' : '') + (nMk ? '<span class="gpx mk">+ 보강 ' + nMk + '</span>' : '') + (nTr ? '<span class="gpx tr">+ 체험 ' + nTr + '</span>' : '') + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
+      vis.forEach(function (x) { cardH(x[2] || g, x[0], x[1]); });
       h += '</div></section>';
     });
     if (!any) h += '<div class="empty">이 달 출석부에 원생이 없어요</div>';
@@ -447,7 +460,7 @@
       var sc = root.querySelector('.scrim'); if (sc && hadPop) sc.classList.add('noanim');
     } else S.anim = null;
     body = document.getElementById('mobBody');
-    if (S.scrollTo) { S.scrollTo = false; var hl = document.querySelector('#mobBody .topbox') || document.getElementById('mobHl'); if (hl && body) body.scrollTop = Math.max(0, hl.offsetTop - body.offsetTop - 8); }
+    if (S.scrollTo) { S.scrollTo = false; var hl = document.getElementById('mobHl'); if (hl && body) body.scrollTop = Math.max(0, hl.offsetTop - body.offsetTop - 8); }
     else if (body) body.scrollTop = top;
     if (S.flash) { var c = root.querySelector('[data-card="' + S.flash + '"]'); S.flash = null; if (c) { c.classList.add('flash'); c.scrollIntoView({ block: 'center' }); setTimeout(function () { c.classList.remove('flash'); }, 1800); } }
   }
