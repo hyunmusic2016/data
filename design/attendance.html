@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.156.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.157.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1941,12 +1941,12 @@ class Component extends DCLogic {
       });
       // 두 번째 과목부터(extra.lines): 과목마다 강사·요일·시간 따로, 수강권은 원생 하나(sid 같음). 줄 id 'D12#2-화'
       (Array.isArray(ex.lines) ? ex.lines : []).forEach(L => {
-        if (!L || !(+L.n > 1) || L.end) return;
+        if (!L || !(+L.n > 1)) return;
         const n = +L.n, ld = (L.days && L.days.length ? L.days : ['변동']).map(d => SH[d] || (LG[d] ? d : null)).filter(Boolean);
         ld.forEach(g => {
           const m = /^(\d{1,2}):(\d{2})$/.exec((L.times || {})[LG[g]] || '');
           const time = m ? String(+m[1] < 12 ? +m[1] + 12 : +m[1]).padStart(2, '0') + ':' + m[2] : undefined;
-          out.push({ id: 'D' + r.dbId + '#' + n + '-' + g, sid: 'D' + r.dbId, line: n, part: L.part || '', dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (this.cashAt(r, this.todayYmd()).on ? '$' : ''), start: 0, fresh: true, time: time,
+          out.push({ id: 'D' + r.dbId + '#' + n + '-' + g, sid: 'D' + r.dbId, line: n, lineEnd: L.end || '', part: L.part || '', dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (this.cashAt(r, this.todayYmd()).on ? '$' : ''), start: 0, fresh: true, time: time,
             stick: !!L.stickBox, teacher: L.teacher || '', join: L.from || db.join_date || '', dbStatus: db.status || 'act', tickets: cnt,
             rowBg: fl.pro ? '#E9E1F7' : undefined, cashNo: ex.cashNo || '' });
         });
@@ -1962,6 +1962,7 @@ class Component extends DCLogic {
     const nm = r => r.name.replace('$', '');
     return base.filter(r => {
       if (r.join && r.join > mEnd) return false;
+      if (r.lineEnd && r.lineEnd < this.ymK(MON) + '-01') return false;   // 추가 과목 수업 종료: 종료한 달까지만
       const ch = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
       const t = ch.length ? ch[ch.length - 1].teacher : r.teacher;
       const movedOut = ch.some(e => e.prev && e.prev.teacher === me && this.kOf(e.from) === MON);

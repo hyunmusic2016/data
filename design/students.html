@@ -45,7 +45,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.156.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.157.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -269,7 +269,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
           </sc-if>
           <button type="button" disabled="{{reg.lock.lesson}}" role="checkbox" aria-checked="{{reg.stickOn}}" onClick="{{reg.stickToggle}}" style="{{reg.stickStyle}}"><span style="{{reg.stickBox}}">✓</span>드럼스틱 보관함 사용</button>
           <sc-for list="{{reg.lines}}" as="ln" hint-placeholder-count="0">
-            <div role="group" aria-label="추가 과목" style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 14px; border: 1.5px dashed #A9C3EE; background: #F6F9FE">
+            <div role="group" aria-label="추가 과목" style="{{ln.boxSt}}">
               <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600; color: #2952A3">추가 과목 {{ln.no}}</span><button type="button" aria-label="추가 과목 지우기" onClick="{{ln.del}}" style="margin-left: auto; width: 32px; height: 32px; border: none; border-radius: 8px; background: transparent; color: #8A949E; font-size: 18px; cursor: pointer">×</button></div>
               <label style="{{reg.lbl}}">담당 강사<select id="{{ln.tid}}" onChange="{{ln.setT}}" style="{{reg.inp}}"><sc-for list="{{ln.topts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for></select></label>
               <div style="{{reg.lbl}}">수강 과목<div style="display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; align-items: center"><sc-for list="{{ln.parts}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></div>
@@ -277,7 +277,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
               <sc-if value="{{ln.hasTimes}}" hint-placeholder-val="{{ true }}">
                 <div style="{{reg.lbl}}">수업 시간<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{ln.times}}" as="t" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 8px"><span style="{{t.chip}}">{{t.label}}</span><input id="{{t.hid}}" aria-label="시" type="number" min="1" max="12" defaultValue="{{t.h}}" onInput="{{t.setH}}" style="{{reg.inp}}; width: 90px; text-align: center"><span style="font-size: 15px; color: #5E6873">시</span><input id="{{t.mid}}" aria-label="분" type="number" min="0" max="59" step="10" defaultValue="{{t.m}}" onInput="{{t.setM}}" style="{{reg.inp}}; width: 90px; text-align: center"><span style="font-size: 15px; color: #5E6873">분</span></div></sc-for></div></div>
               </sc-if>
-              <label style="{{reg.lbl}}">수강 시작일<input id="{{ln.fid}}" type="date" defaultValue="{{ln.from}}" onChange="{{ln.setF}}" style="{{reg.inp}}"></label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><label style="{{reg.lbl}}">수강 시작일<input id="{{ln.fid}}" type="date" defaultValue="{{ln.from}}" onChange="{{ln.setF}}" style="{{reg.inp}}"></label><label style="{{reg.lbl}}">수업 종료일 (비우면 계속)<input id="{{ln.eid}}" type="date" defaultValue="{{ln.end}}" onChange="{{ln.setE}}" style="{{reg.inp}}"></label></div>
             </div>
           </sc-for>
           <button type="button" onClick="{{reg.addLine}}" style="height: 44px; flex: none; border-radius: 12px; border: 1.5px dashed #8FB0E6; background: #FFFFFF; color: #2952A3; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ 과목 추가</button>
@@ -968,7 +968,7 @@ class Component extends DCLogic {
       ['원생 메모', p => p.note], ['이름', p => p.name], ['보호자 이름', p => p.guardian], ['연령', p => p.age], ['성별', p => X(p).gender], ['원생 연락처', p => p.phone], ['보호자 연락처', p => p.gphone],
       ['생년월일', p => X(p).birth], ['주소', p => X(p).addr], ['입원 연월일', p => p.join],
       ['담당 강사', p => p.teacher], ['수강 과목', p => p.part], ['수업 요일', p => p.day],
-      ['수업 시간', p => X(p).times && tTxt(X(p).times)], ['추가 과목', p => X(p).lines && (X(p).lines.filter(L => !L.end).map(L => L.teacher + ' ' + (L.part || '') + ' ' + tTxt(L.times) + (L.from ? ' (' + L.from + '부터)' : '')).join(' / ') || '없음')], ['드럼스틱 보관함', p => X(p).stickBox == null ? undefined : X(p).stickBox ? '사용' : '사용 안 함'],
+      ['수업 시간', p => X(p).times && tTxt(X(p).times)], ['추가 과목', p => X(p).lines && (X(p).lines.map(L => L.teacher + ' ' + (L.part || '') + ' ' + tTxt(L.times) + (L.from ? ' (' + L.from + '부터)' : '') + (L.end ? ' · ' + L.end + ' 수업 종료' : '')).join(' / ') || '없음')], ['드럼스틱 보관함', p => X(p).stickBox == null ? undefined : X(p).stickBox ? '사용' : '사용 안 함'],
       ['반 구분', p => FL(p).pro == null ? undefined : FL(p).pro ? '전문반' : '취미반'], ['수강 횟수', p => X(p).count == null ? undefined : X(p).count + '회'], ['수강 시간', p => X(p).dur == null ? undefined : X(p).dur + '분'],
       ['회당 수업료', p => X(p).unit == null ? undefined : won(X(p).unit)], ['수강료 합계', p => X(p).total == null ? undefined : won(X(p).total)],
       ['현금영수증', p => FL(p).cash == null ? undefined : FL(p).cash ? '발급' : '발급 안 함'], ['용도', p => FL(p).cash == null ? undefined : FL(p).cash ? (X(p).cashType === 'biz' ? '사업자 (지출증빙)' : '개인 (소득공제)') : '—'], ['발급 번호', p => X(p).cashNo == null ? undefined : (X(p).cashNo || '—')]
@@ -1498,7 +1498,7 @@ class Component extends DCLogic {
     const cell = 'min-height: 30px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 8px; border-bottom: 1px solid #EEF1F0; white-space: nowrap; overflow: hidden';
     const all = this.students().map(s => this.enrich(s));
     // 추가 과목(둘째 과목부터): 재원생은 강사마다 한 줄 더 (원생은 하나 — 수정·기록은 같은 원생, 명수는 원생 수로 셈)
-    all.slice().forEach(s => { if (s.status !== 'act') return; ((s.extra || {}).lines || []).filter(L => L && L.n > 1 && !L.end && L.teacher).forEach(L => {
+    all.slice().forEach(s => { if (s.status !== 'act') return; ((s.extra || {}).lines || []).filter(L => L && L.n > 1 && (!L.end || L.end >= this.todayYmd()) && L.teacher).forEach(L => {
       const ln = Object.assign({}, s, { extra: Object.assign({}, s.extra, { times: L.times || {} }), days: L.days || ['변동'], day: undefined, teacher: L.teacher, part: L.part || '' });
       const e2 = this.enrich(ln); const dd = e2.days; all.push(Object.assign(e2, { lineN: L.n, day: dd.length ? dd.map(x => x === '변동' ? (dd.length > 1 ? 'R' : '변동') : (dd.length > 1 ? x[0] : x)).join('·') : '변동' })); }); });
     const q = (st.q || '').replace(/[-\s]/g, '').toLowerCase();
@@ -1866,11 +1866,12 @@ class Component extends DCLogic {
           // 중복 선택이 꺼져 있으면 한 요일만
           this.setReg({ days: on ? R.days.filter(x => x !== d[0]) : (R.multiDay ? R.days.concat([d[0]]) : [d[0]]) });
         }, DAY[d[0]])),
-        lines: (R.lines || []).filter(L => !L.end).map(L => {
+        lines: (R.lines || []).map(L => {
           const n = L.n, put = p => this.setReg({ lines: (this.state.reg.lines || []).map(x => x.n === n ? Object.assign({}, x, p) : x) });
           const quiet = (k, v) => { const x = (this.state.reg.lines || []).find(y => y.n === n); if (x) x[k] = v; };
           const pl = TEACH[L.teacher] || [];
-          return { no: n, tid: 'ln_t_' + n, fid: 'ln_f_' + n, from: L.from || '',
+          return { no: n, tid: 'ln_t_' + n, fid: 'ln_f_' + n, eid: 'ln_e_' + n, from: L.from || '', end: L.end || '', setE: e => quiet('end', e.target.value),
+            boxSt: 'display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 14px; ' + (L.end && L.end < this.todayYmd() ? 'border: 1.5px dashed #C9CFCC; background: #F4F5F4; opacity: .75' : 'border: 1.5px dashed #A9C3EE; background: #F6F9FE'),
             del: () => { if (!confirm('추가 과목 ' + n + '을(를) 지우시겠습니까?')) return; this.setReg({ lines: (this.state.reg.lines || []).filter(x => x.n !== n) }); },
             topts: [{ v: '', label: '강사 선택', sel: !L.teacher }].concat(Object.keys(TEACH).map(t => ({ v: t, label: t + (ROLE[t] === '원장' ? ' 원장님' : ' 강사') + (TEACH[t].length ? ' · ' + TEACH[t].join('·') : ''), sel: L.teacher === t }))),
             setT: e => { const t = e.target.value, ps = TEACH[t] || []; put({ teacher: t, part: ps.indexOf(L.part) >= 0 ? L.part : (ps[0] || '') }); },
