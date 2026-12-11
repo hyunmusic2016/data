@@ -78,7 +78,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.14</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.15</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3740,6 +3740,8 @@ class Component extends DCLogic {
         const SB = sbOf(EVm);
         const NDm = new Date(2026, Mm, 0).getDate();
         for (let d = 1; d <= NDm; d++) {
+          // 수업 종료한 과목 줄: 종료일 뒤 출결·수납은 이 줄 수강 칸에 넣지 않음 (종료일까지 모습 그대로)
+          if (s0.lineEnd && ymdOf(Mm, d) > s0.lineEnd) continue;
           // 형제 정리: 형제 합계가 끝난 날부터 각자 수강권으로 (받은 남은 회차만큼 남기고, 못 받은 아이는 다 쓴 상태)
           const CY = CARRY && CARRY.find(c => c.date === ymdOf(Mm, d)); if (CY) { const lf = +CY.left || 0; paid = true; newReg = false; queue.length = 0; queueD.length = 0; queueB.length = 0; curBen = null; if (lf > 0) { T = lf; used = 0; marks = []; firstDate = ''; tCells = []; cyLeft = lf; prevT = 0; prevMarks = []; newReg = false; } else { paid = false; newReg = true; T = T0; used = 0; marks = []; firstDate = ''; tCells = []; prevT = 0; prevMarks = []; payDate = null; } }
           if (FRESH.length && FRESH.indexOf(ymdOf(Mm, d)) >= 0) { keepStart(firstDate, lastLesson); curBen = null; queueB.length = 0; T = T0; used = 0; paid = false; newReg = true; prevT = 0; prevMarks = []; marks = []; firstDate = ''; queue.length = 0; queueD.length = 0; payDate = null; tCells = []; diffDue = 0; diffPaid = 0; diffSeq = -1; tkSeq++; latePaid = ''; }
@@ -3986,7 +3988,7 @@ class Component extends DCLogic {
         const mini = (bg, fg) => 'display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; font-size: 10px; font-weight: 600; background: ' + bg + '; color: ' + fg;
         // 강사 이동: 예전 강사 탭 '이동' 줄의 수강은 새 강사에게 통째로 넘김 (동그라미·미납·차액 없이 '수강 → 새 강사'만)
         const movedAway = s.status === '강사 변경';
-        const V = s.lnEnded ? Object.assign({}, tkView(s, r), { dots: [], dotGroups: [], dotLines: [], canPlan: false, plan: null, subParts: [{ t: '수강 → ' + (s.endTo || '남은 과목'), style: 'color: #8A949E; font-weight: 600' }], lateLine: '', diffLine: '', queueTxt: '' }) : movedAway ? Object.assign({}, tkView(s, r), { dots: [], dotGroups: [], dotLines: [], canPlan: false, plan: null, subParts: [{ t: '수강 → ' + (s.moveTo || '새 강사'), style: 'color: #8A949E; font-weight: 600' }], lateLine: '', diffLine: '', queueTxt: '' }) : tkView(s, r);
+        const V = movedAway ? Object.assign({}, tkView(s, r), { dots: [], dotGroups: [], dotLines: [], canPlan: false, plan: null, subParts: [{ t: '수강 → ' + (s.moveTo || '새 강사'), style: 'color: #8A949E; font-weight: 600' }], lateLine: '', diffLine: '', queueTxt: '' }) : tkView(s, r);
         if (movedAway) { this._unpaid[s.id] = 0; (this._diffLeft = this._diffLeft || {})[s.id] = 0; (this._remain = this._remain || {})[s.id] = 0; }
         const pool = movedAway || s.trial ? null : this.sibPool(s.name.replace('$', ''), (this._poolCalc = this._poolCalc && this._poolCalc.m === EV ? this._poolCalc : { m: EV, f: mkCalc(MON, EV, this.baseRows(), false) }).f, this.baseRows());
         const poolOk = !!(pool && !pool.due && !r.paid);
@@ -4031,7 +4033,7 @@ class Component extends DCLogic {
           ...(() => { const T = this.subjTagOf(s); return { subjTag: T ? T.t : '', subjChip: T ? T.st : '', subjIcon: T ? T.icon : '', sibTip: s.trial ? '' : (() => { const L = this.sibsOf(String(s.name || '').replace('$', '')); return L.length ? '형제: ' + L.join(', ') : ''; })() }; })(),
           check2: (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to && !s.status && s.backTag) ? s.backTag : '', check2Chip: (s.mvT && s.dimBefore && s.mvT.me === s.mvT.to && !s.status && s.backTag) ? pill('#E6F6F6', '#007E82') + '; height: 17px; padding: 0 5px; border-radius: 5px; font-size: 10px; flex: none' : 'display: none' + '; height: 17px; padding: 0 5px; border-radius: 5px; font-size: 10px; flex: none',
           sumCell: cell + 'flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-right: 1px solid ' + SPLIT, sumBw: PV ? [PV.kind === '결' ? 'abs' : '', /!/.test(PV.text) ? 'unpaid' : ''].filter(Boolean).join(' ') : '', sumD: PV ? this.kM(PV.m) + '/' + PV.d : '', sumT: PV ? PV.text.replace('!', '').replace(/^결(\d+)$/, '$1') : '', sumChip: PV ? chipFor(PV.text).replace(/#1F7A5A/g, this.ltStyle(s, this.ymK(PV.m) + '-' + String(PV.d).padStart(2, '0')).dot) : 'display: none',
-          ticketCell: cell + 'justify-content: flex-start; padding-left: 12px; border-right: 1px solid ' + SPLIT + ((pool ? pool.over : !movedAway && !s.lnEnded && !this.woOf(s.name.replace('$', '')) && ((this._unpaid[s.id] || 0) > 0 || (this._diffLeft[s.id] || 0) > 0)) ? '; background: #FDEEEE' : ''),
+          ticketCell: cell + 'justify-content: flex-start; padding-left: 12px; border-right: 1px solid ' + SPLIT + ((pool ? pool.over : !movedAway && !this.woOf(s.name.replace('$', '')) && ((this._unpaid[s.id] || 0) > 0 || (this._diffLeft[s.id] || 0) > 0)) ? '; background: #FDEEEE' : ''),
           // 형제 묶음 원생은 개인 수강은 빼고 형제 합계만
           tkHide: pool ? '; display: none' : '',
           dotGroups: pool ? [] : dotGroups, dotLines: pool ? [] : dotLines,
@@ -4339,6 +4341,7 @@ class Component extends DCLogic {
       const tks = {};
       baseAll.forEach(s0 => {
         const nm = s0.name.replace('$', ''); if (tks[nm]) return;
+        { const td0 = this.todayYmd(), endd = z => z.lineEnd && z.lineEnd < td0; if (endd(s0) && baseAll.some(z => z !== s0 && (z.sid || z.id) === (s0.sid || s0.id) && !endd(z))) return; }
         // 휴원·퇴원 원생은 처리한 달(출석부에 마지막으로 나오는 달)의 수강권 칸을 그대로 보여 준다
         const stx = stList.filter(e => e.name === nm).sort((p, q) => (p.at || 0) - (q.at || 0)).pop();
         const sm = stx && (stx.kind === 'rest' || stx.kind === 'out') ? this.kOf(String(stx.date || '')) : 0;
