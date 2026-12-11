@@ -191,6 +191,7 @@
     '#mobRoot .mkc{align-self:flex-start;height:20px;padding:0 7px;border-radius:7px;background:#E3ECFD;color:#2952A3;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;margin-top:3px;white-space:nowrap}' +
     '#mobRoot .grp .card.mkd.mkd[class]{box-shadow:0 0 0 2px #5B86C9,0 6px 18px rgba(91,134,201,.2)!important}#mobRoot .grp .card.mkd.flash[class]{box-shadow:0 0 0 2px #3DBE6E,0 6px 18px rgba(61,190,110,.2)!important}' +
     '#mobRoot .alb{width:calc(100% - 24px);margin:2px 12px 8px;flex:none;display:flex;flex-direction:column;gap:6px}' +
+    '#mobRoot .grp.topbox{background:var(--ab);border:2px solid var(--ac);border-radius:20px;padding:10px 8px 10px;margin:16px 10px 0}#mobRoot .grp.topbox + .grp.topbox{margin-top:12px}#mobRoot .tbh{display:flex;align-items:center;gap:8px;margin:0 4px 8px}#mobRoot .tbi{width:26px;height:26px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}#mobRoot .tbh b{font-size:16px;font-weight:700;color:var(--af)}#mobRoot .tbn{margin-left:auto;font-size:12px;font-weight:600;color:var(--af);background:#fff;border-radius:999px;padding:2px 10px}#mobRoot .topbox .mkc{background:#5B86C9;color:#fff}#mobRoot .topbox .trc{background:#E8914A;color:#fff}' +
     '#mobRoot .aln{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:14px;padding:7px 10px;box-shadow:0 0 0 1.5px var(--ac)}' +
     '#mobRoot .aln .mkic{width:26px;height:26px;font-size:13px;background:var(--ac)}#mobRoot .alw{font-size:13.5px;font-weight:700;white-space:nowrap;line-height:26px;color:var(--af)}' +
     '#mobRoot .alc{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1;max-height:26px;overflow:hidden}#mobRoot .aln.open .alc{max-height:none}' +
@@ -371,18 +372,15 @@
     S.trMap = {}; trList.forEach(function (x) { S.trMap[x.sid] = x; });
     var alLine = function (key, ic, word, list, ac, ab, af) { if (!list.length) return ''; list = list.slice().sort(function (a, b) { return tmK(a.tm) - tmK(b.tm); }); var op = S.alOpen && S.alOpen[key];
       return '<div class="aln' + (op ? ' open' : '') + '" data-al="' + key + '" style="--ac:' + ac + ';--ab:' + ab + ';--af:' + af + '"><span class="mkic">' + ic + '</span><span class="alw">' + word + ' ' + list.length + '명</span><span class="alc">' + list.map(function (x) { return '<button data-mkgo="' + esc(x.sid) + '">' + esc(x.name) + (x.tm ? ' ' + esc(x.tm) : '') + '</button>'; }).join('') + '</span><button class="alm" data-alx="' + key + '" style="display:none">' + (op ? '접기 ▴' : '') + '</button></div>'; };
-    if (mkList.length || trList.length) h += '<div class="alb">' + alLine('mk', '보', mkWord, mkList, '#5B86C9', '#E3ECFD', '#2952A3') + alLine('tr', '체', isToday ? '오늘 체험' : M + '/' + D + ' 체험', trList, '#E8914A', '#FDE7D2', '#9A4A12') + '</div>';
+    if (false) h += '<div class="alb">' + alLine('mk', '보', mkWord, mkList, '#5B86C9', '#E3ECFD', '#2952A3') + alLine('tr', '체', isToday ? '오늘 체험' : M + '/' + D + ' 체험', trList, '#E8914A', '#FDE7D2', '#9A4A12') + '</div>';
     h += '<div class="body" id="mobBody">';
     var any = false, sepDone = false;
-    groups.forEach(function (g) {
-      var rows = g.rows || [];
-      if (!rows.length) return;
-      any = true;
-      var out = ['휴원', '퇴원', '이동', '종료'].indexOf(g.key) >= 0;
-      if (out && !sepDone) { sepDone = true; h += '<div class="sep">휴원 · 퇴원 · 이동</div>'; }
-      var lab = String(g.label || '').replace(/\n/g, ''), hl = lab === wd;
-      h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"' + (DCOL[lab] ? ' style="border-bottom-color:' + DCOL[lab][0] + '"' : '') + '><span class="wchip"' + (DCOL[lab] ? ' style="background:' + DCOL[lab][0] + ';color:' + DCOL[lab][1] + '"' : '') + '>' + esc(lab) + '</span>' + rows.length + '명' + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
-      rows.forEach(function (r, i) {
+    // 이 날 보강·체험 원생은 맨 위 상자로 옮기고 원래 요일 묶음에서는 뺌
+    var mvSet = {}, mkR = [], trR = [];
+    groups.forEach(function (g) { (g.rows || []).forEach(function (r, i) { if (hide[r.mR] && hide[r.mR](D)) return; var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' || c.mkWas) { mvSet[r.mR] = 1; mkR.push([g, r, i]); } else if (S.trMap[r.mSid] && r.mTr && r.mTr(D)) { mvSet[r.mR] = 1; trR.push([g, r, i]); } }); });
+    var tmOf = function (x) { var c = (x[1].cells || [])[D - 1] || {}; return tmK(/\d/.test(c.text || '') ? c.text : ((S.trMap[x[1].mSid] || {}).tm || x[1].time)); };
+    mkR.sort(function (a, b) { return tmOf(a) - tmOf(b); }); trR.sort(function (a, b) { return tmOf(a) - tmOf(b); });
+    var cardH = function (g, r, i, top) {
         var R = r.mR, cell = (r.cells || [])[D - 1] || {}, mk = cell.mk || '', locked = !!(hide[R] && hide[R](D));
         var bad = '';
         if (r.isNew) bad += '<span class="badge" style="background:#E3ECFD;color:#2952A3">신규</span>';
@@ -393,15 +391,30 @@
         var txt = (r.subParts || []).filter(function (p) { return !/\d+\/\d+|D[-+]|^[\s,()]*$/.test(p.t); }).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
         var pro = !!(r.mProOn && r.mProOn(D));
         var lc = r.mLtC ? r.mLtC(D) : '';
-        var mkc = cell.mk === 'M' && !locked ? '<span class="mkc">' + mkWord + (/\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (/· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
+        var mkc = (cell.mk === 'M' || cell.mkWas) && !locked ? '<span class="mkc">' + mkWord + (!cell.mkWas && /\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (cell.mkWas ? (cell.mk === '결' ? ' · 결석' : ' · 출석') : /· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
         var tx = !locked && S.trMap[r.mSid], trc = tx ? '<span class="trc">체험' + (tx.tm ? ' ' + esc(tx.tm) : '') + (tx.st ? ' · ' + tx.st : '') + '</span>' : '';
-        h += '<article class="card' + (pro ? ' pro' : '') + (mkc ? ' mkd' : trc ? ' trd' : '') + '" data-card="' + esc(r.mSid) + '"' + (lc ? ' style="--lc:' + esc(lc) + '"' : '') + '><div class="chead">' +
+        h += '<article class="card' + (pro ? ' pro' : '') + (mkc ? ' mkd' : trc ? ' trd' : '') + (top ? ' topc' : '') + '" data-card="' + esc(r.mSid) + '"' + (lc ? ' style="--lc:' + esc(lc) + '"' : '') + '><div class="chead">' +
           '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + mkc + trc + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">' + ((C._rowEnd || [])[R] && D > C._rowEnd[R] ? '수업 종료한 과목이에요' : '다른 강사 칸이에요') + '</div>';
-        else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + (mk === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+        else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + ((mk === 'M' ? (/· 출석/.test(cell.title || '') ? '수' : /· 결석/.test(cell.title || '') ? '결' : '') : mk) === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
         h += '</article>';
-      });
+    };
+    var boxH = function (L, ic, word, ac, ab, af) { if (!L.length) return; any = true;
+      h += '<section class="grp topbox" style="--ac:' + ac + ';--ab:' + ab + ';--af:' + af + '"><div class="tbh"><span class="tbi">' + ic + '</span><b>' + word + '</b><span class="tbn">' + L.length + '명</span></div><div class="cards">';
+      L.forEach(function (x) { cardH(x[0], x[1], x[2], 1); }); h += '</div></section>'; };
+    boxH(mkR, '보', mkWord, '#5B86C9', '#EAF1FD', '#2952A3');
+    boxH(trR, '체', isToday ? '오늘 체험' : M + '/' + D + ' 체험', '#E8914A', '#FDF1E6', '#9A4A12');
+    groups.forEach(function (g) {
+      var rows = g.rows || [];
+      var vis = []; rows.forEach(function (r, i) { if (!mvSet[r.mR]) vis.push([r, i]); });
+      if (!vis.length) return;
+      any = true;
+      var out = ['휴원', '퇴원', '이동', '종료'].indexOf(g.key) >= 0;
+      if (out && !sepDone) { sepDone = true; h += '<div class="sep">휴원 · 퇴원 · 이동</div>'; }
+      var lab = String(g.label || '').replace(/\n/g, ''), hl = lab === wd;
+      h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"' + (DCOL[lab] ? ' style="border-bottom-color:' + DCOL[lab][0] + '"' : '') + '><span class="wchip"' + (DCOL[lab] ? ' style="background:' + DCOL[lab][0] + ';color:' + DCOL[lab][1] + '"' : '') + '>' + esc(lab) + '</span>' + vis.length + '명' + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
+      vis.forEach(function (x) { cardH(g, x[0], x[1]); });
       h += '</div></section>';
     });
     if (!any) h += '<div class="empty">이 달 출석부에 원생이 없어요</div>';
@@ -434,7 +447,7 @@
       var sc = root.querySelector('.scrim'); if (sc && hadPop) sc.classList.add('noanim');
     } else S.anim = null;
     body = document.getElementById('mobBody');
-    if (S.scrollTo) { S.scrollTo = false; var hl = document.getElementById('mobHl'); if (hl && body) body.scrollTop = Math.max(0, hl.offsetTop - body.offsetTop - 8); }
+    if (S.scrollTo) { S.scrollTo = false; var hl = document.querySelector('#mobBody .topbox') || document.getElementById('mobHl'); if (hl && body) body.scrollTop = Math.max(0, hl.offsetTop - body.offsetTop - 8); }
     else if (body) body.scrollTop = top;
     if (S.flash) { var c = root.querySelector('[data-card="' + S.flash + '"]'); S.flash = null; if (c) { c.classList.add('flash'); c.scrollIntoView({ block: 'center' }); setTimeout(function () { c.classList.remove('flash'); }, 1800); } }
   }
@@ -563,6 +576,8 @@
         if (cur === '보') { ask({ mk: '보', color: '#D92D20', del: true, title: '보강 지우기', msg: '보강을 지우거나 수정할까요?', okTxt: '지우기', ok: function () { run(function () { mkDel(); }, '보강 지움'); }, alt: '보강 수정', altFn: function () { run(function () { C.openPop('mk'); if (C.state.pop) C.setState({ pop: Object.assign({}, C.state.pop, { mkOn: true }) }); }, false); } }); return; }
         ask({ mk: '보', color: KC['보'], title: '보강', msg: '보강으로 입력할까요?', okTxt: '보강 등록', ok: function () { run(function () { C.saveMakeup(); }); }, alt: '일정도 정하기', altFn: function () { mkSched(false); } }); return;
       }
+      // 보강 날짜 칸('M'): 그 칸의 출결(출석·결석)을 기준으로 묻기
+      if (cur === 'M') { var tt0 = ((r.cells || [])[S.day - 1] || {}).title || ''; cur = /· 출석/.test(tt0) ? '수' : /· 결석/.test(tt0) ? '결' : ''; }
       if (!cur) { ask({ mk: v, color: KC[v], title: kName(v), msg: kName(v) + '으로 입력할까요?', okTxt: kName(v) + ' 입력', ok: function () { run(function () { C.applyMark(v); }); } }); return; }
       if (cur === v) { ask({ mk: v, color: '#D92D20', del: true, title: kName(v) + ' 지우기', msg: '입력한 ' + kName(v) + '을(를) 지울까요?', okTxt: '지우기', ok: function () { run(function () { C.clearPart('att'); }, kName(v) + ' 지움'); } }); return; }
       ask({ mk: v, color: KC[v], title: kName(cur) + ' → ' + kName(v), msg: kName(cur) + '을(를) ' + kName(v) + '(으)로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }, kName(v) + '(으)로 바꿈'); } }); return;
