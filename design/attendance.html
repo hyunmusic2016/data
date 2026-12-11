@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.25</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.26</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3478,7 +3478,7 @@ class Component extends DCLogic {
   }
   histBlock() {
     const st = this.state, H = st.hist || {}, own = this.isOwner();
-    const scopeL = [['me', '이 출석부']].concat(own ? [['all', '모든 강사 (이 달)']] : []).concat([['stu', '이 원생']]);
+    const scopeL = [['me', '이 출석부']].concat(own ? [['all', '모든 강사 (이 달)']] : []);
     const curStu = (() => { const c = (this.selCells() || [])[0]; if (!c) return ''; const s = this.students().find(x => x.id === c.sid); return s ? s.name.replace('$', '') : ''; })();
     const V = H.open ? this.histVersions() : [];
     const p2 = n => String(n).padStart(2, '0');
