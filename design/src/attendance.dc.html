@@ -70,7 +70,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.3</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.159.4</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3940,6 +3940,8 @@ class Component extends DCLogic {
         const poolOk = !!(pool && !pool.due && !r.paid);
         // 형제 합계로 센 수업: 날짜 칸은 숫자 없는 동그라미 (출석 = 빈 동그라미, 결석 = 빨간 꽉 찬 동그라미, 미납 = 빨간 점선)
         const SDm = movedAway || s.trial ? null : this.sibDots(s.name.replace('$', ''));
+        // 두 과목 원생: 회차 숫자 없이 동그라미만 (형제와 같은 모양)
+        const TWO = !s.trial && !!(s.line > 1 || (() => { const A9 = window.academy, st9 = A9 && A9.data && (A9.data.students || []).find(z => z && z.dbId === s.dbId); return st9 && ((st9.extra || {}).lines || []).length; })());
         const dotGroups = V.dotGroups, dotLines = V.dotLines, canPlan = V.canPlan, plan = V.plan, tk = V.tk, lateLine = V.lateLine;
         const subParts = poolOk ? V.subParts.map(p => /미납 \d+회/.test(p.t) ? Object.assign({}, p, { t: p.t.replace(/미납 (\d+)회/, '형제 몫 $1회'), style: 'color: #8A949E; font-weight: 600' }) : p) : V.subParts;
         expRow.since = subParts.map(x => x.t).join('') + (lateLine ? ' · ' + lateLine : '') + (V.diffLine ? ' · ' + V.diffLine : '');
@@ -4000,7 +4002,7 @@ class Component extends DCLogic {
             const corner = inSel && R === SEL.r2 && x.d === SEL.c2;
             const SDk = SDm && (x.kind === '수' || x.kind === '결') ? SDm[this.ymK(MON) + '-' + String(x.d).padStart(2, '0')] || '' : '';
             // 형제 수업: 원래 회차 동그라미 모양 그대로, 숫자만 뺌 (결석은 원래 빨간 동그라미)
-            const SDt = !SDk ? (s.trial && !x.plan && (x.kind === '수' || x.kind === '결') ? (x.kind === '결' ? '결1' : '1') : '') : /abs/.test(SDk) ? '결1' : SDk[0] === 'u' ? '1!' : '1';
+            const SDt = !SDk ? (TWO && (x.kind === '수' || x.kind === '결') ? (x.kind === '결' ? '결1' : x.over ? '1!' : '1') : s.trial && !x.plan && (x.kind === '수' || x.kind === '결') ? (x.kind === '결' ? '결1' : '1') : '') : /abs/.test(SDk) ? '결1' : SDk[0] === 'u' ? '1!' : '1';
             const LD = this.ltStyle(s, this.ymK(MON) + '-' + String(x.d).padStart(2, '0')), rowD = x.ben ? x.benBg : s.trial ? ((x.kind === '수' || x.kind === '결') ? LD.cellBg : '') : LD.row;
             const bg = x.kind === 'DV' ? '#FDEBD8' : rowD ? rowD : x.d === st.colDay ? this.dayTint(MON, x.d)[0] : (w === 0 || w === 6) ? tintWe : tint;
             return {
