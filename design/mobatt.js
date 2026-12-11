@@ -287,7 +287,7 @@
       '<div class="lty"><button type="button" data-ty="*" class="all' + (AL ? ' on' : '') + '">전체 ' + tot + '</button><i class="ltsep"></i>' + ks.map(function (k) { return '<button type="button" data-ty="' + k + '" class="' + (k === LS.ty ? 'on' : '') + '" style="background:' + (by[k].bg || '#E6F6F6') + ';color:' + (by[k].fg || '#007E82') + (k === LS.ty ? ';box-shadow:0 0 0 2px ' + (by[k].fg || '#007E82') : '') + '">' + esc(nm(k)) + ' ' + by[k].n + '</button>'; }).join('') + '</div>' +
       '<div class="lsl">';
     var DW = ['월', '화', '수', '목', '금', '토', '일'], DC = { 월: ['#FCE8D9', '#B5622A'], 화: ['#FBE3E8', '#B5475F'], 수: ['#E3F0DA', '#4F7A35'], 목: ['#DDEBF7', '#3B6FC4'], 금: ['#ECE3F7', '#7A5FBF'], 토: ['#E6E9F2', '#4A5A80'], 일: ['#FDE2E4', '#C0392B'] };
-    var gs = {}; L.forEach(function (w) { var g = w.g || '기타'; (gs[g] = gs[g] || {}); (gs[g][w.n] = gs[g][w.n] || { tm: w.tm, L: [] }).L.push(w); });
+    var gs = {}; L.forEach(function (w) { var g = w.g === '퇴휴' ? '휴원·퇴원' : (w.g || '기타'); (gs[g] = gs[g] || {}); (gs[g][w.n] = gs[g][w.n] || { tm: w.tm, L: [] }).L.push(w); });
     var gk = Object.keys(gs).sort(function (a, b) { var x = DW.indexOf(a), y = DW.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
     if (!L.length) h += '<div class="lse">레슨 기록이 없어요.</div>';
     gk.forEach(function (g) {
@@ -303,7 +303,7 @@
       });
     });
     var na = L.filter(function (w) { return w.k === '결'; }).length;
-    box.querySelector('.lsin').innerHTML = h + '</div><div class="ldf"><span>' + L.length + '회 · ' + Object.keys(L.reduce(function (o, w) { o[w.n] = 1; return o; }, {})).length + '명</span><span>출석 ' + (L.length - na) + ' · 결석 ' + na + '</span></div>';
+    box.querySelector('.lsin').innerHTML = h + '</div><div class="ldf"><span>칩을 누르면 출석부 그 칸으로 이동</span><span>출석 ' + (L.length - na) + ' · 결석 ' + na + '</span></div>';
   }
   function lsClose() { var a = document.getElementById('mobLs'), b = document.getElementById('mobLsDim'); if (a) a.remove(); if (b) b.remove(); }
   function lsOpen(comp) {
@@ -322,6 +322,7 @@
         'html:not(.mob) #mobLs .lsl{padding:0 26px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}' +
         'html:not(.mob) #mobLs .lsl .lse{grid-column:1/-1}html:not(.mob) #mobLs .lsm{margin:0;transition:box-shadow .15s,transform .15s}html:not(.mob) #mobLs .lsm:hover{box-shadow:0 6px 18px rgba(23,32,28,.1);transform:translateY(-1px)}' +
         'html:not(.mob) #mobLs .lty{padding:0 26px 12px}html:not(.mob) #mobLs .ldg{grid-column:1/-1;margin:6px 0 0}html:not(.mob) #mobLs .ldr{margin:0}html:not(.mob) #mobLs .lsl:has(.ldr){display:block}html:not(.mob) #mobLs .ldr{grid-template-columns:130px 1fr 40px}html:not(.mob) #mobLs .ldt{flex-direction:row!important;align-items:baseline;gap:6px!important}html:not(.mob) #mobLs .ldt b{font-size:15px!important}' +
+        '#mobLs .ldr{grid-template-columns:120px 1fr 48px!important;padding:10px 4px!important}#mobLs .ldt b{font-size:17px!important}#mobLs .ldt span{font-size:13px!important}#mobLs .ldt em{font-size:19px!important}#mobLs .ldt small{font-size:12px!important}#mobLs .ldc>span{height:30px!important;font-size:14px!important;padding:0 10px 0 4px!important;gap:6px!important}#mobLs .ldc>span>b{width:22px!important;height:22px!important;font-size:12px!important}#mobLs .ldg{margin:18px 0 4px!important}#mobLs .ldg span{font-size:14px!important;padding:4px 12px!important}#mobLs .ldg em{font-size:13px!important}#mobLs .lty button{height:32px!important;font-size:14px!important;padding:0 14px!important}#mobLs .ldf{font-size:13px!important}html:not(.mob) #mobLs .ldt{flex-direction:column!important;gap:0!important}' +
         'html:not(.mob) #mobLs .ldc>span:hover{filter:brightness(.95)}html:not(.mob) #mobLs .ldf{padding:12px 26px 18px}';
       document.head.appendChild(st);
     }
