@@ -192,7 +192,7 @@
     '#mobRoot .grp .card.mkd.mkd[class]{box-shadow:0 0 0 2px #5B86C9,0 6px 18px rgba(91,134,201,.2)!important}#mobRoot .grp .card.mkd.flash[class]{box-shadow:0 0 0 2px #3DBE6E,0 6px 18px rgba(61,190,110,.2)!important}' +
     '#mobRoot .alb{width:calc(100% - 24px);margin:2px 12px 8px;flex:none;display:flex;flex-direction:column;gap:6px}' +
     '#mobRoot .grp.topbox{background:var(--ab);border:2px solid var(--ac);border-radius:20px;padding:10px 8px 10px;margin:16px 10px 0}#mobRoot .grp.topbox + .grp.topbox{margin-top:12px}#mobRoot .tbh{display:flex;align-items:center;gap:8px;margin:0 4px 8px}#mobRoot .tbi{width:26px;height:26px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}#mobRoot .tbh b{font-size:16px;font-weight:700;color:var(--af)}#mobRoot .tbn{margin-left:auto;font-size:12px;font-weight:600;color:var(--af);background:#fff;border-radius:999px;padding:2px 10px}#mobRoot .topbox .mkc{background:#5B86C9;color:#fff}#mobRoot .topbox .trc{background:#E8914A;color:#fff}' +
-    '#mobRoot .gpx{margin-left:6px;padding:1px 7px;border-radius:7px;font-size:12px;font-weight:700}#mobRoot .gpx.mk{background:#E3ECFD;color:#2952A3}#mobRoot .gpx.tr{background:#FDE7D2;color:#9A4A12}#mobRoot .aln{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:14px;padding:7px 10px;box-shadow:0 0 0 1.5px var(--ac)}' +
+    '#mobRoot .cards>.grp.topbox{margin:0}#mobRoot .gpx{margin-left:6px;padding:1px 7px;border-radius:7px;font-size:12px;font-weight:700}#mobRoot .gpx.mk{background:#E3ECFD;color:#2952A3}#mobRoot .gpx.tr{background:#FDE7D2;color:#9A4A12}#mobRoot .aln{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:14px;padding:7px 10px;box-shadow:0 0 0 1.5px var(--ac)}' +
     '#mobRoot .aln .mkic{width:26px;height:26px;font-size:13px;background:var(--ac)}#mobRoot .alw{font-size:13.5px;font-weight:700;white-space:nowrap;line-height:26px;color:var(--af)}' +
     '#mobRoot .alc{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1;max-height:26px;overflow:hidden}#mobRoot .aln.open .alc{max-height:none}' +
     '#mobRoot .alc button{height:26px;border:0;border-radius:8px;padding:0 8px;background:var(--ab);color:var(--af);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}' +
@@ -391,10 +391,10 @@
         var txt = (r.subParts || []).filter(function (p) { return !/\d+\/\d+|D[-+]|^[\s,()]*$/.test(p.t); }).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
         var pro = !!(r.mProOn && r.mProOn(D));
         var lc = r.mLtC ? r.mLtC(D) : '';
-        var mkc = (cell.mk === 'M' || cell.mkWas) && !locked ? '<span class="mkc">' + mkWord + (!cell.mkWas && /\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (cell.mkWas ? (cell.mk === '결' ? ' · 결석' : ' · 출석') : /· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
+        var mkc = (cell.mk === 'M' || cell.mkWas) && !locked ? '<span class="mkc">' + mkWord + (cell.mkT ? ' ' + esc(cell.mkT) : !cell.mkWas && /\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (cell.mkWas ? (cell.mk === '결' ? ' · 결석' : ' · 출석') : /· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
         var tx = !locked && S.trMap[r.mSid], trc = tx ? '<span class="trc">체험' + (tx.tm ? ' ' + esc(tx.tm) : '') + (tx.st ? ' · ' + tx.st : '') + '</span>' : '';
         h += '<article class="card' + (pro ? ' pro' : '') + (mkc ? ' mkd' : trc ? ' trd' : '') + (top ? ' topc' : '') + '" data-card="' + esc(r.mSid) + '"' + (lc ? ' style="--lc:' + esc(lc) + '"' : '') + '><div class="chead">' +
-          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + mkc + trc + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
+          '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (!top && r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + mkc + trc + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">' + ((C._rowEnd || [])[R] && D > C._rowEnd[R] ? '수업 종료한 과목이에요' : '다른 강사 칸이에요') + '</div>';
         else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + ((mk === 'M' ? (/· 출석/.test(cell.title || '') ? '수' : /· 결석/.test(cell.title || '') ? '결' : '') : mk) === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
@@ -419,7 +419,7 @@
         mkR.forEach(function (x) { nMk++; all.push({ g: x[0], r: x[1], i: x[2], t: tmOf(x) }); });
         trR.forEach(function (x) { nTr++; all.push({ g: x[0], r: x[1], i: x[2], t: tmOf(x) }); });
         all.forEach(function (x, j) { x.j = j; }); all.sort(function (a, b) { return a.t - b.t || a.j - b.j; });
-        vis = all.map(function (x) { return [x.r, x.i, x.g]; });
+        vis = all.map(function (x) { return [x.r, x.i, x.g, x.g === g && !mvSet[x.r.mR] ? '' : (mkR.some(function (y) { return y[1] === x.r; }) ? 'mk' : 'tr')]; });
       }
       if (!vis.length) return;
       any = true;
@@ -427,7 +427,12 @@
       if (out && !sepDone) { sepDone = true; h += '<div class="sep">휴원 · 퇴원 · 이동</div>'; }
       var lab = String(g.label || '').replace(/\n/g, ''), hl = lab === wd;
       h += '<section class="grp' + (hl ? ' hl' : '') + '"' + (hl ? ' id="mobHl"' : '') + '><div class="gh"' + (DCOL[lab] ? ' style="border-bottom-color:' + DCOL[lab][0] + '"' : '') + '><span class="wchip"' + (DCOL[lab] ? ' style="background:' + DCOL[lab][0] + ';color:' + DCOL[lab][1] + '"' : '') + '>' + esc(lab) + '</span>' + ((vis.length - nMk - nTr) ? (vis.length - nMk - nTr) + '명' : '') + (nMk ? '<span class="gpx mk">+ 보강 ' + nMk + '</span>' : '') + (nTr ? '<span class="gpx tr">+ 체험 ' + nTr + '</span>' : '') + (hl ? ' · ' + M + '/' + D + ' 수업' : '') + '</div><div class="cards">';
-      vis.forEach(function (x) { cardH(x[2] || g, x[0], x[1]); });
+      var BX = { mk: ['보', mkWord, '#5B86C9', '#EAF1FD', '#2952A3'], tr: ['체', isToday ? '오늘 체험' : M + '/' + D + ' 체험', '#E8914A', '#FDF1E6', '#9A4A12'] };
+      for (var vi = 0; vi < vis.length; vi++) { var x = vis[vi], kd = x[3];
+        if (!kd) { cardH(x[2] || g, x[0], x[1]); continue; }
+        var run = []; while (vi < vis.length && vis[vi][3] === kd) { run.push(vis[vi]); vi++; } vi--;
+        var b = BX[kd]; h += '<section class="grp topbox" style="--ac:' + b[2] + ';--ab:' + b[3] + ';--af:' + b[4] + '"><div class="tbh"><span class="tbi">' + b[0] + '</span><b>' + b[1] + '</b><span class="tbn">' + run.length + '명</span></div><div class="cards">';
+        run.forEach(function (y) { cardH(y[2] || g, y[0], y[1], 1); }); h += '</div></section>'; }
       h += '</div></section>';
     });
     if (!any) h += '<div class="empty">이 달 출석부에 원생이 없어요</div>';
