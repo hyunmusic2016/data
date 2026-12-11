@@ -42,7 +42,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.162.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.162.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -322,7 +322,7 @@ class Component extends DCLogic {
   newAt(r) {
     let m = null; try { m = JSON.parse(localStorage.getItem('academy.noticeNew') || 'null'); } catch (e) {}
     m = m || { _init: Date.now() }; const first = Date.now() - (m._init || 0) < 10000; const cyc = (r.tk && r.tk.cyc) || '', k = r.name, o = m[k];
-    if (o && o.cyc === cyc) return o.at;
+    if (o && (o.cyc === cyc || (!cyc && o.cyc))) return o.at;
     const at = first ? 0 : Date.now(); m[k] = { cyc: cyc, at: at };
     try { localStorage.setItem('academy.noticeNew', JSON.stringify(m)); } catch (e) {}
     return at;
@@ -474,7 +474,7 @@ class Component extends DCLogic {
     try { localStorage.setItem('academy.payNotice', v); } catch (e) {}
     this.flash(back ? '되돌렸습니다' : '다시 했습니다'); this.setState({ tick: Date.now() });
   }
-  noticeOf(PN, name, tk) { const e = PN[name]; return e && e.cyc === tk.cyc ? e : { cyc: tk.cyc, sends: [], memo: '' }; }
+  noticeOf(PN, name, tk) { const e = PN[name]; return e && (e.cyc === tk.cyc || (!tk.cyc && e.cyc)) ? e : { cyc: tk.cyc, sends: [], memo: '' }; }
   list() {
     const TK = this.readTickets(), DAYS = ['월', '화', '수', '목', '금', '토', 'R'];
     let WO = []; try { WO = JSON.parse(localStorage.getItem('academy.writeOffs') || '[]') || []; } catch (e) {}
