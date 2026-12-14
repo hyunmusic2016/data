@@ -668,3 +668,25 @@ function instGo() {
   d.onclick = function (e) { if (e.target === d || e.target.closest('.cl')) d.remove(); };
   document.body.appendChild(d);
 }
+
+/* 아래로 당겨서 새로고침 (모바일 출석부) */
+(function () {
+  var y0 = null, dy = 0, ind = null;
+  function el() { if (!ind) { ind = document.createElement('div'); ind.id = 'mobPull'; ind.style.cssText = 'position:fixed;left:50%;top:0;z-index:31;transform:translate(-50%,-50px);width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;color:#00A6AB;pointer-events:none;opacity:0'; ind.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'; document.body.appendChild(ind); } return ind; }
+  function show(d, go) { var e = el(); e.style.transition = go === 'back' ? 'transform .2s,opacity .2s' : ''; e.style.opacity = d > 4 ? Math.min(1, d / 60) : 0; e.style.transform = 'translate(-50%,' + (Math.min(d, 90) - 50) + 'px) rotate(' + d * 3 + 'deg)'; e.style.color = d >= 80 ? '#fff' : '#00A6AB'; e.style.background = d >= 80 ? '#00A6AB' : '#fff'; }
+  document.addEventListener('touchstart', function (e) {
+    y0 = null; if (!document.documentElement.classList.contains('mob') || e.touches.length !== 1) return;
+    var b = document.getElementById('mobBody'); if (!b || b.scrollTop > 0 || document.querySelector('[role=dialog]')) return;
+    if (!e.target.closest || !e.target.closest('#mobRoot') || e.target.closest('input,textarea,select')) return;
+    y0 = e.touches[0].clientY; dy = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 == null) return; var b = document.getElementById('mobBody');
+    dy = (e.touches[0].clientY - y0) * 0.5; if (dy <= 0 || (b && b.scrollTop > 0)) { dy = 0; show(0); return; } show(dy);
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (y0 == null) return; y0 = null;
+    if (dy >= 80) { var e = el(); e.style.transition = 'transform .6s linear'; e.style.transform = 'translate(-50%,40px) rotate(720deg)'; setTimeout(function () { location.reload(); }, 250); }
+    else show(0, 'back'); dy = 0;
+  }, { passive: true });
+})();
