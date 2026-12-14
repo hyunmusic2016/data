@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.5</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.6</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3186,12 +3186,48 @@ class Component extends DCLogic {
     if (sweep) return true;
     try { const t = document.createElement('div'); t.className = 'noexp noprint'; t.textContent = '보강 일정(' + msg.join(', ') + ')도 같이 지웠어요'; t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99;background:#2A3340;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 32px)'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); } catch (e) {}
   }
+  // 보강 연결 'M/D h:mm' → 보강 날짜 칸 {m, d, t}
+  mkTgt(m0, L) {
+    const mm = L && /^(\d+)\/(\d+)(?: (\S+))?/.exec(L); if (!mm) return null;
+    let tm = m0 - this.kM(m0) + +mm[1]; if (tm < m0 - 6) tm += 12; else if (tm > m0 + 6) tm -= 12;
+    return { m: tm, d: +mm[2], t: mm[3] || '' };
+  }
+  // 보강 날짜 칸의 출결을 지우면(보강 칸은 그대로 '보') 그 칸을 다시 '보강 예정'(M + 시간)으로 / 보강 예정 칸(M)을 직접 지우면 연결도 지움
+  // patch 없이 부르면(sweep) 이미 빈칸이 된 보강 날짜 칸을 되살림
+  mkBack(patch, sweep) {
+    const P = patch, ml = P.mkLinks || this.state.mkLinks || {}, evNew = m => m === 11 ? (P.ev || (P.evByMonth || {})[m]) : (P.evByMonth || {})[m];
+    const cur = m => evNew(m) || this.monthEvents(m) || {};
+    let links = null, times = null, changed = false;
+    Object.keys(ml).forEach(lk => {
+      const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (!q) return;
+      const m0 = +q[1], d0 = +q[2], sid = q[3];
+      if ((cur(m0)[sid] || {})[d0] !== '보') return;
+      const T = this.mkTgt(m0, ml[lk]); if (!T) return;
+      const was = ((this.monthEvents(T.m) || {})[sid] || {})[T.d], now = (cur(T.m)[sid] || {})[T.d];
+      if (now) return;
+      if (!sweep && !evNew(T.m)) return;
+      if (!sweep && was === 'M') { links = links || Object.assign({}, ml); delete links[lk]; changed = true; return; }
+      if (!sweep && !was) return;
+      P.evByMonth = P.evByMonth || Object.assign({}, this.state.evByMonth);
+      let all = Object.assign({}, T.m === 11 ? (P.ev || this.monthEvents(11)) : (P.evByMonth[T.m] || this.monthEvents(T.m)));
+      all[sid] = Object.assign({}, all[sid] || {}, { [T.d]: 'M' });
+      if (T.m === 11) P.ev = all; else P.evByMonth[T.m] = all;
+      times = times || Object.assign({}, P.mkTimes || this.state.mkTimes);
+      if (T.t) times[T.m + '-' + T.d + '-' + sid] = T.t;
+      changed = true;
+    });
+    if (links) P.mkLinks = links;
+    if (times) P.mkTimes = times;
+    return changed;
+  }
   // 원래 칸이 이미 보강이 아닌데 남아 있는 보강 일정 정리 (불러올 때 한 번, 맨 위 창만)
   mkSweep() {
     if (window.top === window && this.dbMode() && !this._pc) { setTimeout(() => this.mkSweep(), 1000); return; }
     if (window.top !== window || this._mkSwept === JSON.stringify(this.state.mkLinks || {})) return;
     const patch = {};
-    if (this.mkDrop(patch, true)) this.setState(patch);
+    const a = this.mkDrop(patch, true);
+    const b2 = this.mkBack(patch, true);
+    if (a || b2) this.setState(patch);
     this._mkSwept = JSON.stringify(this.state.mkLinks || {});
   }
   saveMakeup() {
@@ -3232,7 +3268,7 @@ class Component extends DCLogic {
     return { ev: this.state.ev, evByMonth: this.state.evByMonth, mkTimes: this.state.mkTimes };
   }
   commit(patch) {
-    if ((patch.ev || patch.evByMonth) && !patch.mkLinks) this.mkDrop(patch);
+    if ((patch.ev || patch.evByMonth) && !patch.mkLinks) { this.mkDrop(patch); this.mkBack(patch); }
     patch.past = (this.state.past || []).concat([this.snap()]).slice(-100);
     patch.future = [];
     this.setState(patch);
