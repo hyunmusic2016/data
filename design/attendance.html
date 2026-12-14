@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.163.4</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.164.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -785,8 +785,9 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         </div>
       </sc-if>
       <sc-if value="{{pop.isMk}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{pop.mkEdit}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: #FFF8E1; border: 1px solid #F3D27A; color: #8A5A00; font-size: 14px; font-weight: 600">✎ 수정 중 · 지금 보강 <b style="color: #5C3D00">{{pop.mkEditTxt}}</b></div></sc-if>
         <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #F4F7FD; border: 1px solid #DCE5F7">
-          <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #1E4FA8"><span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: #E3ECFD; font-size: 12px">보</span>보강 일정</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #1E4FA8"><span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: #E3ECFD; font-size: 12px">보</span>{{pop.mkTitle}}</span>
           <button type="button" role="switch" aria-checked="{{pop.mkOnStr}}" onClick="{{pop.toggleMk}}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid #DCE5F7; background: #FFFFFF; font-family: inherit; cursor: pointer">
             <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><span style="font-size: 14px; font-weight: 600; color: #17201C">보강 일정 정하기</span></span>
             <span style="{{pop.swTrack}}"><span style="{{pop.swKnob}}"></span></span>
@@ -812,7 +813,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         </div>
         <div style="display: flex; gap: 10px">
           <button type="button" class="mkback" onClick="{{pop.back}}" style="flex: 1; height: 48px; border-radius: 13px; border: 1px solid #D5DBD8; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">뒤로</button>
-          <button type="button" onClick="{{pop.saveMk}}" style="flex: 2; height: 48px; border-radius: 13px; border: none; background: #4A78C9; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{pop.saveLabel}}</button>
+          <button type="button" onClick="{{pop.saveMk}}" style="flex: 2; height: 48px; border-radius: 13px; border: none; background: {{pop.saveBg}}; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{pop.saveLabel}}</button>
         </div>
       </sc-if>
     </div>
@@ -4233,7 +4234,11 @@ class Component extends DCLogic {
       lblStyle: 'font-size: 12px; font-weight: 600; margin-top: 4px; color: ' + (P && P.mkOn ? '#5E6873' : '#B7C0BC'),
       inOpacity: 'opacity: ' + (P && P.mkOn ? '1' : '0.45') + '; cursor: ' + (P && P.mkOn ? 'text' : 'not-allowed'),
       hintStyle: 'font-size: 11px; color: ' + (P && P.mkOn ? '#8A949E' : '#C9D0CC'),
-      saveLabel: '보강 등록',
+      saveLabel: P && P.mkPre ? '수정 저장' : '보강 등록',
+      saveBg: P && P.mkPre ? '#E08A3C' : '#4A78C9',
+      mkEdit: !!(P && P.mkPre),
+      mkTitle: P && P.mkPre ? '보강 수정' : '보강 일정',
+      mkEditTxt: P && P.mkPre ? (() => { const q = P.mkPre.date.split('-'); return +q[1] + '/' + +q[2] + ' (' + '일월화수목금토'.charAt(new Date(+q[0], +q[1] - 1, +q[2]).getDay()) + ')' + (P.mkPre.h ? ' ' + P.mkPre.h + ':' + (P.mkPre.n || '00') : ''); })() : '',
       key: e => {
         if (e.key === 'Escape') { e.preventDefault(); this.closePop(); return; }
         if (e.key === 'Enter' && P && P.mode === 'mk') { e.preventDefault(); this.saveMakeup(); return; }
