@@ -366,6 +366,7 @@
     // 이 날 보강 (다른 날 보강으로 정해 둔 수업): 맨 위 알림 줄 + 원래 카드에 '보강' 칩
     var mkList = [];
     groups.forEach(function (g) { (g.rows || []).forEach(function (r) { var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' && !(hide[r.mR] && hide[r.mR](D))) mkList.push({ sid: r.mSid, name: r.name, tm: /\d/.test(c.text || '') ? c.text : '', st: /· 출석/.test(c.title || '') ? '출석' : /· 결석/.test(c.title || '') ? '결석' : '' }); }); });
+    var TBT = [];
     var mkWord = isToday ? '오늘 보강' : M + '/' + D + ' 보강';
     var trList = [], tmK = function (t) { var m = /(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return 9999; var hh = +m[1]; if (hh < 12) hh += 12; return hh * 60 + +m[2]; };
     groups.forEach(function (g) { (g.rows || []).forEach(function (r) { var ss = r.mTr && r.mTr(D); if (!ss) return; var c = (r.cells || [])[D - 1] || {}, tm = /^(\d{1,2}):(\d{2})$/.exec(ss.time || ''); trList.push({ sid: r.mSid, name: r.name, tm: tm ? ((+tm[1] % 12) || 12) + ':' + tm[2] : '', st: c.mk === '수' ? '출석' : c.mk === '결' ? '결석' : '' }); }); });
@@ -392,7 +393,9 @@
         var pro = !!(r.mProOn && r.mProOn(D));
         var lc = r.mLtC ? r.mLtC(D) : '';
         var mkc = (cell.mk === 'M' || cell.mkWas) && !locked ? '<span class="mkc">' + mkWord + (cell.mkT ? ' ' + esc(cell.mkT) : !cell.mkWas && /\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (cell.mkWas ? (cell.mk === '결' ? ' · 결석' : ' · 출석') : /· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
+        if (top && mkc) { if (cell.mkT || (!cell.mkWas && /\d/.test(cell.text || ''))) TBT.push(cell.mkT || cell.text); mkc = ''; }
         var tx = !locked && S.trMap[r.mSid], trc = tx ? '<span class="trc">체험' + (tx.tm ? ' ' + esc(tx.tm) : '') + (tx.st ? ' · ' + tx.st : '') + '</span>' : '';
+        if (top && trc) { if (tx.tm) TBT.push(tx.tm); trc = ''; }
         h += '<article class="card' + (pro ? ' pro' : '') + (mkc ? ' mkd' : trc ? ' trd' : '') + (top ? ' topc' : '') + '" data-card="' + esc(r.mSid) + '"' + (lc ? ' style="--lc:' + esc(lc) + '"' : '') + '><div class="chead">' +
           '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (!top && r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + mkc + trc + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
@@ -431,8 +434,10 @@
       for (var vi = 0; vi < vis.length; vi++) { var x = vis[vi], kd = x[3];
         if (!kd) { cardH(x[2] || g, x[0], x[1]); continue; }
         var run = []; while (vi < vis.length && vis[vi][3] === kd) { run.push(vis[vi]); vi++; } vi--;
-        var b = BX[kd]; h += '<section class="grp topbox" style="--ac:' + b[2] + ';--ab:' + b[3] + ';--af:' + b[4] + '"><div class="tbh"><span class="tbi">' + b[0] + '</span><b>' + b[1] + '</b><span class="tbn">' + run.length + '명</span></div><div class="cards">';
-        run.forEach(function (y) { cardH(y[2] || g, y[0], y[1], 1); }); h += '</div></section>'; }
+        var b = BX[kd], h0 = h; h = ''; TBT = [];
+        run.forEach(function (y) { cardH(y[2] || g, y[0], y[1], 1); });
+        var tt = TBT.filter(function (t, j) { return TBT.indexOf(t) === j; }).join(' · '), w = b[1].replace(/ (보강|체험)$/, '');
+        h = h0 + '<section class="grp topbox" style="--ac:' + b[2] + ';--ab:' + b[3] + ';--af:' + b[4] + '"><div class="tbh"><span class="tbi">' + b[0] + '</span><b>' + esc(w + (tt ? ' ' + tt : '')) + ' ' + b[1].slice(w.length + 1) + '</b><span class="tbn">' + run.length + '명</span></div><div class="cards">' + h + '</div></section>'; }
       h += '</div></section>';
     });
     if (!any) h += '<div class="empty">이 달 출석부에 원생이 없어요</div>';
