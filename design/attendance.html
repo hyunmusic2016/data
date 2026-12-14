@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.2</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.3</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2403,8 +2403,9 @@ class Component extends DCLogic {
     // 시트로 보기 창 아래 달 막대(sheetbar.js)가 opener 대신 저장소로 보낸 명령 (맨 위 창만, 숨은 계산 창 제외)
     if (window === window.top) window.addEventListener('storage', e => { if (e.key === 'sheetcmd.attendance' && e.newValue) { try { this.sheetCmd(JSON.parse(e.newValue)); } catch (x) {} } });
     // Supabase에서 새로 불러오면 휴원·퇴원·수업 정보 변경을 다시 읽는다
-    this._dbl = () => { const c = this.dbMode() ? this.cellsState() : {}; if (c.ev) { this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this._snap = null; this.stampCells(c); } this.setState(Object.assign({ shared: this.readShared(), statusList: this.readStatus() }, c)); if (c.ev) this._pcBase = JSON.stringify(this.buildCells()); };
+    this._dbl = () => { const c = this.dbMode() ? this.cellsState() : {}; if (c.ev) { this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this._snap = null; this.stampCells(c); } this.setState(Object.assign({ shared: this.readShared(), statusList: this.readStatus() }, c)); if (c.ev) this._pcBase = JSON.stringify(this.buildCells()); setTimeout(() => this.mkSweep(), 300); };
     document.addEventListener('academy:data', this._dbl);
+    setTimeout(() => this.mkSweep(), 1500);
     this._bp = () => { if (this.state.printBW) document.documentElement.classList.add('bwp'); this.fitPrint(); };
     this._ap = () => { document.documentElement.classList.remove('bwp'); this.unfitPrint(); };
     window.addEventListener('beforeprint', this._bp);
@@ -3166,16 +3167,17 @@ class Component extends DCLogic {
     return { items, times, links };
   }
   // 보강 칸이 다른 출결로 바뀌거나 지워지면: 그 보강으로 잡아 둔 날의 'M'(출결 없을 때)·시간·연결도 같이 지움
-  mkDrop(patch) {
+  mkDrop(patch, sweep) {
     const ml = this.state.mkLinks || {}, evOf = m => m === 11 ? (patch.ev || (patch.evByMonth || {})[m]) : (patch.evByMonth || {})[m];
     const gone = [];
-    Object.keys(ml).forEach(lk => {
+    if (sweep) Object.keys(ml).forEach(lk => { const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (q && ((this.monthEvents(+q[1]) || {})[q[3]] || {})[+q[2]] !== '보') gone.push({ m: +q[1], d: +q[2], sid: q[3] }); });
+    else Object.keys(ml).forEach(lk => {
       const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (!q) return;
       const m = +q[1], d = +q[2], sid = q[3], nev = evOf(m); if (!nev) return;
       const was = ((this.monthEvents(m) || {})[sid] || {})[d], now = (nev[sid] || {})[d];
       if (was === '보' && now !== '보') gone.push({ m, d, sid });
     });
-    if (!gone.length) return;
+    if (!gone.length) return false;
     const links = Object.assign({}, ml), times = Object.assign({}, this.state.mkTimes), msg = [];
     patch.evByMonth = Object.assign({}, patch.evByMonth || this.state.evByMonth);
     gone.forEach(c => {
@@ -3190,7 +3192,16 @@ class Component extends DCLogic {
       });
     });
     patch.mkLinks = links; patch.mkTimes = times;
+    if (sweep) return true;
     try { const t = document.createElement('div'); t.className = 'noexp noprint'; t.textContent = '보강 일정(' + msg.join(', ') + ')도 같이 지웠어요'; t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99;background:#2A3340;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 32px)'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); } catch (e) {}
+  }
+  // 원래 칸이 이미 보강이 아닌데 남아 있는 보강 일정 정리 (불러올 때 한 번, 맨 위 창만)
+  mkSweep() {
+    if (window.top === window && this.dbMode() && !this._pc) { setTimeout(() => this.mkSweep(), 1000); return; }
+    if (window.top !== window || this._mkSwept === JSON.stringify(this.state.mkLinks || {})) return;
+    const patch = {};
+    if (this.mkDrop(patch, true)) this.setState(patch);
+    this._mkSwept = JSON.stringify(this.state.mkLinks || {});
   }
   saveMakeup() {
     if (!(this.state.pop && this.state.pop.mkOn)) {
