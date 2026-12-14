@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.163.3</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.163.4</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2461,7 +2461,11 @@ class Component extends DCLogic {
     if ((mode === 'mk' || mode === 'main' || mode === 'kc') && this.selLocked(false)) { this.lockNote(); return; }
     const W = 360, H = mode === 'del' ? (this.delBoth ? 470 : 330) : mode === 'kc' ? 260 : 470;
     const x = Math.round((window.innerWidth - W) / 2), y = Math.max(8, Math.round((window.innerHeight - H) / 2));
-    this.setState({ pop: { x: Math.max(8, x), y: y, mode: mode } });
+    // 보강 수정: 이미 정해 둔 보강 날짜·시간을 창에 채움
+    let pre = null;
+    if (mode === 'mk') { try { const c0 = this.selCells()[0], curM = this.sheetList()[this.state.sheet][1] || 11, lv = c0 && (this.state.mkLinks || {})[curM + '-' + c0.d + '-' + c0.sid], mm = lv && /^(\d+)\/(\d+)(?: (\d+):(\d+))?/.exec(lv);
+      if (mm) { let tm = curM - this.kM(curM) + +mm[1]; if (tm < curM - 6) tm += 12; else if (tm > curM + 6) tm -= 12; pre = { date: this.ymK(tm) + '-' + String(+mm[2]).padStart(2, '0'), h: mm[3] || '', n: mm[4] || '', noT: !mm[3] }; } } catch (e) {} }
+    this.setState({ pop: { x: Math.max(8, x), y: y, mode: mode, mkOn: !!pre, mkPre: pre } });
   }
   closePop() {
     this.setState({ pop: null });
@@ -4231,9 +4235,9 @@ class Component extends DCLogic {
         else if (e.key in SH) { e.preventDefault(); this.applyMark(SH[e.key]); }
         else if (e.key === '3') { e.preventDefault(); this.openPop('mk'); }
       },
-      mkDate: first ? this.ymK(MON) + '-' + String(first.d).padStart(2, '0') : '',
-      mkHour: lt12.split(':')[0] || '',
-      mkMin: lt12.split(':')[1] || '',
+      mkDate: P && P.mkPre ? P.mkPre.date : first ? this.ymK(MON) + '-' + String(first.d).padStart(2, '0') : '',
+      mkHour: P && P.mkPre ? P.mkPre.h : lt12.split(':')[0] || '',
+      mkMin: P && P.mkPre ? (P.mkPre.n || '') : lt12.split(':')[1] || '',
       mkNoTime: () => { const b = document.getElementById('mkNoT'); if (!b) return; const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.style.background = on ? '#5B86C9' : '#FFFFFF'; b.style.color = on ? '#FFFFFF' : '#2952A3'; const ic = b.querySelector('.nbi'); if (ic) { if (!b._clk) b._clk = ic.innerHTML; ic.innerHTML = on ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : b._clk; }
         ['mkHour', 'mkMin'].forEach((id, k) => { const el = document.getElementById(id); if (!el) return; if (on) { el.dataset.keep = el.value; el.value = ''; } else el.value = el.dataset.keep || (k ? '00' : ''); el.disabled = on; el.style.opacity = on ? '0.4' : ''; }); },
       unitStyle: 'font-size: 14px; font-weight: 600; color: ' + (P && P.mkOn ? '#5E6873' : '#B7C0BC')
