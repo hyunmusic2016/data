@@ -673,7 +673,7 @@ function instGo() {
 (function () {
   var y0 = null, dy = 0, ind = null;
   function el() { if (!ind) { ind = document.createElement('div'); ind.id = 'mobPull'; ind.style.cssText = 'position:fixed;left:50%;top:0;z-index:31;transform:translate(-50%,-50px);width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;color:#00A6AB;pointer-events:none;opacity:0'; ind.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'; document.body.appendChild(ind); } return ind; }
-  function show(d, go) { var e = el(); e.style.transition = go === 'back' ? 'transform .2s,opacity .2s' : ''; e.style.opacity = d > 4 ? Math.min(1, d / 60) : 0; e.style.transform = 'translate(-50%,' + (Math.min(d, 90) - 50) + 'px) rotate(' + d * 3 + 'deg)'; e.style.color = d >= 80 ? '#fff' : '#00A6AB'; e.style.background = d >= 80 ? '#00A6AB' : '#fff'; }
+  function show(d, go) { var e = el(); e.style.transition = go === 'back' ? 'transform .2s,opacity .2s' : ''; e.style.opacity = d > 4 ? Math.min(1, d / 60) : 0; var bd = document.getElementById('mobBody'), bt = bd ? bd.getBoundingClientRect().top : 0; e.style.transform = 'translate(-50%,' + (bt + Math.max(4, Math.min(d, 110) / 2 - 20)) + 'px) rotate(' + d * 3 + 'deg)'; e.style.color = d >= 80 ? '#fff' : '#00A6AB'; e.style.background = d >= 80 ? '#00A6AB' : '#fff'; }
   document.addEventListener('touchstart', function (e) {
     y0 = null; if (!document.documentElement.classList.contains('mob') || e.touches.length !== 1) return;
     var b = document.getElementById('mobBody'); if (!b || b.scrollTop > 0 || [].some.call(document.querySelectorAll('[role=dialog]'), function (d) { return !d.hidden && d.offsetParent !== null; })) return;
@@ -686,7 +686,7 @@ function instGo() {
   }, { passive: true });
   document.addEventListener('touchend', function () {
     if (y0 == null) return; y0 = null;
-    if (dy >= 80) { var e = el(); e.style.transition = 'transform .6s linear'; e.style.transform = 'translate(-50%,40px) rotate(720deg)'; setTimeout(function () { location.reload(); }, 250); }
+    if (dy >= 80) { var e = el(); e.style.transition = 'transform .6s linear'; e.style.transform = e.style.transform.replace(/rotate\([^)]*\)/, 'rotate(720deg)'); setTimeout(function () { location.reload(); }, 250); }
     else show(0, 'back'); dy = 0;
   }, { passive: true });
 })();
