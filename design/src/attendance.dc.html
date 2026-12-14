@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.4</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.5</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -805,6 +805,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         </div>
         <div style="display: flex; gap: 10px">
           <button type="button" class="mkback" onClick="{{pop.back}}" style="flex: 1; height: 48px; border-radius: 13px; border: 1px solid #D5DBD8; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">뒤로</button>
+          <sc-if value="{{pop.mkDelOk}}"><button type="button" onClick="{{pop.mkDel}}" style="flex: 1.4; white-space: nowrap; height: 48px; border-radius: 13px; border: 1px solid #F3C4BF; background: #FFFFFF; color: #D92D20; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">보강 지우기</button></sc-if>
           <button type="button" onClick="{{pop.saveMk}}" style="flex: 2; height: 48px; border-radius: 13px; border: none; background: {{pop.saveBg}}; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{pop.saveLabel}}</button>
         </div>
       </sc-if>
@@ -4266,6 +4267,8 @@ class Component extends DCLogic {
       saveLabel: P && P.mkPre ? '수정 저장' : '보강 등록',
       saveBg: P && P.mkPre ? '#E08A3C' : '#4A78C9',
       mkEdit: !!(P && P.mkPre),
+      mkDelOk: !!(P && P.mode === 'mk' && (() => { const c = this.selCells()[0], curM = this.sheetList()[this.state.sheet][1] || 11; return c && ((this.monthEvents(curM) || {})[c.sid] || {})[c.d] === '보'; })()),
+      mkDel: () => { const curM = this.sheetList()[this.state.sheet][1] || 11, p = this.writeCells(this.selCells().map(c => ({ m: curM, sid: c.sid, d: c.d, v: '' })), ''); p.pop = null; this.commit(p); this.focusSheet(); },
       mkTitle: P && P.mkPre ? '보강 수정' : '보강 일정',
       mkEditTxt: P && P.mkPre ? (() => { const q = P.mkPre.date.split('-'); return +q[1] + '/' + +q[2] + ' (' + '일월화수목금토'.charAt(new Date(+q[0], +q[1] - 1, +q[2]).getDay()) + ')' + (P.mkPre.h ? ' ' + P.mkPre.h + ':' + (P.mkPre.n || '00') : ''); })() : '',
       key: e => {
