@@ -437,7 +437,7 @@
         var b = BX[kd], h0 = h; h = ''; TBT = [];
         run.forEach(function (y) { cardH(y[2] || g, y[0], y[1], 1); });
         var tt = TBT.filter(function (t, j) { return TBT.indexOf(t) === j; }).join(' · '), w = b[1].replace(/ (보강|체험)$/, '');
-        h = h0 + '<section class="grp topbox" style="--ac:' + b[2] + ';--ab:' + b[3] + ';--af:' + b[4] + '"><div class="tbh"><span class="tbi">' + b[0] + '</span><b>' + esc(b[1]) + (tt ? '<span class="tbs">|</span><span class="tbt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' + esc(tt) + '</span>' : '') + '</b><span class="tbn">' + run.length + '명</span></div><div class="cards">' + h + '</div></section>'; }
+        h = h0 + '<section class="grp topbox" style="--ac:' + b[2] + ';--ab:' + b[3] + ';--af:' + b[4] + '"><div class="tbh"><span class="tbi">' + b[0] + '</span><b>' + esc(b[1]) + (tt ? '<span class="tbs">|</span><span class="tbt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' + esc(tt) + ' 수업</span>' : '') + '</b><span class="tbn">' + run.length + '명</span></div><div class="cards">' + h + '</div></section>'; }
       h += '</div></section>';
     });
     if (!any) h += '<div class="empty">이 달 출석부에 원생이 없어요</div>';
