@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.7</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.8</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3212,7 +3212,7 @@ class Component extends DCLogic {
     });
     patch.mkLinks = links; patch.mkTimes = times;
     if (sweep) return true;
-    try { const t = document.createElement('div'); t.className = 'noexp noprint'; t.textContent = '보강 일정(' + msg.join(', ') + ')도 같이 지웠어요'; t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99;background:#2A3340;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 32px)'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); } catch (e) {}
+    try { const t = document.createElement('div'); t.className = 'noexp noprint'; t.textContent = '보강 일정(' + msg.join(', ') + ')도 같이 지웠어요'; t.style.cssText = 'font-family:Paperlogy,sans-serif;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99;background:#2A3340;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 32px)'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); } catch (e) {}
   }
   // 보강 연결 'M/D h:mm' → 보강 날짜 칸 {m, d, t}
   mkTgt(m0, L) {
