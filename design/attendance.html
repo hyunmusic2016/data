@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.6</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.7</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -757,6 +757,17 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
           </div>
           <div style="display: flex; justify-content: center; gap: 14px; font-size: 11px; color: #8A949E">
             <span><b style="font-weight: 600; color: #5E6873">1·2·3</b> 선택</span>
+            <span><b style="font-weight: 600; color: #5E6873">Esc</b> 취소</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{pop.delMk}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <button type="button" class="pbtn" onClick="{{pop.delMkOnly}}" style="--sh: #B9CBEA; height: 52px; border-radius: 16px; border: 1px solid #C9D7F0; background: linear-gradient(180deg, #FFFFFF 0%, #E8EFFB 55%); color: #2952A3; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">1 · 보강 예정만 지우기 (보강은 남김)</button>
+            <button type="button" class="pbtn" onClick="{{pop.delMkAll}}" style="--sh: #E9B3A5; height: 52px; border-radius: 16px; border: 1px solid #F3C8BC; background: linear-gradient(180deg, #FFFFFF 0%, #FCE3DC 55%); color: #C2410C; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">2 · 보강까지 모두 지우기</button>
+            <button type="button" class="pbtn" onClick="{{pop.close}}" style="--sh: #D5DBD8; height: 52px; border-radius: 16px; border: 1px solid #DDE2DF; background: linear-gradient(180deg, #FFFFFF 0%, #F4F6F5 55%); color: #3A4450; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">취소</button>
+          </div>
+          <div style="display: flex; justify-content: center; gap: 14px; font-size: 11px; color: #8A949E">
+            <span><b style="font-weight: 600; color: #5E6873">1·2</b> 선택</span>
             <span><b style="font-weight: 600; color: #5E6873">Esc</b> 취소</span>
           </div>
         </sc-if>
@@ -2472,7 +2483,7 @@ class Component extends DCLogic {
     const s = this.state.sel;
     if (!s) return;
     if ((mode === 'mk' || mode === 'main' || mode === 'kc') && this.selLocked(false)) { this.lockNote(); return; }
-    const W = 360, H = mode === 'del' ? (this.delBoth ? 470 : 330) : mode === 'kc' ? 260 : 470;
+    const W = 360, H = mode === 'del' ? (this.delBoth || this.delMk ? 470 : 330) : mode === 'kc' ? 260 : 470;
     const x = Math.round((window.innerWidth - W) / 2), y = Math.max(8, Math.round((window.innerHeight - H) / 2));
     // 보강 수정: 이미 정해 둔 보강 날짜·시간을 창에 채움
     let pre = null;
@@ -3132,10 +3143,19 @@ class Component extends DCLogic {
     this.commit(patch);
     this.focusSheet();
   }
+  // 보강 예정 칸과 원래 수업 칸 '보'까지 모두 지움
+  delMkAll() {
+    const m = this.sheetList()[this.state.sheet][1] || 11, L = (this.delMk || {}).org || [];
+    const p = this.writeCells(this.selCells().map(c => ({ m, sid: c.sid, d: c.d, v: '' })).concat(L.map(o => ({ m: o.m, sid: o.sid, d: o.d, v: '' }))), '');
+    p.pop = null; this.commit(p); this.focusSheet();
+  }
   delKey(e) {
     const k = e.key;
     if (k === 'Escape') { e.preventDefault(); this.closePop(); return true; }
-    if (this.delBoth) {
+    if (this.delMk) {
+      if (k === '1' || k === 'Enter') { e.preventDefault(); this.applyMark(''); return true; }
+      if (k === '2') { e.preventDefault(); this.delMkAll(); return true; }
+    } else if (this.delBoth) {
       if (k === '1') { e.preventDefault(); this.clearPart('att'); return true; }
       if (k === '2') { e.preventDefault(); this.clearPart('pay'); return true; }
       if (k === '3' || k === 'Enter') { e.preventDefault(); this.applyMark(''); return true; }
@@ -3155,6 +3175,14 @@ class Component extends DCLogic {
     const kinds = [...new Set(this.selCells().map(c => (cur[c.sid] || {})[c.d]).filter(v => v && v !== 'V').map(v => NAMES[v] || '출결'))];
     this.delAttLabel = (kinds.length === 1 ? kinds[0] : '출결') + '만 지우기';
     this.delBoth = !this.delAttOnly && this.selCells().some(c => { const r = cur[c.sid] || {}; const att = r[c.d] && r[c.d] !== 'V'; return att && (r['p' + c.d] || false); });
+    // 보강 예정 칸(M)만 지울 때: 원래 수업 칸 '보'를 남길지 물음
+    this.delMk = null;
+    const fc = this.selCells().filter(c => (cur[c.sid] || {})[c.d]);
+    if (!this.delBoth && fc.length && fc.every(c => (cur[c.sid] || {})[c.d] === 'M')) {
+      const ml = this.state.mkLinks || {}, org = [];
+      fc.forEach(c => Object.keys(ml).forEach(lk => { const q = /^(\d+)-(\d+)-(.+)$/.exec(lk), T = q && q[3] === c.sid && this.mkTgt(+q[1], ml[lk]); if (T && T.m === m && T.d === c.d && ((this.monthEvents(+q[1]) || {})[c.sid] || {})[+q[2]] === '보') org.push({ m: +q[1], d: +q[2], sid: c.sid }); }));
+      if (org.length) this.delMk = { org, txt: [...new Set(org.map(o => this.kM(o.m) + '/' + o.d))].join(', ') };
+    }
     this.openPop('del');
   }
   // 보강 다시 정할 때: 예전 보강 날짜 칸 'M'(아직 출결 없음)·시간·연결을 지울 목록
@@ -4277,9 +4305,12 @@ class Component extends DCLogic {
       isKc: !!P && P.mode === 'kc',
       kcText: (() => { const n = popCells.length, w = { '수': '출석', '결': '결석', '연': '연기' }[this.kcMark] || '출결'; return { label: w, ask: (n > 1 ? n + '칸을 ' : '') + w + (w === '연기' ? '로' : '으로') + ' 입력하시겠습니까?', bg: { '수': '#E6F6F6', '결': '#FDEEEE', '연': '#F1F3F2' }[this.kcMark] || '#F1F3F2', bd: { '수': '#A9DCDE', '결': '#F4C9C5', '연': '#DDE2DF' }[this.kcMark] || '#DDE2DF', fg: { '수': '#007E82', '결': '#C2410C', '연': '#3A4450' }[this.kcMark] || '#3A4450' }; })(),
       confirmKc: () => this.applyMark(this.kcMark),
-      delText: this.delBoth ? '출결과 수납이 함께 있는 칸입니다. 무엇을 지울까요?' : this.delAttOnly ? (this.delCount || 0) + '칸의 출결이 지워집니다. 수납은 그대로 남습니다.' : '입력된 ' + (this.delCount || 0) + '칸의 표시가 지워집니다.',
+      delText: this.delMk ? '보강 예정 칸을 지웁니다. ' + this.delMk.txt + ' 수업의 보강(보)은 어떻게 할까요?' : this.delBoth ? '출결과 수납이 함께 있는 칸입니다. 무엇을 지울까요?' : this.delAttOnly ? (this.delCount || 0) + '칸의 출결이 지워집니다. 수납은 그대로 남습니다.' : '입력된 ' + (this.delCount || 0) + '칸의 표시가 지워집니다.',
       delBoth: !!P && P.mode === 'del' && !!this.delBoth,
-      delOne: !!P && P.mode === 'del' && !this.delBoth,
+      delOne: !!P && P.mode === 'del' && !this.delBoth && !this.delMk,
+      delMk: !!P && P.mode === 'del' && !!this.delMk,
+      delMkOnly: () => this.applyMark(''),
+      delMkAll: () => this.delMkAll(),
       delAtt: () => this.clearPart('att'),
       delAttLabel: this.delAttLabel || '출결만 지우기',
       delPay: () => this.clearPart('pay'),
