@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.9</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.10</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2023,6 +2023,13 @@ class Component extends DCLogic {
       if (t !== me && !movedOut) return false;
       // 휴원·퇴원 기록 없이 DB 상태만 휴원·퇴원인 원생은 빼기
       if (r.dbStatus && r.dbStatus !== 'act' && !stl.some(e => e.name === nm(r))) return false;
+      // 이 달 1일 전에 이미 휴원·퇴원 중이고, 이 달 복귀·재등록도 없고, 이 달 출결·수납 칸도 없으면 빼기 (휴원 중 퇴원 처리만 한 원생)
+      { const f1 = this.ymK(MON) + '-01', sl = stl.filter(e => e.name === nm(r) && e.date && (e.kind === 'rest' || e.kind === 'out' || e.kind === 'back'));
+        const pre = sl.filter(e => e.date < f1).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0)).pop();
+        if (pre && pre.kind !== 'back' && !sl.some(e => e.kind === 'back' && e.date >= f1 && e.date <= mEnd)) {
+          if (!this._acRaw || this._acRawAt !== Date.now() >> 10) { let raw = '{}'; try { raw = localStorage.getItem('academy.attCells') || '{}'; } catch (e) {} if (raw !== this._acStr) { this._acStr = raw; try { this._acRaw = JSON.parse(raw) || {}; } catch (e) { this._acRaw = {}; } } this._acRawAt = Date.now() >> 10; }
+          const c = ((this._acRaw || {})[this.ymK(MON)] || {})['D' + r.dbId] || {};
+          if (!Object.keys(c).some(k => c[k] && typeof c[k] === 'object' && Object.keys(c[k]).length)) return false; } }
       return true;
     }).map(r => {
       // 이 강사에게서 다른 강사로 옮긴 원생('이동' 줄): 옮기기 전날 기준 반으로 보여 준다
