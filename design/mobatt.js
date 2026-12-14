@@ -379,7 +379,7 @@
     // 이 날 보강·체험 원생은 맨 위 상자로 옮기고 원래 요일 묶음에서는 뺌
     var mvSet = {}, mkR = [], trR = [];
     groups.forEach(function (g) { (g.rows || []).forEach(function (r, i) { if (hide[r.mR] && hide[r.mR](D)) return; var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' || c.mkWas) { mvSet[r.mR] = 1; mkR.push([g, r, i]); } else if (S.trMap[r.mSid] && r.mTr && r.mTr(D)) { mvSet[r.mR] = 1; trR.push([g, r, i]); } }); });
-    var tmOf = function (x) { var c = (x[1].cells || [])[D - 1] || {}; return tmK(/\d/.test(c.text || '') ? c.text : ((S.trMap[x[1].mSid] || {}).tm || x[1].time)); };
+    var tmOf = function (x) { var c = (x[1].cells || [])[D - 1] || {}; return tmK(c.mkT ? c.mkT : c.mk === 'M' && /\d/.test(c.text || '') ? c.text : ((S.trMap[x[1].mSid] || {}).tm || x[1].time)); };
     mkR.sort(function (a, b) { return tmOf(a) - tmOf(b); }); trR.sort(function (a, b) { return tmOf(a) - tmOf(b); });
     var cardH = function (g, r, i, top) {
         var R = r.mR, cell = (r.cells || [])[D - 1] || {}, mk = cell.mk || '', locked = !!(hide[R] && hide[R](D));
