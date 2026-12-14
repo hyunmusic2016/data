@@ -80,7 +80,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.1</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.165.2</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3165,6 +3165,33 @@ class Component extends DCLogic {
     });
     return { items, times, links };
   }
+  // 보강 칸이 다른 출결로 바뀌거나 지워지면: 그 보강으로 잡아 둔 날의 'M'(출결 없을 때)·시간·연결도 같이 지움
+  mkDrop(patch) {
+    const ml = this.state.mkLinks || {}, evOf = m => m === 11 ? (patch.ev || (patch.evByMonth || {})[m]) : (patch.evByMonth || {})[m];
+    const gone = [];
+    Object.keys(ml).forEach(lk => {
+      const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (!q) return;
+      const m = +q[1], d = +q[2], sid = q[3], nev = evOf(m); if (!nev) return;
+      const was = ((this.monthEvents(m) || {})[sid] || {})[d], now = (nev[sid] || {})[d];
+      if (was === '보' && now !== '보') gone.push({ m, d, sid });
+    });
+    if (!gone.length) return;
+    const links = Object.assign({}, ml), times = Object.assign({}, this.state.mkTimes), msg = [];
+    patch.evByMonth = Object.assign({}, patch.evByMonth || this.state.evByMonth);
+    gone.forEach(c => {
+      const o = this.mkOld([{ d: c.d, sid: c.sid }], c.m);
+      msg.push(ml[c.m + '-' + c.d + '-' + c.sid]);
+      delete links[c.m + '-' + c.d + '-' + c.sid];
+      o.items.forEach(it => {
+        delete times[it.m + '-' + it.d + '-' + it.sid];
+        let all = it.m === 11 ? (patch.ev || this.monthEvents(11)) : (patch.evByMonth[it.m] || this.monthEvents(it.m));
+        all = Object.assign({}, all); const row = Object.assign({}, all[it.sid] || {}); if (row[it.d] === 'M') delete row[it.d]; all[it.sid] = row;
+        if (it.m === 11) patch.ev = all; else patch.evByMonth[it.m] = all;
+      });
+    });
+    patch.mkLinks = links; patch.mkTimes = times;
+    try { const t = document.createElement('div'); t.className = 'noexp noprint'; t.textContent = '보강 일정(' + msg.join(', ') + ')도 같이 지웠어요'; t.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99;background:#2A3340;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 32px)'; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); } catch (e) {}
+  }
   saveMakeup() {
     if (!(this.state.pop && this.state.pop.mkOn)) {
       const curM0 = this.sheetList()[this.state.sheet][1] || 11;
@@ -3203,6 +3230,7 @@ class Component extends DCLogic {
     return { ev: this.state.ev, evByMonth: this.state.evByMonth, mkTimes: this.state.mkTimes };
   }
   commit(patch) {
+    if ((patch.ev || patch.evByMonth) && !patch.mkLinks) this.mkDrop(patch);
     patch.past = (this.state.past || []).concat([this.snap()]).slice(-100);
     patch.future = [];
     this.setState(patch);
