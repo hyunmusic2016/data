@@ -676,7 +676,7 @@ function instGo() {
   function show(d, go) { var e = el(); e.style.transition = go === 'back' ? 'transform .2s,opacity .2s' : ''; e.style.opacity = d > 4 ? Math.min(1, d / 60) : 0; e.style.transform = 'translate(-50%,' + (Math.min(d, 90) - 50) + 'px) rotate(' + d * 3 + 'deg)'; e.style.color = d >= 80 ? '#fff' : '#00A6AB'; e.style.background = d >= 80 ? '#00A6AB' : '#fff'; }
   document.addEventListener('touchstart', function (e) {
     y0 = null; if (!document.documentElement.classList.contains('mob') || e.touches.length !== 1) return;
-    var b = document.getElementById('mobBody'); if (!b || b.scrollTop > 0 || document.querySelector('[role=dialog]')) return;
+    var b = document.getElementById('mobBody'); if (!b || b.scrollTop > 0 || [].some.call(document.querySelectorAll('[role=dialog]'), function (d) { return !d.hidden && d.offsetParent !== null; })) return;
     if (!e.target.closest || !e.target.closest('#mobRoot') || e.target.closest('input,textarea,select')) return;
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
