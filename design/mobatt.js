@@ -8,7 +8,7 @@
     if (Q.get('m') === '1') return true;
     if (Q.get('m') === '0') return false;
     var desk = ''; try { localStorage.removeItem('attendance.desk'); } catch (e) {}   // 데스크탑 보기는 '시트로 보기'로 바뀜
-    return !desk && window.matchMedia && matchMedia('(max-width: 760px)').matches;
+    return !desk && window.matchMedia && (matchMedia('(max-width: 760px)').matches || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 760));
   }
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ON = want(), S = { day: 0, k: 0, pop: null, scrollTo: false };
@@ -226,7 +226,7 @@
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     document.documentElement.classList.add('mob');
     // 확대된 채로 시작하지 않게: 휴대폰 화면 폭에 딱 맞춤 (글 칸을 눌러도 저절로 확대 안 됨)
-    var vpm = document.querySelector('meta[name=viewport]'); if (vpm) vpm.content = 'width=410, user-scalable=no, viewport-fit=cover'; // 브라우저마다 크기가 달라 보이지 않게 폭 390 기준으로 맞춤(사파리 크기)
+    var vpm = document.querySelector('meta[name=viewport]'); var vpSet = function () { if (!vpm) return; var L = window.matchMedia && matchMedia('(orientation: landscape)').matches, sw = screen.width || 410, sh = screen.height || 800, r = Math.max(sw, sh) / Math.min(sw, sh); var w = L ? Math.round(410 * r) : 410; var c = 'width=' + w + ', user-scalable=no, viewport-fit=cover'; if (vpm.content !== c) vpm.content = c; }; vpSet(); window.addEventListener('orientationchange', function () { setTimeout(vpSet, 50); setTimeout(vpSet, 400); }); window.addEventListener('resize', function () { setTimeout(vpSet, 50); }); // 브라우저마다 크기가 달라 보이지 않게 폭 390 기준으로 맞춤(사파리 크기)
     root = document.createElement('div'); root.id = 'mobRoot'; root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
     var caretEnd = function (e) { var t = e.target; if (!t || (t.id !== 'mkHour' && t.id !== 'mkMin')) return; setTimeout(function () { try { var n = t.value.length; t.setSelectionRange(n, n); } catch (x) {} }, 0); };
