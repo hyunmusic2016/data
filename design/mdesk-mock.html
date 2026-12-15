@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>휴대폰 데스크탑 보기 시안</title>
+<style>
+@font-face{font-family:Paperlogy;font-weight:400;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2) format('woff2')}
+@font-face{font-family:Paperlogy;font-weight:600;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2) format('woff2')}
+*{box-sizing:border-box}body{margin:0;font-family:Paperlogy,sans-serif;background:#fff;color:#17201C}
+.top{height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #E3E7E5;background:#fff}
+.nb{width:28px;height:28px;border:1px solid #DDE3E0;border-radius:8px;background:#fff;font-size:15px}
+.mo{font-size:15px;font-weight:600}.chip{height:24px;padding:0 8px;border-radius:12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center}
+.sc{position:absolute;top:44px;left:0;right:0;bottom:0;overflow:auto}
+table{border-collapse:separate;border-spacing:0;font-size:12px}
+th,td{border-right:1px solid #EEF1F0;border-bottom:1px solid #EEF1F0;height:44px;text-align:center;padding:0;background:#fff}
+thead th{position:sticky;top:0;z-index:3;background:#F6F8F7;height:40px;font-weight:600}
+.nm{position:sticky;left:0;z-index:2;text-align:left;padding:0 8px;box-shadow:4px 0 6px -4px rgba(0,0,0,.2)}
+thead .nm{z-index:4}
+.nm b{display:block;font-size:13px;font-weight:600}.nm i{font-style:normal;color:#8A949E;font-size:11px}
+.dy{display:inline-flex;width:20px;height:20px;border-radius:6px;font-size:11px;align-items:center;justify-content:center;margin-right:4px;vertical-align:1px}
+.c{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.on{background:#00A6AB;color:#fff}.ab{background:#F4C9C5;color:#C0392B}.bo{background:#E8EEFA;color:#2952A3;border-radius:6px;width:22px;height:22px}
+.today{background:#00A6AB!important;color:#fff}.sat{color:#2F6BD8}.sun{color:#D92D20}
+.tk{font-size:10px;color:#007E82}
+.wk{display:flex;gap:6px;padding:6px 10px;border-bottom:1px solid #E3E7E5;font-size:12px}
+.wk span{padding:3px 10px;border-radius:10px;background:#F2F4F3}.wk .s{background:#00A6AB;color:#fff}
+</style></head><body><div id="r"></div>
+<script>
+const Q=new URLSearchParams(location.search),mode=Q.get('v')||'A';
+const S=[['월','가나','3:00'],['월','나다','4:30'],['월','라마','6:00'],['화','바사','3:30'],['화','아자','5:00'],['수','차카','4:00'],['수','타파','7:00'],['목','하가','3:00'],['목','거너','5:30'],['금','더러','4:00'],['금','머버','6:30'],['토','서어','1:00']];
+const DC={월:['#FBDDDA','#C0392B'],화:['#E3EBFA','#2952A3'],수:['#DDF2E5','#1E7A45'],목:['#FFF0C9','#8A6100'],금:['#EADFF7','#6B4BA8'],토:['#E3F0FA','#2F6BD8']};
+const WD='일월화수목금토';const days=[];for(let d=1;d<=31;d++){const w=new Date(2026,11,d).getDay();days.push({d,w:WD[w]})}
+const show=mode==='A'?days.filter(x=>x.d>=14&&x.d<=19):days;
+const mark=(s,x)=>{if(x.w!==s[0]||x.d>15)return'';const n=Math.ceil(x.d/7);return x.d===8&&s[1]==='바사'?'<span class="c bo">보</span>':(n===2&&s[1]==='나다'?'<span class="c ab">'+n+'</span>':'<span class="c on">'+n+'</span>')};
+let h='<div class="top"><button class="nb">‹</button><span class="mo">12월</span><button class="nb">›</button><span class="chip" style="background:#F3E6C4;color:#7A5C12">김도윤</span><span style="flex:1"></span><span style="font-size:12px;color:#5E6873">레슨 24 · 재원 12</span></div>';
+if(mode==='A')h=h.replace('</div>','</div>');
+h+='<div class="sc" style="'+(mode==='A'?'top:80px':'')+'"><table><thead><tr><th class="nm" style="width:'+(mode==='A'?96:118)+'px">이름</th>'+(mode==='B'?'<th style="min-width:86px">수강</th>':'')+show.map(x=>'<th style="min-width:'+(mode==='A'?46:34)+'px"><span class="'+(x.d===15?'c today':x.w==='토'?'sat':x.w==='일'?'sun':'')+'" style="'+(x.d===15?'width:30px;height:30px;border-radius:8px;flex-direction:column;line-height:1.1':'')+'">'+x.d+(mode==='A'||x.d===15?'<br><small>'+x.w+'</small>':'')+'</span>'+(mode==='B'&&x.d!==15?'<br><small style="color:#8A949E">'+x.w+'</small>':'')+'</th>').join('')+'</tr></thead><tbody>';
+for(const s of S)h+='<tr><td class="nm"><b><span class="dy" style="background:'+DC[s[0]][0]+';color:'+DC[s[0]][1]+'">'+s[0]+'</span>'+s[1]+'</b><i style="margin-left:24px">'+s[2]+'</i></td>'+(mode==='B'?'<td><span class="tk">●●○○ 2/4</span></td>':'')+show.map(x=>'<td style="'+(x.d===15?'background:#F2FBFB':'')+'">'+mark(s,x)+'</td>').join('')+'</tr>';
+h+='</tbody></table></div>';
+if(mode==='A')h=h.replace('<div class="sc"','<div class="wk"><span>‹ 지난 주</span><span class="s">12/14 ~ 12/19</span><span>다음 주 ›</span><span style="background:none;color:#007E82">달 전체 보기</span></div><div class="sc"');
+document.getElementById('r').innerHTML=h;
+</script></body></html>
