@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.9</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.10</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4570,7 +4570,7 @@ class Component extends DCLogic {
                 const GS = (r.c % 4 !== 0 && r.c % 5 === 0) ? 5 : 4, grp = a => { const o = []; for (let q = 0; q < a.length; q += GS) o.push({ items: a.slice(q, q + GS) }); return o; };
                 const tags = p.unpaidV ? [{ t: '미납 ' + r.c + '회', st: pill('#FCEBEA', '#B4332B') }] : (TR0 ? [{ t: LT.name, st: pill(LT.bg, LT.fg) }] : []).concat(B ? [{ t: '첫 ' + B.n + '회 ' + (B.kind === 'free' ? '무료' : '50%'), st: B.kind === 'free' ? pill('#E5E9EC', '#3A4450') : pill('#FDE7D2', '#9A4A12') }] : []).concat(p.virt && !p.freeTrial ? [{ t: '미입금', st: pill('#FCEBEA', '#B4332B') }] : []).concat(p.kind === 'late' ? [{ t: '미납 수납', st: pill('#FCEBEA', '#B4332B') }] : []).concat(done ? [{ t: '수업완료', st: pill('#DFF2E4', '#2F6B43') }] : []);
                 if (p.refund) tags.push({ t: '환불 ' + (+p.refund.date.slice(5, 7)) + '/' + (+p.refund.date.slice(8, 10)) + ' · 재결제 ' + (+p.refund.count || 0) + '회 ' + won(+p.refund.amt || 0) + '원', st: pill('#FCEBEA', '#B4332B') });
-                const dots = []; for (let k = 0; k < (r.c || 0); k++) { const l = r.used[k], bn = bcol(k); dots.push({ st: 'width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; ' + (l ? 'background: ' + (l.kind === '결' ? '#E0605A' : bn) : 'border: 1.5px solid ' + bn) }); }
+                const dots = []; for (let k = 0; k < (r.c || 0); k++) { const l = r.used[k], bn = bcol(k); dots.push({ st: 'width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; ' + (p.unpaidV ? 'border: 1.5px dashed #E0605A; background: #FFFFFF' : l ? 'background: ' + (l.kind === '결' ? '#E0605A' : bn) : 'border: 1.5px solid ' + bn) }); }
                 const cid = 'thc_' + String(p.id || p.date).replace(/[^A-Za-z0-9]/g, '') + '_' + (p.unpaidV ? 'u' : '');
                 return { cid: cid, save: () => this.saveCardImg(cid, T.name + '_수강내역_' + p.date + (p.unpaidV ? '_미입금' : ''), '현실용음악학원 · ' + T.name + ' 수강 내역'), dateTxt: p.date.slice(0, 4) + '년 ' + (+p.date.slice(5, 7)) + '월 ' + (+p.date.slice(8, 10)) + '일 (' + wd + ')', amt: p.unpaidV ? '미입금' : p.freeTrial ? '무료' : p.virt ? won(p.amount) + '원' : won(p.amount != null ? p.amount : p.total) + '원', amtSt: 'font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: ' + (p.unpaidV ? '#B4332B' : LT.fg), dateLbl: p.unpaidV ? '결제 없이 한 수업 · 첫 수업' : p.virt ? '체험 날짜' : '수납 날짜', orig: B ? won(p.total) + '원' : '',
                   tags: tags, dots: grp(dots), noLesson: !r.used.length && !(r.oth || []).length,
