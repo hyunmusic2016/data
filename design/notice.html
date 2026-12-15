@@ -30,18 +30,23 @@ html.bwp .printonly .pcell{border-color:#000!important}
 .memoInp:hover{border-color:#CDD4D0!important;background:#FFFFFF!important}.memoInp:focus{border-color:#00A6AB!important;background:#FFFFFF!important;outline:none}
 </style>
 <script>
-// 수강 칸을 누르면 출석부 수강 내역을 이 페이지 위 팝업으로 (보이지 않는 출석부 iframe)
-window.tkPop = (name, t) => { const old = document.getElementById('tkPopF'); if (old) old.remove();
-  const w = document.createElement('div'); w.id = 'tkPopF'; w.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(23,32,28,.28)';
-  w.innerHTML = '<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 14px Paperlogy,sans-serif;color:#fff">불러오는 중…</div>';
-  const f = document.createElement('iframe'); f.src = 'attendance.html?pop=1&m=0&tkh=' + encodeURIComponent(name) + '&t=' + encodeURIComponent(t || '');
-  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;background:transparent'; f.setAttribute('allowtransparency', 'true');
-  w.appendChild(f); w.addEventListener('mousedown', e => { if (e.target === w) w.remove(); }); document.body.appendChild(w);
-  const t0 = setTimeout(() => { if (w.isConnected && f.style.opacity === '0') { w.remove(); location.href = f.src.replace('pop=1&m=0&', ''); } }, 15000);
-  const on = e => { if (e.source !== f.contentWindow) return; if (e.data === 'tkpop-ready') { f.style.opacity = '1'; w.firstChild.remove(); w.style.background = 'rgba(23,32,28,.28)'; clearTimeout(t0); } if (e.data === 'tkpop-close') { w.remove(); window.removeEventListener('message', on); } };
-  window.addEventListener('message', on);
-  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape' && w.isConnected) { w.remove(); document.removeEventListener('keydown', k); } });
-};
+// 수강 칸을 누르면 출석부 수강 내역을 이 페이지 위 팝업으로 (보이지 않는 출석부 iframe을 미리 띄워 둠 → 바로 뜸)
+(() => { let w = null, f = null, loaded = false, want = null, t0 = 0;
+  const hide = () => { if (!w) return; w.style.display = 'none'; f.style.opacity = '0'; clearTimeout(t0); };
+  const make = () => { if (w) return; w = document.createElement('div'); w.id = 'tkPopF'; w.style.cssText = 'position:fixed;inset:0;z-index:90;display:none;background:rgba(23,32,28,.28)';
+    f = document.createElement('iframe'); f.src = 'attendance.html?pop=1&m=0'; f.setAttribute('allowtransparency', 'true');
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;background:transparent';
+    w.appendChild(f); w.addEventListener('mousedown', e => { if (e.target === w) { hide(); f.contentWindow.postMessage('tkpop-hide', '*'); } }); document.body.appendChild(w);
+    window.addEventListener('message', e => { if (e.source !== f.contentWindow) return;
+      if (e.data === 'tkpop-loaded') { loaded = true; if (want) { f.contentWindow.postMessage(want, '*'); want = null; } }
+      if (e.data === 'tkpop-ready' && w.style.display !== 'none') { f.style.opacity = '1'; clearTimeout(t0); }
+      if (e.data === 'tkpop-close') hide(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && w.style.display !== 'none') { hide(); f.contentWindow.postMessage('tkpop-hide', '*'); } }); };
+  window.addEventListener('load', () => setTimeout(make, 800));
+  window.tkPop = (name, t) => { make(); const m = { tkh: name, t: t || '' }; w.style.display = 'block'; f.style.opacity = '0';
+    if (loaded) f.contentWindow.postMessage(m, '*'); else want = m;
+    clearTimeout(t0); t0 = setTimeout(() => { if (w.style.display !== 'none' && f.style.opacity === '0') { hide(); location.href = 'attendance.html?tkh=' + encodeURIComponent(name) + '&t=' + encodeURIComponent(t || ''); } }, 20000); };
+})();
 </script>
 </head>
 <body>
@@ -56,7 +61,7 @@ window.tkPop = (name, t) => { const old = document.getElementById('tkPopF'); if 
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.24</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.25</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">

@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.24</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.25</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2321,16 +2321,18 @@ class Component extends DCLogic {
     // 아래 시트 막대에서는 브라우저 오른쪽 클릭 메뉴를 띄우지 않음
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
     // 수강생대장 수강 칸에서 넘어옴 (?tkh=원생 이름&t=강사): 그 강사 탭으로 가서 그 원생 수강 내역 창을 연다 (불러오기가 끝날 때까지 몇 번 다시 봄)
-    { const SP0 = new URLSearchParams(location.search), nm = SP0.get('tkh'), tn = (SP0.get('t') || '').replace(' 원장님', '');
-      if (nm && (window.top === window || SP0.get('pop'))) { let tries = 0;
+    { const SP0 = new URLSearchParams(location.search);
+      const tkOpen = (nm, tn) => { tn = (tn || '').replace(' 원장님', ''); let tries = 0;
         const tryOpen = () => { tries++;
           const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === tn);
           if (ti >= 0 && ti !== (this.state.teacher || 0)) this.setState(Object.assign({ teacher: ti, sel: null, logView: null }, this.sheetFor(ti)));
           const nmF = x => String(x.name || '').replace('$', '') === nm; let s = this.students().find(nmF);
           if (!s && tries > 3 && window.academy) { try { s = (this.dbRows() || []).find(nmF); } catch (e) {} }
-          if (s) { this.openTkHist(s); try { history.replaceState(null, '', location.pathname); } catch (e) {} return; }
+          if (s) { this.openTkHist(s); if (!SP0.get('pop')) try { history.replaceState(null, '', location.pathname); } catch (e) {} return; }
           if (tries < 20) setTimeout(tryOpen, 500); };
-        setTimeout(tryOpen, 300); } }
+        setTimeout(tryOpen, 30); };
+      if (SP0.get('pop')) { window.__tkOpen = tkOpen; window.__tkClose = () => this.setState({ th: null }); }
+      if (SP0.get('tkh') && (window.top === window || SP0.get('pop'))) tkOpen(SP0.get('tkh'), SP0.get('t')); }
     if (window.top === window && !new URLSearchParams(location.search).get('calc')) { window.__bellGo = g => this.bellGo(g);
       const bg = new URLSearchParams(location.search).get('bgo'); if (bg) { let g = {}; try { g = JSON.parse(bg) || {}; } catch (e) {} let n = 0; const go = () => { n++; if (this.teacherList().length > 1 || n > 12) { this.bellGo(g); try { history.replaceState(null, '', location.pathname); } catch (e) {} } else setTimeout(go, 400); }; setTimeout(go, 400); } }
     // 수입·지출 수입 줄을 누르면 (?pgo=이름&pd=YYYY-MM-DD): 그 원생이 있는 강사 탭·그 달로 가서 그 날 칸을 골라 보여 줌
