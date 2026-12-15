@@ -614,7 +614,7 @@
     if (ds.inst) { instGo(); return; }
     if (ds.sc) { if (shaky(e)) return; var sp = ds.sc.split('|'); S.day = +sp[2]; S.pop = null; var sr0 = rowOf(sp[0], +sp[1]); if (!sr0) return; S.msel = sp[0] + '|' + sp[1] + '|' + sp[2]; pick(sr0); C.openPop('main'); redraw(); return; }
     if (ds.msheet) { S.sheet = true; S.pop = null; redraw(); return; }
-    if (ds.msx) { S.sheet = false; S.pop = null; redraw(); return; }
+    if (ds.msx) { S.sheet = false; S.pop = null; S.tp = false; S.msel = null; try { var A0 = window.academy, me = A0 && A0.staff && A0.staff.name; if (me) { var ti = C.teacherList().findIndex(function (t) { return String(t[0]).replace(' 원장님', '') === me; }); if (ti >= 0 && ti !== (C.state.teacher || 0)) C.pickTeacher(ti); } } catch (x) {} redraw(); return; }
     if (ds.mstp) { S.tp = !S.tp; redraw(); return; } if (ds.mstpi != null) { S.tp = false; S.msel = null; C.pickTeacher(+ds.mstpi); redraw(); return; } if (ds.msm) { var mk2 = curK() + +ds.msm; if (sheetIdx(mk2) >= 0) goDay(mk2, 1); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
