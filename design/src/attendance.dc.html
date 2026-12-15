@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.26</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.167.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4108,7 +4108,7 @@ class Component extends DCLogic {
         // 인쇄 전용 '결산' 칸: 지난달 마지막 수업(출석·결석만, 보강·연기 빼고)
         let PV = null; if (!s.trial) try { calcPrev = calcPrev || mkCalc(MON - 1, this.monthEvents(MON - 1), this.baseRows(), false); const pr = calcPrev(s); PV = pr && (pr.cells || []).filter(o => (o.kind === '수' || o.kind === '결') && o.text).pop() || null; } catch (e) { PV = null; }
         const r = s.mvT ? Object.assign({}, r0, { cells: r0.cells.map(x => hideCell(x.d) ? Object.assign({}, x, { text: '', what: '', kind: '', pay: false, mstat: '' }) : x) }) : r0;
-        const expRow = { g: gp[0], label: gp[1].replace(/\n/g, ''), name: s.name.replace('$', ''), cash: s.name.indexOf('$') >= 0, pro: !!s.rowBg, t8: false, sum: r.startUsed || '', since: !r.paid ? (r.newReg && r.used === 0 ? (s.newReg ? '신규 (미입금)' : '미입금') : '미납 ' + r.used + '회') : r.done ? '수업완료' : (r.firstDate || ''), needPay: !r.paid, cells: r.cells };
+        const expRow = { g: gp[0], label: gp[1].replace(/\n/g, ''), name: s.name.replace('$', ''), time: s.time || '', cash: s.name.indexOf('$') >= 0, pro: !!s.rowBg, t8: false, sum: r.startUsed || '', since: !r.paid ? (r.newReg && r.used === 0 ? (s.newReg ? '신규 (미입금)' : '미입금') : '미납 ' + r.used + '회') : r.done ? '수업완료' : (r.firstDate || ''), needPay: !r.paid, cells: r.cells };
         this._exp.push(expRow);
         const rowBg = this.ltStyle(s, this.ymK(MON) + '-31').row || tint;
         const cell = base + 'background: ' + rowBg + '; ';

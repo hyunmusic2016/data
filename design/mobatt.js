@@ -451,7 +451,7 @@
     h += '<div class="memo"><label for="mobMemo">MEMO</label><textarea id="mobMemo">' + esc(typing ? mEl.value : memo) + '</textarea></div>';
     if (!S.ver) { var vs = Array.prototype.find.call(document.querySelectorAll('#app span, span'), function (x) { return /^v\d+\.\d+\.\d+$/.test((x.textContent || '').trim()); }); S.ver = vs ? vs.textContent.trim() : ''; }
     if (!instDone()) h += '<div class="inst"><button data-inst="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>앱으로 설치</button></div>';
-    h += '<div class="foot"><button data-desk="1">데스크탑 화면으로 보기</button>' + (S.ver ? '<span class="ver">' + esc(S.ver) + '</span>' : '') + '</div>';
+    h += '<div class="foot"><button data-msheet="1">시트로 보기</button>' + (S.ver ? '<span class="ver">' + esc(S.ver) + '</span>' : '') + '</div>';
     h += '</div>';
     h += popHtml(Y, M, ND, T, K);
     var body = document.getElementById('mobBody'), top = body ? body.scrollTop : 0;
@@ -579,6 +579,7 @@
     if (ds.mkgo) { var mc = document.querySelector('#mobRoot [data-card="' + ds.mkgo + '"]'); if (mc) { mc.scrollIntoView({ block: 'center', behavior: 'smooth' }); mc.classList.add('flash'); setTimeout(function () { mc.classList.remove('flash'); }, 1800); } return; }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.inst) { instGo(); return; }
+    if (ds.msheet) { try { var m = C._meta || {}, k = m.mon || 0; localStorage.setItem('msheet.data', JSON.stringify({ y: C.kY(k), m: C.kM(k), nd: m.nd || 31, teacher: String(m.teacher || ''), today: C.todayYmd(), rows: (C._exp || []).map(function (x) { return { g: x.g, label: x.label, name: x.name, time: x.time, pro: x.pro, since: x.since, need: x.needPay, cells: (x.cells || []).map(function (c) { return c ? [String(c.text || '').replace('!', ''), c.pay ? 1 : 0] : ['', 0]; }) }; }) })); } catch (x) {} location.href = 'msheet.html'; return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
     if (ds.a || ds.k) {
