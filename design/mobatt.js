@@ -629,7 +629,7 @@
     if (ON || !desk || Q.get('calc') || Q.get('sheetfor') || !(window.matchMedia && matchMedia('(max-width: 760px)').matches)) return;
     // 휴대폰 데스크탑 보기: 출석부 화면만 (메뉴 탭·강사 탭·시트로 보기·인쇄·내보내기 숨김)
     document.documentElement.classList.add('mdesk');
-    var st = document.createElement('style'); st.textContent = 'html.mdesk .mdx{display:none!important}'; (document.head || document.documentElement).appendChild(st);
+    var st = document.createElement('style'); st.textContent = 'html.mdesk .mdx{display:none!important}html.mdesk .shellmain{padding:0 10px 46px!important;margin:0!important;gap:6px!important}html.mdesk .shellsec{margin:0 -10px!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:auto!important;max-width:none!important}'; (document.head || document.documentElement).appendChild(st);
     function add() {
       if (document.getElementById('mobBack')) return;
       var b = document.createElement('button'); b.id = 'mobBack'; b.type = 'button'; b.className = 'noprint noexp'; b.textContent = '모바일 화면';
