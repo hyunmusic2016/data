@@ -347,7 +347,7 @@
   // 시트로 보기: 모바일 출석부 안에서 달 전체를 표로 (이름 칸·날짜 줄 고정, 옆으로 밀어서 봄), 칸을 누르면 출결 고르기 → 카드와 같은 확인창
   function sheetView(root, groups, hide, K, Y, M, ND, T, tName, tCol) {
     var isCur = T.k === K, sc0 = document.getElementById('msSc'), keep = sc0 ? [sc0.scrollLeft, sc0.scrollTop] : null;
-    var DC = { '월': ['#FBDDDA', '#C0392B'], '화': ['#E3EBFA', '#2952A3'], '수': ['#DDF2E5', '#1E7A45'], '목': ['#FFF0C9', '#8A6100'], '금': ['#EADFF7', '#6B4BA8'], '토': ['#E3F0FA', '#2F6BD8'] };
+    var DC = { '월': ['#FBDDDA', '#C0392B'], '화': ['#E3EBFA', '#2952A3'], '수': ['#DDF2E5', '#1E7A45'], '목': ['#FFF0C9', '#8A6100'], '금': ['#EADFF7', '#6B4BA8'], '토': ['#E3F0FA', '#2F6BD8'], 'R': ['#EEF1F0', '#3A4450'] };
     var cellH = function (t) { t = String(t || '').replace('!', '');
       if (!t) return ''; if (/^\d+$/.test(t)) return '<span class="msc">' + t + '</span>'; if (/^결\d+$/.test(t)) return '<span class="msc ab">' + t.slice(1) + '</span>';
       if (t === '0') return '<span class="msc un"></span>'; if (t === 'M' || t.indexOf('보강') === 0) return '<span class="mst m">보강일</span>';
