@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.21</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.22</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2322,7 +2322,7 @@ class Component extends DCLogic {
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
     // 수강생대장 수강 칸에서 넘어옴 (?tkh=원생 이름&t=강사): 그 강사 탭으로 가서 그 원생 수강 내역 창을 연다 (불러오기가 끝날 때까지 몇 번 다시 봄)
     { const SP0 = new URLSearchParams(location.search), nm = SP0.get('tkh'), tn = (SP0.get('t') || '').replace(' 원장님', '');
-      if (nm && window.top === window) { let tries = 0;
+      if (nm && (window.top === window || SP0.get('pop'))) { let tries = 0;
         const tryOpen = () => { tries++;
           const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === tn);
           if (ti >= 0 && ti !== (this.state.teacher || 0)) this.setState(Object.assign({ teacher: ti, sel: null, logView: null }, this.sheetFor(ti)));
@@ -2983,6 +2983,7 @@ class Component extends DCLogic {
   // 수강 내역 수업 칩을 누르면: 창을 닫고 그 달 시트로 가서 그 원생 줄의 그 날 칸을 골라 보여 줌
   goLesson(ymd) {
     const T = this.state.th; if (!T) return;
+    if (new URLSearchParams(location.search).get('pop')) { try { window.top.location.href = 'attendance.html?pgo=' + encodeURIComponent(T.name) + '&pd=' + ymd; } catch (e) {} return; }
     const m = this.kOf(ymd), d = +ymd.slice(8, 10), ids = (T.ids || []).map(String);
     const si = this.sheetList().findIndex(t => t[1] === m);
     const patch = { th: null, logView: null, pop: null };

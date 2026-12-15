@@ -29,6 +29,20 @@ html.bwp .printonly .pcell{border-color:#000!important}
 .nrow:hover>*{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
 .memoInp:hover{border-color:#CDD4D0!important;background:#FFFFFF!important}.memoInp:focus{border-color:#00A6AB!important;background:#FFFFFF!important;outline:none}
 </style>
+<script>
+// 수강 칸을 누르면 출석부 수강 내역을 이 페이지 위 팝업으로 (보이지 않는 출석부 iframe)
+window.tkPop = (name, t) => { const old = document.getElementById('tkPopF'); if (old) old.remove();
+  const w = document.createElement('div'); w.id = 'tkPopF'; w.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(23,32,28,.28)';
+  w.innerHTML = '<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 14px Paperlogy,sans-serif;color:#fff">불러오는 중…</div>';
+  const f = document.createElement('iframe'); f.src = 'attendance.html?pop=1&m=0&tkh=' + encodeURIComponent(name) + '&t=' + encodeURIComponent(t || '');
+  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;background:transparent'; f.setAttribute('allowtransparency', 'true');
+  w.appendChild(f); w.addEventListener('mousedown', e => { if (e.target === w) w.remove(); }); document.body.appendChild(w);
+  const t0 = setTimeout(() => { if (w.isConnected && f.style.opacity === '0') { w.remove(); location.href = f.src.replace('pop=1&m=0&', ''); } }, 15000);
+  const on = e => { if (e.source !== f.contentWindow) return; if (e.data === 'tkpop-ready') { f.style.opacity = '1'; w.firstChild.remove(); w.style.background = 'rgba(23,32,28,.28)'; clearTimeout(t0); } if (e.data === 'tkpop-close') { w.remove(); window.removeEventListener('message', on); } };
+  window.addEventListener('message', on);
+  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape' && w.isConnected) { w.remove(); document.removeEventListener('keydown', k); } });
+};
+</script>
 </head>
 <body>
 <div id="app"></div>
@@ -42,7 +56,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.21</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.22</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -601,7 +615,7 @@ class Component extends DCLogic {
         dragOver: () => { if (this._drag == null) return; const s2 = Object.assign({}, this._dragBase || {}); L.slice(Math.min(this._dragA, i), Math.max(this._dragA, i) + 1).forEach(x => { if (this._drag) s2[x.name] = 1; else delete s2[x.name]; }); this.setState({ sel: s2 }); },
         days: (r.days.length ? r.days : ['R']).map(g => ({ t: DL[g], style: 'display: inline-flex; align-items: center; height: 20px; padding: 0 6px; margin: 1px; border-radius: 5px; font-size: 11px; font-weight: 600; background: ' + this.dayColor(g)[0] + '; color: ' + this.dayColor(g)[1] })),
         teacher: r.teacher || '-', tchips: (r.tchs && r.tchs.length ? r.tchs : [r.teacher || '-']).map(t => { const c = this.teacherColor(t); return { t: t, style: 'display: inline-flex; align-items: center; height: 20px; margin: 1px; padding: 0 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; font-weight: 600; background: ' + c[0] + '; color: ' + c[1] }; }), tStyle: 'display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; white-space: nowrap; font-weight: 600; background: ' + tc[0] + '; color: ' + tc[1],
-        tkGo: () => { location.href = 'attendance.html?tkh=' + encodeURIComponent(r.name) + '&t=' + encodeURIComponent(r.teacher || ''); }, tk: { dotLines: r.tk.dotLines || [], subParts: r.tk.subParts || [{ t: r.tk.text || '', style: '' }], queueTxt: r.tk.queueTxt || '' },
+        tkGo: () => { if (window.tkPop) return window.tkPop(r.name, r.teacher); location.href = 'attendance.html?tkh=' + encodeURIComponent(r.name) + '&t=' + encodeURIComponent(r.teacher || ''); }, tk: { dotLines: r.tk.dotLines || [], subParts: r.tk.subParts || [{ t: r.tk.text || '', style: '' }], queueTxt: r.tk.queueTxt || '' },
         // 발송 칸은 가장 최근 날짜만 (그 날 요일 색). 전체는 '기록'
         sends: sends.slice(-1).map(d => { const c = this.dateColor(d); return { t: this.md(d), style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: none; border-radius: 999px; font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; background: ' + c[0] + '; color: ' + c[1], del: () => this.setState({ ask: { kind: 'send', name: r.name, tk: r.tk, d: d } }), delLabel: r.name + ' ' + this.md(d) + ' 발송 기록 지우기' }; }), noSend: !sends.length,
         logOpen: () => this.setState({ log: { name: r.name, tk: r.tk } }), logOff: !sends.length,

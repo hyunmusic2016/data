@@ -31,6 +31,16 @@ button:focus-visible{outline:2px solid #2563EB;outline-offset:-2px}
 @page{size:A4 landscape;margin:7mm}html.bwp section[aria-label="출석부"] *{color:#000!important;background-color:transparent!important;background-image:none!important}html.bwp section[aria-label="출석부"] [style*="1.5px solid"]{border-color:#000!important}html.bwp section[aria-label="출석부"] [style*="background: #00A6AB"],html.bwp section[aria-label="출석부"] [style*="background: #E0605A"]{background-color:#000!important}html.bwp section[aria-label="출석부"] [style*="#E2C35E"]{box-shadow:inset 0 0 0 2px #000!important}html.bwp section[aria-label="출석부"] [style*="background: #00A6AB"][style*="color: #FFFFFF"],html.bwp section[aria-label="출석부"] [style*="background: #00A6AB; color: #FFFFFF"]{background-color:transparent!important;box-shadow:inset 0 0 0 1.5px #000!important}@media print{.noprint{display:none!important}.approot{min-height:0!important}html,body{background:#FFFFFF!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0!important;gap:0!important}section[aria-label="출석부"]{box-shadow:none!important;overflow:visible!important;border-radius:0!important}}
 .pbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 0 var(--sh),0 8px 16px rgba(23,32,28,.08);transition:transform .07s ease,box-shadow .07s ease;-webkit-tap-highlight-color:transparent}.pbtn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 var(--sh),0 2px 4px rgba(23,32,28,.08)}
 html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!important}html.bwp section[aria-label="출석부"] span[data-bw="d-on"]{background-color:#000!important}html.bwp section[aria-label="출석부"] span[data-bw="d-abs"]{background-color:#FFFFFF!important;box-shadow:inset 0 0 0 3px #000!important}html.bwp section[aria-label="출석부"] span[data-bw="d-free"]{background-color:#FFFFFF!important;background-image:repeating-linear-gradient(45deg,#000 0 1px,transparent 1px 3px)!important;box-shadow:inset 0 0 0 1px #000!important}html.bwp section[aria-label="출석부"] span[data-bw="d-half"]{background-image:linear-gradient(90deg,#000 50%,#FFFFFF 50%)!important;box-shadow:inset 0 0 0 1px #000!important}html.bwp section[aria-label="출석부"] [data-bw]{-webkit-print-color-adjust:exact;print-color-adjust:exact}html.bwp section[aria-label="출석부"] button[data-bw~="pro"],html.bwp section[aria-label="출석부"] span[data-bw~="pro"]{background-color:#E6E6E6!important}html.bwp section[aria-label="출석부"] span[data-bw~="pro"]::before{content:"전";display:inline-flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;margin-right:2px;border:1px solid #000;border-radius:3px;font-size:9px;font-weight:600;line-height:1}html.bwp section[aria-label="출석부"] button[data-bw~="abs"]>span>span:first-child{background-color:#000!important;color:#FFFFFF!important;border-radius:50%;-webkit-print-color-adjust:exact;print-color-adjust:exact}html.bwp section[aria-label="출석부"] .psum[data-bw~="abs"]>span:last-child>span{background-color:#000!important;color:#FFFFFF!important;border-radius:50%;-webkit-print-color-adjust:exact;print-color-adjust:exact}html.bwp section[aria-label="출석부"] button[data-bw~="unpaid"]>span>span:first-child{outline:1.5px dashed #000!important;outline-offset:1px;border-radius:50%}html.bwp section[aria-label="출석부"] button[data-bw~="free"]{background-image:repeating-linear-gradient(45deg,#8A8A8A 0 1px,transparent 1px 5px)!important}html.bwp section[aria-label="출석부"] button[data-bw~="half"]{background-image:radial-gradient(#7A7A7A 0.9px,transparent 1.1px)!important;background-size:5px 5px!important}html.bwp section[aria-label="출석부"] button[data-bw~="pay"] [aria-hidden="true"]{color:#000!important;font-weight:800!important}html.bwp section[aria-label="출석부"] span[data-bw~="off"],html.bwp section[aria-label="출석부"] span[data-bw~="sun"]{background-color:#4A4A4A!important;color:#FFFFFF!important}html.bwp section[aria-label="출석부"] span[data-bw~="off"] *,html.bwp section[aria-label="출석부"] span[data-bw~="sun"] *{color:#FFFFFF!important}html.bwp section[aria-label="출석부"] span[data-bw~="short"]{background-color:#9C9C9C!important;color:#FFFFFF!important}html.bwp section[aria-label="출석부"] span[data-bw~="short"] *{color:#FFFFFF!important}html.bwp section[aria-label="출석부"] span[data-bw~="sat"]{background-color:#DADADA!important}html.bwp section[aria-label="출석부"] span[data-bw~="today"]{box-shadow:inset 0 0 0 2px #000!important}</style>
+<script>
+// 수납 안내 등에서 iframe 팝업으로 연 수강 내역 (?pop=1): 수강 내역 창만 보이고, 창이 닫히면 부모에게 알림
+if (new URLSearchParams(location.search).get('pop')) { document.documentElement.classList.add('tkpop');
+  const st = document.createElement('style'); st.textContent = 'html.tkpop,html.tkpop body{background:transparent!important}html.tkpop body{visibility:hidden}html.tkpop #thDlg,html.tkpop #thDlg *{visibility:visible}html.tkpop #thDlg{box-shadow:0 12px 40px rgba(0,0,0,.25)}';
+  document.head.appendChild(st);
+  let seen = false; setInterval(() => { const d = document.getElementById('thDlg'); if (d && !seen) { seen = true; parent.postMessage('tkpop-ready', '*'); } if (!d && seen) parent.postMessage('tkpop-close', '*'); }, 150);
+  document.addEventListener('mousedown', e => { const d = document.getElementById('thDlg'); if (d && !d.contains(e.target) && !e.target.closest('[role=dialog]')) parent.postMessage('tkpop-close', '*'); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setTimeout(() => { if (!document.getElementById('thDlg')) parent.postMessage('tkpop-close', '*'); }, 50); });
+}
+</script>
 </head>
 <body>
 <div id="app"></div>
@@ -80,7 +90,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.21</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.166.22</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2332,7 +2342,7 @@ class Component extends DCLogic {
     setTimeout(() => { try { this.sibEndCheck(); } catch (e) {} }, 1500);
     // 수강생대장 수강 칸에서 넘어옴 (?tkh=원생 이름&t=강사): 그 강사 탭으로 가서 그 원생 수강 내역 창을 연다 (불러오기가 끝날 때까지 몇 번 다시 봄)
     { const SP0 = new URLSearchParams(location.search), nm = SP0.get('tkh'), tn = (SP0.get('t') || '').replace(' 원장님', '');
-      if (nm && window.top === window) { let tries = 0;
+      if (nm && (window.top === window || SP0.get('pop'))) { let tries = 0;
         const tryOpen = () => { tries++;
           const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === tn);
           if (ti >= 0 && ti !== (this.state.teacher || 0)) this.setState(Object.assign({ teacher: ti, sel: null, logView: null }, this.sheetFor(ti)));
@@ -2993,6 +3003,7 @@ class Component extends DCLogic {
   // 수강 내역 수업 칩을 누르면: 창을 닫고 그 달 시트로 가서 그 원생 줄의 그 날 칸을 골라 보여 줌
   goLesson(ymd) {
     const T = this.state.th; if (!T) return;
+    if (new URLSearchParams(location.search).get('pop')) { try { window.top.location.href = 'attendance.html?pgo=' + encodeURIComponent(T.name) + '&pd=' + ymd; } catch (e) {} return; }
     const m = this.kOf(ymd), d = +ymd.slice(8, 10), ids = (T.ids || []).map(String);
     const si = this.sheetList().findIndex(t => t[1] === m);
     const patch = { th: null, logView: null, pop: null };
