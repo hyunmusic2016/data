@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강사별 출석부 주소</title><link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2) format('woff2');font-weight:400}
+body{margin:0;background:#F4F6F5;font-family:Paperlogy,sans-serif;color:#1F2A24}
+.w{max-width:720px;margin:32px auto;padding:0 16px}
+h1{font-size:24px;font-weight:800;margin:0 0 16px}h1 span{background:linear-gradient(transparent 60%,#BFEAEB 60%)}
+.card{background:#fff;border:1px solid #E2E6E4;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid #EEF1F0}.row:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.nm{font-weight:600;font-size:15px;width:120px;flex:none}
+.url{flex:1;min-width:0;font-size:12px;color:#6B7570;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,a.b{font:600 13px Paperlogy,sans-serif;height:32px;padding:0 12px;border-radius:8px;border:1px solid #00A6AB;background:#fff;color:#007E82;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;flex:none}
+a.b{background:#00A6AB;color:#fff}.ok{border-color:#2E9E5B;color:#2E9E5B}
+.empty{padding:24px;color:#6B7570;font-size:14px;line-height:1.6}
+@media(max-width:560px){.url{display:none}.nm{width:auto;flex:1}}
+</style></head><body><div class="w"><h1><span>강사별 출석부 주소</span></h1><div class="card" id="list"></div></div>
+<script>
+const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const td=new Date().toISOString().slice(0,10);
+let E=(J('academy.employees')||[]).slice().sort((a,b)=>(a.seq||0)-(b.seq||0));
+const ord=J('academy.staffOrder'),out=[],seen={};
+(Array.isArray(ord)?ord:[]).forEach(c=>{const e=E.find(x=>x.id===c.id);if(e&&!seen[e.id]){seen[e.id]=1;out.push(Object.assign({},e,{use:c.use!==false}))}});
+E.forEach(e=>{if(!seen[e.id])out.push(Object.assign({},e,{use:true}))});
+const L=out.filter(e=>e.use&&e.tab!==false&&!(e.leave&&e.leave<=td));
+const base=location.href.replace(/[^/]*$/,'')+'attendance.html?tab=';
+const el=document.getElementById('list');
+if(!L.length)el.innerHTML='<div class="empty">강사 목록이 없어요. 이 브라우저에서 출석부에 한 번 로그인한 뒤 다시 열어 주세요.</div>';
+else el.innerHTML=L.map((e,i)=>{const u=base+encodeURIComponent(e.name);return '<div class="row"><span class="dot" style="background:'+'#00A6AB'+'"></span><span class="nm">'+e.name.replace(/</g,'&lt;')+(e.role==='원장'?' 원장님':'')+'</span><span class="url">'+base+e.name.replace(/</g,'&lt;')+'</span><button data-u="'+u+'">주소 복사</button><a class="b" href="'+u+'" target="_blank">열기</a></div>'}).join('');
+el.addEventListener('click',ev=>{const b=ev.target.closest('button[data-u]');if(!b)return;navigator.clipboard.writeText(b.dataset.u).then(()=>{b.textContent='복사됨';b.classList.add('ok');setTimeout(()=>{b.textContent='주소 복사';b.classList.remove('ok')},1500)})});
+</script></body></html>
