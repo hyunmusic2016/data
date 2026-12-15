@@ -7,7 +7,7 @@
     if (Q.get('calc') || Q.get('sheetfor') || Q.get('lstat')) return false;
     if (Q.get('m') === '1') return true;
     if (Q.get('m') === '0') return false;
-    var desk = ''; try { desk = localStorage.getItem('attendance.desk') || ''; } catch (e) {}
+    var desk = ''; try { localStorage.removeItem('attendance.desk'); } catch (e) {}   // 데스크탑 보기는 '시트로 보기'로 바뀜
     return !desk && window.matchMedia && matchMedia('(max-width: 760px)').matches;
   }
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -579,7 +579,7 @@
     if (ds.mkgo) { var mc = document.querySelector('#mobRoot [data-card="' + ds.mkgo + '"]'); if (mc) { mc.scrollIntoView({ block: 'center', behavior: 'smooth' }); mc.classList.add('flash'); setTimeout(function () { mc.classList.remove('flash'); }, 1800); } return; }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.inst) { instGo(); return; }
-    if (ds.msheet) { try { var m = C._meta || {}, k = m.mon || 0; localStorage.setItem('msheet.data', JSON.stringify({ y: C.kY(k), m: C.kM(k), nd: m.nd || 31, teacher: String(m.teacher || ''), today: C.todayYmd(), rows: (C._exp || []).map(function (x) { return { g: x.g, label: x.label, name: x.name, time: x.time, pro: x.pro, since: x.since, need: x.needPay, cells: (x.cells || []).map(function (c) { return c ? [String(c.text || '').replace('!', ''), c.pay ? 1 : 0] : ['', 0]; }) }; }) })); } catch (x) {} location.href = 'msheet.html'; return; }
+    if (ds.msheet) { try { var m = C._meta || {}, k = m.mon || 0; localStorage.setItem('msheet.data', JSON.stringify({ y: C.kY(k), m: C.kM(k), nd: m.nd || 31, teacher: String(m.teacher || ''), today: C.todayYmd(), rows: (C._exp || []).map(function (x) { return { g: x.g, label: x.label, name: x.name, time: x.time, pro: x.pro, since: x.since, need: x.needPay, cells: (x.cells || []).map(function (c) { return c ? [String(c.text || '').replace('!', ''), c.pay ? 1 : 0] : ['', 0]; }) }; }) })); } catch (x) {} location.href = 'msheet.html?t=' + Date.now(); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
     if (ds.a || ds.k) {
