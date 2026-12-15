@@ -230,10 +230,12 @@
     root = document.createElement('div'); root.id = 'mobRoot'; root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
     // 시트로 보기·카드로 보기: 누르는 사이 화면이 다시 그려져 click이 사라져도 손을 뗄 때 바로 실행
-    var vdown = null, vdone = 0;
-    root.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-msheet],[data-msx]'); vdown = b ? { k: b.dataset.msheet ? 'msheet' : 'msx', x: e.clientX, y: e.clientY } : null; }, true);
-    root.addEventListener('pointerup', function (e) { var v = vdown; vdown = null; if (!v || Math.abs(e.clientX - v.x) > 12 || Math.abs(e.clientY - v.y) > 12) return; var el = e.target; vdone = Date.now(); e.preventDefault(); if (v.k === 'msheet') { S.sheet = true; S.pop = null; redraw(); } else onClick({ target: document.querySelector('#mobRoot [data-msx]') || el, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, true);
-    root.addEventListener('click', function (e) { if (Date.now() - vdone < 600 && e.target.closest && e.target.closest('[data-msheet],[data-msx]')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    var vdown = null, vdone = 0, VSEL = '[data-msheet],[data-msx],[data-msm],[data-mstp],[data-mstpi]';
+    var vhit = function (e) { var b = e.target.closest && e.target.closest(VSEL); if (b) return b; var L = root.querySelectorAll(VSEL); for (var q = 0; q < L.length; q++) { var R = L[q].getBoundingClientRect(); if (R.width && e.clientX >= R.left && e.clientX <= R.right && e.clientY >= R.top && e.clientY <= R.bottom) return L[q]; } return null; };
+    root.addEventListener('pointerdown', function (e) { vdown = vhit(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
+    // 가로→세로로 돌린 뒤 click이 안 오는 경우가 있어 위·아래 버튼(달 옮기기·카드로 보기·강사 칩·목록)은 손을 뗄 때 바로 실행
+    root.addEventListener('pointerup', function (e) { var v = vdown; vdown = null; if (!v || Math.abs(e.clientX - v.x) > 12 || Math.abs(e.clientY - v.y) > 12) return; var b = vhit(e); if (!b) return; vdone = Date.now(); e.preventDefault(); if (b.dataset.msheet) { S.sheet = true; S.pop = null; redraw(); } else onClick({ target: b, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, true);
+    root.addEventListener('click', function (e) { if (Date.now() - vdone < 600 && e.target.closest && e.target.closest(VSEL)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     var caretEnd = function (e) { var t = e.target; if (!t || (t.id !== 'mkHour' && t.id !== 'mkMin')) return; setTimeout(function () { try { var n = t.value.length; t.setSelectionRange(n, n); } catch (x) {} }, 0); };
     ['focusin', 'click', 'touchend', 'mouseup'].forEach(function (ev) { document.addEventListener(ev, caretEnd, true); });
     // 누른 자리에서 물결이 퍼짐
