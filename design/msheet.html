@@ -4,7 +4,7 @@
 <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="theme-color" content="#00A6AB">
 <title>출석부 시트</title>
 <!-- 휴대폰 출석부 '시트로 보기': 모바일 출석부가 'msheet.data'에 써 둔 지금 강사 탭·달 표를 보여 줌 (보기 전용)
-     세로 = 한 주(월~토)만 크게 + 지난 주/다음 주/달 전체, 가로 = 달 전체, 이름 칸·날짜 줄 고정 -->
+     세로·가로 모두 달 전체(옆으로 밀어서 봄, 오늘로 스크롤), 이름 칸·날짜 줄 고정 -->
 <style>
 @font-face{font-family:Paperlogy;font-weight:400;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2) format('woff2')}
 @font-face{font-family:Paperlogy;font-weight:600;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2) format('woff2')}
@@ -57,17 +57,17 @@ function render() {
   if (!D) { R.innerHTML = '<div class="emp">모바일 출석부에서 \'시트로 보기\'를 다시 눌러 주세요.<br><br><button class="nb" onclick="location.href=\'attendance.html\'">출석부로</button></div>'; return; }
   const days = []; for (let d = 1; d <= D.nd; d++) { const w = new Date(D.y, D.m - 1, d).getDay(); days.push({ d, w }); }
   const td = D.today || '', tY = +td.slice(0, 4), tM = +td.slice(5, 7), tD = +td.slice(8, 10), isCur = tY === D.y && tM === D.m;
-  const week = port() && !all;
+  const week = false;
   if (wk0 == null) { let a = isCur ? tD : 1; while (a > 1 && new Date(D.y, D.m - 1, a).getDay() !== 1) a--; wk0 = a; }
   let show = days;
   if (week) { show = []; for (let d = wk0; d <= D.nd && show.length < 7; d++) { const w = new Date(D.y, D.m - 1, d).getDay(); if (w === 0 && show.length) break; if (w !== 0) show.push({ d, w }); } }
   const cw = week ? Math.max(40, Math.floor((innerWidth - 100) / Math.max(1, show.length))) : 36;
   let h = '<div class="top"><button class="nb" onclick="history.length>1?history.back():location.href=\'attendance.html\'">‹ 출석부</button><span class="mo">' + D.m + '월</span><span class="chip" style="background:#E6F6F6;color:#007E82">' + esc(D.teacher) + '</span><span style="flex:1"></span>'
     + (port() ? '' : '<span style="font-size:11px;color:#8A949E">보기 전용</span>') + '</div>';
-  if (port()) { const a = show[0] ? show[0].d : 1, b = show.length ? show[show.length - 1].d : 1;
+  if (false) { const a = show[0] ? show[0].d : 1, b = show.length ? show[show.length - 1].d : 1;
     h += '<div class="wk">' + (all ? '<button class="s">' + D.m + '월 전체</button><button class="lk" data-a="wk">한 주만 보기</button>'
       : '<button data-a="pw">‹</button><button class="s">' + D.m + '/' + a + ' ~ ' + D.m + '/' + b + '</button><button data-a="nw">›</button><button class="lk" data-a="all">달 전체 보기</button>') + '</div>'; }
-  h += '<div class="sc" id="sc" style="top:' + (port() ? 84 : 46) + 'px"><table><thead><tr><th class="nm" style="min-width:' + (week ? 96 : 110) + 'px;max-width:' + (week ? 96 : 110) + 'px">이름</th>'
+  h += '<div class="sc" id="sc" style="top:46px"><table><thead><tr><th class="nm" style="min-width:' + (week ? 96 : 110) + 'px;max-width:' + (week ? 96 : 110) + 'px">이름</th>'
     + show.map(x => '<th class="' + (isCur && x.d === tD ? 'today' : '') + '" style="min-width:' + cw + 'px"><span class="' + (x.w === 6 ? 'sat' : x.w === 0 ? 'sun' : '') + '">' + x.d + '<small>' + WD[x.w] + '</small></span></th>').join('') + '</tr></thead><tbody>';
   let pg = null;
   (D.rows || []).forEach(r => {
