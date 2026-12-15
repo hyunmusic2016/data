@@ -21,7 +21,7 @@
     x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
     logo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"/></svg>'
   };
-  var CSS = '' +
+  var CSS = '' + '.msroot{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}'+'.mstop{flex:none;height:50px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #E3E7E5}'+'.mstop b{font-size:16px;font-weight:600;min-width:40px;text-align:center}.msb{height:32px;min-width:32px;padding:0 9px;border:1px solid #DDE3E0;border-radius:9px;background:#fff;font:600 13px Paperlogy,sans-serif;color:#17201C}.msb:disabled{opacity:.35}'+'.mstch{margin-left:auto;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap}'+'.mssc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.mstb{border-collapse:separate;border-spacing:0;font-size:12px}'+'.mstb th,.mstb td{border-right:1px solid #EEF1F0;border-bottom:1px solid #EEF1F0;height:48px;min-width:38px;text-align:center;padding:0;background:#fff;white-space:nowrap}'+'.mstb thead th{position:sticky;top:0;z-index:3;background:#F6F8F7;height:42px;font-weight:600}.mstb th small{display:block;font-size:10px;font-weight:400;color:#8A949E}'+'.mstb .sat{color:#2F6BD8}.mstb .sun{color:#D92D20}.mstb th.mstd span{display:inline-block;background:#00A6AB;color:#fff;border-radius:8px;padding:2px 6px}.mstb th.mstd small{color:#fff}.mstb td.mstc{background:#F2FBFB}'+'.mstb .msn{position:sticky;left:0;z-index:2;min-width:104px;max-width:104px;text-align:left;padding:0;box-shadow:4px 0 6px -4px rgba(0,0,0,.2)}.mstb thead .msn{z-index:4;padding-left:10px}'+'.msn button{all:unset;display:block;width:100%;height:100%;padding:0 8px;box-sizing:border-box}.msn b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.msn i{display:block;font-style:normal;color:#8A949E;font-size:11px;padding-left:24px}'+'.msdy{display:inline-flex;width:20px;height:20px;border-radius:6px;font-size:11px;align-items:center;justify-content:center;margin-right:4px;vertical-align:1px}'+'.msc{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;background:#00A6AB;color:#fff}.msc.ab{background:#E0605A}.msc.un{background:#fff;border:1.5px dashed #E0605A}'+'.mst{min-width:22px;height:22px;padding:0 4px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;background:#E3ECFD;color:#1E4FA8}.mst.y{background:#EEF1F0;color:#3A4450}.mst.m{font-size:10px}'+'.mstb td.mspay{background-image:linear-gradient(225deg,#B8860B 7px,transparent 7px)}.mstb td.mslk{background:repeating-linear-gradient(45deg,#F4F5F5 0 4px,#fff 4px 8px)}'+'.mstb tr.msg td{height:26px;background:#F2F4F3;color:#5E6873;font-size:11px;font-weight:600;padding-left:10px}' +
     'html.mob,html.mob body{overflow:hidden!important;height:100%}' +
     'html.mob [role=dialog]{max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto}' +
     '#mobRoot{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#F5F6F8;color:#1A1D21;font-family:Paperlogy,"Paperlogy 4 Regular","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}' +
@@ -339,6 +339,34 @@
     if (!f) { f = document.createElement('iframe'); f.id = 'academy-lstat'; f.src = 'attendance.html?lstat=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); }
   }
   window.addEventListener('storage', function (e) { if (e.key === 'academy.lessonStats') lsDraw(); });
+  // 시트로 보기: 모바일 출석부 안에서 달 전체를 표로 (이름 칸·날짜 줄 고정, 옆으로 밀어서 봄), 칸을 누르면 출결 고르기 → 카드와 같은 확인창
+  function sheetView(root, groups, hide, K, Y, M, ND, T, tName, tCol) {
+    var isCur = T.k === K, sc0 = document.getElementById('msSc'), keep = sc0 ? [sc0.scrollLeft, sc0.scrollTop] : null;
+    var DC = { '월': ['#FBDDDA', '#C0392B'], '화': ['#E3EBFA', '#2952A3'], '수': ['#DDF2E5', '#1E7A45'], '목': ['#FFF0C9', '#8A6100'], '금': ['#EADFF7', '#6B4BA8'], '토': ['#E3F0FA', '#2F6BD8'] };
+    var cellH = function (t) { t = String(t || '').replace('!', '');
+      if (!t) return ''; if (/^\d+$/.test(t)) return '<span class="msc">' + t + '</span>'; if (/^결\d+$/.test(t)) return '<span class="msc ab">' + t.slice(1) + '</span>';
+      if (t === '0') return '<span class="msc un"></span>'; if (t === 'M' || t.indexOf('보강') === 0) return '<span class="mst m">보강일</span>';
+      if (t[0] === '연') return '<span class="mst y">연</span>'; if (t[0] === '보') return '<span class="mst">보</span>'; if (t[0] === '₩' || t === 'V') return '';
+      return '<span class="mst y">' + esc(t.slice(0, 3)) + '</span>'; };
+    var h = '<div class="mstop"><button class="msb" data-msx="1">‹ 카드</button><button class="msb" data-msm="-1"' + (sheetIdx(K - 1) < 0 ? ' disabled' : '') + '>‹</button><b>' + M + '월</b><button class="msb" data-msm="1"' + (sheetIdx(K + 1) < 0 ? ' disabled' : '') + '>›</button>' +
+      '<span class="mstch" style="background:' + esc(tCol[0]) + ';color:' + esc(tCol[1]) + '">' + esc(tName) + '</span></div><div class="mssc" id="msSc"><table class="mstb"><thead><tr><th class="msn">이름</th>';
+    for (var d = 1; d <= ND; d++) { var w = new Date(Y, M - 1, d).getDay(); h += '<th class="' + (isCur && d === T.d ? 'mstd' : '') + '"><span class="' + (w === 6 ? 'sat' : w === 0 ? 'sun' : '') + '">' + d + '<small>' + W[w] + '</small></span></th>'; }
+    h += '</tr></thead><tbody>';
+    groups.forEach(function (g) {
+      if (!/^[월화수목금토R]/.test(String(g.key))) h += '<tr class="msg"><td class="msn">' + esc(g.label || g.key) + '</td><td colspan="' + ND + '"></td></tr>';
+      (g.rows || []).forEach(function (r, i) {
+        var dy = String(g.key)[0], c = DC[dy];
+        h += '<tr><td class="msn"><button data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><b>' + (c ? '<span class="msdy" style="background:' + c[0] + ';color:' + c[1] + '">' + dy + '</span>' : '') + esc(r.name) + '</b>' + (r.time ? '<i>' + esc(r.time) + '</i>' : '') + '</button></td>';
+        for (var d = 1; d <= ND; d++) { var x = (r.cells || [])[d - 1] || {}, lk = !!(hide[r.mR] && hide[r.mR](d));
+          h += '<td class="' + (lk ? 'mslk ' : '') + (x.pay || x.kind === 'V' ? 'mspay ' : '') + (isCur && d === T.d ? 'mstc' : '') + '"' + (lk ? '' : ' data-sc="' + esc(g.key) + '|' + i + '|' + d + '"') + '>' + cellH(x.text) + '</td>'; }
+        h += '</tr>'; });
+    });
+    h += '</tbody></table></div>';
+    h += popHtml(Y, M, ND, T, K);
+    root.innerHTML = '<div class="msroot">' + h + '</div>';
+    var sc = document.getElementById('msSc');
+    if (keep) { sc.scrollLeft = keep[0]; sc.scrollTop = keep[1]; } else if (isCur) sc.scrollLeft = Math.max(0, (T.d - 4) * 38);
+  }
   function render(comp) {
     window.__mobLs = function () { lsOpen(comp); };
     // 레슨 통계를 미리 세어 둠(창을 열 때 기다리지 않게): 화면을 연 지 3초 뒤 숨은 출석부를 띄움
@@ -354,6 +382,7 @@
     var meta = C._meta || {}, groups = C._pgList || [], tName = (C.tKey() || '').replace(' 원장님', ''), tCol = C.teacherColor ? C.teacherColor(tName) : ['#E6F6F6', '#00A6AB'];
     var hide = C._rowHide || [];
     var h = '';
+    if (S.sheet) { sheetView(root, groups, hide, K, Y, M, ND, T, tName, tCol); return; }
     var offM = K !== T.k;
     h += '<div class="top"' + (offM ? ' style="background:#FFF8E1"' : '') + '><div class="trow"><span class="ticon" style="background:' + esc(tCol[0]) + ';color:' + esc(tCol[1]) + ';box-shadow:0 0 0 1px ' + esc(tCol[1]) + '22,0 4px 12px ' + esc(tCol[1]) + '2E">' + I.logo + '</span><span class="ttl" style="background-image:linear-gradient(transparent 62%,' + esc(tCol[0]) + ' 62%,' + esc(tCol[0]) + ' 92%,transparent 92%);padding:0 2px">현실용음악학원 출석부</span></div>';
     var headS = {}; groups.forEach(function (g) { if (['휴원', '퇴원', '이동', '종료'].indexOf(g.key) < 0) (g.rows || []).forEach(function (r) { if (!/^X/.test(String(r.mSid))) headS[r.mSid] = 1; }); }); var head = Object.keys(headS).length;
@@ -496,6 +525,10 @@
     var P = S.pop;
     if (!P) return '';
     var hd = function (t) { return '<div class="ph"><h3>' + t + '</h3><button class="px" data-close="1" aria-label="닫기">' + I.x + '</button></div>'; };
+    if (P.type === 'sk') { var sr = rowOf(P.g, P.i); if (!sr) return '';
+      return '<div class="scrim" data-close="1"><div class="pop" role="dialog" aria-label="출결 고르기"><div class="ptx" style="font-weight:600;margin-bottom:12px">' + esc(sr.name) + ' · ' + M + '월 ' + S.day + '일 (' + W[new Date(Y, M - 1, S.day).getDay()] + ')</div>' +
+        '<div class="acts" style="margin-bottom:12px">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + '" data-g="' + esc(P.g) + '" data-i="' + P.i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div><div class="btnrow"><button class="btn" data-close="1">닫기</button></div></div></div>';
+    }
     if (P.type === 'cal') {
       // 달력 ‹ › 로 달 넘기기 (P.k = 달력에 보이는 달)
       var PK = P.k || K; Y = C.kY(PK); M = C.kM(PK); ND = new Date(Y, M, 0).getDate();
@@ -552,7 +585,7 @@
     clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 4000);
   }
   function onClick(e) {
-    var t = e.target.closest('button,[data-close]');
+    var t = e.target.closest('button,[data-close],[data-sc]');
     if (!t || !C) return;
     var ds = t.dataset;
     if (ds.mkfix) { var fx = ds.mkfix.split('|'), fid = fx[0], fm = +fx[1], fd = +fx[2];
@@ -579,7 +612,10 @@
     if (ds.mkgo) { var mc = document.querySelector('#mobRoot [data-card="' + ds.mkgo + '"]'); if (mc) { mc.scrollIntoView({ block: 'center', behavior: 'smooth' }); mc.classList.add('flash'); setTimeout(function () { mc.classList.remove('flash'); }, 1800); } return; }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.inst) { instGo(); return; }
-    if (ds.msheet) { try { var m = C._meta || {}, k = m.mon || 0; localStorage.setItem('msheet.data', JSON.stringify({ y: C.kY(k), m: C.kM(k), nd: m.nd || 31, teacher: String(m.teacher || ''), today: C.todayYmd(), rows: (C._exp || []).map(function (x) { return { g: x.g, label: x.label, name: x.name, time: x.time, pro: x.pro, since: x.since, need: x.needPay, cells: (x.cells || []).map(function (c) { return c ? [String(c.text || '').replace('!', ''), c.pay ? 1 : 0] : ['', 0]; }) }; }) })); } catch (x) {} location.href = 'msheet.html?t=' + Date.now(); return; }
+    if (ds.sc) { if (shaky(e)) return; var sp = ds.sc.split('|'); S.day = +sp[2]; S.pop = { type: 'sk', g: sp[0], i: +sp[1] }; redraw(); return; }
+    if (ds.msheet) { S.sheet = true; S.pop = null; redraw(); return; }
+    if (ds.msx) { S.sheet = false; S.pop = null; redraw(); return; }
+    if (ds.msm) { var mk2 = curK() + +ds.msm; if (sheetIdx(mk2) >= 0) goDay(mk2, 1); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
     if (ds.a || ds.k) {
