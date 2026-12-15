@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.14</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.15</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3963,7 +3963,7 @@ class Component extends DCLogic {
       if (counting) (this._curSnaps = this._curSnaps || {})[k] = { out: !!s0.dimFrom, s: snap };
       // 지금 수강권을 다 썼고 대기 중인 수강권이 있으면 바로 다음 수강권을 보여 준다
       if (paid && used >= T && queue.length) nextTicket();
-      const res = { T: T, used: used, paid: paid, newReg: newReg, queue: queue.slice(), prevT: prevT, prevMarks: prevMarks, firstDate: firstDate, payDate: payDate, doneStarts: doneStarts.slice(), latePaid: latePaid, marks: marks,
+      const res = { lastLesson: lastLesson, T: T, used: used, paid: paid, newReg: newReg, queue: queue.slice(), prevT: prevT, prevMarks: prevMarks, firstDate: firstDate, payDate: payDate, doneStarts: doneStarts.slice(), latePaid: latePaid, marks: marks,
         diffDue: diffDue, diffPaid: diffPaid, diffDate: diffDate, diffDateM: diffDateM, diffCur: diffSeq === tkSeq, diffIdx: diffIdx, diffT: diffT,
         done: paid && used >= T, needPay: !paid, since: firstDate, startUsed: startUsed, startPaid: startPaid };
       calcCache[k] = {};
@@ -3989,7 +3989,8 @@ class Component extends DCLogic {
       if (!ws.length) return null;
       const t = r && r.payDate;
       if (!t) return null;
-      for (let i = 0; i < 8; i++) { const dt = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i); if (ws.indexOf(dt.getDay()) >= 0) return { txt: (dt.getMonth() + 1) + '/' + dt.getDate(), manual: false }; }
+      const i0 = r.lastLesson && r.lastLesson >= t ? Math.round((r.lastLesson - t) / 864e5) + 1 : 0; // 수납한 날(또는 뒤)에 이미 지난 수강권 수업을 했으면 그 다음 날부터
+      for (let i = i0; i < i0 + 8; i++) { const dt = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i); if (ws.indexOf(dt.getDay()) >= 0) return { txt: (dt.getMonth() + 1) + '/' + dt.getDate(), manual: false }; }
       return null;
     };
 
