@@ -235,6 +235,11 @@
     root.addEventListener('pointerdown', function (e) { vdown = vhit(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
     // 가로→세로로 돌린 뒤 click이 안 오는 경우가 있어 위·아래 버튼(달 옮기기·카드로 보기·강사 칩·목록)은 손을 뗄 때 바로 실행
     root.addEventListener('pointerup', function (e) { var v = vdown; vdown = null; if (!v || Math.abs(e.clientX - v.x) > 12 || Math.abs(e.clientY - v.y) > 12) return; var b = vhit(e); if (!b) return; vdone = Date.now(); e.preventDefault(); if (b.dataset.msheet) { S.sheet = true; S.pop = null; redraw(); } else onClick({ target: b, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, true);
+    // 카드 화면 등 다른 버튼: 손을 뗀 뒤 0.35초 안에 click이 안 오면(화면을 돌린 뒤 가끔) 직접 실행
+    var gd = null, gclk = 0;
+    root.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('button,[data-close],[data-sc]'); gd = b && !b.closest(VSEL) ? { b: b, x: e.clientX, y: e.clientY } : null; }, true);
+    root.addEventListener('pointerup', function (e) { var g = gd; gd = null; if (!g || Math.abs(e.clientX - g.x) > 8 || Math.abs(e.clientY - g.y) > 8) return; var t0 = Date.now(); setTimeout(function () { if (gclk >= t0 || !g.b.isConnected) return; onClick({ target: g.b, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, 350); }, true);
+    root.addEventListener('click', function () { gclk = Date.now(); }, true);
     root.addEventListener('click', function (e) { if (Date.now() - vdone < 600 && e.target.closest && e.target.closest(VSEL)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     var caretEnd = function (e) { var t = e.target; if (!t || (t.id !== 'mkHour' && t.id !== 'mkMin')) return; setTimeout(function () { try { var n = t.value.length; t.setSelectionRange(n, n); } catch (x) {} }, 0); };
     ['focusin', 'click', 'touchend', 'mouseup'].forEach(function (ev) { document.addEventListener(ev, caretEnd, true); });
