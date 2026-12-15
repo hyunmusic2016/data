@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.33</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.34</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3345,7 +3345,7 @@ class Component extends DCLogic {
     if (!s) return;
     const SHORT = { '1': '수', '2': '결', '4': '연' };
     if (e.key === '0') { e.preventDefault(); if (this.can('att.pay')) this.openPay(); return; }
-    if (e.key in SHORT) { e.preventDefault(); if (this.state.pop) { this.applyMark(SHORT[e.key]); return; } if (!this.selCells().length) return; this.kcMark = SHORT[e.key]; this.openPop('kc'); return; }
+    if (e.key in SHORT) { e.preventDefault(); if (this.state.pop) { if (SHORT[e.key] === '보') { this.applyMark('보'); return; } this.kcMark = SHORT[e.key]; this.openPop('kc'); return; } if (!this.selCells().length) return; this.kcMark = SHORT[e.key]; this.openPop('kc'); return; }
     if (e.key === '3') { e.preventDefault(); this.openPop('mk'); return; }
     if (e.key === 'Enter') { e.preventDefault(); const pm = this.state.pop && this.state.pop.mode; if (pm === 'mk') this.saveMakeup(); else if (pm === 'del') this.applyMark(''); else this.openPop('main'); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.askDelete(); return; }
@@ -4273,7 +4273,7 @@ class Component extends DCLogic {
         tile: 'width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.08)',
         keyStyle: keycap(b[6], b[7]),
         curStyle: on ? 'position: absolute; top: 9px; left: 10px; font-size: 10px; font-weight: 600; color: #FFFFFF; background: ' + b[6] + '; padding: 2px 6px; border-radius: 6px' : 'display: none',
-        pick: () => (window.__mobAsk && window.__mobAsk(b[0]) ? null : b[0] === '보' ? this.openPop('mk') : this.applyMark(b[0]))
+        pick: () => (window.__mobAsk && window.__mobAsk(b[0]) ? null : b[0] === '보' ? this.openPop('mk') : (this.kcMark = b[0], this.openPop('kc'), this.focusSheet()))
       };
     });
     const to12 = t => { const m0 = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m0) return t || ''; return ((+m0[1] % 12) || 12) + ':' + m0[2]; };
