@@ -272,7 +272,7 @@ function ticket(s){
   const start=total?Math.floor(Math.max(Math.min(used,total)-1,0)/s.cnt)*s.cnt:0;
   const view=lst.slice(start,Math.max(start+s.cnt,used));while(view.length<s.cnt)view.push('');
   const due=Math.max(0,used-total),left=Math.max(0,total-used);
-  const txt=!total&&!used?'신규 (미입금)':due?'<span class="r">미납 '+due+'회</span>':left?'남은 '+left+'회':'수업완료';
+  const txt=!total&&!used?'신규 (미납)':due?'<span class="r">미납 '+due+'회</span>':left?'남은 '+left+'회':'수업완료';
   return {view,txt,due,ms};
 }
 const dots=v=>{let h='<span class="dots">';for(let i=0;i<v.length;i+=4)h+='<span class="g">'+v.slice(i,i+4).map(x=>'<span class="d '+(x==='on'?'on':x==='abs'?'abs':x==='due'?'due':'')+'"></span>').join('')+'</span>';return h+'</span>';};
@@ -327,7 +327,7 @@ function popHtml(){
   if(P.type==='tk'){const logs=LOG[s.id]||[],i=Math.min(S.clIdx,Math.max(logs.length-1,0)),l=logs[i],t=ticket(s);
     let h=head(s.name)+'<div class="cl"><div class="clh">수업일지<span class="nav"><button data-cl="-1" aria-label="최근" '+(i<=0?'disabled':'')+'>'+I.l+'</button>'+(logs.length?(i===0?'직전 수업':(i+1)+'번째 전'):'')+'<button data-cl="1" aria-label="그 전" '+(i>=logs.length-1?'disabled':'')+'>'+I.r+'</button></span></div><div class="clc">'
       +(l?'<span class="pill" style="'+(l[1]==='결석'?'background:var(--red-bg);color:var(--red)':'background:var(--teal-bg);color:#00797D')+'">'+l[0]+' '+(l[1]==='결석'?'결석':'출석')+'</span><p'+(l[1]&&l[1]!=='결석'?'':' class="no"')+'>'+(l[1]&&l[1]!=='결석'?l[1]:'적은 내용 없음')+'</p>':'<p class="no">아직 수업 기록이 없어요</p>')+'</div></div>';
-    if(t.due)h+='<div class="pc due"><div class="pch"><span class="l">결제 없이 한 수업<b>미입금</b></span><span class="amt" style="color:var(--red)">미납 '+t.due+'회</span></div></div>';
+    if(t.due)h+='<div class="pc due"><div class="pch"><span class="l">결제 없이 한 수업<b>미납</b></span><span class="amt" style="color:var(--red)">미납 '+t.due+'회</span></div></div>';
     Object.keys(S.pays).filter(k=>k.startsWith(s.id+'|')).map(k=>+k.split('|')[1]).sort((a,b)=>b-a).forEach(d=>{
       h+='<div class="pc"><div class="pch"><span class="l">수납 날짜<b>'+Y+'년 '+M+'월 '+d+'일 ('+wdOf(d)+')</b></span><span class="amt">'+(s.cnt*s.unit).toLocaleString()+'</span></div><div class="les">'+t.ms.filter(m=>m.d>=d).slice(0,s.cnt).map((m,j)=>'<button class="lc'+(m.v==='abs'?' abs':'')+'" data-go="'+s.id+'|'+m.d+'" style="border:1px solid #D5DBD8;box-shadow:0 1px 0 #D5DBD8"><i>'+(j+1)+'</i>'+M+'/'+m.d+' ('+wdOf(m.d)+') '+(m.v==='abs'?'결석':'출석')+'</button>').join('')+'</div></div>';});
     return h+'</div>';}

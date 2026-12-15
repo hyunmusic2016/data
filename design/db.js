@@ -1167,7 +1167,7 @@
       al2.forEach(function (x) { if (!bi2[x.id]) L.push('고정 지출 항목 지움 · ' + x.name); });
       if (al2.map(function (x) { return x.id; }).filter(function (i) { return bi2[i]; }).join() !== bl2.map(function (x) { return x.id; }).filter(function (i) { return ai2[i]; }).join()) L.push('고정 지출 항목 순서 바꿈');
     } else if (k === 'academy.payments') {
-      var pa = {}, pb = {}, KN = { late: '미납 수납', trial: '체험 수납', unpaid: '미입금' };
+      var pa = {}, pb = {}, KN = { late: '미납 수납', trial: '체험 수납', unpaid: '미납' };
       jp(ov, []).forEach(function (x) { pa[x.id] = x; }); jp(nv, []).forEach(function (x) { pb[x.id] = x; });
       var amt = function (x) { return won(x.amount != null ? x.amount : x.total); };
       Object.keys(pb).forEach(function (id) { var x = pa[id], y = pb[id];

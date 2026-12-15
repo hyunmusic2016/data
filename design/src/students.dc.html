@@ -41,7 +41,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.32</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.33</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -1657,7 +1657,7 @@ class Component extends DCLogic {
         restTicket: () => T(s.restTicket, 'font-size: 12px; color: #3A4450'),
         // 출석부 수강권 칸과 같은 모양 (동그라미 + 레슨시작일·상태 + 미납금액 수납완료). 엑셀·인쇄 글자는 같은 내용을 글로
         ticket: () => s.ticketView ? { isTk: true, isText: false, text: s.ticketView.line ? s.ticket + ' · ' + s.ticketView.line : s.ticket, dotLines: s.ticketView.dotLines, subParts: (() => { const sp = (s.ticketView.subParts || []).slice(), w = this.woOf(s.name); if (w && !sp.some(p => /미납 정리/.test(p.t))) sp.push({ t: ' · 미납 정리 (' + (+w.date.slice(5, 7)) + '/' + (+w.date.slice(8)) + ')', style: 'color: #5E6873; font-weight: 600' }); return sp; })(), lateLine: s.ticketView.lateLine, queueTxt: s.ticketView.queueTxt, cell: CL }
-          : T(s.ticket, 'font-size: 12px; font-weight: 600; color: ' + (/^미납/.test(s.ticket || '') ? '#C2410C' : /^미입금/.test(s.ticket || '') ? '#9A5B00' : '#3A4450')),
+          : T(s.ticket, 'font-size: 12px; font-weight: 600; color: ' + (/^미납 \d/.test(s.ticket || '') ? '#C2410C' : /^미납/.test(s.ticket || '') ? '#9A5B00' : '#3A4450')),
         leaveReason: () => TL(s.leaveReason, 'font-size: 13px; color: #3A4450'),
         rest: () => s.rest ? Object.assign(CH(s.rest, ['#FFF1DC', '#9A5B00']), { chip: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #FFF1DC; color: #9A5B00', cell: CL }) : TL('')
       };
