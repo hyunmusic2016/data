@@ -229,6 +229,11 @@
     var vpm = document.querySelector('meta[name=viewport]'); var vpSet = function () { if (!vpm) return; var L = window.matchMedia && matchMedia('(orientation: landscape)').matches, sw = screen.width || 410, sh = screen.height || 800, r = Math.max(sw, sh) / Math.min(sw, sh); var w = L ? Math.round(410 * r) : 410; var c = 'width=' + w + ', user-scalable=no, viewport-fit=cover'; if (vpm.content !== c) vpm.content = c; }; vpSet(); window.addEventListener('orientationchange', function () { setTimeout(vpSet, 50); setTimeout(vpSet, 400); }); window.addEventListener('resize', function () { setTimeout(vpSet, 50); }); // 브라우저마다 크기가 달라 보이지 않게 폭 390 기준으로 맞춤(사파리 크기)
     root = document.createElement('div'); root.id = 'mobRoot'; root.className = 'lay2'; document.body.appendChild(root);
     root.addEventListener('click', onClick);
+    // 시트로 보기·카드로 보기: 누르는 사이 화면이 다시 그려져 click이 사라져도 손을 뗄 때 바로 실행
+    var vdown = null, vdone = 0;
+    root.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-msheet],[data-msx]'); vdown = b ? { k: b.dataset.msheet ? 'msheet' : 'msx', x: e.clientX, y: e.clientY } : null; }, true);
+    root.addEventListener('pointerup', function (e) { var v = vdown; vdown = null; if (!v || Math.abs(e.clientX - v.x) > 12 || Math.abs(e.clientY - v.y) > 12) return; var el = document.elementFromPoint(e.clientX, e.clientY); if (!el || !el.closest('[data-' + v.k + ']')) return; vdone = Date.now(); e.preventDefault(); if (v.k === 'msheet') { S.sheet = true; S.pop = null; redraw(); } else onClick({ target: document.querySelector('#mobRoot [data-msx]') || el, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, true);
+    root.addEventListener('click', function (e) { if (Date.now() - vdone < 600 && e.target.closest && e.target.closest('[data-msheet],[data-msx]')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     var caretEnd = function (e) { var t = e.target; if (!t || (t.id !== 'mkHour' && t.id !== 'mkMin')) return; setTimeout(function () { try { var n = t.value.length; t.setSelectionRange(n, n); } catch (x) {} }, 0); };
     ['focusin', 'click', 'touchend', 'mouseup'].forEach(function (ev) { document.addEventListener(ev, caretEnd, true); });
     // 누른 자리에서 물결이 퍼짐
