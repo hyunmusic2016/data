@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.15</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.16</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4004,7 +4004,7 @@ class Component extends DCLogic {
     const TKP = (() => { try { return JSON.parse(localStorage.getItem('academy.ticketPlans') || '{}') || {}; } catch (e) { return {}; } })();
     const planOf = (s, r) => {
       const nm = s.name.replace('$', '');
-      if (TKP[nm]) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(TKP[nm]); if (m) return { txt: (+m[2]) + '/' + (+m[3]), manual: true }; }
+      if (TKP[nm]) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(TKP[nm]); if (m && !(r && r.lastLesson && new Date(+m[1], +m[2] - 1, +m[3]) <= r.lastLesson)) return { txt: (+m[2]) + '/' + (+m[3]), manual: true }; } // 직접 넣은 예정일이 이미 지난 수업 날짜 이전이면 무시
       const WD = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
       const ws = all.filter(x => keyOf(x) === keyOf(s)).map(x => WD[x.g]).filter(w => w != null);
       if (!ws.length) return null;
