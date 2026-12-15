@@ -237,12 +237,12 @@
     var vhit = function (e) { var b = e.target && e.target.closest && e.target.closest(VSEL); if (b) return b; var L = root.querySelectorAll(VSEL); for (var q = 0; q < L.length; q++) { var R = L[q].getBoundingClientRect(); if (R.width && e.clientX >= R.left && e.clientX <= R.right && e.clientY >= R.top && e.clientY <= R.bottom) return L[q]; } return null; };
     root.addEventListener('pointerdown', function (e) { vdown = vhit(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
     // 가로→세로로 돌린 뒤 click이 안 오는 경우가 있어 위·아래 버튼(달 옮기기·카드로 보기·강사 칩·목록)은 손을 뗄 때 바로 실행
-    root.addEventListener('pointerup', function (e) { var v = vdown; vdown = null; if (!v || Math.abs(e.clientX - v.x) > 12 || Math.abs(e.clientY - v.y) > 12) return; var b = vhit(e); if (!b) return; vdone = Date.now(); e.preventDefault(); if (b.dataset.msheet) { S.sheet = true; S.pop = null; redraw(); } else onClick({ target: b, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, true);
+    root.addEventListener('pointerup', function (e) { var v = vdown; vdown = null; if (!v || Math.abs(e.clientX - v.x) > 12 || Math.abs(e.clientY - v.y) > 12) return; var b = vhit(e); if (!b) return; vdone = Date.now(); e.preventDefault(); if (b.dataset.msheet) { S.sheet = true; S.pop = null; S.msel = null; var Tq = today(); goDay(Tq.k, Tq.d); } else onClick({ target: b, preventDefault: function () {}, clientX: e.clientX, clientY: e.clientY }); }, true);
     // 그래도 안 될 때(화면을 돌린 뒤 다른 것이 위를 덮거나 root까지 안 옴): 창 전체에서 손 뗀 자리로 버튼을 찾음
     var wdn = null;
     var wpt = function (e) { var t = e.changedTouches && e.changedTouches[0]; return t ? { x: t.clientX, y: t.clientY } : { x: e.clientX, y: e.clientY }; };
     var wdown = function (e) { wdn = wpt(e); };
-    var wup = function (e) { var d = wdn; wdn = null; if (!d || !root.isConnected || Date.now() - vdone < 600) return; var p = wpt(e); if (Math.abs(p.x - d.x) > 12 || Math.abs(p.y - d.y) > 12) return; var b = vhit({ target: {}, clientX: p.x, clientY: p.y }); if (!b) return; var t0 = Date.now(); setTimeout(function () { if (vdone >= t0 || gclk >= t0) return; vdone = Date.now(); if (b.dataset.msheet) { S.sheet = true; S.pop = null; redraw(); } else onClick({ target: b, preventDefault: function () {}, clientX: p.x, clientY: p.y }); }, 120); };
+    var wup = function (e) { var d = wdn; wdn = null; if (!d || !root.isConnected || Date.now() - vdone < 600) return; var p = wpt(e); if (Math.abs(p.x - d.x) > 12 || Math.abs(p.y - d.y) > 12) return; var b = vhit({ target: {}, clientX: p.x, clientY: p.y }); if (!b) return; var t0 = Date.now(); setTimeout(function () { if (vdone >= t0 || gclk >= t0) return; vdone = Date.now(); if (b.dataset.msheet) { S.sheet = true; S.pop = null; S.msel = null; var Tq = today(); goDay(Tq.k, Tq.d); } else onClick({ target: b, preventDefault: function () {}, clientX: p.x, clientY: p.y }); }, 120); };
     window.addEventListener('touchstart', wdown, { capture: true, passive: true }); window.addEventListener('touchend', wup, { capture: true, passive: true });
     // 카드 화면 등 다른 버튼: 손을 뗀 뒤 0.35초 안에 click이 안 오면(화면을 돌린 뒤 가끔) 직접 실행
     var gd = null, gclk = 0;
@@ -635,8 +635,8 @@
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.inst) { instGo(); return; }
     if (ds.sc) { if (shaky(e)) return; var sp = ds.sc.split('|'); S.day = +sp[2]; S.pop = null; var sr0 = rowOf(sp[0], +sp[1]); if (!sr0) return; S.msel = sp[0] + '|' + sp[1] + '|' + sp[2]; pick(sr0); C.openPop('main'); redraw(); return; }
-    if (ds.msheet) { S.sheet = true; S.pop = null; redraw(); return; }
-    if (ds.msx) { S.sheet = false; S.pop = null; S.tp = false; S.msel = null; try { var A0 = window.academy, me = A0 && A0.staff && A0.staff.name; if (me) { var ti = C.teacherList().findIndex(function (t) { return String(t[0]).replace(' 원장님', '') === me; }); if (ti >= 0 && ti !== (C.state.teacher || 0)) C.pickTeacher(ti); } } catch (x) {} redraw(); return; }
+    if (ds.msheet) { S.sheet = true; S.pop = null; S.msel = null; var Tq = today(); goDay(Tq.k, Tq.d); return; }
+    if (ds.msx) { S.sheet = false; S.pop = null; S.tp = false; S.msel = null; try { var A0 = window.academy, me = A0 && A0.staff && A0.staff.name; if (me) { var ti = C.teacherList().findIndex(function (t) { return String(t[0]).replace(' 원장님', '') === me; }); if (ti >= 0 && ti !== (C.state.teacher || 0)) C.pickTeacher(ti); } } catch (x) {} var Tq2 = today(); goDay(Tq2.k, Tq2.d); return; }
     if (ds.mstp) { S.tp = !S.tp; redraw(); return; } if (ds.mstpi != null) { S.tp = false; S.msel = null; C.pickTeacher(+ds.mstpi); redraw(); return; } if (ds.msm) { var mk2 = curK() + +ds.msm; if (sheetIdx(mk2) >= 0) goDay(mk2, 1); return; }
     if (ds.desk) { try { localStorage.setItem('attendance.desk', '1'); } catch (x) {} location.reload(); return; }
     if ((ds.a || ds.k) && shaky(e)) return;
