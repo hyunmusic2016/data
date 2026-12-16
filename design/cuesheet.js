@@ -1,0 +1,70 @@
+// 정기공연 큐시트 (설정 › 학원 운영). settings.html의 #cueHost 안을 그림.
+// 저장 'academy.cuesheet' {title,date,cols:[{id,name}],rows:[{v:{열id:글}}|{im:글}],foot} / app_settings 'cuesheet' (db.js)
+(function () {
+var host=null,LS=[];function H(t,f){LS.push([t,f]);}
+var CSS='#cueHost{font-family:Paperlogy,sans-serif;color:#17201C}\n'+
+'#cueHost .cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}\n'+
+'#cueHost .btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid #D5DBD8;background:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}\n'+
+'#cueHost .btn:hover{border-color:#00A6AB}\n'+
+'#cueHost .sheet{display:flex;flex-direction:column;gap:14px}\n'+
+'#cueHost .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n'+
+'#cueHost .t1{font-size:20px;font-weight:600}\n'+
+'#cueHost .chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:9px;background:#F4F6F5;font-size:13px;font-weight:600;color:#3A4450}#cueHost .chip b{color:#8A949E;font-weight:600}\n'+
+'#cueHost .tw{border:1px solid #E1E6E3;border-radius:14px;overflow:auto}\n'+
+'#cueHost .g{display:grid;font-size:14px;min-width:900px}\n'+
+'#cueHost .no{font-size:12px;color:#8A949E;font-weight:600}\n'+
+'#cueHost .g>div{border-left:1px solid #EEF1F0;border-top:1px solid #EEF1F0;min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;box-sizing:border-box}\n'+
+'#cueHost .g>div.f{border-left:0}\n'+
+'#cueHost .g>div.h{flex-direction:column;background:#F4F6F5;font-size:12px;font-weight:600;color:#5E6873;min-height:52px;line-height:1.3;border-top:0}\n'+
+'#cueHost .g>div.h small{display:block;font-size:11px;font-weight:400;color:#8A949E}\n'+
+'#cueHost .no{font-size:12px;color:#8A949E;font-weight:600}\n'+
+'#cueHost .kd span{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;background:#EDE6FA;color:#7A5FBF}\n'+
+'#cueHost .song{font-weight:600}\n'+
+'#cueHost .p{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:7px;font-size:12.5px;font-weight:600}\n'+
+'#cueHost .cv{background:#FCE4EC;color:#9C2E5A}#cueHost .cg{background:#E3ECFD;color:#2952A3}#cueHost .ca{background:#FFF4C2;color:#7A6200}#cueHost .ck{background:#ECE4F8;color:#5B4A8B}#cueHost .cb{background:#DFF2E4;color:#2F6B43}#cueHost .cd{background:#FDEBDC;color:#9A4A12}\n'+
+'#cueHost .g>div.in{grid-column:1/-1;justify-content:flex-start;gap:8px;padding:0 16px;height:30px;min-height:30px;background:#F1F3F2;border-top:2px solid #C6CDC7;font-size:12px;font-weight:600;color:#5E6873;border-left:0}\n'+
+'#cueHost .g>div.emp{color:#C3CAC6}\n'+
+'#cueHost .ed{font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 4px;outline:none}\n'+
+'#cueHost .ed:hover{border-color:#DDE2DF}#cueHost .ed:focus{border-color:#00A6AB;background:#E6F6F6}\n'+
+'input.t1{width:360px}\n'+
+'#cueHost .g>div.c{padding:0}#cueHost .g>div.c input{width:100%;height:100%;min-height:38px;box-sizing:border-box;border:0;background:transparent;text-align:center;font-family:inherit;font-size:14px;outline:none}\n'+
+'#cueHost .g>div.c input:focus{box-shadow:inset 0 0 0 2px #00A6AB;background:#F4FBFB}\n'+
+'#cueHost .g>div.h{position:relative}#cueHost .hn{display:block;width:100%;text-align:center;line-height:1.3;word-break:keep-all}\n'+
+'#cueHost .hx{position:absolute;top:2px;right:2px;display:none;gap:1px}#cueHost .g>div.h:hover .hx{display:flex}\n'+
+'#cueHost .hx button{width:18px;height:18px;border:0;border-radius:5px;background:#fff;color:#5E6873;font-size:11px;cursor:pointer;padding:0}#cueHost .hx button.x{color:#B4332B}\n'+
+'#cueHost .g>div.in input{background:transparent;border:0;font:inherit;color:inherit;outline:none;flex:1}\n'+
+'#cueHost .rx{border:0;background:none;color:#C3CAC6;cursor:pointer;font-size:13px}#cueHost .rx:hover{color:#B4332B}\n'+
+'#cueHost .nb{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#FAFBFA;border:1px solid #E8ECEA}#cueHost .nb span{font-size:12px;color:#6B7680;font-weight:600}\n'+
+'#cueHost .nb textarea{min-height:70px;border:1px solid #DDE2DF;border-radius:9px;padding:10px;font-family:inherit;font-size:14px;resize:vertical;outline:none;background:#fff}#cueHost .nb textarea:focus{border-color:#00A6AB}';
+var HTML='<div class="cbar"><button class="btn" id="addR">+ 줄 추가</button><button class="btn" id="addI">+ 인터미션</button><button class="btn" id="addC">+ 열 추가</button><span style="flex:1"></span><button class="btn" id="rst">처음대로</button></div><div class="sheet"><div class="top"><input class="t1 ed" id="ttl"><span class="chip"><b>날짜·시간</b><input class="ed" id="dt" style="width:190px"></span></div><div class="tw"><div class="g"></div></div><div class="nb"><span>비고</span><textarea id="foot" placeholder="예) 메인 보컬 1개 / 코러스 1개 / MC 무선마이크 1개"></textarea></div></div>';
+var K='academy.cuesheet';
+function def(){var cols=['구분','곡','Vocal','Chorus','Guitar 1 (Fender)','Guitar 2 (Marshall)','Acoustic','Piano (S90)','Bass','Drum','요청사항','비고'];
+var S={};
+var ids=cols.map(function(c,i){return 'k'+i;}),rows=[];for(var n=1;n<=17;n++){var v={};ids.forEach(function(id,i){v[id]=(S[n]||[])[i]||'';});rows.push({v:v});if(n===8)rows.push({im:'☕ 인터미션'});}
+return {title:'2027년 8회 정기공연',date:'2027. 2. 00 (토) 5:00',cols:cols.map(function(c,i){return {id:ids[i],name:c};}),rows:rows,foot:''};}
+var D;function ld(){D=null;try{D=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}if(!D||!D.cols)D=def();}ld();
+function save(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function draw(){var g=host.querySelector('.g');g.style.gridTemplateColumns='44px '+D.cols.map(function(c){return /곡|요청|비고/.test(c.name)?'minmax(110px,1.5fr)':'minmax(80px,1fr)';}).join(' ')+' 28px';
+var h='<div class="h f">순번</div>'+D.cols.map(function(c,i){return '<div class="h"><span class="ed hn" contenteditable="true" data-col="'+i+'">'+esc(c.name)+'</span><span class="hx"><button data-mv="'+i+'|-1" title="왼쪽으로">‹</button><button data-mv="'+i+'|1" title="오른쪽으로">›</button><button class="x" data-dc="'+i+'" title="열 지우기">×</button></span></div>';}).join('')+'<div class="h"></div>';
+var n=0;D.rows.forEach(function(r,ri){if(r.im!=null){h+='<div class="in"><input data-im="'+ri+'" value="'+esc(r.im)+'"><button class="rx" data-dr="'+ri+'">×</button></div>';return;}n++;h+='<div class="no f">'+n+'</div>'+D.cols.map(function(c){return '<div class="c"><input data-r="'+ri+'" data-k="'+c.id+'" value="'+esc(r.v[c.id]||'')+'"></div>';}).join('')+'<div><button class="rx" data-dr="'+ri+'" title="줄 지우기">×</button></div>';});
+g.innerHTML=h;host.querySelector('#'+'ttl').value=D.title;host.querySelector('#'+'dt').value=D.date;host.querySelector('#'+'foot').value=D.foot;}
+H('change',function(e){var t=e.target,d=t.dataset;if(d.r!=null)D.rows[+d.r].v[d.k]=t.value;else if(d.im!=null)D.rows[+d.im].im=t.value;else if(t.id==='ttl')D.title=t.value;else if(t.id==='dt')D.date=t.value;else if(t.id==='foot')D.foot=t.value;else return;save();});
+H('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.col!=null){D.cols[+t.dataset.col].name=t.textContent.trim()||'열';save();}});
+H('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.col!=null){e.preventDefault();e.target.blur();}});
+H('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.r!=null){e.preventDefault();var ins=[].slice.call(host.querySelectorAll('[data-k="'+t.dataset.k+'"]'));var i=ins.indexOf(t);if(ins[i+1])ins[i+1].focus();}});
+H('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+if(d.mv){var p=d.mv.split('|'),i=+p[0],j=i+(+p[1]);if(j<0||j>=D.cols.length)return;var x=D.cols[i];D.cols[i]=D.cols[j];D.cols[j]=x;}
+else if(d.dc!=null){if(!confirm("'"+D.cols[+d.dc].name+"' 열을 지울까요?"))return;D.cols.splice(+d.dc,1);}
+else if(d.dr!=null){D.rows.splice(+d.dr,1);}
+else if(b.id==='addR')D.rows.push({v:{}});else if(b.id==='addI')D.rows.push({im:'☕ 인터미션'});
+else if(b.id==='addC'){D.cols.splice(Math.max(0,D.cols.length-2),0,{id:'k'+Date.now(),name:'새 열'});}
+else if(b.id==='rst'){if(!confirm('처음 양식으로 되돌릴까요?'))return;D=def();}else return;save();draw();});
+
+function mount(){var h=document.getElementById('cueHost');if(!h||h===host)return;host=h;
+if(!document.getElementById('cueCss')){var s=document.createElement('style');s.id='cueCss';s.textContent=CSS;document.head.appendChild(s);}
+host.innerHTML=HTML;LS.forEach(function(x){host.addEventListener(x[0],x[1]);});ld();draw();}
+window.addEventListener('storage',function(e){if(e.key===K&&host&&document.body.contains(host)&&!host.contains(document.activeElement)){ld();draw();}});
+new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
+window.CueSheet={print:function(){window.print();}};
+})();

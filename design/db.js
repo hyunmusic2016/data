@@ -408,7 +408,7 @@
           rawSet('academy.ticketPlans', JSON.stringify(tp)); known.tkp = tp;
         }
         var q = qs[0];
-        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'stuLines' && r.value && typeof r.value === 'object') { rawSet('academy.stuLines', JSON.stringify(r.value)); applyLines(); } if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'stickBox') rawSet('academy.stickBox', JSON.stringify(r.value)); if (r.key === 'holNotice') rawSet('academy.holNotice', JSON.stringify(r.value)); if (r.key === 'holNoticeCfg') rawSet('academy.holNoticeCfg', JSON.stringify(r.value)); if (r.key === 'staffLogs') rawSet('academy.staffLogs', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'noticeNew' && r.value && typeof r.value === 'object') rawSet('academy.noticeNew', JSON.stringify(r.value)); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
+        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'stuLines' && r.value && typeof r.value === 'object') { rawSet('academy.stuLines', JSON.stringify(r.value)); applyLines(); } if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'stickBox') rawSet('academy.stickBox', JSON.stringify(r.value)); if (r.key === 'cuesheet') rawSet('academy.cuesheet', JSON.stringify(r.value)); if (r.key === 'holNotice') rawSet('academy.holNotice', JSON.stringify(r.value)); if (r.key === 'holNoticeCfg') rawSet('academy.holNoticeCfg', JSON.stringify(r.value)); if (r.key === 'staffLogs') rawSet('academy.staffLogs', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'noticeNew' && r.value && typeof r.value === 'object') rawSet('academy.noticeNew', JSON.stringify(r.value)); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
         // 형제 기록 한 번 비우기 (v0.119.9, 원장님 요청): 형제 정리 기록·합계 시작일만, 형제 묶음·출석·수납은 그대로. app_settings 'sibReset1' 있으면 다시 안 함
         if (!q.error && A.staff && A.staff.role === 'owner' && !(q.data || []).some(function (r) { return r.key === 'sibReset1'; })) { var nowIso = new Date().toISOString(); rawSet('academy.sibEnds', '[]'); rawSet('academy.sibFrom', '{}'); sb.from('app_settings').upsert([{ key: 'sibEnds', value: [], updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibFrom', value: {}, updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibReset1', value: true, updated_by: A.staff.id, updated_at: nowIso }]).then(function (r) { report(r, '형제 기록 비우기'); }); };
         // 직원명부·수강과목 (표가 아직 없으면 건너뜀)
@@ -674,6 +674,10 @@
       else if (k === 'academy.stickBox') {
         if (!A.staff || A.staff.role !== 'owner') { toast('원장님만 바꿀 수 있습니다'); return; }
         setUp('stickBox', v, 'null', '드럼스틱 보관함');
+      }
+      else if (k === 'academy.cuesheet') {
+        if (!A.staff || A.staff.role !== 'owner') { toast('원장님만 바꿀 수 있습니다'); return; }
+        setUp('cuesheet', v, 'null', '정기공연 큐시트');
       }
       else if (k === 'academy.staffLogs') {
         if (!A.staff || A.staff.role !== 'owner') return;
@@ -1101,7 +1105,7 @@
   // ── 페이지 변경 기록 (출석부 말고 모든 페이지 공통, 014 SQL change_log) ──
   // 내용이 바뀌면(저장소 쓰기를 전후 비교) 알아보기 쉬운 줄로 남김: { id, at, who, page, lines: [글] } → 'academy.changeLog' + 서버 change_log
   // 페이지 맨 아래 '시트로 보기' 왼쪽에 '기록' 버튼을 저절로 붙이고, 누르면 오른쪽에 그 페이지 기록 칸이 열림 (새 페이지도 저절로)
-  var CL_KEYS = { 'academy.payNotice': 1, 'academy.ledger': 1, 'academy.ledgerItems': 1, 'academy.payments': 1, 'academy.writeOffs': 1, 'academy.ticketPlans': 1, 'academy.siblings': 1, 'academy.sibEnds': 1, 'academy.sibFrom': 1, 'academy.perms': 1, 'academy.stickBox': 1 };
+  var CL_KEYS = { 'academy.payNotice': 1, 'academy.ledger': 1, 'academy.ledgerItems': 1, 'academy.payments': 1, 'academy.writeOffs': 1, 'academy.ticketPlans': 1, 'academy.siblings': 1, 'academy.sibEnds': 1, 'academy.sibFrom': 1, 'academy.perms': 1, 'academy.stickBox': 1, 'academy.cuesheet': 1 };
   var CL_PAGE_NAME = { students: '수강생대장', notice: '수납 안내', 'notice-list': '수납 안내', money: '수입·지출', settings: '설정' };
   function clPage() { var p = pPage(); return p === 'notice-list' ? 'notice' : p; }
   function clOn() { var p = pPage(); return window === window.top && p !== 'attendance' && p !== 'sheet' && p !== 'money-sheet'; }
@@ -1121,6 +1125,17 @@
       });
       if (!L.length && JSON.stringify(s0) !== JSON.stringify(s1)) L.push('드럼스틱 보관함 · 칸 안 순서 바꿈');
       if (JSON.stringify(jp(ov, {}).style || {}) !== JSON.stringify(jp(nv, {}).style || {})) L.push('드럼스틱 보관함 · 글자 크기·굵기·아래 글 바꿈');
+      return L;
+    }
+    if (k === 'academy.cuesheet') {
+      var c0 = jp(ov, {}) || {}, c1 = jp(nv, {}) || {}, cn = {}; (c0.cols || []).concat(c1.cols || []).forEach(function (c) { cn[c.id] = c.name; });
+      if ((c0.title || '') !== (c1.title || '')) L.push('큐시트 · 제목 ' + q(c0.title) + ' → ' + q(c1.title));
+      if ((c0.date || '') !== (c1.date || '')) L.push('큐시트 · 날짜·시간 ' + q(c0.date) + ' → ' + q(c1.date));
+      if (JSON.stringify((c0.cols || []).map(function (c) { return c.name; })) !== JSON.stringify((c1.cols || []).map(function (c) { return c.name; }))) L.push('큐시트 · 열 바꿈');
+      var r0 = c0.rows || [], r1 = c1.rows || [];
+      if (r0.length !== r1.length) L.push('큐시트 · 줄 ' + r0.length + ' → ' + r1.length + '줄');
+      else r1.forEach(function (r, i) { var a = r0[i] || {}; if (r.im != null) { if (a.im !== r.im) L.push('큐시트 · 인터미션 ' + q(a.im) + ' → ' + q(r.im)); return; } var av = a.v || {}, bv = r.v || {}; Object.keys(Object.assign({}, av, bv)).forEach(function (id) { if ((av[id] || '') !== (bv[id] || '')) L.push('큐시트 · ' + (i + 1) + '번째 줄 ' + (cn[id] || '') + ' ' + q(av[id]) + ' → ' + q(bv[id])); }); });
+      if ((c0.foot || '') !== (c1.foot || '')) L.push('큐시트 · 비고 바꿈');
       return L;
     }
     if (k === 'academy.perms') {
