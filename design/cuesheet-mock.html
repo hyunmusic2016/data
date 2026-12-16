@@ -34,23 +34,54 @@ body{margin:0;background:#F3F5F4;font-family:Paperlogy,sans-serif;color:#17201C}
 .mb{flex:1;padding:12px 14px;border-radius:12px;background:#FAFBFA;border:1px solid #E8ECEA}.mb span{display:block;font-size:12px;color:#6B7680;font-weight:600}.mb strong{font-size:22px;font-weight:600}
 .mb.tot{background:#E6F6F6;border-color:#BFE3E4}.mb.tot strong{color:#007E82}
 .note{max-width:1400px;margin:0 auto 30px;padding:0 16px;font-size:13px;color:#6B7680;line-height:1.7}
+.ed{font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 4px;outline:none}
+.ed:hover{border-color:#DDE2DF}.ed:focus{border-color:#00A6AB;background:#E6F6F6}
+input.t1{width:360px}
+.g>div.c{padding:0}.g>div.c input{width:100%;height:100%;min-height:38px;box-sizing:border-box;border:0;background:transparent;text-align:center;font-family:inherit;font-size:14px;outline:none}
+.g>div.c input:focus{box-shadow:inset 0 0 0 2px #00A6AB;background:#F4FBFB}
+.g>div.h{position:relative}.hn{display:block;width:100%;text-align:center;line-height:1.3;word-break:keep-all}
+.hx{position:absolute;top:2px;right:2px;display:none;gap:1px}.g>div.h:hover .hx{display:flex}
+.hx button{width:18px;height:18px;border:0;border-radius:5px;background:#fff;color:#5E6873;font-size:11px;cursor:pointer;padding:0}.hx button.x{color:#B4332B}
+.g>div.in input{background:transparent;border:0;font:inherit;color:inherit;outline:none;flex:1}
+.rx{border:0;background:none;color:#C3CAC6;cursor:pointer;font-size:13px}.rx:hover{color:#B4332B}
+.nb{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#FAFBFA;border:1px solid #E8ECEA}.nb span{font-size:12px;color:#6B7680;font-weight:600}
+.nb textarea{min-height:70px;border:1px solid #DDE2DF;border-radius:9px;padding:10px;font-family:inherit;font-size:14px;resize:vertical;outline:none;background:#fff}.nb textarea:focus{border-color:#00A6AB}
 </style></head><body>
 <div class="wrap"><div class="card">
   <div class="bar"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-    <h1>정기공연 큐시트</h1><span style="flex:1"></span><button class="btn">+ 줄 추가</button><button class="btn">인터미션 넣기</button><button class="btn">악기 칸 설정</button></div>
+    <h1>정기공연 큐시트</h1><span style="flex:1"></span><button class="btn" id="addR">+ 줄 추가</button><button class="btn" id="addI">+ 인터미션</button><button class="btn" id="addC">+ 열 추가</button><button class="btn" id="rst">처음대로</button></div>
   <div class="sheet">
-    <div class="top"><span class="t1">2027년 8회 정기공연</span><span class="chip"><b>날짜</b> 2027. 2. 00 (토)</span><span class="chip"><b>시작</b> 5:00</span><span style="flex:1"></span></div>
+    <div class="top"><input class="t1 ed" id="ttl"><span class="chip"><b>날짜·시간</b><input class="ed" id="dt" style="width:190px"></span><span style="flex:1"></span></div>
     <div class="tw"><div class="g" id="g"></div></div>
-    <div class="mic"><div class="mb"><span>메인 보컬</span><strong>1개</strong></div><div class="mb"><span>코러스</span><strong>1개</strong></div><div class="mb"><span>MC 무선마이크</span><strong>1개</strong></div><div class="mb tot"><span>필요 마이크</span><strong>총 3개</strong></div></div>
+    <div class="nb"><span>비고</span><textarea id="foot" placeholder="예) 메인 보컬 1개 / 코러스 1개 / MC 무선마이크 1개 · 필요 마이크 총 3개"></textarea></div></div>
   </div>
   <div style="display:flex;justify-content:flex-end;gap:8px;padding:0 20px 16px"><button class="btn">기록</button><button class="btn">시트로 보기</button><button class="btn">인쇄</button><button class="btn">내보내기</button></div>
 </div></div>
-<p class="note">시안입니다(이름은 모두 샘플, 저장 없음). 칸을 누르면 바로 적고, 출연자 칸은 원생 이름을 고를 수 있게, 악기 칸 이름(Fender·Marshall·S90 등)은 '악기 칸 설정'에서 바꾸고, 맨 아래 마이크 수는 Vocal·Chorus 칸을 보고 저절로 세는 방식으로 생각했어요. 인쇄는 A4 가로 한 장.</p>
+<p class="note">시안입니다(이름은 모두 샘플, 저장 없음). 칸·제목·열 이름·맨 아래 비고는 눌러서 바로 적어요(이 브라우저에만 저장). 열 머리에 마우스를 올리면 ‹ › 옮기기·× 지우기. 인쇄는 A4 가로 한 장.</p>
 <script>
-var H=['순번','구분','곡','Vocal','Chorus','Guitar 1<small>Fender</small>','Guitar 2<small>Marshall</small>','Acoustic','Piano<small>S90</small>','Bass','Drum','요청사항','비고'];var CC=['cv','cv','cg','cg','ca','ck','cb','cd'];
-var R={2:['밴드','사랑하게 될 거야','가수민','','나도윤','다은서','','','라시우','마하준'],3:['밴드','혜성','가수민','','나도윤','다은서','','','라시우','마하준'],4:['밴드','Lovers','바지안','','사예린','아태오','','','자로아','마하준'],5:['밴드','Sweet Chaos','바지안','','사예린','아태오','','','자로아','마하준'],6:['밴드','X room','차하율','','카이현','타서아','파준우','','하민재','자로아'],7:['밴드','작은 봄','차하율','','카이현','타서아','파준우','','하민재','자로아']};
-var h=H.map(function(x,i){return '<div class="h'+(i?'':' f')+'">'+x+'</div>';}).join('');
-for(var n=1;n<=17;n++){var r=R[n]||[];h+='<div class="no f">'+n+'</div><div class="kd">'+(r[0]?'<span>'+r[0]+'</span>':'')+'</div><div class="song">'+(r[1]||'')+'</div>';for(var i=2;i<10;i++)h+='<div>'+(r[i]?'<span class="p '+CC[i-2]+'">'+r[i]+'</span>':'')+'</div>';h+='<div></div><div></div>';if(n===8)h+='<div class="in">☕ 인터미션</div>';}
-document.getElementById('g').innerHTML=h;
+var K='cuesheet.mock';
+function def(){var cols=['구분','곡','Vocal','Chorus','Guitar 1 (Fender)','Guitar 2 (Marshall)','Acoustic','Piano (S90)','Bass','Drum','요청사항','비고'];
+var S={2:['밴드','사랑하게 될 거야','가수민','','나도윤','다은서','','','라시우','마하준'],3:['밴드','혜성','가수민','','나도윤','다은서','','','라시우','마하준'],4:['밴드','Lovers','바지안','','사예린','아태오','','','자로아','마하준'],5:['밴드','Sweet Chaos','바지안','','사예린','아태오','','','자로아','마하준'],6:['밴드','X room','차하율','','카이현','타서아','파준우','','하민재','자로아'],7:['밴드','작은 봄','차하율','','카이현','타서아','파준우','','하민재','자로아']};
+var ids=cols.map(function(c,i){return 'k'+i;}),rows=[];for(var n=1;n<=17;n++){var v={};ids.forEach(function(id,i){v[id]=(S[n]||[])[i]||'';});rows.push({v:v});if(n===8)rows.push({im:'☕ 인터미션'});}
+return {title:'2027년 8회 정기공연',date:'2027. 2. 00 (토) 5:00',cols:cols.map(function(c,i){return {id:ids[i],name:c};}),rows:rows,foot:'메인 보컬 1개 / 코러스 1개 / MC 무선마이크 1개\n필요 마이크 총 3개'};}
+var D;try{D=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}if(!D)D=def();
+function save(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function draw(){var g=document.getElementById('g');g.style.gridTemplateColumns='44px '+D.cols.map(function(c){return /곡|요청|비고/.test(c.name)?'minmax(110px,1.5fr)':'minmax(80px,1fr)';}).join(' ')+' 28px';
+var h='<div class="h f">순번</div>'+D.cols.map(function(c,i){return '<div class="h"><span class="ed hn" contenteditable="true" data-col="'+i+'">'+esc(c.name)+'</span><span class="hx"><button data-mv="'+i+'|-1" title="왼쪽으로">‹</button><button data-mv="'+i+'|1" title="오른쪽으로">›</button><button class="x" data-dc="'+i+'" title="열 지우기">×</button></span></div>';}).join('')+'<div class="h"></div>';
+var n=0;D.rows.forEach(function(r,ri){if(r.im!=null){h+='<div class="in"><input data-im="'+ri+'" value="'+esc(r.im)+'"><button class="rx" data-dr="'+ri+'">×</button></div>';return;}n++;h+='<div class="no f">'+n+'</div>'+D.cols.map(function(c){return '<div class="c"><input data-r="'+ri+'" data-k="'+c.id+'" value="'+esc(r.v[c.id]||'')+'"></div>';}).join('')+'<div><button class="rx" data-dr="'+ri+'" title="줄 지우기">×</button></div>';});
+g.innerHTML=h;document.getElementById('ttl').value=D.title;document.getElementById('dt').value=D.date;document.getElementById('foot').value=D.foot;}
+document.addEventListener('change',function(e){var t=e.target,d=t.dataset;if(d.r!=null)D.rows[+d.r].v[d.k]=t.value;else if(d.im!=null)D.rows[+d.im].im=t.value;else if(t.id==='ttl')D.title=t.value;else if(t.id==='dt')D.date=t.value;else if(t.id==='foot')D.foot=t.value;else return;save();});
+document.addEventListener('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.col!=null){D.cols[+t.dataset.col].name=t.textContent.trim()||'열';save();}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.col!=null){e.preventDefault();e.target.blur();}});
+document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.r!=null){e.preventDefault();var ins=[].slice.call(document.querySelectorAll('[data-k="'+t.dataset.k+'"]'));var i=ins.indexOf(t);if(ins[i+1])ins[i+1].focus();}});
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+if(d.mv){var p=d.mv.split('|'),i=+p[0],j=i+(+p[1]);if(j<0||j>=D.cols.length)return;var x=D.cols[i];D.cols[i]=D.cols[j];D.cols[j]=x;}
+else if(d.dc!=null){if(!confirm("'"+D.cols[+d.dc].name+"' 열을 지울까요?"))return;D.cols.splice(+d.dc,1);}
+else if(d.dr!=null){D.rows.splice(+d.dr,1);}
+else if(b.id==='addR')D.rows.push({v:{}});else if(b.id==='addI')D.rows.push({im:'☕ 인터미션'});
+else if(b.id==='addC'){D.cols.splice(Math.max(0,D.cols.length-2),0,{id:'k'+Date.now(),name:'새 열'});}
+else if(b.id==='rst'){if(!confirm('처음 양식으로 되돌릴까요?'))return;D=def();}else return;save();draw();});
+draw();
 </script>
 </body></html>
