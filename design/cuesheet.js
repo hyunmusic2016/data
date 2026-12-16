@@ -70,8 +70,8 @@ H('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.c
 H('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.r!=null){e.preventDefault();var ins=[].slice.call(host.querySelectorAll('[data-k="'+t.dataset.k+'"]'));var i=ins.indexOf(t);if(ins[i+1])ins[i+1].focus();}});
 H('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
 if(d.mv){var p=d.mv.split('|'),i=+p[0],j=i+(+p[1]);if(j<0||j>=D.cols.length)return;var x=D.cols[i];D.cols[i]=D.cols[j];D.cols[j]=x;}
-else if(d.dc!=null){if(!confirm("'"+D.cols[+d.dc].name+"' 열을 지울까요?"))return;D.cols.splice(+d.dc,1);}
-else if(d.dr!=null){D.rows.splice(+d.dr,1);}
+else if(d.dc!=null){if(!confirm("'"+D.cols[+d.dc].name+"' 열을 삭제하시겠습니까?"))return;D.cols.splice(+d.dc,1);}
+else if(d.dr!=null){if(!confirm((D.rows[+d.dr].im!=null?'인터미션':'이 줄')+'을 삭제하시겠습니까?'))return;D.rows.splice(+d.dr,1);}
 else if(b.id==='addR')D.rows.push({v:{}});else if(b.id==='addI')D.rows.push({im:'☕ 인터미션'});
 else if(b.id==='addC'){D.cols.splice(Math.max(0,D.cols.length-2),0,{id:'k'+Date.now(),name:'새 열'});}
 else if(b.id==='cEd'){ced=!ced;draw();return;}else if(b.id==='rst'){if(!confirm('처음 양식으로 되돌릴까요?'))return;D=def();}else return;save();draw();});
