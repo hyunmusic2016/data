@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.41</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.42</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1346,7 +1346,8 @@ class Component extends DCLogic {
   }
   // 지난 수업 칸: 이 달 전에 마지막으로 출석한 수업 하나(결석·연기는 건너뜀, 6달 전까지 찾음) + 이번 달 첫 출석 칸으로 '가져오기'
   // 세로줄: 처음엔 오늘 날짜(그 달일 때), 날짜 머리글을 누르면 바뀜(0 = 끔)
-  cdOf(MON) { const c = this.state.colDay; if (c !== undefined) return c; const t0 = new Date(); return (t0.getFullYear() - 2026) * 12 + t0.getMonth() + 1 === MON ? t0.getDate() : 0; }
+  cdOf(MON) { const c = this.state.colDay; return c !== undefined ? c : this.tdOf(MON); }
+  tdOf(MON) { const t0 = new Date(); return (t0.getFullYear() - 2026) * 12 + t0.getMonth() + 1 === MON ? t0.getDate() : 0; }
   clPrevVals(s, key, m, E, allRows) {
     const WD = ['일', '월', '화', '수', '목', '금', '토'], LOG = this.readLog('academy.classLog', {});
     let P = null;
@@ -4211,7 +4212,7 @@ class Component extends DCLogic {
             // 형제 수업: 원래 회차 동그라미 모양 그대로, 숫자만 뺌 (결석은 원래 빨간 동그라미)
             const SDt = !SDk ? (TWO && (x.kind === '수' || x.kind === '결') && TWO(this.ymK(MON) + '-' + String(x.d).padStart(2, '0')) ? (x.kind === '결' ? '결1' : x.over ? '1!' : '1') : s.trial && !x.plan && (x.kind === '수' || x.kind === '결') ? (x.kind === '결' ? '결1' : '1') : '') : /abs/.test(SDk) ? '결1' : SDk[0] === 'u' ? '1!' : '1';
             const LD = this.ltStyle(s, this.ymK(MON) + '-' + String(x.d).padStart(2, '0')), rowD = x.ben ? x.benBg : s.trial ? ((x.kind === '수' || x.kind === '결') ? LD.cellBg : '') : LD.row;
-            const bg = x.kind === 'DV' ? '#FDEBD8' : rowD ? rowD : x.d === this.cdOf(MON) ? this.dayTint(MON, x.d)[0] : (w === 0 || w === 6) ? tintWe : tint;
+            const bg = x.kind === 'DV' ? '#FDEBD8' : rowD ? rowD : (x.d === this.cdOf(MON) || x.d === this.tdOf(MON)) ? this.dayTint(MON, x.d)[0] : (w === 0 || w === 6) ? tintWe : tint;
             return {
               // 출결과 수납이 같은 날: 바탕 대신 회차 오른쪽 위 금색 점 (미납 수납은 빨간 점)
               // 흑백 인쇄용 표시 (색 대신 회색·무늬): pro 전문반 · abs 결석 · unpaid 미납 · free/half 무료·50% · pay 수납
