@@ -42,7 +42,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.43</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.169.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -314,7 +314,7 @@ class Component extends DCLogic {
     (Array.isArray(cfg) ? cfg : []).forEach(c => {
       if (!c || !c.id) return;
       if (base[c.id]) { out.push(Object.assign({}, base[c.id], { label: c.label || base[c.id].label, hidden: c.id === 'settings' ? false : !!c.hidden })); delete base[c.id]; }
-      else if (c.custom) out.push({ id: c.id, label: c.label || '새 탭', href: '#', builtin: false, custom: true, hidden: !!c.hidden });
+      else if (c.custom) out.push({ id: c.id, label: c.label || '새 탭', href: c.link ? 'settings.html#' + c.link : '#', link: c.link || '', builtin: false, custom: true, hidden: !!c.hidden });
     });
     // 저장된 순서에 없는 기본 탭(새로 생긴 탭)은 기본 순서에서 바로 앞 탭 뒤에 끼운다
     DEF.forEach((d, i) => { if (!base[d[0]]) return; let at = -1; for (let j = i - 1; j >= 0 && at < 0; j--) at = out.findIndex(t => t.id === DEF[j][0]); out.splice(at + 1, 0, base[d[0]]); });
