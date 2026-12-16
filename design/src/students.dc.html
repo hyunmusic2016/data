@@ -41,26 +41,18 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.34</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.35</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
 
     <section aria-label="수강생대장" class="shellsec" style="background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #EBEEEC">
+      <div id="{{cur.id}}" style="{{cur.bandStyle}}">
         <span style="display: inline-flex; align-items: center; gap: 14px">
           <span data-fxc="logo" style="{{titleLogo}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span>
           <span data-fxhl="hl" style="{{titleHL}}">수강생대장</span>
         </span>
-        <span style="flex: 1"></span>
-        <div role="tablist" aria-label="원생 구분" style="display: flex; gap: 8px">
-          <sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
-            <button type="button" role="tab" aria-selected="{{s.on}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
-          </sc-for>
-        </div>
-      </div>
-
-      <div id="{{cur.id}}" style="{{cur.bandStyle}}">
+        <span style="width: 6px"></span>
         <span style="{{cur.dotStyle}}"></span>
         <span style="font-size: 15px; font-weight: 600">{{cur.title}}</span>
         <span id="secCount" style="{{cur.countStyle}}">{{cur.count}}명</span>
@@ -107,6 +99,11 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
           <button type="button" class="noexp" onClick="{{regOpen}}" style="display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #00A6AB; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>원생 등록</button>
         </sc-if>
         <button type="button" class="noexp" onClick="{{colsCfg.open}}" aria-label="표시할 항목 설정" title="표시할 항목 설정" style="width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+        <div role="tablist" aria-label="원생 구분" style="display: flex; gap: 8px">
+          <sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+            <button type="button" role="tab" aria-selected="{{s.on}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
+          </sc-for>
+        </div>
       </div>
 
       <div id="tableScroll" class="shellscroll" style="overflow-x: auto; border-radius: 0 0 16px 16px">
@@ -1710,7 +1707,7 @@ class Component extends DCLogic {
       style: 'display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid #A9DCDE; background: #FFFFFF; color: #007E82; font-size: 13px; white-space: nowrap' };
     const cur = {
       id: curSec[2], title: curSec[1], count: curList.filter(s => !s.lineN).length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)), canReg: curSec[0] === 'act',
-      bandStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 22px; background: ' + curSec[4] + '; border-bottom: 1px solid #E1E6E3',
+      bandStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 16px 16px 0 0; background: ' + curSec[4] + '; border-bottom: 1px solid #E1E6E3',
       dotStyle: 'width: 10px; height: 10px; border-radius: 50%; background: ' + curSec[3],
       countStyle: 'display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600; color: ' + curSec[5]
     };
