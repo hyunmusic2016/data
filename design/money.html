@@ -47,7 +47,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.39</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.40</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -485,7 +485,7 @@ class Component extends DCLogic {
     // 다시 그려도 찾기 그대로 (줄이 새로 그려지면 다시 거름)
     if (!this._qObs) { let t = 0; this._qObs = new MutationObserver(() => { if (!t) t = requestAnimationFrame(() => { t = 0; const el = document.getElementById('money_q'); if (el && el.value.trim()) this.applyQ(); }); }); this._qObs.observe(document.body, { childList: true, subtree: true }); }
     // 시트로 보기 창이 '다른 달'을 볼 때 띄우는 보이지 않는 수입·지출 (?sheetfor=1&ym=&key=): 그 달로 그려서 시트 내용만 key에 씀
-    { const SP = new URLSearchParams(location.search); if (SP.get('sheetfor')) { this._sheetKey = SP.get('key') || ''; this.setState({ ym: SP.get('ym') || this.state.ym }); } }
+    { const SP = new URLSearchParams(location.search); if (SP.get('sheetfor')) { this._sheetKey = SP.get('key') || ''; this._sheetJs = ''; this.setState({ ym: SP.get('ym') || this.state.ym }); } }
     this.installPopupDrag();
     this.installTextInputs();
     this._st = e => { if (/^academy\.(payments|attCells|ledger|ledgerItems|menu|employees|staffOrder)$/.test(e.key || '')) this.setState({ tick: Date.now() }); };
