@@ -56,6 +56,9 @@ var n=0;D.rows.forEach(function(r,ri){if(!r.id)r.id='r'+ri+'_'+Math.random().toS
 g.innerHTML=h;host.querySelector('#'+'ttl').value=D.title;host.querySelector('#'+'dt').value=D.date;host.querySelector('#'+'foot').value=D.foot;}
 H('change',function(e){var t=e.target,d=t.dataset;if(d.r!=null)D.rows[+d.r].v[d.k]=t.value;else if(d.im!=null)D.rows[+d.im].im=t.value;else if(t.id==='ttl')D.title=t.value;else if(t.id==='dt')D.date=t.value;else if(t.id==='foot')D.foot=t.value;else return;save();});
 H('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.col!=null){D.cols[+t.dataset.col].name=t.textContent.trim()||'열';save();}});
+// 한글 입력 중(조합 중) Enter·방향키: 먼저 그 칸에서 조합을 끝내고(마지막 글자가 다음 칸으로 따라가지 않게) 그다음 이동
+H('keydown',function(e){var t=e.target;if(!(e.isComposing||e.keyCode===229))return;if(!t.dataset||t.dataset.r==null)return;if(!/^(Enter|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key))return;
+e.preventDefault();e.stopImmediatePropagation();var k=e.key;t.blur();setTimeout(function(){t.focus();var L=t.value.length;try{t.setSelectionRange(L,L);}catch(x){}t.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));},0);});
 H('keydown',function(e){var t=e.target,d=t.dataset||{};
 if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[zZyY]$/.test(e.key)){var dirty=(d.r!=null&&t.value!==((D.rows[+d.r]||{}).v||{})[d.k]&&t.value!==(((D.rows[+d.r]||{}).v||{})[d.k]||''))||(d.col!=null&&t.textContent.trim()!==D.cols[+d.col].name)||(d.im!=null&&t.value!==D.rows[+d.im].im)||(t.id==='ttl'&&t.value!==D.title)||(t.id==='dt'&&t.value!==D.date)||(t.id==='foot'&&t.value!==D.foot);
 if(dirty)return;e.preventDefault();step(/[zZ]/.test(e.key)&&!e.shiftKey);return;}
