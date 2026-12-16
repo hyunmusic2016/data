@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.37</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.38</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4064,7 +4064,7 @@ class Component extends DCLogic {
     // 레슨시작일 60일 규칙: 지금 쓰는 수강권 시작일부터 45일 지나면 주황 + 'D-남은 날'(60일까지), 60일 지나면 빨강 + 'D+지난 날'
     // 기준 날 = 오늘(지난 달 시트를 볼 때는 그 달 마지막 날)
     let dd60 = null;
-    if (r.paid && !r.done && r.firstDate && starts.length && starts[starts.length - 1] === r.firstDate) {
+    if (s.status !== '퇴원' && r.paid && !r.done && r.firstDate && starts.length && starts[starts.length - 1] === r.firstDate) { // 퇴원생은 기한 표시 안 함
       const fm = +r.firstDate.split('/')[0], fdn = +r.firstDate.split('/')[1], ym = this.kM(MON);
       const fy = this.kY(MON) - (fm > ym ? 1 : 0), st0 = new Date(fy, fm - 1, fdn);
       const td = this.todayYmd().split('-').map(Number), tday = new Date(td[0], td[1] - 1, td[2]), mEnd = new Date(this.kY(MON), ym, 0);
@@ -4513,7 +4513,7 @@ class Component extends DCLogic {
         const x = calcOf(mm)(s0);
         // 휴원·퇴원 원생이 미납 중이면 수업완료된 지난 수강권은 빼고 미납(빨간 점선)만 보여 준다
         const owe = sm && !x.paid && !(x.newReg && x.used === 0);
-        const v0 = tkView(sm ? Object.assign({}, s0, { g: '퇴휴' }) : s0, owe ? Object.assign({}, x, { prevT: 0, prevMarks: [] }) : x);
+        const v0 = tkView(sm ? Object.assign({}, s0, { g: '퇴휴' }, stx.kind === 'out' ? { status: '퇴원' } : {}) : s0, owe ? Object.assign({}, x, { prevT: 0, prevMarks: [] }) : x);
         const v = owe ? Object.assign({}, v0, { subParts: v0.subParts.filter(p => /미납/.test(p.t)).map(p => Object.assign({}, p, { t: p.t.replace(/^[\s,·]+/, '') })) }) : v0;
         // 휴원·퇴원 원생이 남은 수업·미납·차액 없이 끝났으면 '수업완료'로 (입금 전 상태로 보이지 않게)
         const leftN = x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, diffN = Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0));
