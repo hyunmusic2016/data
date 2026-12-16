@@ -64,7 +64,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.36</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.168.37</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -1704,12 +1704,12 @@ class Component extends DCLogic {
       ['out', '퇴원생', 'sec-out', '#D9746C', '#FCEBEA', '#B4332B', '']
     ];
     const curSec = SECS.find(x => x[0] === (st.tab || 'act'));
-    // 휴원 탭은 휴원 날짜, 퇴원 탭은 퇴원 날짜 순서 (오래된 것이 위, 최근이 아래). 날짜가 없으면 맨 아래
+    // 휴원 탭은 휴원 날짜, 퇴원 탭은 퇴원 날짜 순서 (최근이 위). 날짜가 없으면 맨 아래
     const dKey = { rest: 'restDate', out: 'leave' }[curSec[0]];
     const curList = sorted.filter(s => s.status === curSec[0]).map((s, i) => [s, i]).sort((a, b) => {
       if (!dKey) return a[1] - b[1];
-      const x = a[0][dKey] || '99', y = b[0][dKey] || '99';
-      return x < y ? -1 : x > y ? 1 : a[1] - b[1];
+      const x = a[0][dKey] || '', y = b[0][dKey] || '';
+      return x > y ? -1 : x < y ? 1 : a[1] - b[1];
     }).map(p => p[0]);
     const curFl = curList.filter(match).filter(pass), curRows = curFl.map(row);
     curRows.forEach(r => { r.grpCls = 'sgrp'; r.xg = ''; r.grpTxt = ''; });
