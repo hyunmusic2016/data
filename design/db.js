@@ -1128,7 +1128,13 @@
       return L;
     }
     if (k === 'academy.cuesheet') {
-      var c0 = jp(ov, {}) || {}, c1 = jp(nv, {}) || {}, cn = {}; (c0.cols || []).concat(c1.cols || []).forEach(function (c) { cn[c.id] = c.name; });
+      var W0 = jp(ov, {}) || {}, W1 = jp(nv, {}) || {}, wr = function (o) { return o.sheets ? o.sheets : (o.cols ? [Object.assign({ id: '_' }, o)] : []); }, S0 = wr(W0), S1 = wr(W1);
+      if (S0.length === 1 && S1.length && S0[0].id === '_') S0[0].id = S1[0].id;
+      var M0 = {}; S0.forEach(function (x) { M0[x.id] = x; }); var M1 = {}; S1.forEach(function (x) { M1[x.id] = x; });
+      S0.forEach(function (x) { if (!M1[x.id]) L.push('큐시트 삭제 · ' + q(x.title)); });
+      S1.forEach(function (x) { if (!M0[x.id]) { L.push('새 큐시트 · ' + q(x.title)); return; } csDiff(M0[x.id], x); });
+      return L;
+      function csDiff(c0, c1) { var cn = {}; (c0.cols || []).concat(c1.cols || []).forEach(function (c) { cn[c.id] = c.name; });
       if ((c0.title || '') !== (c1.title || '')) L.push('큐시트 · 제목 ' + q(c0.title) + ' → ' + q(c1.title));
       if ((c0.date || '') !== (c1.date || '')) L.push('큐시트 · 날짜·시간 ' + q(c0.date) + ' → ' + q(c1.date));
       if (JSON.stringify((c0.cols || []).map(function (c) { return c.name; })) !== JSON.stringify((c1.cols || []).map(function (c) { return c.name; }))) L.push('큐시트 · 열 바꿈');
@@ -1136,7 +1142,7 @@
       if (r0.length !== r1.length) L.push('큐시트 · 줄 ' + r0.length + ' → ' + r1.length + '줄');
       else r1.forEach(function (r, i) { var a = r0[i] || {}; if (r.im != null) { if (a.im !== r.im) L.push('큐시트 · 인터미션 ' + q(a.im) + ' → ' + q(r.im)); return; } var av = a.v || {}, bv = r.v || {}; Object.keys(Object.assign({}, av, bv)).forEach(function (id) { if ((av[id] || '') !== (bv[id] || '')) L.push('큐시트 · ' + (i + 1) + '번째 줄 ' + (cn[id] || '') + ' ' + q(av[id]) + ' → ' + q(bv[id])); }); });
       if ((c0.foot || '') !== (c1.foot || '')) L.push('큐시트 · 비고 바꿈');
-      return L;
+      }
     }
     if (k === 'academy.perms') {
       var p0 = jp(ov, {}), p1 = jp(nv, {}), NM = {}; (A.PERMS || []).forEach(function (x) { NM[x[0]] = x[1]; });
