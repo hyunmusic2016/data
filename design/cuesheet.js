@@ -30,6 +30,7 @@ var CSS='#cueHost{font-family:Paperlogy,sans-serif;color:#17201C}\n'+
 '#cueHost .g>div.c{padding:0}#cueHost .g>div.c input{width:100%;height:100%;min-height:38px;box-sizing:border-box;border:0;background:transparent;text-align:center;font-family:inherit;font-size:14px;outline:none}\n'+
 '#cueHost .g>div.c input:focus{box-shadow:inset 0 0 0 2px #00A6AB;background:#F4FBFB}\n'+
 '#cueHost .g>div.h{position:relative}#cueHost .hn{display:block;width:100%;text-align:center;line-height:1.3;word-break:keep-all}\n'+
+'#cueHost .grip{position:absolute;top:3px;left:4px;font-size:15px;line-height:1;color:#AEB7B2;cursor:grab;user-select:none;touch-action:none;padding:0 2px;border-radius:4px}#cueHost .grip:hover{color:#00A6AB;background:#E6F6F6}#cueHost .g>div.cdrag{background:#E6F6F6!important;position:relative;z-index:2;box-shadow:inset 2px 0 0 #00A6AB,inset -2px 0 0 #00A6AB}#cueHost .g.dragging,#cueHost .g.dragging *{cursor:grabbing!important}\n'+
 '#cueHost .hx{position:absolute;top:2px;right:2px;display:none;gap:1px}#cueHost .g>div.h:hover .hx{display:flex}\n'+
 '#cueHost .hx button{width:18px;height:18px;border:0;border-radius:5px;background:#fff;color:#5E6873;font-size:11px;cursor:pointer;padding:0}#cueHost .hx button.x{color:#B4332B}\n'+
 '#cueHost .g>div.in input{background:transparent;border:0;font:inherit;color:inherit;outline:none;flex:1}\n'+
@@ -45,9 +46,10 @@ return {title:'2027년 8회 정기공연',date:'2027. 2. 00 (토) 5:00',cols:col
 var D;function ld(){D=null;try{D=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}if(!D||!D.cols)D=def();}ld();
 function save(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}}
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+var drg=null;
 function draw(){var g=host.querySelector('.g');g.style.gridTemplateColumns='44px '+D.cols.map(function(c){return /곡|요청|비고/.test(c.name)?'minmax(110px,1.5fr)':'minmax(80px,1fr)';}).join(' ')+' 28px';
-var h='<div class="h f">순번</div>'+D.cols.map(function(c,i){return '<div class="h"><span class="ed hn" contenteditable="true" data-col="'+i+'">'+esc(c.name)+'</span><span class="hx"><button data-mv="'+i+'|-1" title="왼쪽으로">‹</button><button data-mv="'+i+'|1" title="오른쪽으로">›</button><button class="x" data-dc="'+i+'" title="열 지우기">×</button></span></div>';}).join('')+'<div class="h"></div>';
-var n=0;D.rows.forEach(function(r,ri){if(r.im!=null){h+='<div class="in"><input data-im="'+ri+'" value="'+esc(r.im)+'"><button class="rx" data-dr="'+ri+'">×</button></div>';return;}n++;h+='<div class="no f">'+n+'</div>'+D.cols.map(function(c){return '<div class="c"><input data-r="'+ri+'" data-k="'+c.id+'" value="'+esc(r.v[c.id]||'')+'"></div>';}).join('')+'<div><button class="rx" data-dr="'+ri+'" title="줄 지우기">×</button></div>';});
+var h='<div class="h f">순번</div>'+D.cols.map(function(c,i){return '<div class="h'+(drg&&drg.id===c.id?' cdrag':'')+'" data-fk="'+c.id+'|h"><span class="grip" data-grip="'+c.id+'" title="끌어서 옮기기">⠿</span><span class="ed hn" contenteditable="true" data-col="'+i+'">'+esc(c.name)+'</span><span class="hx"><button data-mv="'+i+'|-1" title="왼쪽으로">‹</button><button data-mv="'+i+'|1" title="오른쪽으로">›</button><button class="x" data-dc="'+i+'" title="열 지우기">×</button></span></div>';}).join('')+'<div class="h"></div>';
+var n=0;D.rows.forEach(function(r,ri){if(r.im!=null){h+='<div class="in"><input data-im="'+ri+'" value="'+esc(r.im)+'"><button class="rx" data-dr="'+ri+'">×</button></div>';return;}n++;h+='<div class="no f">'+n+'</div>'+D.cols.map(function(c){return '<div class="c'+(drg&&drg.id===c.id?' cdrag':'')+'" data-fk="'+c.id+'|'+ri+'"><input data-r="'+ri+'" data-k="'+c.id+'" value="'+esc(r.v[c.id]||'')+'"></div>';}).join('')+'<div><button class="rx" data-dr="'+ri+'" title="줄 지우기">×</button></div>';});
 g.innerHTML=h;host.querySelector('#'+'ttl').value=D.title;host.querySelector('#'+'dt').value=D.date;host.querySelector('#'+'foot').value=D.foot;}
 H('change',function(e){var t=e.target,d=t.dataset;if(d.r!=null)D.rows[+d.r].v[d.k]=t.value;else if(d.im!=null)D.rows[+d.im].im=t.value;else if(t.id==='ttl')D.title=t.value;else if(t.id==='dt')D.date=t.value;else if(t.id==='foot')D.foot=t.value;else return;save();});
 H('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.col!=null){D.cols[+t.dataset.col].name=t.textContent.trim()||'열';save();}});
@@ -61,6 +63,12 @@ else if(b.id==='addR')D.rows.push({v:{}});else if(b.id==='addI')D.rows.push({im:
 else if(b.id==='addC'){D.cols.splice(Math.max(0,D.cols.length-2),0,{id:'k'+Date.now(),name:'새 열'});}
 else if(b.id==='rst'){if(!confirm('처음 양식으로 되돌릴까요?'))return;D=def();}else return;save();draw();});
 
+function flip(fn){var g=host.querySelector('.g'),P={};[].forEach.call(g.querySelectorAll('[data-fk]'),function(el){P[el.dataset.fk]=el.getBoundingClientRect().left;});fn();
+[].forEach.call(g.querySelectorAll('[data-fk]'),function(el){var o=P[el.dataset.fk];if(o==null)return;var dx=o-el.getBoundingClientRect().left;if(!dx)return;el.style.transition='none';el.style.transform='translateX('+dx+'px)';requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='transform .2s ease';el.style.transform='';});});});}
+H('pointerdown',function(e){var gp=e.target.closest('[data-grip]');if(!gp)return;e.preventDefault();drg={id:gp.dataset.grip};flip(draw);
+var mv=function(ev){var hs=[].slice.call(host.querySelectorAll('.g>div.h[data-fk]'));var to=-1;hs.forEach(function(el,i){var r=el.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<r.right)to=i;});var fr=D.cols.findIndex(function(c){return c.id===drg.id;});if(to<0||to===fr)return;var c=D.cols.splice(fr,1)[0];D.cols.splice(to,0,c);flip(draw);};
+var up=function(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);drg=null;save();draw();};
+document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);});
 function mount(){var h=document.getElementById('cueHost');if(!h||h===host)return;host=h;
 if(!document.getElementById('cueCss')){var s=document.createElement('style');s.id='cueCss';s.textContent=CSS;document.head.appendChild(s);}
 host.innerHTML=HTML;LS.forEach(function(x){host.addEventListener(x[0],x[1]);});ld();draw();}
