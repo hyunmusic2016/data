@@ -8,7 +8,7 @@ var CSS='#cueHost{font-family:Paperlogy,sans-serif;color:#17201C}\n'+
 '#cueHost .btn:hover{border-color:#00A6AB}\n'+
 '#cueHost .sheet{display:flex;flex-direction:column;gap:14px}\n'+
 '#cueHost .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n'+
-'#cueHost .t1{font-size:18px;font-weight:600;color:#17201C}\n'+
+'#cueHost .t1.ed{font-size:18px;font-weight:600;color:#17201C}\n'+
 '#cueHost .chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:9px;background:#F4F6F5;font-size:13px;font-weight:600;color:#3A4450}#cueHost .chip b{color:#8A949E;font-weight:600}\n'+
 '#cueHost .tw{border:1px solid #E1E6E3;border-radius:14px;overflow:auto}\n'+
 '#cueHost .g>div.c{position:relative}#cueHost .g>div.c.csel{background:#E6F6F6;box-shadow:inset 0 0 0 1px #00A6AB}#cueHost .g>div.c.cfp{box-shadow:inset 0 0 0 1.5px #00A6AB;background:#F4FBFB;outline:1px dashed #00A6AB;outline-offset:-4px}#cueHost .fdot{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;border-radius:50%;background:#00A6AB;border:2px solid #fff;z-index:4;cursor:crosshair;touch-action:none}#cueHost.rsel,#cueHost.rsel *{user-select:none;cursor:crosshair!important}\n'+
