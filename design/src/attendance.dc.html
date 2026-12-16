@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.172.5</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.172.6</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3672,6 +3672,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const st = this.state;
+    if (window.top === window) { const lt = this.logT(); document.title = '출석부' + (lt ? ' - ' + lt : '') + (st.logView === 'class' ? ' (수업일지)' : st.logView === 'work' ? ' (업무일지)' : ''); }
     // 처음 열 때는 로그인한 사람 자기 강사 탭 (원장·행정도), 직접 탭을 바꾸기 전까지
     // 주소 ?tab=강사이름 이면 그 강사 탭으로 (원장님 바로가기용, 볼 수 없는 탭이면 무시)
     { const A = window.academy, tabQ = (new URLSearchParams(location.search).get('tab') || '').replace(' 원장님', '').trim(), me = tabQ || (A && A.staff && A.staff.name);
