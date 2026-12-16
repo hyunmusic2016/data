@@ -11,7 +11,7 @@
 <script src="db.js?v=0.170.0"></script>
 <script src="fx.js?v=10"></script>
 <script src="stickbox.js?v=11"></script>
-<script src="cuesheet.js?v=1"></script>
+<script src="cuesheet.js?v=3"></script>
 <script src="holnotice.js?v=34"></script>
 <style>.expitem:hover{background:#F2F5F3!important}
 body{margin:0;background:#F3F5F4}
@@ -42,7 +42,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.170.2</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.171.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -1501,7 +1501,7 @@ class Component extends DCLogic {
       addTab: () => this.setState({ addOpen: true, err: '' }),
       addOpen: !!this.state.addOpen, addClose: () => this.setState({ addOpen: false }),
       addOpts: (() => { const have = this.menuItems().map(t => t.link).filter(Boolean); return this.features().map(g => ({ title: g.title, items: g.items.filter(i => i.ready && i.id !== 'menu').map(i => { const done = have.indexOf(i.id) >= 0; return { label: i.label, done: done, tag: done ? '추가됨' : '+ 추가', pick: () => { this.setState({ addOpen: false }); this.addTab(i.id); }, ch: i.label.slice(0, 1), ic: 'width: 30px; height: 30px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; ' + (done ? 'background: #EEF0EF; color: #AEB7B2' : 'background: #E6F6F6; color: #007E82'), tagS: 'flex: none; height: 24px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; ' + (done ? 'background: #EEF0EF; color: #8A949E' : 'background: #00A6AB; color: #FFFFFF'), style: 'display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 10px 0 16px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; text-align: left; box-sizing: border-box; min-width: 0; ' + (done ? 'border: 1px solid #E8ECEA; background: #F7F8F8; color: #A3ABB3; cursor: default' : 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #17201C; cursor: pointer; box-shadow: 0 1px 2px rgba(23,32,28,0.05)') }; }) })).filter(g => g.items.length); })(),
-      printX: () => { if (V === 'stick' && window.StickBox) { window.StickBox.print(); return; } if (V === 'holn' && window.HolNotice) { window.HolNotice.print(); return; } this.setState({ printOpen: true }); },
+      printX: () => { if (V === 'stick' && window.StickBox) { window.StickBox.print(); return; } if (V === 'holn' && window.HolNotice) { window.HolNotice.print(); return; } if (V === 'cuesheet' && window.CueSheet) { window.CueSheet.print(); return; } this.setState({ printOpen: true }); },
       printDate: d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일',
       pr: {
         open: !!st.printOpen,
