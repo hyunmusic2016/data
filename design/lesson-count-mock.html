@@ -8,46 +8,45 @@ h2{font-size:15px;font-weight:600;margin:26px 0 8px;color:#3A4450}h2 small{font-
 .bar{display:flex;align-items:center;background:#fff;border:1px solid #E3E8E6;border-radius:14px;height:76px;padding:0 18px;width:820px;gap:16px}
 .ttl{font-size:22px;font-weight:800}.sp{flex:1}
 .tch{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.tch i{width:34px;height:34px;border-radius:50%;background:#DDF3F3;display:block}
-/* E: 큰 숫자 타일 두 개 */
-.tile{display:flex;flex-direction:column;justify-content:center;height:56px;padding:0 14px;border-radius:12px;background:#F6F8F7;min-width:96px}
-.tile .k{font-size:11px;color:#6B7680}.tile .v{font-size:26px;font-weight:600;line-height:1.05}.tile .v small{font-size:12px;color:#6B7680;margin-left:2px;font-weight:400}
-.tile.teal{background:#E6F6F6}.tile.teal .v{color:#007E82}
-.mini{display:flex;gap:3px;margin-top:2px}.mini span{font-size:10.5px;font-weight:600;border-radius:6px;padding:0 5px;line-height:15px}
-.h{background:#DDF3F3;color:#007E82}.p{background:#EDE6FA;color:#7A5FBF}.wh{background:#fff}
-/* F: 세그먼트 미터 */
-.meter{display:flex;flex-direction:column;gap:5px;width:220px}.meter .top{display:flex;align-items:baseline;gap:6px}.meter .v{font-size:28px;font-weight:600;line-height:1}.meter .k{font-size:12px;color:#6B7680}
-.segs{display:flex;gap:2px}.segs b{flex:1;height:8px;border-radius:2px;background:#00A6AB}.segs b.p{background:#9B84D6}
-/* G: 세로 구분 큰 통계 줄 */
-.stat{display:flex;align-items:center;gap:22px}.st{display:flex;flex-direction:column}.st .k{font-size:11px;color:#6B7680;letter-spacing:.5px}.st .v{font-size:30px;font-weight:800;line-height:1}.vl{width:1px;height:42px;background:#E3E8E6}
-.st .sub{font-size:11px;color:#6B7680;margin-top:3px}.st .sub b{font-weight:600}
-/* H: 원형 배지 */
-.badge{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3CC3C6,#00A6AB 60%,#008E92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,166,171,.3)}
-.badge .v{font-size:22px;font-weight:800;line-height:1}.badge .k{font-size:9.5px;opacity:.9}
-.leg{display:flex;flex-direction:column;gap:3px;font-size:12px}.leg span{display:flex;align-items:center;gap:6px}.leg i{width:8px;height:8px;border-radius:2px;display:block}
+/* I 티켓 */
+.tk{display:flex;height:54px;border-radius:10px;overflow:hidden;border:1.5px solid #00A6AB}
+.tk .l{background:#00A6AB;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;position:relative}
+.tk .l b{font-size:24px;font-weight:800;line-height:1}.tk .l small{font-size:10px;opacity:.9}
+.tk .l:after{content:"";position:absolute;right:-1px;top:6px;bottom:6px;border-right:2px dashed #fff}
+.tk .r{display:flex;flex-direction:column;justify-content:center;padding:0 12px;gap:3px;font-size:12px}.tk .r span{display:flex;align-items:center;gap:6px}.tk .r i{width:8px;height:8px;border-radius:50%}
+/* J 알약 막대 안 숫자 */
+.pill{display:flex;flex-direction:column;gap:4px}.pill .k{font-size:11px;color:#6B7680}
+.pb{display:flex;height:30px;width:230px;border-radius:15px;overflow:hidden;font-size:13px;font-weight:600}
+.pb span{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.pb .tot{background:#17201C;color:#fff;font-size:16px;padding:0 12px}
+/* K 형광펜 숫자 */
+.hl{display:flex;align-items:flex-end;gap:10px}.hl .v{font-size:38px;font-weight:800;line-height:1;background:linear-gradient(transparent 58%,#BFEAEB 58%);padding:0 3px}
+.hl .s{display:flex;flex-direction:column;font-size:12px;color:#6B7680;gap:1px;padding-bottom:3px}.hl .s b{font-weight:600}
+/* L 달 진행 */
+.pg{display:flex;flex-direction:column;gap:4px;width:250px}.pg .t{display:flex;justify-content:space-between;align-items:baseline}
+.pg .t b{font-size:24px;font-weight:600}.pg .t span{font-size:11px;color:#6B7680}
+.dots{display:grid;grid-template-columns:repeat(26,1fr);gap:2px}.dots i{height:12px;border-radius:2px;background:#EEF1F0;display:block;position:relative}
+.dots i.on{background:#BFEAEB}.dots i.on2{background:#7FD3D5}.dots i.on3{background:#00A6AB}.dots i.td{outline:1.5px solid #17201C}
 </style></head><body>
 
-<h2>E안 · 숫자 타일 <small>레슨횟수·재원을 같은 모양 타일로, 레슨횟수만 청록</small></h2>
+<h2>I안 · 수강권 티켓 <small>청록 쪽 = 총 횟수, 점선으로 뜯는 표처럼, 오른쪽 유형</small></h2>
 <div class="bar"><span class="ttl">현실용음악학원 출석부</span><span class="sp"></span>
-<div class="tile teal"><span class="k">레슨횟수</span><span class="v">49<small>회</small></span><span class="mini"><span class="h wh">취미 47</span><span class="p wh">전문 2</span></span></div>
-<div class="tile"><span class="k">재원</span><span class="v">17<small>명</small></span></div>
+<div class="tk"><div class="l"><b>49</b><small>레슨</small></div><div class="r"><span><i style="background:#00A6AB"></i>취미 47</span><span><i style="background:#9B84D6"></i>전문 2</span></div></div>
+<span style="font-size:13px;color:#6B7680">재원 <b style="font-size:18px;color:#17201C">17</b>명</span><div class="tch"><i></i>김도윤</div></div>
+
+<h2>J안 · 알약 막대 <small>검은 칸 = 합계, 뒤로 유형별 길이만큼 색</small></h2>
+<div class="bar"><span class="ttl">현실용음악학원 출석부</span><span class="sp"></span>
+<div class="pill"><span class="k">레슨횟수 · 재원 17명</span><div class="pb"><span class="tot">49</span><span style="flex:47;background:#DDF3F3;color:#007E82">취미 47</span><span style="flex:8;background:#EDE6FA;color:#7A5FBF;justify-content:center;padding:0 4px">2</span></div></div>
 <div class="tch"><i></i>김도윤</div></div>
 
-<h2>F안 · 칸 미터 <small>수업 한 번 = 칸 하나, 색으로 유형</small></h2>
+<h2>K안 · 형광펜 숫자 <small>페이지 제목과 같은 형광펜 줄로 숫자 강조</small></h2>
 <div class="bar"><span class="ttl">현실용음악학원 출석부</span><span class="sp"></span>
-<div class="meter"><span class="top"><span class="v">49</span><span class="k">레슨 · 재원 17명</span></span><span class="segs">
-<b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="p"></b><b class="p"></b></span></div>
-<div class="tch"><i></i>김도윤</div></div>
+<div class="hl"><span class="v">49</span><span class="s"><span>레슨횟수</span><span><b style="color:#007E82">취미 47</b> · <b style="color:#7A5FBF">전문 2</b></span></span></div>
+<div class="hl"><span class="v" style="font-size:30px;background:none">17</span><span class="s"><span>재원</span><span>명</span></span></div><div class="tch"><i></i>김도윤</div></div>
 
-<h2>G안 · 큰 통계 줄 <small>대시보드처럼 굵은 숫자, 아래 한 줄 설명</small></h2>
+<h2>L안 · 이 달 날짜 막대 <small>수업한 날마다 칸이 진해짐(많을수록 진하게), 오늘 테두리</small></h2>
 <div class="bar"><span class="ttl">현실용음악학원 출석부</span><span class="sp"></span>
-<div class="stat"><div class="st"><span class="k">레슨횟수</span><span class="v" style="color:#007E82">49</span><span class="sub"><b style="color:#007E82">취미 47</b> · <b style="color:#7A5FBF">전문 2</b></span></div><div class="vl"></div>
-<div class="st"><span class="k">재원</span><span class="v">17</span><span class="sub">명</span></div></div>
-<div class="tch"><i></i>김도윤</div></div>
-
-<h2>H안 · 동그란 배지 <small>청록 공 안에 숫자, 옆에 유형 목록</small></h2>
-<div class="bar"><span class="ttl">현실용음악학원 출석부</span><span class="sp"></span>
-<div class="badge"><span class="v">49</span><span class="k">레슨</span></div>
-<div class="leg"><span><i style="background:#00A6AB"></i>취미 47</span><span><i style="background:#9B84D6"></i>전문 2</span></div>
-<div class="tile" style="min-width:70px"><span class="k">재원</span><span class="v">17<small>명</small></span></div>
+<div class="pg"><div class="t"><span>레슨횟수 · 재원 17명</span><b style="color:#007E82">49<small style="font-size:12px;color:#6B7680">회</small></b></div>
+<div class="dots"><i class="on2"></i><i class="on3"></i><i class="on"></i><i class="on2"></i><i class="on3"></i><i class="on"></i><i class="on2"></i><i class="on3"></i><i class="on"></i><i class="on2"></i><i class="on3"></i><i class="on2"></i><i class="on3"></i><i class="on td"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="tch"><i></i>김도윤</div></div>
 </body></html>
