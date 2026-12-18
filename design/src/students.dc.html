@@ -41,7 +41,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.8</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.9</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -920,6 +920,29 @@ class Component extends DCLogic {
     this.setState({ spay: null, toast: P.name + ' 원생 수납을 기록했습니다' });
     clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600);
   }
+  // 휴원·퇴원 탭에서 받은 미납 수납(kind 'late') 중 지금 휴원·퇴원 뒤 마지막 것
+  lateOf(s) {
+    const st = (this.state.statusShared || []).filter(e => e.name === s.name && (e.kind === 'rest' || e.kind === 'out')).sort((a, b) => (a.at || 0) - (b.at || 0)).pop();
+    let pays = []; try { pays = JSON.parse(localStorage.getItem('academy.payments') || '[]') || []; } catch (e) {}
+    return pays.filter(p => p && p.name === s.name && p.kind === 'late' && !p.refund && (p.at || 0) >= ((st && st.at) || 0)).sort((a, b) => (a.at || 0) - (b.at || 0)).pop() || null;
+  }
+  cancelSPay(s) {
+    const rec = this.lateOf(s); if (!rec) return;
+    if (this.state.unpayAsk !== s.name) { this.setState({ unpayAsk: s.name }); clearTimeout(this._ua); this._ua = setTimeout(() => this.setState({ unpayAsk: '' }), 4000); return; }
+    let pays = []; try { pays = JSON.parse(localStorage.getItem('academy.payments') || '[]') || []; } catch (e) {}
+    try { localStorage.setItem('academy.payments', JSON.stringify(pays.filter(p => !(p && p.id === rec.id)))); } catch (e) {}
+    // 출석부 그 원생 줄의 'L'+날짜·'LD'+날짜 지우기 (같은 날 다른 미납 수납이 남아 있으면 그대로)
+    const A = window.academy, r0 = A && A.data && (A.data.students || []).find(x => x.id === s.id);
+    const still = pays.some(p => p && p.id !== rec.id && p.name === s.name && p.kind === 'late' && p.date === rec.date);
+    if (r0 && r0.dbId && !still) {
+      let ac = {}; try { ac = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (e) {}
+      const sk = 'D' + r0.dbId; let ch = false;
+      Object.keys(ac).forEach(ym => { const g = ac[ym] && ac[ym][sk]; if (!g) return; Object.keys(g).forEach(rid => { const row = g[rid]; if (!row) return; ['L' + rec.date, 'LD' + rec.date].forEach(k => { if (k in row) { const n = Object.assign({}, g[rid]); delete n[k]; g[rid] = n; ch = true; } }); }); });
+      if (ch) try { localStorage.setItem('academy.attCells', JSON.stringify(ac)); } catch (e) {}
+    }
+    this.setState({ unpayAsk: '', toast: s.name + ' 원생 수납을 취소했습니다' });
+    clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
   saveWriteOffS(P, on) {
     const A = window.academy, w0 = this.woOf(P.name);
     let list = this.readWriteOffs();
@@ -1610,6 +1633,7 @@ class Component extends DCLogic {
       out: 'height: 22px; padding: 0 9px; border-radius: 7px; border: 1px solid #F2C6C2; background: #FCEBEA; color: #B4332B; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer',
       back: 'height: 22px; padding: 0 9px; border-radius: 7px; border: 1px solid #A9DCDE; background: #E6F6F6; color: #007E82; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer',
       pay: 'height: 22px; padding: 0 9px; border-radius: 7px; border: 1px solid #E2C35F; background: #FAEFD2; color: #7A5C12; white-space: nowrap; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer',
+      unpay: 'height: 22px; padding: 0 9px; border-radius: 7px; border: 1px solid #F2C6C2; background: #FFFFFF; color: #B4332B; white-space: nowrap; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer',
       log: 'height: 22px; padding: 0 9px; border-radius: 7px; border: 1px solid #DDE2DF; background: #F3F5F4; color: #5E6873; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer'
     };
     const FLT = { rest: ['휴원됨', '#FFF4E0', '#9A5B00'], out: ['퇴원됨', '#FCEBEA', '#B4332B'], back: ['복귀됨', '#E6F6F6', '#007E82'], reg: ['재등록됨', '#E6F6F6', '#007E82'], edit: ['수정됨', '#E3ECFD', '#2952A3'], new: ['새로 등록', '#E6F6F6', '#007E82'] };
@@ -1666,11 +1690,11 @@ class Component extends DCLogic {
       const xcells = cells.slice(nMain).map((x, i) => Object.assign({}, x, { notTk: !x.isTk, cell: x.cell }));
       return { sKey: [s.name, s.guardian, s.phone, s.gphone, String(s.id)].map(v => String(v || '').replace(/[-\s]/g, '').toLowerCase()).join('|'), rowCls: 'srow' + (fl ? ' flashrow flash-' + fl : ''), fill: C + '; padding: 0', allCells: cells, cells: cells.slice(0, nMain), xcells: xcells, pro: pro, big: !!big,
         actCell: C + '; gap: 6px; padding: 0 12px; border-left: 1px solid #EBEEEC',
-        acts: (s.ghost ? ['log'] : ({ act: ['edit', 'log'], rest: ['edit', 'pay', 'back', 'out', 'log'], out: ['edit', 'pay', 'back', 'log'] }[s.status] || [])).filter(k => k !== 'pay' || this.debtOf(s) || this.woOf(s.name)).map(k => ({
-          label: { pay: this.woOf(s.name) ? '미납 정리됨' : '수납', edit: '수정', rest: '휴원', out: '퇴원', back: s.status === 'out' ? '재등록' : '복귀', log: '기록' }[k],
-          aria: s.name + ' ' + { pay: '미납 수납', edit: '정보 수정', rest: '휴원 처리', out: '퇴원 처리', back: s.status === 'out' ? '재등록' : '재원으로 복귀', log: '변경 기록 보기' }[k],
+        acts: (s.ghost ? ['log'] : ({ act: ['edit', 'log'], rest: ['edit', 'pay', 'back', 'out', 'log'], out: ['edit', 'pay', 'back', 'log'] }[s.status] || [])).map(k => k === 'pay' && !this.debtOf(s) && !this.woOf(s.name) && this.lateOf(s) ? 'unpay' : k).filter(k => k !== 'pay' || this.debtOf(s) || this.woOf(s.name)).map(k => ({
+          label: { unpay: this.state.unpayAsk === s.name ? '한 번 더 누르면 취소' : '수납 취소', pay: this.woOf(s.name) ? '미납 정리됨' : '수납', edit: '수정', rest: '휴원', out: '퇴원', back: s.status === 'out' ? '재등록' : '복귀', log: '기록' }[k],
+          aria: s.name + ' ' + { unpay: '미납 수납 취소', pay: '미납 수납', edit: '정보 수정', rest: '휴원 처리', out: '퇴원 처리', back: s.status === 'out' ? '재등록' : '재원으로 복귀', log: '변경 기록 보기' }[k],
           style: ACTB[k],
-          pick: () => k === 'pay' ? this.openSPay(s) : k === 'edit' ? this.openEdit(s) : k === 'log' ? this.openHist(s.id) : this.openStatus(k, s)
+          pick: () => k === 'unpay' ? this.cancelSPay(s) : k === 'pay' ? this.openSPay(s) : k === 'edit' ? this.openEdit(s) : k === 'log' ? this.openHist(s.id) : this.openStatus(k, s)
         })) };
     };
     const SECS = [
