@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.12</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.13</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -153,7 +153,6 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
           <textarea id="{{attMemo.id}}" class="wltxt" aria-label="출석부 메모" onBlur="{{attMemo.save}}" style="grid-column: 2 / -1; width: 100%; min-height: 100px; box-sizing: border-box; padding: 12px 14px; border: none; outline: none; background: transparent; resize: vertical; font-family: inherit; font-size: 13px; line-height: 1.5; color: #17201C">{{attMemo.text}}</textarea>
         </div>
         <div class="noprint noexp" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-top: 1px solid #E1E6E3; background: #FFFFFF">
-          <sc-if value="{{canTrial}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{trOpen}}" aria-label="체험레슨 추가" style="flex: none; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #F0D98A; background: #FFF7D6; color: #7A6200; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">+ 체험레슨</button></sc-if>
           <sc-if value="{{mc.closed}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #E6F6F6; color: #007E82">{{mc.status}}</span></sc-if>
           <span style="flex: 1"></span>
           <sc-if value="{{mc.canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{mc.ask}}" style="{{mc.btnStyle}}">{{mc.btn}}</button></sc-if>
@@ -162,6 +161,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
     </section>
     <div class="noprint" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
       <div style="display: flex; align-items: center; gap: 8px">
+        <sc-if value="{{canTrial}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{trOpen}}" aria-label="체험레슨 추가" style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #F0D98A; background: #FFF7D6; color: #7A6200; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">+ 체험레슨</button></sc-if>
       </div>
       <div class="noprint" style="display: flex; align-items: center; gap: 8px">
       <button type="button" onClick="{{hist.toggle}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-size: 13px; font-weight: 600; cursor: pointer">
