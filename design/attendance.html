@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.10</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.11</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3315,7 +3315,7 @@ class Component extends DCLogic {
     const cells = this.selCells();
     const sids = [...new Set(cells.map(c => c.sid))];
     const old = this.mkOld(cells, curM);
-    const items = old.items.concat(cells.map(c => ({ m: curM, sid: c.sid, d: c.d, v: '보' }))).concat(sids.map(sid => ({ m: m, sid: sid, d: d, v: 'M' })));
+    const items = old.items.concat(cells.map(c => ({ m: curM, sid: c.sid, d: c.d, v: '보' }))).concat(sids.filter(sid => !(m === curM && cells.some(c => c.sid === sid && +c.d === d))).map(sid => ({ m: m, sid: sid, d: d, v: 'M' }))); // 같은 날 보강이면 그 칸은 '보' 그대로(시간만 저장)
     const patch = this.writeCells(items, '');
     const times = old.times;
     const links = old.links;
