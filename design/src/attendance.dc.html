@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.173.13</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.174.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -557,6 +557,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <button type="button" onClick="{{mc.close}}" aria-label="닫기" style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #E1E6E3; background: #FFFFFF; color: #5E6873; cursor: pointer; font-size: 16px; line-height: 1">×</button>
       </div>
       <div style="padding: 16px 18px; border-radius: 16px; background: #FAFBFA; border: 1px solid #E3E8E5; font-size: 14px; line-height: 1.6; color: #3A4450; white-space: pre-line; word-break: keep-all">{{mc.msg}}</div>
+      <sc-if value="{{mc.isBulk}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto"><sc-for list="{{mc.bulk}}" as="b" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #E3E8E5; background: #FFFFFF; cursor: pointer; font-size: 15px; font-weight: 600; color: #17201C"><input id="{{b.id}}" type="checkbox" checked="{{b.on}}" disabled="{{b.done}}" onChange="{{b.tog}}" style="width: 18px; height: 18px; accent-color: #00A6AB; margin: 0"><span style="{{b.col}}"></span>{{b.nm}}<span style="flex: 1"></span><span style="font-size: 12px; font-weight: 600; color: #8A949E">{{b.note}}</span></label></sc-for></div></sc-if>
       <div style="display: flex; gap: 8px">
         <sc-if value="{{mc.hasOk}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{mc.close}}" style="flex: 1; height: 46px; border-radius: 14px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">취소</button></sc-if>
         <button type="button" onClick="{{mc.ok}}" style="flex: 1; height: 46px; border-radius: 14px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{mc.okLabel}}</button>
@@ -951,6 +952,24 @@ class Component extends DCLogic {
     else delete all[ck];
     try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {}
     this.setState({ mcDlg: null });
+  }
+  // 원장님 탭: 고른 강사들 출석부를 한 칸씩 그려 그 달 마감 상태를 한 번에 저장
+  bulkClose(names) {
+    if (!this.can('att.close')) return;
+    const st0 = { teacher: this.state.teacher || 0, sheet: this.state.sheet, extra: this.state.extra, logView: this.state.logView };
+    const MON = this.sheetList()[this.state.sheet][1], TL = this.teacherList(), all = this.readCloses(), A = window.academy, by = (A && A.staff && A.staff.name) || '원장님';
+    TL.forEach((t, ti) => {
+      const nm = String(t[0]).replace(' 원장님', ''); if (names.indexOf(nm) < 0) return;
+      this.setState(Object.assign({ teacher: ti, logView: null }, this.sheetFor(ti)));
+      let i = this.sheetList().findIndex(x => x[1] === MON);
+      if (i < 0) { this.setState({ extra: this.state.extra.concat([MON]).sort((a, b) => b - a) }); i = this.sheetList().findIndex(x => x[1] === MON); }
+      if (i < 0) return;
+      this._curSnaps = {}; this.setState({ sheet: i });
+      all[this.ymK(MON) + '|' + nm] = { at: Date.now(), by: by, snaps: Object.assign({}, this._curSnaps || {}) };
+    });
+    try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {}
+    this.setState(Object.assign({ mcDlg: null }, st0));
+    if (A && A.toast) A.toast(names.length + '명 출석부를 ' + this.kM(MON) + '월 마감했습니다');
   }
   closedNote(m) {
     const me = (this.tKey() || '').replace(' 원장님', ''), ck = this.ymK(m) + '|' + me;
@@ -4727,6 +4746,7 @@ class Component extends DCLogic {
           open: [this.kM(MON) + '월 마감 풀기', this.kM(MON) + '월 마감을 풀까요?\n\n마감을 풀면 ' + this.kM(MON) + '월 출석부 내용이 다시 다음 달부터의 수강권 계산에 이어집니다. 그동안 ' + this.kM(MON) + '월에서 고친 내용이 다음 달에도 반영됩니다.', '마감 풀기'],
           ended: ['수업 종료한 과목', '이 과목은 수업 종료일이 지나서 출결을 넣을 수 없어요.\n\n종료일을 바꾸려면 수강생대장 원생 수정 창에서 고쳐 주세요.', '확인'],
           moved: ['다른 강사 칸', ((D && D.who) || '다른') + ' 강사님 출석부 칸입니다.\n\n강사 이동 전후 칸이라 여기서는 출결·보강·연기·수납을 넣을 수 없어요. ' + ((D && D.who) || '그') + ' 강사님 탭에서 입력·수정해 주세요.', '확인'],
+          bulk: [this.kM(MON) + '월 출석부 한 번에 마감', '체크한 강사들의 ' + this.kM(MON) + '월 출석부를 지금 한 번에 마감합니다. 각 강사 출석부에서 따로 마감하지 않아도 됩니다.', '마감하기'],
           stConfirm: [((D && D.label) || '') + ' 날짜 확인', (D && D.text) || '', '네, 맞습니다'],
           lnEnd: [/취소합니다/.test((D && D.text) || '') ? '수업 종료 취소' : '수업 종료 날짜 확인', (D && D.text) || '', /취소합니다/.test((D && D.text) || '') ? '네, 취소합니다' : '네, 종료합니다'],
           lock: ['입력할 수 없는 날', '휴원·퇴원 기간에는 출결(출석·결석·보강·연기)을 넣을 수 없습니다.\n\n수납은 할 수 있어요. 기간이 잘못됐으면 휴원·퇴원 줄의 이름을 눌러 날짜를 고쳐 주세요.', '확인'],
@@ -4734,11 +4754,13 @@ class Component extends DCLogic {
         const tx = D ? TT[D.kind] : ['', '', ''];
         return {
           closed: !!C && this.can('att.close'), status: C ? this.kM(MON) + '월 마감됨 · ' + fd(C.at) + ' ' + (C.by || '') : '', canEdit: owner && this.can('att.close'),
-          btn: C ? this.kLabel(MON) + ' 마감 풀기' : this.kLabel(MON) + ' 마감', ask: () => this.setState({ mcDlg: { kind: C ? 'open' : 'close' } }),
+          btn: C ? this.kLabel(MON) + ' 마감 풀기' : this.kLabel(MON) + ' 마감', ask: () => { if (!C && /원장님$/.test(this.tKey() || '')) { const sel = {}; this.teacherList().forEach(t => { if (!t[2]) sel[String(t[0]).replace(' 원장님', '')] = true; }); this.setState({ mcDlg: { kind: 'bulk', sel: sel } }); return; } this.setState({ mcDlg: { kind: C ? 'open' : 'close' } }); },
+          isBulk: !!D && D.kind === 'bulk',
+          bulk: D && D.kind === 'bulk' ? this.teacherList().map(t => { const nm = String(t[0]).replace(' 원장님', ''), done = !!CLOSE[this.ymK(MON) + '|' + nm], on = !done && !!D.sel[nm]; return { id: 'mcb_' + encodeURIComponent(nm), nm: nm, on: on, done: done, note: done ? '이미 마감됨' : t[2] ? '해임' : '', col: 'width: 10px; height: 10px; border-radius: 50%; flex: none; background: ' + ((t[3] && t[3][1]) || '#00A6AB'), tog: () => { if (done) return; this.setState({ mcDlg: Object.assign({}, D, { sel: Object.assign({}, D.sel, { [nm]: !D.sel[nm] }) }) }); } }; }) : [],
           btnStyle: 'height: 36px; padding: 0 16px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (C ? 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450' : 'border: none; background: #00A6AB; color: #FFFFFF'),
           hint: C ? '' : (owner ? '마감하면 이 달을 고쳐도 다음 달에 영향을 주지 않습니다' : ''),
           open: !!D, title: tx[0], msg: tx[1], okLabel: tx[2], hasOk: !!D && D.kind !== 'note' && D.kind !== 'lock' && D.kind !== 'moved' && D.kind !== 'ended', close: close,
-          ok: () => { if (!D) return; if (D.kind === 'stConfirm') { this.setState({ mcDlg: null }); this.applyAStatus(true); return; } if (D.kind === 'lnEnd') { this.setState({ mcDlg: null }); this.endLine(true); return; } if (D.kind === 'close') this.saveClose(ck, true); else if (D.kind === 'open') this.saveClose(ck, false); else close(); },
+          ok: () => { if (!D) return; if (D.kind === 'stConfirm') { this.setState({ mcDlg: null }); this.applyAStatus(true); return; } if (D.kind === 'lnEnd') { this.setState({ mcDlg: null }); this.endLine(true); return; } if (D.kind === 'bulk') { const ns = Object.keys(D.sel || {}).filter(n => D.sel[n] && !CLOSE[this.ymK(MON) + '|' + n]); if (ns.length) this.bulkClose(ns); else close(); return; } if (D.kind === 'close') this.saveClose(ck, true); else if (D.kind === 'open') this.saveClose(ck, false); else close(); },
           key: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } }
         };
       })(),
