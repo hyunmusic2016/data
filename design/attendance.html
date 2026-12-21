@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.174.3</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.174.4</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1302,10 +1302,28 @@ class Component extends DCLogic {
     if (!this._wlTrack) { this._wlTrack = 1; window.addEventListener('mousedown', () => { this._wlDown = true; }, true); window.addEventListener('mouseup', () => { this._wlDown = false; }, true); }
     const L = this.wlParse(text);
     const put = (i, k) => e => { e.preventDefault(); e.stopPropagation(); const a = document.activeElement; if (a && a.blur && a.tagName === 'TEXTAREA') a.blur(); const N = this.wlParse(text); N[i][k] = !N[i][k]; save(this.wlJoin(N)); this.setState({ wlTick: Date.now() }); };
+    // 체크 네모를 누른 채 위아래로 끌면 줄 순서 바꾸기, 그냥 누르면 끝남 표시
+    const drag = i => e => {
+      if (e.button) return; e.preventDefault(); e.stopPropagation(); const a = document.activeElement; if (a && a.blur && a.tagName === 'TEXTAREA') a.blur();
+      const row = e.currentTarget.closest('.wlrow'), box = row && row.parentNode; if (!box) return;
+      const rows = Array.from(box.children).filter(r => r.classList && r.classList.contains('wlrow')), R = rows.map(r => r.getBoundingClientRect());
+      const y0 = e.clientY; let on = false, to = i;
+      const mv = ev => { const dy = ev.clientY - y0; if (!on && Math.abs(dy) < 5) return; on = true; document.body.style.cursor = 'grabbing';
+        Object.assign(row.style, { position: 'relative', zIndex: 3, transform: 'translateY(' + dy + 'px)', background: '#F4F0FC', borderRadius: '4px', boxShadow: '0 2px 8px rgba(0,0,0,.12)' });
+        const c = R[i].top + R[i].height / 2 + dy; to = i;
+        R.forEach((r, j) => { const m = r.top + r.height / 2; if (j < i && c < m) to = Math.min(to, j); if (j > i && c > m) to = Math.max(to, j); });
+        const h = R[i].height + 1;
+        rows.forEach((r, j) => { if (j === i) return; const s = i < j && j <= to ? -h : to <= j && j < i ? h : 0; r.style.transition = 'transform .18s'; r.style.transform = s ? 'translateY(' + s + 'px)' : ''; }); };
+      const up = () => { window.removeEventListener('mousemove', mv, true); window.removeEventListener('mouseup', up, true); document.body.style.cursor = '';
+        rows.forEach(r => { r.style.transform = ''; r.style.transition = ''; r.style.position = ''; r.style.zIndex = ''; r.style.background = ''; r.style.boxShadow = ''; });
+        const N = this.wlParse(text);
+        if (!on) N[i].done = !N[i].done; else if (to !== i) { const x = N.splice(i, 1)[0]; N.splice(to, 0, x); } else return;
+        save(this.wlJoin(N)); this.setState({ wlTick: Date.now() }); };
+      window.addEventListener('mousemove', mv, true); window.addEventListener('mouseup', up, true); };
     return {
       lines: (text ? L : []).map((x, i) => { const item = !!x.t.trim();
-        return { item: item, t: x.t || ' ', chk: x.done ? '✓' : '', tog: put(i, 'done'), imp: put(i, 'imp'),
-          chkLabel: x.done ? '끝남 표시 지우기' : '끝남으로 표시', impLabel: x.imp ? '중요 표시 지우기' : '중요로 표시', impCls: 'wlimp' + (x.imp ? ' on' : ''),
+        return { item: item, t: x.t || ' ', chk: x.done ? '✓' : '', tog: drag(i), imp: put(i, 'imp'),
+          chkLabel: (x.done ? '끝남 표시 지우기' : '끝남으로 표시') + ' · 끌어서 순서 바꾸기', impLabel: x.imp ? '중요 표시 지우기' : '중요로 표시', impCls: 'wlimp' + (x.imp ? ' on' : ''),
           row: 'display: flex; align-items: flex-start; gap: 5px; min-height: ' + (item ? 20 : 8) + 'px',
           chkSt: 'flex: none; width: 15px; height: 15px; margin-top: 2px; padding: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; ' + (x.done ? 'border: 1.5px solid #8B6CC9; background: #8B6CC9; color: #FFFFFF' : 'border: 1.5px solid #AEB7B2; background: #FFFFFF; color: transparent'),
           tSt: 'flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; ' + (x.done ? 'color: #9AA3A8; text-decoration: line-through' : x.imp ? 'color: #C62828; font-weight: 600' : 'color: #17201C'),
