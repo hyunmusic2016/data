@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.174.2</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v0.174.3</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4776,7 +4776,7 @@ class Component extends DCLogic {
           closed: !!C && this.can('att.close'), status: C ? this.kM(MON) + '월 마감됨 · ' + fd(C.at) + ' ' + (C.by || '') : '', canEdit: owner && this.can('att.close'),
           btn: C ? this.kLabel(MON) + ' 마감 풀기' : this.kLabel(MON) + ' 마감', ask: () => { if (/원장님$/.test(this.tKey() || '')) { const un = !!C, sel = {}; this.teacherList().forEach(t => { const nm = String(t[0]).replace(' 원장님', ''); if (un ? !!CLOSE[this.ymK(MON) + '|' + nm] : !t[2]) sel[nm] = true; }); this.setState({ mcDlg: { kind: 'bulk', un: un, sel: sel } }); return; } this.setState({ mcDlg: { kind: C ? 'open' : 'close' } }); },
           isBulk: !!D && D.kind === 'bulk',
-          bulk: D && D.kind === 'bulk' ? this.teacherList().map(t => { const nm = String(t[0]).replace(' 원장님', ''), isC = !!CLOSE[this.ymK(MON) + '|' + nm], done = D.un ? !isC : isC, on = !done && !!D.sel[nm]; return { id: 'mcb_' + encodeURIComponent(nm), nm: nm, on: on, done: done, live: !done, note: done ? (D.un ? '마감 안 함' : '이미 마감됨') : t[2] ? '해임' : '', col: 'width: 10px; height: 10px; border-radius: 50%; flex: none; background: ' + ((t[3] && t[3][1]) || '#00A6AB'), tog: () => { if (done) return; this.setState({ mcDlg: Object.assign({}, D, { sel: Object.assign({}, D.sel, { [nm]: !D.sel[nm] }) }) }); } }; }) : [],
+          bulk: D && D.kind === 'bulk' ? this.teacherList().map(t => { const nm = String(t[0]).replace(' 원장님', ''), isC = !!CLOSE[this.ymK(MON) + '|' + nm], done = D.un ? !isC : isC, on = !done && !!D.sel[nm]; return { id: 'mcb_' + encodeURIComponent(nm), nm: nm, on: on, done: done, live: !done, note: done ? (D.un ? '마감 안 함' : '이미 마감됨') : t[2] ? '해임' : '', col: 'width: 12px; height: 12px; border-radius: 50%; flex: none; background: ' + ((t[3] && t[3][0]) || '#BFEAEB'), tog: () => { if (done) return; this.setState({ mcDlg: Object.assign({}, D, { sel: Object.assign({}, D.sel, { [nm]: !D.sel[nm] }) }) }); } }; }) : [],
           btnStyle: 'height: 36px; padding: 0 16px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (C ? 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450' : 'border: none; background: #00A6AB; color: #FFFFFF'),
           hint: C ? '' : (owner ? '마감하면 이 달을 고쳐도 다음 달에 영향을 주지 않습니다' : ''),
           open: !!D, title: tx[0], msg: tx[1], okLabel: tx[2], hasOk: !!D && D.kind !== 'note' && D.kind !== 'lock' && D.kind !== 'moved' && D.kind !== 'ended', close: close,
