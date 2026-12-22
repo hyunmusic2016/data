@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.1.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.1.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -977,19 +977,19 @@ class Component extends DCLogic {
     const A = window.academy;
     if (this._acRun || !A || !this.dbMode() || !A.staff || A.staff.role !== 'owner' || !this.can('att.close')) return;
     const ae = document.activeElement;
-    if (A.busy || (A.unsentCount && A.unsentCount()) || document.querySelector('[role="dialog"]') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { clearTimeout(this._acT); this._acT = setTimeout(() => this.autoClose(), 30000); return; }
+    if (A.busy || (A.unsentCount && A.unsentCount()) || document.querySelector('[role="dialog"]:not([hidden])') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { clearTimeout(this._acT); this._acT = setTimeout(() => this.autoClose(), 30000); return; }
     let ac = {}; try { ac = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (e) {}
     const ks = Object.keys(ac).filter(x => /^\d{4}-\d{2}$/.test(x)).map(x => this.kOf(x + '-01')); if (!ks.length) return;
     const kNow = this.kOf(this.todayYmd()), k0 = Math.min.apply(null, ks), all0 = this.readCloses(), TL = this.teacherList(), nmOf = t => String(t[0]).replace(' 원장님', '');
     const months = []; for (let k = k0; k < kNow; k++) if (this.closeDue(k) && TL.some(t => { const ck = this.ymK(k) + '|' + nmOf(t); return !all0[ck] && !all0['_open|' + ck]; })) months.push(k);
     if (!months.length) return;
-    this._acRun = true; let n = 0;
+    this._acRun = true; let n = 0; this._wantT = false; this._wantK = 0;   // 처음 열 때 '내 탭·이번 달'로 되돌리는 것을 끔 (다른 강사 탭을 그리는 중에 내 탭으로 바뀌어 엉뚱한 원생이 저장되지 않게)
     // 오래된 달부터 한 달씩 (다음 달 계산이 앞 달 마감 상태에서 이어지도록 달마다 바로 저장), 달마다 원래 화면으로 돌려놓고 쉬어 감
     const step = () => {
       const MON = months.shift();
       if (MON === undefined) { this._acRun = false; if (n && A.toast) A.toast('지난 달 출석부 ' + n + '개를 자동 마감했습니다'); return; }
       const st0 = { teacher: this.state.teacher || 0, sheet: this.state.sheet, extra: this.state.extra, logView: this.state.logView, sel: this.state.sel };
-      const wT = this._wantT, wK = this._wantK, all = this.readCloses();
+      const all = this.readCloses();
       TL.forEach((t, ti) => {
         const nm = nmOf(t), ck = this.ymK(MON) + '|' + nm; if (all[ck] || all['_open|' + ck]) return;
         this.setState(Object.assign({ teacher: ti, logView: null }, this.sheetFor(ti)));
@@ -997,10 +997,11 @@ class Component extends DCLogic {
         if (i < 0) { this.setState({ extra: this.state.extra.concat([MON]).sort((a, b) => b - a) }); i = this.sheetList().findIndex(x => x[1] === MON); }
         if (i < 0) return;
         this._curSnaps = {}; this.setState({ sheet: i });
+        if ((this.state.teacher || 0) !== ti || (this.sheetList()[this.state.sheet] || [])[1] !== MON) return;
         all[ck] = { at: Date.now(), by: '자동 마감', auto: true, snaps: Object.assign({}, this._curSnaps || {}) }; n++;
       });
       try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {}
-      this.setState(st0); this._wantT = wT; this._wantK = wK;
+      this.setState(st0);
       setTimeout(step, 50);
     };
     step();
@@ -2478,7 +2479,7 @@ class Component extends DCLogic {
     document.addEventListener('keydown', e => {
       if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || !this.state.logView) return;
       const t = e.target; if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('[role="dialog"]:not([hidden])')) return;
       e.preventDefault(); this.jStep(/y/i.test(e.key) || e.shiftKey ? 1 : -1);
     });
     // 최근 변경 주황 점: 이름에 마우스를 올리면 바로 큰 글씨 말풍선 (title 대신, 기다림 없음)

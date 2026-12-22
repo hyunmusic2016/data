@@ -1009,7 +1009,7 @@
     if (window === window.top) {
       var a = document.activeElement;
       if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'button'))) return true;
-      if (document.querySelector('[role="dialog"]')) return true;
+      if (document.querySelector('[role="dialog"]:not([hidden])')) return true;
     }
     return false;
   }
@@ -1047,7 +1047,7 @@
   function rtTick() {
     if (!rtDraw) return;
     var a = document.activeElement, typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'button'));
-    if (A.busy || (window === window.top && (typing || document.querySelector('[role="dialog"]')))) return setTimeout(rtTick, 1000);
+    if (A.busy || (window === window.top && (typing || document.querySelector('[role="dialog"]:not([hidden])')))) return setTimeout(rtTick, 1000);
     rtDraw = false; rerender();
   }
   function rtStart() {
