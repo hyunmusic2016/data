@@ -72,7 +72,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.0.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.1.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -948,8 +948,8 @@ class Component extends DCLogic {
   saveClose(ck, on) {
     if (!this.can('att.close')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
     const all = this.readCloses(), A = window.academy;
-    if (on) all[ck] = { at: Date.now(), by: (A && A.staff && A.staff.name) || '원장님', snaps: Object.assign({}, this._curSnaps || {}) };
-    else delete all[ck];
+    if (on) { all[ck] = { at: Date.now(), by: (A && A.staff && A.staff.name) || '원장님', snaps: Object.assign({}, this._curSnaps || {}) }; delete all['_open|' + ck]; }
+    else { delete all[ck]; if (this.closeDue(this.kOf(ck))) all['_open|' + ck] = Date.now(); }
     try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {}
     this.setState({ mcDlg: null });
   }
@@ -965,11 +965,45 @@ class Component extends DCLogic {
       if (i < 0) { this.setState({ extra: this.state.extra.concat([MON]).sort((a, b) => b - a) }); i = this.sheetList().findIndex(x => x[1] === MON); }
       if (i < 0) return;
       this._curSnaps = {}; this.setState({ sheet: i });
-      all[this.ymK(MON) + '|' + nm] = { at: Date.now(), by: by, snaps: Object.assign({}, this._curSnaps || {}) };
+      all[this.ymK(MON) + '|' + nm] = { at: Date.now(), by: by, snaps: Object.assign({}, this._curSnaps || {}) }; delete all['_open|' + this.ymK(MON) + '|' + nm];
     });
     try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {}
     this.setState(Object.assign({ mcDlg: null }, st0));
     if (A && A.toast) A.toast(names.length + '명 출석부를 ' + this.kM(MON) + '월 마감했습니다');
+  }
+  // 자동 마감: 다음 달 15일이 되면 마감 안 한 달을 저절로 마감 (12월 → 1월 15일). 직접 '마감 풀기'한 달('_open|달|강사')은 건너뜀
+  closeDue(m) { const t = this.todayYmd(), kn = this.kOf(t); return !!m && (kn > m + 1 || (kn === m + 1 && +t.slice(8, 10) >= 15)); }
+  autoClose() {
+    const A = window.academy;
+    if (this._acRun || !A || !this.dbMode() || !A.staff || A.staff.role !== 'owner' || !this.can('att.close')) return;
+    const ae = document.activeElement;
+    if (A.busy || (A.unsentCount && A.unsentCount()) || document.querySelector('[role="dialog"]') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { clearTimeout(this._acT); this._acT = setTimeout(() => this.autoClose(), 30000); return; }
+    let ac = {}; try { ac = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (e) {}
+    const ks = Object.keys(ac).filter(x => /^\d{4}-\d{2}$/.test(x)).map(x => this.kOf(x + '-01')); if (!ks.length) return;
+    const kNow = this.kOf(this.todayYmd()), k0 = Math.min.apply(null, ks), all0 = this.readCloses(), TL = this.teacherList(), nmOf = t => String(t[0]).replace(' 원장님', '');
+    const months = []; for (let k = k0; k < kNow; k++) if (this.closeDue(k) && TL.some(t => { const ck = this.ymK(k) + '|' + nmOf(t); return !all0[ck] && !all0['_open|' + ck]; })) months.push(k);
+    if (!months.length) return;
+    this._acRun = true; let n = 0;
+    // 오래된 달부터 한 달씩 (다음 달 계산이 앞 달 마감 상태에서 이어지도록 달마다 바로 저장), 달마다 원래 화면으로 돌려놓고 쉬어 감
+    const step = () => {
+      const MON = months.shift();
+      if (MON === undefined) { this._acRun = false; if (n && A.toast) A.toast('지난 달 출석부 ' + n + '개를 자동 마감했습니다'); return; }
+      const st0 = { teacher: this.state.teacher || 0, sheet: this.state.sheet, extra: this.state.extra, logView: this.state.logView, sel: this.state.sel };
+      const wT = this._wantT, wK = this._wantK, all = this.readCloses();
+      TL.forEach((t, ti) => {
+        const nm = nmOf(t), ck = this.ymK(MON) + '|' + nm; if (all[ck] || all['_open|' + ck]) return;
+        this.setState(Object.assign({ teacher: ti, logView: null }, this.sheetFor(ti)));
+        let i = this.sheetList().findIndex(x => x[1] === MON);
+        if (i < 0) { this.setState({ extra: this.state.extra.concat([MON]).sort((a, b) => b - a) }); i = this.sheetList().findIndex(x => x[1] === MON); }
+        if (i < 0) return;
+        this._curSnaps = {}; this.setState({ sheet: i });
+        all[ck] = { at: Date.now(), by: '자동 마감', auto: true, snaps: Object.assign({}, this._curSnaps || {}) }; n++;
+      });
+      try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {}
+      this.setState(st0); this._wantT = wT; this._wantK = wK;
+      setTimeout(step, 50);
+    };
+    step();
   }
   closedNote(m) {
     const me = (this.tKey() || '').replace(' 원장님', ''), ck = this.ymK(m) + '|' + me;
@@ -2458,6 +2492,7 @@ class Component extends DCLogic {
     // Supabase에서 새로 불러오면 휴원·퇴원·수업 정보 변경을 다시 읽는다
     this._dbl = () => { const c = this.dbMode() ? this.cellsState() : {}; if (c.ev) { this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this._snap = null; this.stampCells(c); } this.setState(Object.assign({ shared: this.readShared(), statusList: this.readStatus() }, c)); if (c.ev) this._pcBase = JSON.stringify(this.buildCells()); setTimeout(() => this.mkSweep(), 300); };
     document.addEventListener('academy:data', this._dbl);
+    if (window === window.top && !/[?&](calc|sheetfor|lstat|pop)=/.test(location.search)) { document.addEventListener('academy:data', () => { clearTimeout(this._acT); this._acT = setTimeout(() => this.autoClose(), 4000); }); setInterval(() => this.autoClose(), 3600000); }
     setTimeout(() => this.mkSweep(), 1500);
     this._bp = () => { if (this.state.printBW) document.documentElement.classList.add('bwp'); this.fitPrint(); };
     this._ap = () => { document.documentElement.classList.remove('bwp'); this.unfitPrint(); };
@@ -4760,8 +4795,8 @@ class Component extends DCLogic {
         const me = (this.tKey() || '').replace(' 원장님', ''), ck = this.ymK(MON) + '|' + me;
         const C = CLOSE[ck], D = st.mcDlg, close = () => this.setState({ mcDlg: null });
         const fd = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); };
-        const TT = { close: [this.kM(MON) + '월 출석부 마감', this.kM(MON) + '월 출석부를 마감할까요?\n\n지금 원생들의 수강권 상태(회차·미납·차액)를 저장합니다. 마감한 뒤에 ' + this.kM(MON) + '월 출석부를 고쳐도 ' + this.kM(MON) + '월 안에서만 바뀌고, 다음 달과 그 뒤 출석부에는 영향을 주지 않습니다.', '마감하기'],
-          open: [this.kM(MON) + '월 마감 풀기', this.kM(MON) + '월 마감을 풀까요?\n\n마감을 풀면 ' + this.kM(MON) + '월 출석부 내용이 다시 다음 달부터의 수강권 계산에 이어집니다. 그동안 ' + this.kM(MON) + '월에서 고친 내용이 다음 달에도 반영됩니다.', '마감 풀기'],
+        const TT = { close: [this.kM(MON) + '월 출석부 마감', this.kM(MON) + '월 출석부를 마감할까요?\n\n지금 원생들의 수강권 상태(회차·미납·차액)를 저장합니다. 마감한 뒤에 ' + this.kM(MON) + '월 출석부를 고쳐도 ' + this.kM(MON) + '월 안에서만 바뀌고, 다음 달과 그 뒤 출석부에는 영향을 주지 않습니다.\n\n마감하지 않아도 ' + this.kM(MON + 1) + '월 15일에 자동 마감됩니다.', '마감하기'],
+          open: [this.kM(MON) + '월 마감 풀기', this.kM(MON) + '월 마감을 풀까요?\n\n마감을 풀면 ' + this.kM(MON) + '월 출석부 내용이 다시 다음 달부터의 수강권 계산에 이어집니다. 그동안 ' + this.kM(MON) + '월에서 고친 내용이 다음 달에도 반영됩니다.\n\n직접 푼 달은 자동 마감되지 않습니다. 다 고친 뒤 다시 마감해 주세요.', '마감 풀기'],
           ended: ['수업 종료한 과목', '이 과목은 수업 종료일이 지나서 출결을 넣을 수 없어요.\n\n종료일을 바꾸려면 수강생대장 원생 수정 창에서 고쳐 주세요.', '확인'],
           moved: ['다른 강사 칸', ((D && D.who) || '다른') + ' 강사님 출석부 칸입니다.\n\n강사 이동 전후 칸이라 여기서는 출결·보강·연기·수납을 넣을 수 없어요. ' + ((D && D.who) || '그') + ' 강사님 탭에서 입력·수정해 주세요.', '확인'],
           bulk: D && D.un ? [this.kM(MON) + '월 마감 한 번에 풀기', '체크한 강사들의 ' + this.kM(MON) + '월 마감을 한 번에 풉니다. 마감을 풀면 ' + this.kM(MON) + '월 출석부 내용이 다시 다음 달부터의 수강권 계산에 이어집니다.', '마감 풀기'] : [this.kM(MON) + '월 출석부 한 번에 마감', '체크한 강사들의 ' + this.kM(MON) + '월 출석부를 지금 한 번에 마감합니다. 각 강사 출석부에서 따로 마감하지 않아도 됩니다.', '마감하기'],
@@ -4778,7 +4813,7 @@ class Component extends DCLogic {
           btnStyle: 'height: 36px; padding: 0 16px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (C ? 'border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450' : 'border: none; background: #00A6AB; color: #FFFFFF'),
           hint: C ? '' : (owner ? '마감하면 이 달을 고쳐도 다음 달에 영향을 주지 않습니다' : ''),
           open: !!D, title: tx[0], msg: tx[1], okLabel: tx[2], hasOk: !!D && D.kind !== 'note' && D.kind !== 'lock' && D.kind !== 'moved' && D.kind !== 'ended', close: close,
-          ok: () => { if (!D) return; if (D.kind === 'stConfirm') { this.setState({ mcDlg: null }); this.applyAStatus(true); return; } if (D.kind === 'lnEnd') { this.setState({ mcDlg: null }); this.endLine(true); return; } if (D.kind === 'bulk') { const ns = Object.keys(D.sel || {}).filter(n => D.sel[n] && (D.un ? !!CLOSE[this.ymK(MON) + '|' + n] : !CLOSE[this.ymK(MON) + '|' + n])); if (!ns.length) { close(); return; } if (D.un) { const all = this.readCloses(); ns.forEach(n => { delete all[this.ymK(MON) + '|' + n]; }); try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {} this.setState({ mcDlg: null }); const A1 = window.academy; if (A1 && A1.toast) A1.toast(ns.length + '명 ' + this.kM(MON) + '월 마감을 풀었습니다'); } else this.bulkClose(ns); return; } if (D.kind === 'close') this.saveClose(ck, true); else if (D.kind === 'open') this.saveClose(ck, false); else close(); },
+          ok: () => { if (!D) return; if (D.kind === 'stConfirm') { this.setState({ mcDlg: null }); this.applyAStatus(true); return; } if (D.kind === 'lnEnd') { this.setState({ mcDlg: null }); this.endLine(true); return; } if (D.kind === 'bulk') { const ns = Object.keys(D.sel || {}).filter(n => D.sel[n] && (D.un ? !!CLOSE[this.ymK(MON) + '|' + n] : !CLOSE[this.ymK(MON) + '|' + n])); if (!ns.length) { close(); return; } if (D.un) { const all = this.readCloses(); ns.forEach(n => { const ck1 = this.ymK(MON) + '|' + n; delete all[ck1]; if (this.closeDue(MON)) all['_open|' + ck1] = Date.now(); }); try { localStorage.setItem('academy.monthClose', JSON.stringify(all)); } catch (e) {} this.setState({ mcDlg: null }); const A1 = window.academy; if (A1 && A1.toast) A1.toast(ns.length + '명 ' + this.kM(MON) + '월 마감을 풀었습니다'); } else this.bulkClose(ns); return; } if (D.kind === 'close') this.saveClose(ck, true); else if (D.kind === 'open') this.saveClose(ck, false); else close(); },
           key: e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } }
         };
       })(),
