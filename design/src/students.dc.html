@@ -43,7 +43,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.2</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.3</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -150,9 +150,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
     </section>
 
     <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; white-space: nowrap">
-      <sc-if value="{{cur.canReg}}" hint-placeholder-val="{{ true }}">
-        <button type="button" class="noexp" onClick="{{regOpen}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; margin-right: auto; border-radius: 9px; font-family: inherit; border: none; background: #00A6AB; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>원생 등록</button>
-      </sc-if>
+      <button type="button" class="noexp" onClick="{{regOpen}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; margin-right: auto; border-radius: 9px; font-family: inherit; border: none; background: #00A6AB; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>원생 등록</button>
       <button type="button" class="noexp" onClick="{{openSheet}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"></path></svg>시트로 보기</button>
       <button type="button" onClick="{{printX}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-size: 13px; font-weight: 600; cursor: pointer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>
@@ -1752,7 +1750,7 @@ class Component extends DCLogic {
       return { on: items.length > 0, items: items, style: 'flex: 1000 1 200px; min-width: 200px; max-width: ' + Math.max(260, items.length * 92) + 'px; display: flex; flex-direction: column; gap: 6px; margin: -4px 0 -4px 8px' };
     })();
     const cur = {
-      id: curSec[2], title: curSec[1], count: curList.filter(s => !s.lineN).length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)), canReg: curSec[0] === 'act',
+      id: curSec[2], title: curSec[1], count: curList.filter(s => !s.lineN).length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)),
       bandStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 16px 16px 0 0; background: ' + curSec[4] + '; border-bottom: 1px solid #E1E6E3',
       dotStyle: 'width: 10px; height: 10px; border-radius: 50%; background: ' + curSec[3],
       countStyle: 'display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600; color: ' + curSec[5]
