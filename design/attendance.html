@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=12"></script>
-<script src="mobatt.js?v=157"></script>
+<script src="mobatt.js?v=158"></script>
 <script src="db.js?v=1.1.1"></script>
 <script src="fx.js?v=10"></script>
 <style>.tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}
@@ -91,7 +91,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.1.1</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.1.2</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2513,6 +2513,8 @@ class Component extends DCLogic {
     // Supabase에서 새로 불러오면 휴원·퇴원·수업 정보 변경을 다시 읽는다
     this._dbl = () => { const c = this.dbMode() ? this.cellsState() : {}; if (c.ev) { this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this._snap = null; this.stampCells(c); } this.setState(Object.assign({ shared: this.readShared(), statusList: this.readStatus() }, c)); if (c.ev) this._pcBase = JSON.stringify(this.buildCells()); setTimeout(() => this.mkSweep(), 300); };
     document.addEventListener('academy:data', this._dbl);
+    // 보강 '시' 칸: 원래 숫자 뒤에 이어 쳐서 12를 넘으면(4 → 47) 방금 친 숫자만 남김
+    document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'mkHour' && +t.value > 12) t.value = t.value.slice(-1); });
     if (window === window.top && !/[?&](calc|sheetfor|lstat|pop)=/.test(location.search)) { document.addEventListener('academy:data', () => { clearTimeout(this._acT); this._acT = setTimeout(() => this.autoClose(), 4000); }); setInterval(() => this.autoClose(), 3600000); }
     setTimeout(() => this.mkSweep(), 1500);
     this._bp = () => { if (this.state.printBW) document.documentElement.classList.add('bwp'); this.fitPrint(); };
@@ -3288,7 +3290,7 @@ class Component extends DCLogic {
     const links = Object.assign({}, this.state.mkLinks), times = Object.assign({}, this.state.mkTimes), items = [];
     cells.forEach(c => {
       const lk = curM + '-' + c.d + '-' + c.sid, mm = links[lk] && /^(\d+)\/(\d+)/.exec(links[lk]);
-      if (mm) { let tm = curM - this.kM(curM) + +mm[1]; if (tm < curM - 6) tm += 12; else if (tm > curM + 6) tm -= 12; const td = +mm[2], ev = (this.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
+      if (mm) { let tm = curM - this.kM(curM) + +mm[1]; if (tm < curM - 6) tm += 12; else if (tm > curM + 6) tm -= 12; const td = +mm[2], ev = (this.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } else if (tm === curM && td === +c.d) delete times[lk]; }   // 같은 날 보강(시간만 바꿈)
       delete links[lk];
     });
     return { items, times, links };
@@ -3296,13 +3298,13 @@ class Component extends DCLogic {
   // 보강 칸이 다른 출결로 바뀌거나 지워지면: 그 보강으로 잡아 둔 날의 'M'(출결 없을 때)·시간·연결도 같이 지움
   mkDrop(patch, sweep) {
     const ml = this.state.mkLinks || {}, evOf = m => m === 11 ? (patch.ev || (patch.evByMonth || {})[m]) : (patch.evByMonth || {})[m];
-    const gone = [];
-    if (sweep) Object.keys(ml).forEach(lk => { const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (q && ((this.monthEvents(+q[1]) || {})[q[3]] || {})[+q[2]] !== '보') gone.push({ m: +q[1], d: +q[2], sid: q[3] }); });
+    const gone = [], same = lk => { const q = /^(\d+)-(\d+)-(.+)$/.exec(lk), T = q && this.mkTgt(+q[1], ml[lk]); return !!T && T.m === +q[1] && T.d === +q[2]; }, LS = v => v === '수' || v === '결';   // same = 같은 날 보강(시간만 바꿈)
+    if (sweep) Object.keys(ml).forEach(lk => { const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (q && ((this.monthEvents(+q[1]) || {})[q[3]] || {})[+q[2]] !== '보' && !(same(lk) && LS(((this.monthEvents(+q[1]) || {})[q[3]] || {})[+q[2]]))) gone.push({ m: +q[1], d: +q[2], sid: q[3] }); });
     else Object.keys(ml).forEach(lk => {
       const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (!q) return;
       const m = +q[1], d = +q[2], sid = q[3], nev = evOf(m); if (!nev) return;
       const was = ((this.monthEvents(m) || {})[sid] || {})[d], now = (nev[sid] || {})[d];
-      if (was === '보' && now !== '보') gone.push({ m, d, sid });
+      if (same(lk) ? (was === '보' && now !== '보' && !LS(now)) || (LS(was) && now && now !== '보' && !LS(now)) : was === '보' && now !== '보') gone.push({ m, d, sid });
     });
     if (!gone.length) return false;
     const links = Object.assign({}, ml), times = Object.assign({}, this.state.mkTimes), msg = [];
@@ -3310,6 +3312,7 @@ class Component extends DCLogic {
     gone.forEach(c => {
       const o = this.mkOld([{ d: c.d, sid: c.sid }], c.m);
       msg.push(ml[c.m + '-' + c.d + '-' + c.sid]);
+      if (same(c.m + '-' + c.d + '-' + c.sid)) delete times[c.m + '-' + c.d + '-' + c.sid];
       delete links[c.m + '-' + c.d + '-' + c.sid];
       o.items.forEach(it => {
         delete times[it.m + '-' + it.d + '-' + it.sid];
@@ -3337,8 +3340,16 @@ class Component extends DCLogic {
     Object.keys(ml).forEach(lk => {
       const q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (!q) return;
       const m0 = +q[1], d0 = +q[2], sid = q[3];
-      if ((cur(m0)[sid] || {})[d0] !== '보') return;
       const T = this.mkTgt(m0, ml[lk]); if (!T) return;
+      if (T.m === m0 && T.d === d0) {   // 같은 날 보강: 출석·결석을 지우면 다시 '보' + 시간으로
+        const w0 = ((this.monthEvents(m0) || {})[sid] || {})[d0];
+        if (sweep || !evNew(m0) || (w0 !== '수' && w0 !== '결') || (cur(m0)[sid] || {})[d0]) return;
+        P.evByMonth = P.evByMonth || Object.assign({}, this.state.evByMonth);
+        const al = Object.assign({}, cur(m0)); al[sid] = Object.assign({}, al[sid] || {}, { [d0]: '보' });
+        if (m0 === 11) P.ev = al; else P.evByMonth[m0] = al;
+        changed = true; return;
+      }
+      if ((cur(m0)[sid] || {})[d0] !== '보') return;
       const was = ((this.monthEvents(T.m) || {})[sid] || {})[T.d], now = (cur(T.m)[sid] || {})[T.d];
       if (now) return;
       if (!sweep && !evNew(T.m)) return;
@@ -3383,6 +3394,7 @@ class Component extends DCLogic {
     const tv = hh >= 1 && hh <= 12 ? hh + ':' + String(nn >= 0 && nn <= 59 ? nn : 0).padStart(2, '0') : '';
     const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dv);
     if (!mt) { if (dEl) dEl.focus(); return; }
+    if (hEl && hEl.value.trim() && !tv) { hEl.focus(); return; }   // 시가 1~12가 아니면 시간 없이 저장하지 않고 그 칸으로
     const m = this.kOf(dv), d = +mt[3];
     const curM = this.sheetList()[this.state.sheet][1] || 11;
     const cells = this.selCells();
@@ -4297,7 +4309,7 @@ class Component extends DCLogic {
               // 보강 날짜 칸(M): '보강' (+ 시간) + 아래 파랑 띠
               ...(x.kind === 'M' || x.sameMk ? { mkb: true, mkbT: st.mkTimes[MON + '-' + x.d + '-' + s.id] || '', text: '', chip: 'display: none' } : { mkb: false }),
               ...(x.kind === 'V' ? { text: '', chip: 'display: none' } : {}),
-              key: R + '-' + x.d, mk: x.kind || '', mkWas: (x.kind === '수' || x.kind === '결') && !!st.mkTimes[MON + '-' + x.d + '-' + s.id], mkT: st.mkTimes[MON + '-' + x.d + '-' + s.id] || '', mPay: !!x.pay,
+              key: R + '-' + x.d, mk: x.kind || '', mkSame: !!x.sameMk, mkWas: (x.kind === '수' || x.kind === '결') && !!st.mkTimes[MON + '-' + x.d + '-' + s.id], mkT: st.mkTimes[MON + '-' + x.d + '-' + s.id] || '', mPay: !!x.pay,
               title: x.kind === '보' && st.mkLinks[MON + '-' + x.d + '-' + s.id] ? '보강 → ' + st.mkLinks[MON + '-' + x.d + '-' + s.id] : x.kind === 'M' ? x.what : st.mkTimes[MON + '-' + x.d + '-' + s.id] ? x.what + ' · 보강 일정 ' + st.mkTimes[MON + '-' + x.d + '-' + s.id] : '',
               down: e => this.selDown(e, R, x.d),
               enter: () => this.selEnter(R, x.d),

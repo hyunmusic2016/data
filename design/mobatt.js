@@ -429,7 +429,7 @@
     var any = false, sepDone = false;
     // 이 날 보강·체험 원생은 맨 위 상자로 옮기고 원래 요일 묶음에서는 뺌
     var mvSet = {}, mkR = [], trR = [];
-    groups.forEach(function (g) { (g.rows || []).forEach(function (r, i) { if (hide[r.mR] && hide[r.mR](D)) return; var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' || c.mkWas) { mvSet[r.mR] = 1; mkR.push([g, r, i]); } else if (S.trMap[r.mSid] && r.mTr && r.mTr(D)) { mvSet[r.mR] = 1; trR.push([g, r, i]); } }); });
+    groups.forEach(function (g) { (g.rows || []).forEach(function (r, i) { if (hide[r.mR] && hide[r.mR](D)) return; var c = (r.cells || [])[D - 1] || {}; if (c.mk === 'M' || c.mkSame || c.mkWas) { mvSet[r.mR] = 1; mkR.push([g, r, i]); } else if (S.trMap[r.mSid] && r.mTr && r.mTr(D)) { mvSet[r.mR] = 1; trR.push([g, r, i]); } }); });
     var tmOf = function (x) { var c = (x[1].cells || [])[D - 1] || {}; return tmK(c.mkT ? c.mkT : c.mk === 'M' && /\d/.test(c.text || '') ? c.text : ((S.trMap[x[1].mSid] || {}).tm || x[1].time)); };
     mkR.sort(function (a, b) { return tmOf(a) - tmOf(b); }); trR.sort(function (a, b) { return tmOf(a) - tmOf(b); });
     var cardH = function (g, r, i, top) {
@@ -443,7 +443,7 @@
         var txt = (r.subParts || []).filter(function (p) { return !/\d+\/\d+|D[-+]|^[\s,()]*$/.test(p.t); }).map(function (p) { return '<span style="' + esc(p.style) + '">' + esc(p.t) + '</span>'; }).join('') + (r.diffLine ? '<br><span style="' + esc(r.diffStyle) + '">' + esc(r.diffLine) + '</span>' : '');
         var pro = !!(r.mProOn && r.mProOn(D));
         var lc = r.mLtC ? r.mLtC(D) : '';
-        var mkc = (cell.mk === 'M' || cell.mkWas) && !locked ? '<span class="mkc">' + mkWord + (cell.mkT ? ' ' + esc(cell.mkT) : !cell.mkWas && /\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (cell.mkWas ? (cell.mk === '결' ? ' · 결석' : ' · 출석') : /· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
+        var mkc = (cell.mk === 'M' || cell.mkSame || cell.mkWas) && !locked ? '<span class="mkc">' + mkWord + (cell.mkT ? ' ' + esc(cell.mkT) : !cell.mkWas && /\d/.test(cell.text || '') ? ' ' + esc(cell.text) : '') + (cell.mkWas ? (cell.mk === '결' ? ' · 결석' : ' · 출석') : /· 출석/.test(cell.title || '') ? ' · 출석' : /· 결석/.test(cell.title || '') ? ' · 결석' : '') + '</span>' : '';
         if (top && mkc) { if (cell.mkT || (!cell.mkWas && /\d/.test(cell.text || ''))) TBT.push(cell.mkT || cell.text); mkc = ''; }
         var tx = !locked && S.trMap[r.mSid], trc = tx ? '<span class="trc">체험' + (tx.tm ? ' ' + esc(tx.tm) : '') + (tx.st ? ' · ' + tx.st : '') + '</span>' : '';
         if (top && trc) { if (tx.tm) TBT.push(tx.tm); trc = ''; }
@@ -451,7 +451,7 @@
           '<button class="cb nm" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="name"><span class="nmw"><span class="nl"><b>' + esc(r.name) + (r.chgTip ? '<span class="dot"></span>' : '') + '</b>' + (!top && r.hasTime !== false && r.time ? '<span class="tm">' + esc(r.time) + '</span>' : '') + bad + '</span>' + mkc + trc + (r.stTxt ? '<small><span style="' + esc(r.stStyle) + '">' + esc(r.stTxt) + '</span></small>' : '') + '</span>' + I.rs + '</button><span class="vsep"></span>' +
           '<button class="cb tk" data-g="' + esc(g.key) + '" data-i="' + i + '" data-a="tk">' + dots + '<span class="tkt">' + txt + '</span>' + I.rs + '</button></div>';
         if (locked) h += '<div class="lock">' + ((C._rowEnd || [])[R] && D > C._rowEnd[R] ? '수업 종료한 과목이에요' : '다른 강사 칸이에요') + '</div>';
-        else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + ((mk === 'M' ? (/· 출석/.test(cell.title || '') ? '수' : /· 결석/.test(cell.title || '') ? '결' : '') : mk) === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+        else h += '<div class="acts">' + KIND.map(function (k) { return '<button class="ab ' + k[2] + ((mk === 'M' ? (/· 출석/.test(cell.title || '') ? '수' : /· 결석/.test(cell.title || '') ? '결' : '') : cell.mkSame ? '' : mk) === k[0] ? ' on' : '') + '" data-g="' + esc(g.key) + '" data-i="' + i + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
         if (!locked && r.mId && C.mkTgt) { var ML = C.state.mkLinks || {}, here = K * 40 + D;
           Object.keys(ML).forEach(function (lk) { var q = /^(\d+)-(\d+)-(.+)$/.exec(lk); if (!q || q[3] !== r.mId) return;
             var m0 = +q[1], d0 = +q[2]; if (((C.monthEvents(m0) || {})[r.mId] || {})[d0] !== '보') return;
@@ -657,7 +657,7 @@
         cells.forEach(function (c) {
           items.push({ m: curM, sid: c.sid, d: c.d, v: '' });
           var lk = curM + '-' + c.d + '-' + c.sid, L = links[lk], mm = L && /^(\d+)\/(\d+)/.exec(L);
-          if (mm) { var tm = curM - C.kM(curM) + +mm[1]; if (tm < curM - 6) tm += 12; else if (tm > curM + 6) tm -= 12; var td = +mm[2], ev = (C.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } }
+          if (mm) { var tm = curM - C.kM(curM) + +mm[1]; if (tm < curM - 6) tm += 12; else if (tm > curM + 6) tm -= 12; var td = +mm[2], ev = (C.monthEvents(tm) || {})[c.sid] || {}; if (ev[td] === 'M' && !ev['s' + td]) { items.push({ m: tm, sid: c.sid, d: td, v: '' }); delete times[tm + '-' + td + '-' + c.sid]; } else if (tm === curM && td === +c.d) delete times[lk]; }
           delete links[lk];
         });
         var p = C.writeCells(items, ''); p.mkTimes = times; p.mkLinks = links; p.pop = null; C.commit(p);
@@ -671,6 +671,7 @@
       }
       // 보강 날짜 칸('M'): 그 칸의 출결(출석·결석)을 기준으로 묻기
       if (cur === 'M') { var tt0 = ((r.cells || [])[S.day - 1] || {}).title || ''; cur = /· 출석/.test(tt0) ? '수' : /· 결석/.test(tt0) ? '결' : ''; }
+      if (cur === '보' && ((r.cells || [])[S.day - 1] || {}).mkSame) cur = '';   // 같은 날 보강(시간만 바꿈): 출결을 새로 넣는 것으로 물음
       if (!cur) { ask({ mk: v, color: KC[v], title: kName(v), msg: kName(v) + '으로 입력할까요?', okTxt: kName(v) + ' 입력', ok: function () { run(function () { C.applyMark(v); }); } }); return; }
       if (cur === v) { ask({ mk: v, color: '#D92D20', del: true, title: kName(v) + ' 지우기', msg: '입력한 ' + kName(v) + '을(를) 지울까요?', okTxt: '지우기', ok: function () { run(function () { C.clearPart('att'); }, kName(v) + ' 지움'); } }); return; }
       ask({ mk: v, color: KC[v], title: kName(cur) + ' → ' + kName(v), msg: kName(cur) + '을(를) ' + kName(v) + '(으)로 바꿀까요?', okTxt: '바꾸기', ok: function () { run(function () { C.applyMark(v); }, kName(v) + '(으)로 바꿈'); } }); return;
