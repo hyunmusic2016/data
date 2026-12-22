@@ -10,7 +10,9 @@
 <script src="logpanel.js?v=12"></script>
 <script src="db.js?v=1.1.1"></script>
 <script src="fx.js?v=10"></script>
-<style>.xrow:not(.xon),.xgrp:not(.xon){display:none!important}.expitem:hover{background:#F2F5F3!important}.shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
+<style>@media (max-width: 1520px) { .qbox { width: 130px !important; } }
+@media (max-width: 760px) { #ltBar { flex: 1 1 100% !important; max-width: none !important; margin: 0 !important; } }
+.xrow:not(.xon),.xgrp:not(.xon){display:none!important}.expitem:hover{background:#F2F5F3!important}.shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
 @media print{.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}}
 
 body{margin:0;background:#F3F5F4}
@@ -64,7 +66,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -79,6 +81,12 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <span style="{{cur.dotStyle}}"></span>
         <span style="font-size: 15px; font-weight: 600">{{cur.title}}</span>
         <span id="secCount" style="{{cur.countStyle}}">{{cur.count}}명</span>
+        <sc-if value="{{ltBar.on}}" hint-placeholder-val="{{ true }}">
+          <span id="ltBar" role="group" aria-label="레슨 유형별 재원생 수" style="{{ltBar.style}}">
+            <span style="display: flex; gap: 2px; height: 9px; border-radius: 999px; overflow: hidden"><sc-for list="{{ltBar.items}}" as="lt" hint-placeholder-count="3"><span title="{{lt.title}}" style="{{lt.seg}}"></span></sc-for></span>
+            <span style="display: flex; flex-wrap: wrap; gap: 2px 13px"><sc-for list="{{ltBar.items}}" as="lt" hint-placeholder-count="3"><span title="{{lt.title}}" style="{{lt.style}}"><span style="{{lt.dot}}"></span>{{lt.label}}<b style="{{lt.num}}">{{lt.n}}</b></span></sc-for></span>
+          </span>
+        </sc-if>
         <span style="font-size: 12px; color: #8A949E">{{cur.note}}</span>
         <span style="flex: 1"></span>
         <sc-if value="{{fltRes.on}}" hint-placeholder-val="{{ false }}"><span class="noexp" title="필터로 걸러낸 원생 수" style="{{fltRes.style}}">필터 결과 <b style="font-weight: 600">{{fltRes.n}}</b>명</span></sc-if>
@@ -117,7 +125,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
           </sc-if>
         </div>
         <label for="q" style="position: absolute; left: -9999px">이름, 보호자, 전화번호, 등록번호로 찾기</label>
-        <span class="noexp" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; width: 180px; box-sizing: border-box">
+        <span class="noexp qbox" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; width: 180px; box-sizing: border-box">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A949E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
           <input id="q" type="text" defaultValue="{{q}}" placeholder="" onInput="{{onSearch}}" onFocus="{{onSearchFocus}}" onBlur="{{onSearchBlur}}" onKeyDown="{{onSearchKey}}" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 13px; color: #17201C">
         </span>
@@ -130,12 +138,6 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         </div>
       </div>
 
-      <sc-if value="{{ltBar.on}}" hint-placeholder-val="{{ true }}">
-        <div id="ltBar" aria-label="레슨 유형별 재원생 수" style="{{ltBar.style}}">
-          <span style="font-size: 12.5px; font-weight: 600; color: #5E6873; margin-right: 4px">레슨 유형</span>
-          <sc-for list="{{ltBar.items}}" as="lt" hint-placeholder-count="3"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.label}}<b style="font-weight: 600; font-size: 14px">{{lt.n}}</b></span></sc-for>
-        </div>
-      </sc-if>
       <div id="tableScroll" class="shellscroll" style="overflow-x: auto; border-radius: 0 0 16px 16px">
         <div style="{{tableMin}}">
           <div style="{{gridHead}}">
@@ -1761,14 +1763,18 @@ class Component extends DCLogic {
     // 필터를 걸었을 때 필터 버튼 왼쪽에 걸러낸 원생 수 (검색어와 상관없이 필터만 기준)
     const fltRes = { on: FG.some(g => (F[g[0]] || []).length), n: curList.filter(pass).length,
       style: 'display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid #A9DCDE; background: #FFFFFF; color: #007E82; font-size: 13px; white-space: nowrap' };
-    // 재원 탭 제목 줄 아래 띠: 레슨 유형별 재원생 수 (오늘까지 적용된 수강료 기준, 필터와 상관없이 전체, 추가 과목 줄은 빼고 원생 수). 설정 > 레슨 유형 순서·색
+    // 재원 탭 제목 줄, 재원생 수 오른쪽: 레슨 유형별 비율 막대 + 명수 (오늘까지 적용된 수강료 기준, 필터와 상관없이 전체, 추가 과목 줄은 빼고 원생 수). 설정 > 레슨 유형 순서·색
     const ltBar = (() => {
       const L = curSec[0] === 'act' ? curList.filter(s => !s.lineN) : [], by = {};
       L.forEach(s => { const t = this.ltOf(s), k = t ? t.id : 'x'; by[k] = (by[k] || 0) + 1; });
-      const chip = (label, n, c, brd) => ({ label: label, n: n, title: label + ' ' + n + '명', style: 'display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; background: ' + c[0] + '; color: ' + c[1] + '; font-size: 12.5px; font-weight: 600; white-space: nowrap; ' + (brd || 'box-shadow: 0 0 0 1.5px #FFFFFF') });
-      const items = this.lessonTypes().filter(t => by[t.id]).map(t => chip(this.ltName(t), by[t.id], t.bg ? [t.bg, t.fg] : t.cls === 'pro' ? ['#EDE6FA', '#7A5FBF'] : ['#DDF3F3', '#007E82']));
-      if (by.x) items.push(chip('직접 입력', by.x, ['#FFFFFF', '#5E6873'], 'border: 1px dashed #AEB7B2'));
-      return { on: items.length > 0, items: items, style: 'flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-height: 42px; padding: 7px 22px; box-sizing: border-box; background: #F4FBFB; border-bottom: 1px solid #E1E6E3' };
+      // 막대 색 = 유형 글자색과 같은 색깔의 중간 밝기
+      const mid = h => { const n = parseInt(String(h).slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, X = Math.max(r, g, b), N = Math.min(r, g, b), d = X - N; if (d < 0.1) return '#9AA5AE'; const H = (X === r ? ((g - b) / d + 6) % 6 : X === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return 'hsl(' + Math.round(H) + ', 62%, 68%)'; };
+      const item = (label, n, bar, fg) => ({ label: label, n: n, title: label + ' ' + n + '명',
+        seg: 'flex: ' + n + ' 1 0; min-width: 4px; background: ' + bar, dot: 'width: 7px; height: 7px; flex: none; border-radius: 50%; background: ' + bar,
+        num: 'font-weight: 600; font-size: 13px; color: ' + fg, style: 'display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: #4A5560; white-space: nowrap' });
+      const items = this.lessonTypes().filter(t => by[t.id]).map(t => t.bg ? item(this.ltName(t), by[t.id], mid(t.fg), t.fg) : t.cls === 'pro' ? item(this.ltName(t), by[t.id], '#A78BDB', '#7A5FBF') : item(this.ltName(t), by[t.id], '#00A6AB', '#007E82'));
+      if (by.x) items.push(item('직접 입력', by.x, '#B4BDC3', '#5E6873'));
+      return { on: items.length > 0, items: items, style: 'flex: 1000 1 200px; min-width: 200px; max-width: ' + Math.max(260, items.length * 92) + 'px; display: flex; flex-direction: column; gap: 6px; margin: -4px 0 -4px 8px' };
     })();
     const cur = {
       id: curSec[2], title: curSec[1], count: curList.filter(s => !s.lineN).length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)), canReg: curSec[0] === 'act',
