@@ -64,7 +64,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.1.4</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -130,6 +130,12 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         </div>
       </div>
 
+      <sc-if value="{{ltBar.on}}" hint-placeholder-val="{{ true }}">
+        <div id="ltBar" aria-label="레슨 유형별 재원생 수" style="{{ltBar.style}}">
+          <span style="font-size: 12.5px; font-weight: 600; color: #5E6873; margin-right: 4px">레슨 유형</span>
+          <sc-for list="{{ltBar.items}}" as="lt" hint-placeholder-count="3"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.label}}<b style="font-weight: 600; font-size: 14px">{{lt.n}}</b></span></sc-for>
+        </div>
+      </sc-if>
       <div id="tableScroll" class="shellscroll" style="overflow-x: auto; border-radius: 0 0 16px 16px">
         <div style="{{tableMin}}">
           <div style="{{gridHead}}">
@@ -1755,6 +1761,15 @@ class Component extends DCLogic {
     // 필터를 걸었을 때 필터 버튼 왼쪽에 걸러낸 원생 수 (검색어와 상관없이 필터만 기준)
     const fltRes = { on: FG.some(g => (F[g[0]] || []).length), n: curList.filter(pass).length,
       style: 'display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid #A9DCDE; background: #FFFFFF; color: #007E82; font-size: 13px; white-space: nowrap' };
+    // 재원 탭 제목 줄 아래 띠: 레슨 유형별 재원생 수 (오늘까지 적용된 수강료 기준, 필터와 상관없이 전체, 추가 과목 줄은 빼고 원생 수). 설정 > 레슨 유형 순서·색
+    const ltBar = (() => {
+      const L = curSec[0] === 'act' ? curList.filter(s => !s.lineN) : [], by = {};
+      L.forEach(s => { const t = this.ltOf(s), k = t ? t.id : 'x'; by[k] = (by[k] || 0) + 1; });
+      const chip = (label, n, c, brd) => ({ label: label, n: n, title: label + ' ' + n + '명', style: 'display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; background: ' + c[0] + '; color: ' + c[1] + '; font-size: 12.5px; font-weight: 600; white-space: nowrap; ' + (brd || 'box-shadow: 0 0 0 1.5px #FFFFFF') });
+      const items = this.lessonTypes().filter(t => by[t.id]).map(t => chip(this.ltName(t), by[t.id], t.bg ? [t.bg, t.fg] : t.cls === 'pro' ? ['#EDE6FA', '#7A5FBF'] : ['#DDF3F3', '#007E82']));
+      if (by.x) items.push(chip('직접 입력', by.x, ['#FFFFFF', '#5E6873'], 'border: 1px dashed #AEB7B2'));
+      return { on: items.length > 0, items: items, style: 'flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-height: 42px; padding: 7px 22px; box-sizing: border-box; background: #F4FBFB; border-bottom: 1px solid #E1E6E3' };
+    })();
     const cur = {
       id: curSec[2], title: curSec[1], count: curList.filter(s => !s.lineN).length, note: curSec[6], rows: curRows.concat(xRows), empty: curRows.length === 0 && !xRows.some(r => /xon/.test(r.rowCls)), canReg: curSec[0] === 'act',
       bandStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 16px 16px 0 0; background: ' + curSec[4] + '; border-bottom: 1px solid #E1E6E3',
@@ -2002,7 +2017,7 @@ class Component extends DCLogic {
       // 제목 아이콘 = 지금 탭 색 (재원 청록 · 휴원 주황 · 퇴원 빨강)
       titleHL: 'font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; padding: 0 2px; background-image: linear-gradient(transparent 62%, ' + ({ act: '#BFEAEB', rest: '#F6DDAE', out: '#F4C9C5' }[curSec[0]]) + ' 62%, ' + ({ act: '#BFEAEB', rest: '#F6DDAE', out: '#F4C9C5' }[curSec[0]]) + ' 92%, transparent 92%)',
       titleLogo: 'width: 32px; height: 32px; flex: none; border-radius: 10px; background: ' + curSec[3] + '; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px ' + curSec[3] + '52',
-      q: st.q, tabs: tabs, stats: stats, cur: cur, flt: flt, fltRes: fltRes, colsCfg: colsCfg, headCols: headCols.slice(0, nMain), xHeads: headCols.slice(nMain),
+      q: st.q, tabs: tabs, stats: stats, cur: cur, ltBar: ltBar, flt: flt, fltRes: fltRes, colsCfg: colsCfg, headCols: headCols.slice(0, nMain), xHeads: headCols.slice(nMain),
       tableMin: 'min-width: ' + minW + 'px',
       pt: pt, pr: pr,
       actHead: hBase + 'justify-content: center; position: relative; background: #F7F9F8',
