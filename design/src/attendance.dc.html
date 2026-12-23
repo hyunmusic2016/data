@@ -10,8 +10,9 @@
 <x-dc>
 <helmet>
 <style>/* 좁은 화면(노트북): 레슨횟수·재원 칩 두 줄, 강사 칸 좁게 */
-  @media (max-width: 1620px) { .hpt { flex: 0 1 230px !important; min-width: 150px; } .hpbox:has(.hpch) .hpic { display: none !important; } .hpbox:has(.hpch) > span { padding-left: 16px !important; } }
-  @media (max-width: 1480px) { .hpbox { padding: 0 10px !important; } .hpsep { margin: 0 11px !important; } .hpch { max-width: 60px !important; } .hpch:has(> :nth-child(5)) { max-width: 90px !important; } .hpch:has(> :nth-child(3)) > span { height: 17px !important; font-size: 11px !important; } .hpt { flex: 0 1 230px !important; min-width: 150px; } }
+  html.tdesk .hpt { width: 230px !important; padding-right: 0 !important; justify-content: flex-start !important; }
+@media (max-width: 1620px) { html.tdesk .hpt { flex: 0 1 230px !important; min-width: 150px; } .hpbox:has(.hpch) .hpic { display: none !important; } .hpbox:has(.hpch) > span { padding-left: 16px !important; } }
+  @media (max-width: 1480px) { html:not(.tdesk) .hpt { min-width: 0 !important; padding: 0 12px !important; } .hpbox { padding: 0 10px !important; } .hpsep { margin: 0 11px !important; } .hpch { max-width: 60px !important; } .hpch:has(> :nth-child(5)) { max-width: 90px !important; } .hpch:has(> :nth-child(3)) > span { height: 17px !important; font-size: 11px !important; } html.tdesk .hpt { flex: 0 1 230px !important; min-width: 150px; } }
 .tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}.shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
 @media print{.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}}
 .ponly{display:none!important}.psum{display:none!important}@media print{:root{--psum:60px}.psum{display:flex!important}}@media print{.ponly{display:flex!important}.scronly{display:none!important}}.phead{position:sticky;top:0;z-index:6;background:#FFFFFF;box-shadow:0 6px 10px -8px rgba(23,32,28,.25)}@media print{.phead{position:static!important;box-shadow:none!important}}
@@ -75,7 +76,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.4</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.5</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4491,7 +4492,7 @@ class Component extends DCLogic {
       pNum: 'font-size: 17px; font-weight: 600; color: ' + PC[1] + '; line-height: 1',
       pUnit: 'margin-left: 2px; font-size: 13px; font-weight: 600; color: #5E6873',
       chips: 'display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; max-width: 90px',
-      teacher: 'width: 230px; flex: none; display: flex; align-items: center; gap: 10px; padding-left: 16px; box-sizing: border-box; border-left: 1px solid #EBEEEC',
+      teacher: 'min-width: 170px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-left: 16px; padding-right: 20px; box-sizing: border-box; border-left: 1px solid #EBEEEC',
       // 출석부·수업일지·업무일지 버튼은 어느 화면에서나 이 순서로 (그 강사 탭에서 쓸 수 있는 것만, 출석부밖에 없으면 버튼 없음)
       nav: (() => { const L = ['att', 'class', 'work'].filter(k => kOk(k)); return L.length < 2 ? [] : L; })().map(k => ({ on: k === hKind ? 'true' : 'false', label: KC[k][0], isAtt: k === 'att', isClass: k === 'class', isWork: k === 'work',
         go: () => { if (k !== hKind) this.setState({ logView: k === 'att' ? null : k, sel: null, pop: null }); },
