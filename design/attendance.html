@@ -95,7 +95,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.6</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.7</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4503,7 +4503,7 @@ class Component extends DCLogic {
       // 제목 아이콘 = 지금 강사 탭 색 (강사 탭 칩과 같은 바탕·글자색)
       logo: hKind !== 'att' ? 'width: 32px; height: 32px; flex: none; border-radius: 10px; background: ' + KC[hKind][1] + '; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px ' + KC[hKind][2] : (() => { const tc = this.teacherColor(String(this.tKey() || '').replace(' 원장님', '')); return 'width: 32px; height: 32px; flex: none; border-radius: 10px; background: ' + tc[0] + '; color: ' + tc[1] + '; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1px ' + tc[1] + '22, 0 4px 12px ' + tc[1] + '2E'; })(),
       // 레슨횟수 · 재원 = 한 줄 알약 하나 (시안 H안, 강사 색 + 동그란 아이콘): 글자 · 숫자+단위 · 칩, 가운데 짧은 세로줄. 칩은 유형·과목이 둘 이상일 때만, 많으면 작게 두 줄로
-      pillBox: 'flex: none; display: flex; align-items: center; padding: 0 18px; box-sizing: border-box; border-left: 1px solid #EBEEEC',
+      pillBox: 'flex: none; display: flex; align-items: center; padding: 0 18px; box-sizing: border-box; background: linear-gradient(#D5DBD8, #D5DBD8) left center / 1px 22px no-repeat',
       pill: 'display: inline-flex; align-items: center; height: 42px; padding: 0 16px 0 9px; box-sizing: border-box; border: 1px solid ' + mx(PC[0], 0.2) + '; border-radius: 999px; background: ' + mx(PC[0], 0.68) + '; font-size: 12.5px; font-weight: 600; color: #5E6873; white-space: nowrap',
       pIc: 'width: 26px; height: 26px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; color: ' + PC[1],
       lesson: 'display: inline-flex; align-items: center; gap: 8px; height: 100%; cursor: pointer',
@@ -4512,7 +4512,7 @@ class Component extends DCLogic {
       pNum: 'font-size: 17px; font-weight: 600; color: ' + PC[1] + '; line-height: 1',
       pUnit: 'margin-left: 2px; font-size: 13px; font-weight: 600; color: #5E6873',
       chips: 'display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; max-width: 90px',
-      teacher: 'flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; box-sizing: border-box; border-left: 1px solid #EBEEEC',
+      teacher: 'flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; box-sizing: border-box; background: linear-gradient(#D5DBD8, #D5DBD8) left center / 1px 22px no-repeat',
       // 출석부·수업일지·업무일지 버튼은 어느 화면에서나 이 순서로 (그 강사 탭에서 쓸 수 있는 것만, 출석부밖에 없으면 버튼 없음)
       nav: (() => { const L = ['att', 'class', 'work'].filter(k => kOk(k)); return L.length < 2 ? [] : L; })().map(k => ({ on: k === hKind ? 'true' : 'false', label: KC[k][0], isAtt: k === 'att', isClass: k === 'class', isWork: k === 'work',
         go: () => { if (k !== hKind) this.setState({ logView: k === 'att' ? null : k, sel: null, pop: null }); },
