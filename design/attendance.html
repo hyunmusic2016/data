@@ -95,7 +95,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.8</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.9</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4548,8 +4548,8 @@ class Component extends DCLogic {
     const mnCur = (sheets[st.sheet] || [])[1] > 0 ? sheets[st.sheet][1] : MON, mnTodayK = this.kOf(this.todayYmd());
     // 그 달 시트로 감: 없으면 새로 만듦
     const mnGo = k => { if (!(k > 0)) return; const L = this.sheetList(), j = L.findIndex(x => x[1] === k);
-      if (j >= 0) { this.setState({ sheet: j, logView: null }); return; }
-      this.setState({ extra: this.state.extra.concat([k]).sort((a, b) => b - a), logView: null });
+      if (j >= 0) { this.setState({ sheet: j }); return; }
+      this.setState({ extra: this.state.extra.concat([k]).sort((a, b) => b - a) });
       const j2 = this.sheetList().findIndex(x => x[1] === k); if (j2 >= 0) this.setState({ sheet: j2 }); };
     const mnPrev = mnCur - 1, mnNext = mnCur + 1;
     // 통계·수입·지출과 같은 네모 ‹ › + 달 글자를 누르면 달 고르기 창(해 ‹ › + 1~12월, 있는 시트 표시, 누르면 mnGo)
