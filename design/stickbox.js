@@ -99,9 +99,11 @@
     if (warns.length) { h += '<div class="sbbox"><h3>정리할 사람</h3>'; warns.forEach(function (w) { h += '<div class="sbwi' + (w[2][0] === 'soft' ? ' soft' : '') + '"><b>' + esc(w[0]) + '</b> ' + w[2][1] + ' · ' + CIR[w[1]] + '번<button type="button" data-x="' + esc(w[0]) + '">빼기</button></div>'; }); h += '</div>'; }
     h += '<div class="sbbox"><h3>보관함 사용 원생 <small>' + users.length + '</small></h3><div class="sbpool">';
     if (!users.length) h += '<div class="sbnone">' + (S.length ? '보관함을 쓰는 재원생이 없어요' : '원생 정보를 불러오는 중이에요') + '</div>';
-    users.slice().sort(function (a, b) { return (where(sl, a.name) >= 0) - (where(sl, b.name) >= 0) || a.name.localeCompare(b.name, 'ko'); }).forEach(function (u) {
+    var posOf = function (n) { var w = where(sl, n); return w < 0 ? [99, 0] : [w, sl[w].indexOf(n)]; };
+    users.slice().sort(function (a, b) { var pa = posOf(a.name), pb = posOf(b.name); return pa[0] - pb[0] || pa[1] - pb[1] || a.name.localeCompare(b.name, 'ko'); }).forEach(function (u, k, arr) {
       var w = where(sl, u.name);
-      h += '<div class="sbpi' + (w >= 0 ? ' placed' : '') + '"' + (w >= 0 ? '' : ' draggable="true"') + ' data-n="' + esc(u.name) + '"><span class="g">⋮⋮</span>' + esc(u.name) + '<span class="t">' + (w >= 0 ? CIR[w] + '번' : esc([u.teacher, u.day].filter(Boolean).join(' · '))) + (u.stat === 'rest' ? ' <b style="font-weight:600;color:#B7791F">휴원</b>' : '') + '</span></div>';
+      if (w < 0 && k > 0 && where(sl, arr[k - 1].name) >= 0) h += '<div class="sbnone">칸에 아직 없는 원생</div>';
+      h +='<div class="sbpi' + (w >= 0 ? ' placed' : '') + '"' + (w >= 0 ? '' : ' draggable="true"') + ' data-n="' + esc(u.name) + '"><span class="g">⋮⋮</span>' + esc(u.name) + '<span class="t">' + (w >= 0 ? CIR[w] + '번' : esc([u.teacher, u.day].filter(Boolean).join(' · '))) + (u.stat === 'rest' ? ' <b style="font-weight:600;color:#B7791F">휴원</b>' : '') + '</span></div>';
     });
     h += '</div></div></div>';
     var wsel = function (k) { return '<select data-st="' + k + '" aria-label="굵기">' + [[300, '가늘게'], [400, '보통'], [500, '조금 굵게'], [600, '굵게'], [700, '더 굵게'], [800, '아주 굵게']].map(function (o) { return '<option value="' + o[0] + '"' + (+ST[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
