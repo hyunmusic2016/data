@@ -66,7 +66,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.10</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.11</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -814,7 +814,7 @@ class Component extends DCLogic {
     if (!window._chgTipOn) { window._chgTipOn = 1; const tip = document.createElement('div'); tip.className = 'noexp noprint'; tip.setAttribute('role', 'tooltip'); tip.style.cssText = 'position: fixed; z-index: 99999; display: none; max-width: 420px; padding: 10px 13px; border-radius: 10px; background: #FFFFFF; border: 1px solid #F3C9A6; box-shadow: 0 6px 20px rgba(23,32,28,0.16); color: #17201C; font-size: 15px; font-weight: 600; line-height: 1.55; white-space: pre-line; pointer-events: none; font-family: \'Paperlogy\', \'Paperlogy 4 Regular\', \'Apple SD Gothic Neo\', \'Malgun Gothic\', sans-serif'; document.body.appendChild(tip);
       document.addEventListener('mouseover', e => { const el = e.target && e.target.closest && e.target.closest('[data-chg]'); const v = el && el.getAttribute('data-chg'); if (!v) { tip.style.display = 'none'; return; } tip.textContent = v; tip.style.display = 'block'; const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight; let x = r.left, y = r.bottom + 6; if (x + w > innerWidth - 8) x = innerWidth - 8 - w; if (y + h > innerHeight - 8) y = r.top - 6 - h; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; });
       document.addEventListener('scroll', () => { tip.style.display = 'none'; }, true); }
-    this._st = e => { if (e.key === 'academy.lessonChanges') this.setState({ shared: this.readShared() }); if (e.key === 'academy.statusChanges') this.setState({ statusShared: this.readStatus() }); if (e.key === 'academy.tickets') this.setState({ tkTick: Date.now() }); };
+    this._st = e => { if (document.activeElement && document.activeElement.id === 'q') { this._stWait = true; return; } if (e.key === 'academy.lessonChanges') this.setState({ shared: this.readShared() }); if (e.key === 'academy.statusChanges') this.setState({ statusShared: this.readStatus() }); if (e.key === 'academy.tickets') this.setState({ tkTick: Date.now() }); };
     window.addEventListener('storage', this._st);
     // Supabase에서 데이터를 불러오면 날짜별 변경·변경 기록·휴원/퇴원·수업 정보 변경을 다시 읽는다
     this._dbl = () => { const A = window.academy; if (!A || !A.data) return; this.setState({ hist: JSON.parse(JSON.stringify(A.data.hist || {})), log: JSON.parse(JSON.stringify(A.data.log || {})), statusShared: this.readStatus(), shared: this.readShared(), changes: {}, added: [] }); };
@@ -2178,7 +2178,7 @@ class Component extends DCLogic {
       onSearch: e => this.liveSearch(e.target.value),
       onSearchFocus: e => { if (!this._pdHook) { this._pdHook = true; window.addEventListener('pointerdown', () => { this._pd = true; }, true); window.addEventListener('pointerup', () => { setTimeout(() => { this._pd = false; }, 0); }, true); } if (this.state.q && !this.state.qEdit) { this.keepCaret(e); this.setState({ qEdit: true }); setTimeout(() => { const n = document.getElementById('q'); if (n) this.liveSearch(n.value); }, 0); } },
       // 검색칸에서 나갈 때 검색어 저장(표를 다시 그림)은 누르던 버튼의 클릭이 끝난 뒤에 한다 (그 전에 그리면 첫 클릭이 씹힘)
-      onSearchBlur: e => { const v = e.target.value; const commit = () => { const a = document.activeElement; if (a && a.id === 'q') return; if (v !== (this.state.q || '') || this.state.qEdit) this.setState({ q: v, qEdit: false }); };
+      onSearchBlur: e => { const v = e.target.value; const commit = () => { const a = document.activeElement; if (a && a.id === 'q') return; if (v !== (this.state.q || '') || this.state.qEdit) this.setState({ q: v, qEdit: false }); if (this._stWait) { this._stWait = false; this.setState({ tkTick: Date.now(), shared: this.readShared(), statusShared: this.readStatus() }); } };
         if (!this._pdHook) { this._pdHook = true; window.addEventListener('pointerdown', () => { this._pd = true; }, true); window.addEventListener('pointerup', () => { setTimeout(() => { this._pd = false; }, 0); }, true); }
         if (this._pd) { let done = false; const go = () => { if (done) return; done = true; window.removeEventListener('click', h, true); setTimeout(commit, 0); }; const h = () => go(); window.addEventListener('click', h, true); setTimeout(go, 3000); }
         else setTimeout(commit, 0); },
