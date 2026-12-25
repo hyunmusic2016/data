@@ -852,6 +852,7 @@
     var sid = sidOfName(e.name); if (!sid) return;
     var v = {}; ['days', 'times', 'stick', 'teacher', 'part'].forEach(function (k) { if (e[k] !== undefined) v[k] = e[k]; });
     if (e.prev) v._prev = e.prev;
+    if (e.line && e.line !== 1) v.line = e.line;
     idMap[e.id] = sb.from('student_terms').insert({ student_id: sid, section: 'lesson', from_date: e.from, value: v, created_by: A.staff.id }).select('id').single()
       .then(function (r) { report(r, '수업 정보 변경'); return r.data ? r.data.id : null; }, function () { return null; });
     return idMap[e.id];
