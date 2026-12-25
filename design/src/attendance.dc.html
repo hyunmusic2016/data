@@ -76,7 +76,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.9</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.10</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1982,10 +1982,10 @@ class Component extends DCLogic {
   }
   openQuick(s) {
     const key = String(s.sid || s.id).replace(/^K/, '');
-    const rows = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === key && x.g !== '퇴휴');
+    const ln = s.line || 1; const rows = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === key && (x.line || 1) === ln && x.g !== '퇴휴');
     const times = {};
     rows.forEach(x => { const m = /^(\d{1,2}):(\d{2})$/.exec(x.time || ''); if (m) times[x.g] = { h: String((+m[1] % 12) || 12), m: m[2] }; });
-    this.setState({ qe: { rowId: s.id, key: key, name: s.name.replace('$', ''), days: rows.map(x => x.g), multi: rows.length > 1, times: times, stick: !!s.stick, date: this.todayYmd(), err: '' } });
+    this.setState({ qe: { rowId: s.id, key: key, line: ln, name: s.name.replace('$', ''), days: rows.map(x => x.g), multi: rows.length > 1, times: times, stick: !!s.stick, date: this.todayYmd(), err: '' } });
     setTimeout(() => { const d = document.getElementById('qeDlg'); if (d) d.focus(); }, 30);
   }
   saveQuick() {
@@ -1997,9 +1997,9 @@ class Component extends DCLogic {
     const days = Q.days.slice().sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b));
     const times = {};
     days.forEach(d => { const t = Q.times[d] || {}; const h = parseInt(t.h, 10); if (h) times[d] = String(h < 12 ? h + 12 : h).padStart(2, '0') + ':' + String(t.m || '0').padStart(2, '0'); });
-    const cur = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === Q.key && x.g !== '퇴휴');
+    const cur = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === Q.key && (x.line || 1) === (Q.line || 1) && x.g !== '퇴휴');
     const prev = { days: cur.map(x => x.g), times: cur.reduce((o, x) => { if (x.time) o[x.g] = x.time; return o; }, {}), stick: !!(cur[0] || {}).stick };
-    const list = this.readShared().concat([{ id: 'L' + Date.now(), at: Date.now(), name: Q.name, from: Q.date, days: days, times: times, prev: prev }]);
+    const list = this.readShared().concat([{ id: 'L' + Date.now(), at: Date.now(), name: Q.name, line: Q.line || 1, from: Q.date, days: days, times: times, prev: prev }]);
     try { localStorage.setItem('academy.lessonChanges', JSON.stringify(list)); } catch (e) {}
     // 옮겨 간 줄을 보여 주고 잠깐 표시
     const before = cur.map(x => x.g).join('·'), after = days.join('·');
