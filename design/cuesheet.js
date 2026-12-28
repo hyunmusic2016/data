@@ -177,33 +177,31 @@ var wt=D.cols.map(function(c){var el=host&&host.querySelector('.g>div.h[data-fk=
 var F=[[4,'Regular',400],[6,'SemiBold',600],[8,'ExtraBold',800]].map(function(x){return '@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-'+x[0]+x[1]+'.woff2);font-weight:'+x[2]+'}';}).join('');
 // 용지 여백을 0으로 두면 브라우저가 날짜·주소·쪽 번호를 찍지 않음 (여백은 .pg 안쪽에)
 var C=F+"@page{size:A4 landscape;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}html,body{margin:0;background:#fff;font-family:Paperlogy,sans-serif;color:#17201C}"+
-".pg{padding:10mm 0 0 10mm;width:297mm;height:209.5mm;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}"+
+".pg{padding:10mm 9.9mm 0;width:297mm;height:209.5mm;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}"+
 ".hd{display:flex;align-items:flex-end;gap:14px;padding:0 4px 10px;border-bottom:3px solid #00A6AB;margin-bottom:10px}.ic{width:34px;height:34px;border-radius:9px;background:#E08A3C;color:#fff;display:flex;align-items:center;justify-content:center}"+
 ".tt{font-size:24px;font-weight:800;line-height:1.1;background:linear-gradient(transparent 62%,#FBE3CC 62%);padding:0 2px}.sub{font-size:11px;font-weight:600;color:#00A6AB;letter-spacing:2px;margin-bottom:3px}.sp{flex:1}.dt{font-size:13px;font-weight:600;color:#3A4450;background:#F4F6F5;border-radius:8px;padding:6px 12px}.ac{font-size:12px;font-weight:600;color:#8A949E}"+
 ".tw{border:1.5px solid #9AA5A0;border-radius:10px;overflow:hidden}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}i{font-style:normal}"+
 "th{background:#E6F6F6;color:#00585B;font-weight:600;font-size:11.5px;padding:6px 3px;line-height:1.2;border-left:1px solid #BFE3E4;border-bottom:1.5px solid #00A6AB}th small{font-size:9.5px;font-weight:400;color:#4F8F91}th:first-child,td:first-child{border-left:0}"+
-"td{height:"+Math.round(31*(D.rh||38)/38)+"px;padding:2px 4px;text-align:center;border-left:1px solid #E1E6E3;border-top:1px solid #E1E6E3;word-break:keep-all}tbody tr.ev td{background:#FAFBFA}"+
+"td{height:"+(((D.rh||38)+1)*31/38).toFixed(2)+"px;padding:2px 4px;text-align:center;border-left:1px solid #E1E6E3;border-top:1px solid #E1E6E3;word-break:keep-all}tbody tr.ev td{background:#FAFBFA}"+
 "td.no b{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:#F1F3F2;font-size:10.5px;font-weight:600;color:#5E6873}"+
 "tr.im td{background:#FFF4E6;border-top:1.5px dashed #E08A3C;border-bottom:1.5px dashed #E08A3C;height:24px;text-align:center}tr.im span{font-size:12px;font-weight:600;color:#9A4A12;letter-spacing:3px}"+
-".f{margin-top:10px;display:flex;gap:10px;align-items:stretch}.fb{flex:1;border:1.5px solid #E1E6E3;border-left:4px solid #E08A3C;border-radius:8px;padding:7px 12px;font-size:12px;white-space:pre-wrap;min-height:34px}.fb b{display:block;font-size:11px;color:#9A4A12;margin-bottom:2px}"+"th{word-break:keep-all}td{overflow-wrap:anywhere}";
+".f{margin-top:10px;display:flex;gap:10px;align-items:stretch}.fb{flex:1;border:1.5px solid #E1E6E3;border-left:4px solid #E08A3C;border-radius:8px;padding:7px 12px;font-size:12px;white-space:pre-wrap;min-height:34px}.fb b{display:block;font-size:11px;color:#9A4A12;margin-bottom:2px}"+"th{word-break:keep-all;height:42px;padding:4px 1px}td{overflow-wrap:anywhere;font-size:11.4px;padding:2px}";
 var ico='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
 var n=0,HD='<thead><tr><th class="no"><i>#</i></th>'+D.cols.map(function(c){return '<th><i>'+esc(c.name).replace(/ \(/,'<br><small>(')+(/ \(/.test(c.name)?'</small>':'')+'</i></th>';}).join('')+'</tr></thead>';
 var RW=D.rows.map(function(r){if(r.im!=null)return '<tr class="im"><td colspan="'+(D.cols.length+1)+'"><span>'+esc(r.im)+'</span></td></tr>';n++;return '<tr'+(n%2?'':' class="ev"')+'><td class="no"><b>'+n+'</b></td>'+D.cols.map(function(c){return '<td><i>'+esc((r.v||{})[c.id]||'')+'</i></td>';}).join('')+'</tr>';});
 var TOP='<div class="hd"><span class="ic">'+ico+'</span><div><div class="sub">CUE SHEET</div><div class="tt">'+esc(D.title||'')+'</div></div><span class="sp"></span>'+(D.date?'<span class="dt">'+esc(D.date)+'</span>':'')+'<span class="ac">현실용음악학원</span></div>',NB='<div class="f"><div class="fb"><b>비고</b>'+esc(D.foot||'')+'</div></div>';
 var Z=31/38;   // 화면 줄 높이 38 → 인쇄 줄 높이 31 (글자도 14 → 12)
-var gc=function(W){var u=(W-3)/W0;return '<colgroup><col style="width:'+(44*u).toFixed(2)+'px">'+wt.map(function(x){return '<col style="width:'+(x*u).toFixed(2)+'px">';}).join('')+'</colgroup>';};
-var sheet=function(rows,W,a,b){return '<div style="width:'+W+'px">'+(a?TOP:'')+'<div class="tw"><table>'+gc(W)+HD+'<tbody>'+rows.join('')+'</tbody></table></div>'+(b?NB:'')+'</div>';};
+var gc=function(W){var u=W/W0;return '<colgroup><col style="width:'+(44*u).toFixed(2)+'px">'+wt.map(function(x){return '<col style="width:'+(x*u).toFixed(2)+'px">';}).join('')+'</colgroup>';};
+var sheet=function(rows,W,a,b){return '<div style="margin:0 auto;width:'+W+'px">'+(a?TOP:'')+'<div class="tw"><table>'+gc(W)+HD+'<tbody>'+rows.join('')+'</tbody></table></div>'+(b?NB:'')+'</div>';};
 var old=document.getElementById('cuePrintFr');if(old)old.remove();var fr=document.createElement('iframe');fr.id='cuePrintFr';fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;left:-3000px;top:0;width:1123px;height:794px;border:0;visibility:hidden';document.body.appendChild(fr);
 var w=fr.contentWindow,d=w.document;d.open();d.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+esc(D.title||'큐시트')+'</title><style>'+C+'</style></head><body><div id="cueP"></div></body></html>');d.close();
 var build=function(){var R=d.getElementById('cueP');
-var ms=function(W){R.innerHTML=sheet(RW,W,1,1);var hs=[],ov=false;[].forEach.call(R.querySelectorAll('tr'),function(tr){hs.push(tr.getBoundingClientRect().height);});[].forEach.call(R.querySelectorAll('th i,td i'),function(t){if(t.getBoundingClientRect().width>t.parentNode.clientWidth-3)ov=true;});var g=R.querySelector('.f');return {h:R.firstChild.getBoundingClientRect().height,hs:hs,ov:ov,t:R.querySelector('.hd').offsetHeight+10,n:g.offsetHeight+10};};
-// 글이 화면보다 더 접히거나 칸 밖으로 넘치지 않는 가장 좁은 폭 → 글자가 가장 크게 나옴
-var M=Math.ceil(W0*Z),B=ms(M),W=Math.min(M,700),m;for(;W<M;W+=20){m=ms(W);if((!m.ov||B.ov)&&m.hs.every(function(h,i){return h<=B.hs[i]+1;}))break;}W=Math.min(W,M);m=ms(W);
-var W2=W;for(var k=0;k<4;k++){W2=Math.max(W,Math.ceil(m.h*W1/H1));m=ms(W2);}
-var out,s=Math.min(W1/W2,H1/m.h);
-if(s>=.68)out=[sheet(RW,W2,1,1)];
+var ms=function(W){R.innerHTML=sheet(RW,W,1,1);var hs=[];[].forEach.call(R.querySelectorAll('tr'),function(tr){hs.push(tr.getBoundingClientRect().height);});var g=R.querySelector('.f');return {h:R.firstChild.getBoundingClientRect().height,hs:hs,t:R.querySelector('.hd').offsetHeight+10,n:g.offsetHeight+10};};
+// 화면 표를 그대로 축소: 열 폭·줄 높이·글자 크기를 모두 같은 비율(Z)로 그림 (글자를 키우려고 칸을 좁히지 않음 → 눈으로 보는 화면과 칸 넓이가 같음)
+var W=Math.ceil(W0*Z),W2=W,m=ms(W),out,s=Math.min(W1/W,H1/m.h);
+if(s>=W1/W*.75)out=[sheet(RW,W2,1,1)];
 else{ // 곡이 아주 많으면 여러 장 (장마다 표 머리글)
-W2=W;s=W1/W;m=ms(W);var lim=H1/s,rows=[],u=m.t+m.hs[0]+4,first=true;out=[];RW.forEach(function(r,i){if(rows.length&&u+m.hs[i+1]>lim){out.push(sheet(rows,W,first,0));first=false;rows=[];u=m.hs[0]+4;}rows.push(r);u+=m.hs[i+1];});if(u+m.n>lim&&rows.length>1){var l=rows.pop();out.push(sheet(rows,W,first,0));first=false;rows=[l];}out.push(sheet(rows,W,first,1));}
+s=W1/W;var lim=H1/s,rows=[],u=m.t+m.hs[0]+4,first=true;out=[];RW.forEach(function(r,i){if(rows.length&&u+m.hs[i+1]>lim){out.push(sheet(rows,W,first,0));first=false;rows=[];u=m.hs[0]+4;}rows.push(r);u+=m.hs[i+1];});if(u+m.n>lim&&rows.length>1){var l=rows.pop();out.push(sheet(rows,W,first,0));first=false;rows=[l];}out.push(sheet(rows,W,first,1));}
 R.innerHTML=out.map(function(x){return '<div class="pg"><div style="zoom:'+(Math.floor(s*1000)/1000)+'">'+x+'</div></div>';}).join('');window.__cueHtml=d.documentElement.outerHTML;};
 var went=false,go=function(){if(went)return;went=true;build();setTimeout(function(){try{w.focus();w.print();}catch(e){}setTimeout(function(){fr.remove();window.focus();},1000);},100);};
 var T=esc(D.title||'')+RW.join('');if(d.fonts&&d.fonts.load){Promise.all([400,600,800].map(function(x){return d.fonts.load(x+' 14px Paperlogy',T);})).then(go,go);setTimeout(go,4000);}else setTimeout(go,500);}
