@@ -95,7 +95,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.15</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.16</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1638,7 +1638,10 @@ class Component extends DCLogic {
       if (!P.length || r.g === '퇴휴') { out.push(r); return; }
       if (done[lk]) return;
       done[lk] = 1;
-      const act = P[P.length - 1];
+      let act = P[P.length - 1];
+      // 다른 강사로 옮긴 원생의 예전 강사 탭('이동' 줄): 옮기기 전 요일·시간 그대로
+      { const mv = P.filter(e => e.teacher && e.prev && e.prev.teacher && e.teacher !== e.prev.teacher).pop(), TL9 = this.teacherList(), me9 = TL9[Math.min(this.state.teacher || 0, TL9.length - 1)][0].replace(' 원장님', '');
+        if (mv && mv.teacher !== me9 && mv.prev.teacher === me9 && (mv.prev.days || []).length) act = Object.assign({}, act, { days: mv.prev.days, times: mv.prev.times || {}, stick: mv.prev.stick === undefined ? act.stick : mv.prev.stick }); }
       const rows = base.filter(x => String(x.sid || x.id) === key && (x.line || 1) === (r.line || 1) && x.g !== '퇴휴');
       const first = rows[0];
       const spare = rows.filter(x => act.days.indexOf(x.g) < 0);
