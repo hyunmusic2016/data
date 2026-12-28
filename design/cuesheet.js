@@ -171,26 +171,32 @@ window.addEventListener('storage',function(e){if(e.key===K&&host&&document.body.
 document.addEventListener('keydown',function(e){if(!host||!document.body.contains(host)||host.contains(e.target))return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||document.querySelector('[role=dialog]'))return;if(ced&&(e.ctrlKey||e.metaKey)&&/^[zZyY]$/.test(e.key)){e.preventDefault();step(/[zZ]/.test(e.key)&&!e.shiftKey);}});
 new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
 function doPrint(){var ae=document.activeElement;if(ae&&host&&host.contains(ae)&&ae.blur){ae.blur();}var fe=host&&host.querySelector('#foot');if(fe&&fe.value!==(D.foot||'')){D.foot=fe.value;save();}ld();
-var wt=D.cols.map(function(c){var el=host&&host.querySelector('.g>div.h[data-fk="'+c.id+'|h"]'),w=el&&el.getBoundingClientRect().width;return w>0?w:(D.cw&&D.cw[c.id])?D.cw[c.id]/90:(/곡|요청|비고/.test(c.name)?1.6:1);}),sw=wt.reduce(function(x,y){return x+y;},0);
-var cg='<colgroup><col style="width:36px">'+wt.map(function(x){return '<col style="width:'+(x/sw*100).toFixed(2)+'%">';}).join('')+'</colgroup>';
-var th='<th class="no">#</th>'+D.cols.map(function(c){return '<th>'+esc(c.name).replace(/ \(/,'<br><small>(')+(/ \(/.test(c.name)?'</small>':'')+'</th>';}).join('');
-var n=0,tr=D.rows.map(function(r){if(r.im!=null)return '<tr class="im"><td colspan="'+(D.cols.length+1)+'"><span>'+esc(r.im)+'</span></td></tr>';n++;return '<tr><td class="no"><b>'+n+'</b></td>'+D.cols.map(function(c){return '<td>'+esc(r.v[c.id]||'')+'</td>';}).join('')+'</tr>';}).join('');
-var F="@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2);font-weight:400}@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2);font-weight:600}@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2);font-weight:800}";
-var C=F+"@page{size:A4 landscape;margin:9mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}body{margin:0;font-family:Paperlogy,sans-serif;color:#17201C}"+
-".hd{display:flex;align-items:flex-end;gap:14px;padding:0 4px 10px;border-bottom:3px solid #00A6AB;margin-bottom:10px}.ic{width:34px;height:34px;border-radius:9px;background:#E08A3C;color:#fff;display:flex;align-items:center;justify-content:center}"+
-".tt{font-size:24px;font-weight:800;line-height:1.1;background:linear-gradient(transparent 62%,#FBE3CC 62%);padding:0 2px}.sub{font-size:11px;font-weight:600;color:#00A6AB;letter-spacing:2px;margin-bottom:3px}.sp{flex:1}.dt{font-size:13px;font-weight:600;color:#3A4450;background:#F4F6F5;border-radius:8px;padding:6px 12px}.ac{font-size:12px;font-weight:600;color:#8A949E}"+
-".tw{border:1.5px solid #9AA5A0;border-radius:10px;overflow:hidden}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}"+
-"th{background:#E6F6F6;color:#00585B;font-weight:600;font-size:11.5px;padding:6px 3px;line-height:1.2;border-left:1px solid #BFE3E4;border-bottom:1.5px solid #00A6AB}th small{font-size:9.5px;font-weight:400;color:#4F8F91}th:first-child,td:first-child{border-left:0}"+
-"td{height:"+Math.round(31*(D.rh||38)/38)+"px;padding:2px 4px;text-align:center;border-left:1px solid #E1E6E3;border-top:1px solid #E1E6E3;word-break:keep-all}tbody tr:nth-child(even):not(.im) td{background:#FAFBFA}"+
-"td.no b{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:#F1F3F2;font-size:10.5px;font-weight:600;color:#5E6873}"+
-"tr.im td{background:#FFF4E6;border-top:1.5px dashed #E08A3C;border-bottom:1.5px dashed #E08A3C;height:24px;text-align:center}tr.im span{font-size:12px;font-weight:600;color:#9A4A12;letter-spacing:3px}"+
-".f{margin-top:10px;display:flex;gap:10px;align-items:stretch}.fb{flex:1;border:1.5px solid #E1E6E3;border-left:4px solid #E08A3C;border-radius:8px;padding:7px 12px;font-size:12px;white-space:pre-wrap;min-height:34px}.fb b{display:block;font-size:11px;color:#9A4A12;margin-bottom:2px}";
-var ico='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
-var html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+esc(D.title||'큐시트')+'</title><style>'+C+'</style></head><body><div class="hd"><span class="ic">'+ico+'</span><div><div class="sub">CUE SHEET</div><div class="tt">'+esc(D.title||'')+'</div></div><span class="sp"></span>'+(D.date?'<span class="dt">'+esc(D.date)+'</span>':'')+'<span class="ac">현실용음악학원</span></div><div class="tw"><table>'+cg+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>'+'<div class="f"><div class="fb"><b>비고</b>'+esc(D.foot||'')+'</div></div>'+'</body></html>';
-window.__cueHtml=html;
-var old=document.getElementById('cuePrintFr');if(old)old.remove();var fr=document.createElement('iframe');fr.id='cuePrintFr';fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.appendChild(fr);
-var w=fr.contentWindow;w.document.open();w.document.write(html);w.document.close();
-var go=function(){try{w.focus();w.print();}catch(e){}setTimeout(function(){fr.remove();window.focus();},1000);};
-if(w.document.fonts&&w.document.fonts.ready)w.document.fonts.ready.then(function(){setTimeout(go,150);});else setTimeout(go,500);}
+// 인쇄 = 화면과 같은 모양: 화면 CSS를 그대로 쓰고(id cueHost), 화면 열 폭 비율로 그린 뒤 A4 가로에 맞게 통째로 줄임
+var W1=1047,H1=718;   // A4 가로에서 여백 10mm를 뺀 크기(px)
+var wt=D.cols.map(function(c){var el=host&&host.querySelector('.g>div.h[data-fk="'+c.id+'|h"]'),w=el&&el.getBoundingClientRect().width;return w>0?w:(D.cw&&D.cw[c.id])||(/곡|요청|비고/.test(c.name)?150:90);}),W0=44+wt.reduce(function(x,y){return x+y;},0);
+var F=[[4,'Regular',400],[5,'Medium',500],[6,'SemiBold',600]].map(function(x){return '@font-face{font-family:Paperlogy;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-'+x[0]+x[1]+'.woff2);font-weight:'+x[2]+'}';}).join('');
+// 용지 여백을 0으로 두면 브라우저가 날짜·주소·쪽 번호를 찍지 않음 (여백은 .pg 안쪽에)
+var C=F+CSS+"@page{size:A4 landscape;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;background:#fff}"+
+".pg{padding:10mm 0 0 10mm;box-sizing:border-box;width:297mm;height:209.5mm;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}"+
+"#cueHost .g{min-width:0}#cueHost .tw{overflow:hidden}#cueHost .g>div.c{font-size:14px;padding:2px 4px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}#cueHost .hn{padding:0;overflow-wrap:normal}#cueHost .t1{font-size:18px;font-weight:600;padding:2px 5px;min-width:360px;box-sizing:border-box}#cueHost .g>div{border-color:#D9DFDC}#cueHost .g>div.in{border-top-color:#AEB7B2}#cueHost .tw{border-color:#C3CAC6}#cueHost .nt{min-height:40px;border:1px solid #DDE2DF;border-radius:9px;padding:10px;font-size:14px;line-height:1.4;white-space:pre-wrap;background:#fff;color:#17201C}";
+var n=0,HD='<div class="h f">순번</div>'+D.cols.map(function(c){return '<div class="h"><span class="hn">'+esc(c.name)+'</span></div>';}).join('');
+var RW=D.rows.map(function(r){if(r.im!=null)return '<div class="in"><span>'+esc(r.im)+'</span></div>';n++;return '<div class="no f">'+n+'</div>'+D.cols.map(function(c){return '<div class="c"><span>'+esc((r.v||{})[c.id]||'')+'</span></div>';}).join('');});
+var TOP='<div class="top"><span class="t1">'+esc(D.title||'')+'</span>'+(D.date?'<span class="chip"><b>날짜·시간</b>'+esc(D.date)+'</span>':'')+'</div>',NB='<div class="nb"><span>비고</span><div class="nt">'+esc(D.foot||'')+'</div></div>';
+var gc=function(W){return '44px '+wt.map(function(x){return (x*(W-46)/(W0-44)).toFixed(2)+'px';}).join(' ');};
+var sheet=function(rows,W,a,b){return '<div class="sheet" style="width:'+W+'px">'+(a?TOP:'')+'<div class="tw"><div class="g" style="--rh:'+(D.rh||38)+'px;grid-template-columns:'+gc(W)+'">'+HD+rows.join('')+'</div></div>'+(b?NB:'')+'</div>';};
+var old=document.getElementById('cuePrintFr');if(old)old.remove();var fr=document.createElement('iframe');fr.id='cuePrintFr';fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;left:-3000px;top:0;width:1123px;height:794px;border:0;visibility:hidden';document.body.appendChild(fr);
+var w=fr.contentWindow,d=w.document;d.open();d.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+esc(D.title||'큐시트')+'</title><style>'+C+'</style></head><body><div id="cueHost"></div></body></html>');d.close();
+var build=function(){var R=d.getElementById('cueHost');
+var ms=function(W){R.innerHTML=sheet(RW,W,1,1);var g=R.querySelector('.g'),hs=[],ov=false;[].forEach.call(g.children,function(el){if(/(^| )(f|in)( |$)/.test(el.className))hs.push(el.getBoundingClientRect().height);var t=el.firstElementChild;if(t&&t.scrollWidth>el.clientWidth-2)ov=true;});return {h:R.firstChild.getBoundingClientRect().height,hs:hs,ov:ov,t:R.querySelector('.top').offsetHeight+14,n:R.querySelector('.nb').offsetHeight+14};};
+// 글이 화면보다 더 접히거나 칸 밖으로 넘치지 않는 가장 좁은 폭 → 글자가 가장 크게 나옴
+var B=ms(W0),W=Math.min(W0,W1),m;for(;W<W0;W+=30){m=ms(W);if((!m.ov||B.ov)&&m.hs.every(function(h,i){return h<=B.hs[i]+1;}))break;}W=Math.min(W,W0);m=ms(W);
+var W2=W;for(var k=0;k<4;k++){W2=Math.max(W,Math.ceil(m.h*W1/H1));m=ms(W2);}
+var out,s=Math.min(W1/W2,H1/m.h);
+if(s>=.58)out=[sheet(RW,W2,1,1)];
+else{ // 곡이 아주 많으면 여러 장 (장마다 표 머리글)
+W2=W;s=W1/W;m=ms(W);var lim=H1/s,rows=[],u=m.t+m.hs[0]+4,first=true;out=[];RW.forEach(function(r,i){if(rows.length&&u+m.hs[i+1]>lim){out.push(sheet(rows,W,first,0));first=false;rows=[];u=m.hs[0]+4;}rows.push(r);u+=m.hs[i+1];});if(u+m.n>lim&&rows.length>1){var l=rows.pop();out.push(sheet(rows,W,first,0));first=false;rows=[l];}out.push(sheet(rows,W,first,1));}
+R.innerHTML=out.map(function(x){return '<div class="pg"><div style="zoom:'+(Math.floor(s*1000)/1000)+'">'+x+'</div></div>';}).join('');window.__cueHtml=d.documentElement.outerHTML;};
+var went=false,go=function(){if(went)return;went=true;build();setTimeout(function(){try{w.focus();w.print();}catch(e){}setTimeout(function(){fr.remove();window.focus();},1000);},100);};
+var T=esc(D.title||'')+RW.join('');if(d.fonts&&d.fonts.load){Promise.all([400,600].map(function(x){return d.fonts.load(x+' 14px Paperlogy',T);})).then(go,go);setTimeout(go,4000);}else setTimeout(go,500);}
 window.CueSheet={print:doPrint};
 })();
