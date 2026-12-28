@@ -95,7 +95,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.19</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.20</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1647,7 +1647,8 @@ class Component extends DCLogic {
       const spare = rows.filter(x => act.days.indexOf(x.g) < 0);
       const ev = MON === 11 ? (this.state.ev || {}) : (this.state.evByMonth[MON] || {});
       const list = act.days.map(d => {
-        const ex = rows.find(x => x.g === d) || spare.shift();
+        const own = r.line > 1 ? spare.findIndex(x => x.id === lk + '-' + d) : -1;
+        const ex = rows.find(x => x.g === d) || (own >= 0 ? spare.splice(own, 1)[0] : spare.length && !(r.line > 1 && act.days.some(z => z !== d && spare[0].id === lk + '-' + z && !rows.some(x => x.g === z))) ? spare.shift() : null);
         return Object.assign({}, ex || first, { id: ex ? ex.id : lk + '-' + d, _orph: false, g: d, time: pmT(act.times[d]), stick: !!act.stick });
       });
       // 요일 수가 줄었는데 남은 줄에 이번 달 출결이 있으면 지우지 않고 둔다
@@ -2092,9 +2093,9 @@ class Component extends DCLogic {
         const n = +L.n, ld = (L.days && L.days.length ? L.days : ['변동']).map(d => SH[d] || (LG[d] ? d : null)).filter(Boolean);
         // 요일을 바꿔도 전에 찍은 출결이 보이게: 새 요일 칸이 아직 비어 있으면 예전 요일 줄 번호를 이어 쓰고, 남은 예전 줄은 기록이 있는 달에만 보임(_orph)
         const pre = 'D' + r.dbId + '#' + n + '-', has = this.cellIds('D' + r.dbId), chg = {};
-        (this.state.shared || []).forEach(e => { if (e && e.name === r.name && +e.line === n) (e.days || []).forEach(d => { chg[d] = 1; }); });
+        (this.state.shared || []).forEach(e => { if (e && e.name === r.name && +e.line === n) (e.days || []).forEach(d => { (chg[d] = chg[d] || {}); e.days.forEach(x => { chg[d][x] = 1; }); }); });   // 같이 수업한 적 있는 요일끼리는 줄을 이어 쓰지 않음
         const old = ['월', '화', '수', '목', '금', '토', 'R'].filter(d => has[pre + d] && ld.indexOf(d) < 0), idOf = {};
-        ld.forEach(g => { const k = has[pre + g] ? -1 : old.findIndex(d => !chg[d]); idOf[g] = pre + (k >= 0 ? old.splice(k, 1)[0] : g); });
+        ld.forEach(g => { const k = has[pre + g] ? -1 : old.findIndex(d => !(chg[d] || {})[g]); idOf[g] = pre + (k >= 0 ? old.splice(k, 1)[0] : g); });
         ld.concat(old).forEach(g => {
           const orph = !idOf[g];
           const m = /^(\d{1,2}):(\d{2})$/.exec((L.times || {})[LG[g]] || '');
