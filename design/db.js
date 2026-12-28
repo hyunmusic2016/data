@@ -563,11 +563,13 @@
 
   // 화면이 localStorage에 쓰는 기록을 받아 Supabase에 저장
   // 변경 기록(출석부 '변경 기록' 칸)에 수업·상태 변경도 한 줄씩 남긴다. k = 'EV', b = 설명
-  function evTeacher(name) { var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return (r && r.teacher) || ''; }
-  function addEv(name, text, date) {
+  function evLine(name, line) { if (!(+line > 1)) return null; var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return ((r && r.extra && r.extra.lines) || []).find(function (L) { return L && +L.n === +line; }) || null; }
+  // 추가 과목(line 2부터) 변경은 그 과목 강사 탭의 변경으로
+  function evTeacher(name, line) { var L = evLine(name, line); if (L && L.teacher) return L.teacher; var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return (r && r.teacher) || ''; }
+  function addEv(name, text, date, line) {
     var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
     var now = Date.now(), d = /^\d{4}-\d{2}/.test(date || '') ? date : new Date().toISOString().slice(0, 10);
-    L.push({ id: 'E' + now + '-' + Math.random().toString(36).slice(2, 6), at: now, who: (A.staff && A.staff.name) || '', tab: evTeacher(name), ym: d.slice(0, 7), rid: '', name: name, k: 'EV', a: '', b: text });
+    L.push({ id: 'E' + now + '-' + Math.random().toString(36).slice(2, 6), at: now, who: (A.staff && A.staff.name) || '', tab: evTeacher(name, line), ym: d.slice(0, 7), rid: '', name: name, k: 'EV', a: '', b: text });
     localStorage.setItem('academy.cellLog', JSON.stringify(L.slice(-20000)));
     try { clAdd([name + ' · ' + text]); } catch (e) {}
   }
@@ -583,19 +585,19 @@
       if (!e || !e.id) return; var o = byId[e.id]; delete byId[e.id];
       if (k === 'academy.lessonChanges') {
         if (o && JSON.stringify(o) === JSON.stringify(e)) return;
-        var pv = e.prev || {}, txt = [];
-        if (e.days && !(pv.days && dayTxt(pv.days, pv.times) === dayTxt(e.days, e.times))) txt.push('수업 ' + (pv.days ? dayTxt(pv.days, pv.times) + ' → ' : '') + dayTxt(e.days, e.times));
+        var pv = e.prev || {}, txt = [], LN = evLine(e.name, e.line), sj = LN && LN.part ? LN.part + ' ' : '';
+        if (e.days && !(pv.days && dayTxt(pv.days, pv.times) === dayTxt(e.days, e.times))) txt.push(sj + '수업 ' + (pv.days ? dayTxt(pv.days, pv.times) + ' → ' : '') + dayTxt(e.days, e.times));
         if (pv.stick !== undefined && e.stick !== undefined && !!pv.stick !== !!e.stick) txt.push('드럼스틱 보관 ' + (e.stick ? '함' : '안 함'));
         if (pv.days && !txt.length) return;
         if (txt.length === 1 && txt[0].indexOf('드럼스틱') === 0) addEv(e.name, txt[0] + ' (' + md(e.from) + '부터)', e.from);
-        else addEv(e.name, (o ? '수업 변경 고침' : '수업 변경') + ' (' + md(e.from) + '부터) ' + (txt.join(' · ') || ''), e.from);
+        else addEv(e.name, (o ? '수업 변경 고침' : '수업 변경') + ' (' + md(e.from) + '부터) ' + (txt.join(' · ') || ''), e.from, e.line);
       } else {
         var lb = e.kind === 'back' && e.ticket ? (KN.back) : (KN[e.kind] || e.kind);
         if (!o) addEv(e.name, lb + ' 처리 (' + md(e.date) + ')' + (e.reason ? ' · 사유: ' + e.reason : ''), e.date);
         else if (o.date !== e.date) addEv(e.name, lb + ' 날짜 고침 ' + md(o.date) + ' → ' + md(e.date), e.date);
       }
     });
-    Object.keys(byId).forEach(function (id) { var o = byId[id]; addEv(o.name, (k === 'academy.lessonChanges' ? '수업 변경 취소 (' + md(o.from) + '부터)' : (KN[o.kind] || o.kind) + ' 기록 지움 (' + md(o.date) + ')'), o.from || o.date); });
+    Object.keys(byId).forEach(function (id) { var o = byId[id], LN = evLine(o.name, o.line); addEv(o.name, (k === 'academy.lessonChanges' ? '수업 변경 취소 (' + md(o.from) + '부터)' + (LN && LN.part ? ' ' + LN.part : '') : (KN[o.kind] || o.kind) + ' 기록 지움 (' + md(o.date) + ')'), o.from || o.date, o.line); });
   }
   Storage.prototype.setItem = function (k, v) {
     var evOld = (this === window.localStorage && A.data && (k === 'academy.lessonChanges' || k === 'academy.statusChanges')) ? this.getItem(k) : null;
