@@ -35,7 +35,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.22</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.23</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -299,7 +299,6 @@ html.bwp .printonly .pcell{border-color:#000!important}
               <span style="font-size: 13px; font-weight: 600; color: #B4332B">{{err}}</span>
               <span style="flex: 1"></span>
               <button type="button" onClick="{{addTab}}" style="height: 40px; padding: 0 16px; border-radius: 10px; border: none; background: #00A6AB; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ 탭 추가</button>
-              <span style="font-size: 13px; font-weight: 600; color: #B4332B">{{err}}</span>
             </div>
             <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
               <div class="noprint" onMouseDown="{{addClose}}" style="position: fixed; inset: 0; z-index: 44; background: rgba(23, 32, 28, 0.28)"></div>
@@ -314,7 +313,7 @@ html.bwp .printonly .pcell{border-color:#000!important}
       </div>
     </section>
 
-    <div class="noprint" style="display: flex; justify-content: flex-end; gap: 8px">
+    <div class="noprint botbar" style="display: flex; justify-content: flex-end; gap: 8px">
       <button type="button" onClick="{{printX}}" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid #D9DEE3; background: #FFFFFF; color: #17201C; font-size: 13px; font-weight: 600; cursor: pointer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"></path></svg>
         인쇄
@@ -689,7 +688,7 @@ class Component extends DCLogic {
   // 'academy.holidays' = { kr: { key: { 해: 'off'|'short'|'normal' } }, custom: [{ id, date, name, kind, teachers: [이름], every }] } / app_settings 'holidays'
   // 공휴일 설정은 고른 해부터 다음 해들에도 그대로(그 해 이전 값 중 가장 최근 해), every = 매년 같은 날 반복
   krHolidays(Y) {
-    const LUN = { 2026: ['02-17', '05-24', '09-25'], 2027: ['02-07', '05-13', '09-15'], 2028: ['01-26', '05-02', '10-03'], 2029: ['02-13', '05-20', '09-22'], 2030: ['02-03', '05-09', '09-12'],
+    const LUN = { 2026: ['02-17', '05-24', '09-25'], 2027: ['02-07', '05-13', '09-15'], 2028: ['01-27', '05-02', '10-03'], 2029: ['02-13', '05-20', '09-22'], 2030: ['02-03', '05-09', '09-12'],
       2031: ['01-23', '05-28', '10-01'], 2032: ['02-11', '05-16', '09-19'], 2033: ['01-31', '05-06', '09-08'], 2034: ['02-19', '05-25', '09-27'], 2035: ['02-08', '05-15', '09-16'],
       2036: ['01-28', '05-03', '10-04'], 2037: ['02-15', '05-22', '09-24'], 2038: ['02-04', '05-11', '09-13'], 2039: ['01-24', '04-30', '10-02'], 2040: ['02-12', '05-18', '09-21'] };
     const ELEC = { '2026-06-03': '전국동시지방선거', '2028-04-12': '국회의원선거', '2030-06-05': '전국동시지방선거', '2032-04-14': '국회의원선거', '2034-06-07': '전국동시지방선거', '2036-04-09': '국회의원선거', '2038-06-02': '전국동시지방선거', '2040-04-11': '국회의원선거' };
@@ -698,7 +697,7 @@ class Component extends DCLogic {
     const at = (md, add) => { const t = new Date(Y + '-' + md + 'T00:00:00'); t.setDate(t.getDate() + (add || 0)); return t; };
     // [key, 이름, 날짜들, 대체 규칙: 'we' = 토·일, 'sun' = 일요일(설·추석), '' = 없음]
     const EV = [['newyear', '신정', [at('01-01')], ''], ['seol', '설날', [at(L[0], -1), at(L[0]), at(L[0], 1)], 'sun'], ['march1', '삼일절', [at('03-01')], 'we'],
-      ['children', '어린이날', [at('05-05')], 'we'], ['buddha', '부처님오신날', [at(L[1])], 'we'], ['memorial', '현충일', [at('06-06')], ''], ['constitution', '제헌절', [at('07-17')], 'we'],
+      ['labor', '노동절', [at('05-01')], 'we'], ['children', '어린이날', [at('05-05')], 'we'], ['buddha', '부처님오신날', [at(L[1])], 'we'], ['memorial', '현충일', [at('06-06')], ''], ['constitution', '제헌절', [at('07-17')], 'we'],
       ['liberation', '광복절', [at('08-15')], 'we'], ['chuseok', '추석', [at(L[2], -1), at(L[2]), at(L[2], 1)], 'sun'], ['foundation', '개천절', [at('10-03')], 'we'],
       ['hangul', '한글날', [at('10-09')], 'we'], ['xmas', '성탄절', [at('12-25')], 'we']];
     const out = [], S = {}, N = {};
@@ -837,6 +836,7 @@ class Component extends DCLogic {
     if (!name) { this.setState({ err: '수강과목 이름을 입력해 주세요.' }); return; }
     const list = this.subjectList();
     if (list.some(s => s.name === name)) { this.setState({ err: '같은 이름의 수강과목이 있습니다.' }); return; }
+    { const to = this.partNow(name); if (to !== name && list.some(s => s.name === to)) { this.setState({ err: "'" + name + "' 과목은 '" + to + "' 과목의 예전 이름이라 쓸 수 없습니다. 다른 이름을 적어 주세요." }); return; } }
     const P = this.palette(), used = list.map(s => s.bg), c = P.find(p => used.indexOf(p[0]) < 0) || P[list.length % P.length];
     const id = 'j' + Date.now();
     list.push({ id: id, name: name, bg: c[0], fg: c[1] });
@@ -844,15 +844,21 @@ class Component extends DCLogic {
     this._flash = id; clearTimeout(this._ft); this._ft = setTimeout(() => { this._flash = null; this.setState({}); }, 900);
     this.saveSubjects(list);
   }
-  // 이름을 바꾸면 직원명부의 수강과목도 같이 바꾼다
+  // 예전에 이름을 바꾼 과목이면 지금 이름 (원생 기록에는 예전 이름이 남아 있어 섞이지 않게)
+  partNow(nm) { const A = window.academy; return A && A.partNow ? A.partNow(nm) : nm; }
+  // 이 과목을 지금 배우는 재원·휴원생 수 (추가 과목 포함)
+  stuOf(nm) { const A = window.academy; if (!(A && A.data && A.stuAt)) return 0; return (A.data.students || []).filter(s => { const x = A.stuAt(s); if (!x || x.status === 'out') return false; const L = A.linesEff(s.name, (x.extra || {}).lines || []); return x.part === nm || L.some(l => l && l.part === nm); }).length; }
+  // 이름을 바꾸면 직원명부의 교습과목·원생의 수강과목(이름표 academy.renamePart)도 같이 바뀐다
   renameSubject(id, nm) {
     const list = this.subjectList(), s = list.find(x => x.id === id);
     if (!s || !nm || nm === s.name) return false;
     if (list.some(x => x.name === nm)) { this.setState({ err: '같은 이름의 수강과목이 있습니다.' }); return false; }
+    { const to = this.partNow(nm); if (to !== nm && to !== s.name && list.some(x => x.name === to)) { this.setState({ err: "'" + nm + "' 과목은 '" + to + "' 과목의 예전 이름이라 쓸 수 없습니다. 다른 이름을 적어 주세요." }); return false; } }
     const old = s.name; s.name = nm;
     const E = this.employeeList();
     if (E.some(e => (e.subjects || []).indexOf(old) >= 0)) this.saveEmployees(E.map(e => Object.assign({}, e, { subjects: (e.subjects || []).map(x => x === old ? nm : x) })));
     this.saveSubjects(list);
+    if (window.academy && academy.renamePart) academy.renamePart(old, nm);
     return true;
   }
   // ---------- 직원명부 ----------
@@ -881,6 +887,10 @@ class Component extends DCLogic {
     const rec = Object.assign({}, D, { duty: v('e_duty').trim(), name: v('e_name').trim(), phone: v('e_phone').replace(/[^0-9]/g, ''), addr: v('e_addr').trim(), memo: v('e_memo'), email: v('e_email').trim(), loginId: v('e_login').normalize('NFC').trim(), hire: v('e_hire') || D.hire });
     delete rec.colorPop; delete rec.delOpen; delete rec.clsOn; delete rec.workOn;
     if (!rec.name) { this.setState({ ed: Object.assign({}, D, rec, { err: '성명을 입력해 주세요.' }) }); return; }
+    // 출석부 탭·원생·출결·일지가 모두 직원 이름으로 이어져 있음 → 같은 이름은 안 되고, 이어진 기록이 있으면 이름을 못 바꿈
+    const nm0 = D.isEdit ? (this.employeeList().find(x => x.id === D.id) || {}).name || '' : '';
+    if (rec.name !== nm0 && this.employeeList().some(x => x.id !== D.id && x.name === rec.name)) { this.setState({ ed: Object.assign({}, D, rec, { err: "같은 이름의 직원이 있습니다. '" + rec.name + "2'처럼 구분해 주세요." }) }); return; }
+    if (nm0 && rec.name !== nm0) { const A1 = window.academy, U = A1 && A1.data && A1.staffUse ? A1.staffUse(nm0) : null; if (U && U.any) { this.setState({ ed: Object.assign({}, D, rec, { err: (U.n ? '원생 ' + U.n + '명과 출석부가' : '출석부 기록이') + " '" + nm0 + "' 이름으로 이어져 있어 성명은 바꿀 수 없습니다." }) }); return; } }
     if (rec.loginId && this.employeeList().some(x => x.id !== D.id && String(x.loginId || '').toLowerCase() === rec.loginId.toLowerCase())) { this.setState({ ed: Object.assign({}, D, rec, { err: '같은 로그인 아이디가 이미 있습니다.' }) }); return; }
     if (rec.loginId && /@/.test(rec.loginId)) { this.setState({ ed: Object.assign({}, D, rec, { err: '로그인 아이디에는 @를 넣을 수 없습니다.' }) }); return; }
     if (!(rec.titles || []).length) { this.setState({ ed: Object.assign({}, D, rec, { err: '직명을 하나 이상 골라 주세요.' }) }); return; }
@@ -1278,6 +1288,7 @@ class Component extends DCLogic {
         del: () => {
           if (!can) return;
           if (cnt) { this.setState({ err: s.name + ' 수강과목을 맡은 직원이 있어서 지울 수 없습니다. 직원명부에서 먼저 빼 주세요.' }); return; }
+          { const sn = this.stuOf(s.name); if (sn) { this.setState({ err: s.name + ' 수강과목을 배우는 원생이 ' + sn + '명 있어서 지울 수 없습니다. 수강생대장에서 먼저 바꿔 주세요.' }); return; } }
           if (st.subjDel !== s.id) { this.setState({ subjDel: s.id }); return; }
           this.setState({ subjDel: null }); this.saveSubjects(this.subjectList().filter(x => x.id !== s.id));
         },

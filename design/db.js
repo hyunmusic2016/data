@@ -7,7 +7,26 @@
 
   var lib = window.supabase;
   if (!lib || !lib.createClient) { console.warn('Supabase 도구를 불러오지 못했습니다'); return; }
-  var sb = lib.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  // ── 서버에 저장 중인 요청 세기 ──
+  // 저장하는 사이에 시작한 '불러오기'는 옛 내용일 수 있으므로 버리고 다시 불러온다(A.load).
+  // 'academy.wAt' = '때|저장 중인 개수': 이 브라우저의 어느 창이든 저장을 시작·끝낼 때 적고, 저장하는 동안은 0.7초마다 새로 적음.
+  // 출결·수납·일지·체험은 아래 '보낼 편지함'(academy.out)이 따로 지키므로 여기서는 세지 않음.
+  var wN = 0, wT = null, rawLS = Storage.prototype.setItem;
+  function wMark() { try { rawLS.call(localStorage, 'academy.wAt', Date.now() + '|' + wN); } catch (e) {} }
+  function wFetch(u, o) {
+    var p = fetch(u, o), m = String((o && o.method) || 'GET').toUpperCase(), s = String((u && u.url) || u);
+    if (m === 'GET' || m === 'HEAD' || s.indexOf('/rest/v1/') < 0 || /\/rest\/v1\/(staff_seen|cell_log|change_log|attendance_cells|payments|log_notes|trials|rpc\/(is_owner|login_email|att_patch))\b/.test(s)) return p;
+    wN++; wMark(); if (!wT) wT = setInterval(wMark, 700);
+    var end = function () { wN = Math.max(0, wN - 1); if (!wN) { clearInterval(wT); wT = null; } wMark(); };
+    p.then(end, end); return p;
+  }
+  // t0 뒤에(또는 그때 걸쳐서) 저장한 것이 있나
+  function wroteSince(t0) {
+    if (wN > 0) return true;
+    var v = ''; try { v = localStorage.getItem('academy.wAt') || ''; } catch (e) {}
+    var p = v.split('|'), at = +p[0] || 0; return at > t0 || (+p[1] > 0 && Date.now() - at < 1500);
+  }
+  var sb = lib.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: wFetch } });
   var A = window.academy = { sb: sb, staff: null, ready: false };
 
   // ---------- 로그인 화면 ----------
@@ -143,7 +162,7 @@
   function bellList(me, own) {
     var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
     var lim = Date.now() - 7 * 86400000;
-    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; if (!own && String(e.tab || '').replace(' 원장님', '') !== me) return true; return true; }).filter(function (e) { return own || String(e.tab || '').replace(' 원장님', '') === me; })
+    return L.filter(function (e) { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name || (own && e.a === 'copy')) return false; var b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return false; if (!own && String(e.tab || '').replace(' 원장님', '') !== me) return true; return true; }).filter(function (e) { return own || String(e.tab || '').replace(' 원장님', '') === me; })
       .map(function (e) { var b = String(e.b || ''), m = /^(수업 변경(?: 고침)?) \(([^)]*)\) 수업 (.+?) → (.+?)( · (.*))?$/.exec(b); if (!m || m[3] !== m[4]) return e; var c = Object.assign({}, e); c.b = m[6] ? m[6] + ' (' + m[2] + ')' : ''; return c; })
       .filter(function (e) { return e.b; })
       .sort(function (a, b) { return b.at - a.at; }).slice(0, 60);
@@ -152,8 +171,10 @@
     var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var me = String(st.name || '');
     var b = el('<button type="button" id="acBell" aria-label="변동 알림" title="변동 알림"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><i id="acBellN" hidden></i></button>');
-    var pn = el('<div id="acBellBox" role="dialog" aria-label="변동 알림" hidden></div>');
+    var pn = el('<div id="acBellBox" aria-label="변동 알림" hidden></div>');
     var g = document.getElementById('acGear'); u.insertBefore(b, g); u.appendChild(pn);
+    // 열려 있을 때만 role=dialog (숨어 있는데 '열린 창'으로 세면 되돌리기·휴대폰 뒤로 버튼·저절로 새 버전 받기가 막힘)
+    new MutationObserver(function () { if (pn.hidden) pn.removeAttribute('role'); else pn.setAttribute('role', 'dialog'); }).observe(pn, { attributes: true, attributeFilter: ['hidden'] });
     var bsR = function () { try { var o = JSON.parse(localStorage.getItem('academy.bellSeen') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (x) { return {}; } };
     var seen = function () { return +(bsR()[me] || 0); };
     var mine = function (e) { return String(e.who || '').split(' · ')[0] === me; };
@@ -191,6 +212,10 @@
       return Promise.all([sb.from('staff').select('*').eq('id', s.user.id).maybeSingle(), sb.rpc('is_owner').then(function (o) { return o; }, function () { return {}; })]).then(function (rr) {
         var q = rr[0], o = rr[1] || {};
         if (q.data && q.data.role !== 'owner' && o.data === true) { q.data.realRole = q.data.role; q.data.role = 'owner'; }
+        if (q.error) {   // 인터넷이 잠깐 안 됨 → 로그아웃하지 않고 다시 해 봄
+          if (A.data) { toast('인터넷 연결을 확인해 주세요. 이어지면 저절로 새로 불러옵니다'); setTimeout(function () { check(true); }, 8000); return null; }
+          loading(false); showLogin('인터넷 연결을 확인하고 새로고침해 주세요.'); return null;
+        }
         if (!q.data || !q.data.active) { clearCache(); sb.auth.signOut({ scope: 'local' }); loading(false); showLogin('직원 명단에 등록되지 않은 계정입니다. 원장님께 등록을 요청하세요.'); return null; }
         A.staff = q.data; A.ready = true;
         showUser(q.data);
@@ -200,7 +225,7 @@
           rerender();
           document.dispatchEvent(new CustomEvent('academy:login', { detail: q.data }));
           return q.data;
-        }, function (e) { loading(false); showLogin('데이터를 불러오지 못했습니다. 새로고침해 주세요.'); console.warn(e); });
+        }, function (e) { console.warn(e); if (A.data) { toast('새 내용을 불러오지 못했습니다. 잠시 뒤 다시 해 봅니다'); setTimeout(function () { check(true); }, 8000); return null; } loading(false); showLogin('데이터를 불러오지 못했습니다. 새로고침해 주세요.'); });
       });
     });
   }
@@ -209,7 +234,60 @@
     A.data.students.forEach(function (s) { var v = L[s.id]; if (!s) return; s.extra = Object.assign({}, s.extra); if (v && Array.isArray(v.lines) && v.lines.length) { s.extra.lines = v.lines; s.extra.mainEnd = v.mainEnd || ''; } else { delete s.extra.lines; delete s.extra.mainEnd; } }); }
   function linesPut(reg, ex) { if (!ex || !('lines' in ex)) return; var L = {}; try { L = JSON.parse(localStorage.getItem('academy.stuLines') || '{}') || {}; } catch (e) {} var v = (ex.lines || []).length ? { lines: ex.lines, mainEnd: ex.mainEnd || '' } : undefined;
     if (JSON.stringify(L[reg]) === JSON.stringify(v)) return; if (v) L[reg] = v; else delete L[reg]; localStorage.setItem('academy.stuLines', JSON.stringify(L)); }
-  function rerender() { try { if (typeof comp !== 'undefined' && comp && comp.setState) comp.setState({}); } catch (e) {} }
+  // ── 수강과목 이름을 바꾸면 ── 원생 교습과목·추가 과목·수업 변경·체험에는 과목 '이름'이 적혀 있으므로, 이름표('academy.subjAlias' {예전: 새 이름} / app_settings 'subjAlias')로
+  // 불러올 때마다 새 이름으로 읽는다. 지금 과목 목록에 있는 이름은 그대로(예전 이름으로 되돌려도 됨)
+  function partFix() { var M = jsv(localStorage.getItem('academy.subjAlias'), {}), live = {}; jsv(localStorage.getItem('academy.subjects'), []).forEach(function (s) { if (s) live[s.name] = 1; });
+    return !Object.keys(M).length ? null : function (p) { var n = 0; while (p && !live[p] && M[p] && M[p] !== p && n++ < 30) p = M[p]; return p; }; }
+  A.partNow = function (p) { var f = partFix(); return f ? f(p) : p; };
+  function applyParts() {
+    var f = partFix(); if (!f) return;
+    var ln = function (L) { (L || []).forEach(function (x) { if (x && x.part) x.part = f(x.part); }); };
+    if (A.data) (A.data.students || []).forEach(function (s) { if (!s) return; if (s.part) s.part = f(s.part); ln((s.extra || {}).lines); });
+    [['academy.lessonChanges', [], function (L) { ln(L); L.forEach(function (e) { if (e && e.prev && e.prev.part) e.prev.part = f(e.prev.part); }); }], ['academy.trials', [], function (L) { L.forEach(function (t) { if (t && t.subject) t.subject = f(t.subject); }); }],
+      ['academy.stuLines', {}, function (o) { Object.keys(o).forEach(function (k) { ln((o[k] || {}).lines); }); }]].forEach(function (z) { var v = localStorage.getItem(z[0]); if (!v) return; var x = jsv(v, z[1]); z[2](x); var n = JSON.stringify(x); if (n !== v) rawSet(z[0], n); });
+  }
+  A.renamePart = function (a, b) { var M = jsv(localStorage.getItem('academy.subjAlias'), {}); M[a] = b; localStorage.setItem('academy.subjAlias', JSON.stringify(M)); applyParts(); try { rawSet('academy.cache', JSON.stringify({ staff: A.staff, data: A.data })); } catch (e) {} tellData(); };
+  // 이 직원 이름으로 이어진 것: { n: 원생 수, any: 원생·출결·일지·체험·마감이 하나라도 있음 } — 있으면 이름을 못 바꿈 (모두 이름으로 이어져 있어 그 선생님 출석부가 비어 보임)
+  A.staffUse = function (name) {
+    var who = {}, any = false, hit = function (t) { return !!t && t === name; };
+    ((A.data && A.data.students) || []).forEach(function (s) { if (hit(s.teacher) || ((s.extra || {}).lines || []).some(function (L) { return L && hit(L.teacher); })) who[s.name] = 1; });
+    jsv(localStorage.getItem('academy.lessonChanges'), []).forEach(function (e) { if (e && (hit(e.teacher) || hit((e.prev || {}).teacher))) who[e.name] = 1; });
+    any = jsv(localStorage.getItem('academy.trials'), []).some(function (t) { return t && hit(t.teacher); }) || Object.keys(jsv(localStorage.getItem('academy.attMemo'), {})).indexOf(name) >= 0 ||
+      ['academy.classLog', 'academy.workLog', 'academy.workMemo'].some(function (k) { return Object.keys(jsv(localStorage.getItem(k), {})).some(function (y) { return y.indexOf(name + '@') === 0; }); }) ||
+      Object.keys(jsv(localStorage.getItem('academy.monthClose'), {})).some(function (k) { return k.split('|').pop() === name; }) ||
+      new RegExp('"by\\d+":' + JSON.stringify(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(localStorage.getItem('academy.attCells') || '');
+    var n = Object.keys(who).length; return { n: n, any: any || n > 0 };
+  };
+  // ── 저절로 다시 그리기는 입력을 방해하지 않게 (모든 페이지 공통) ──
+  // 서버에서 새로 불러옴 · 다른 창·기기가 저장함 → 화면 전체를 다시 그리는데, 글자를 치는 중이거나 치다 만 창이 열려 있으면 그리기만 미뤘다가 끝나면 그린다
+  // (치던 글자·커서가 사라지지 않게). 사용자가 직접 누른 동작은 그대로 바로 그린다. 칸의 처음 값(__v0·__c0)은 fx.js가 그릴 때마다 적어 둠.
+  var auto = 0, late = false, keyAt = 0, composing = false;
+  function quietly(fn) { auto++; try { fn(); } finally { auto--; } }
+  function tellData() { quietly(function () { document.dispatchEvent(new CustomEvent('academy:data')); }); }
+  function rerender() { quietly(function () { try { if (typeof comp !== 'undefined' && comp && comp.setState) comp.setState({}); } catch (e) {} }); }
+  function isText(e) { return !!e && (e.tagName === 'TEXTAREA' || !!e.isContentEditable || (e.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|file|color|range|hidden)$/.test(e.type || ''))); }
+  function dirty(e) { if (/^(checkbox|radio)$/.test(e.type || '')) return e.__c0 !== undefined && e.checked !== e.__c0; var v0 = e.__v0 !== undefined ? e.__v0 : e.defaultValue; return v0 !== undefined && e.value !== v0; }
+  A.holding = function () {
+    if (window !== window.top) return false; if (composing) return true;
+    var a = document.activeElement; if (isText(a) && !a.readOnly && (Date.now() - keyAt < 180000 || (!a.isContentEditable && dirty(a)))) return true;
+    return [].some.call(document.querySelectorAll('[role="dialog"]:not([hidden])'), function (d) { return [].some.call(d.querySelectorAll('input,textarea,select'), dirty); });
+  };
+  ['keydown', 'input', 'focusin', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function (e) { if (isText(e.target)) keyAt = Date.now(); }, true); });
+  document.addEventListener('compositionstart', function () { composing = true; }, true); document.addEventListener('compositionend', function () { composing = false; keyAt = Date.now(); }, true);
+  // 다른 창이 저장했다는 알림(storage)으로 그리는 것도 모두 '저절로 다시 그리기'
+  var addL = window.addEventListener;
+  window.addEventListener = function (t, f, o) { return t === 'storage' && typeof f === 'function' ? addL.call(window, t, function (e) { quietly(function () { f.call(window, e); }); }, o) : addL.apply(this === undefined ? window : this, arguments); };
+  function guardDraw() {
+    if (typeof comp === 'undefined' || !comp || !comp.setState || comp.__gd) return; comp.__gd = 1;
+    var draw = comp.setState;
+    comp.setState = function (p) {
+      if (auto && A.holding()) { comp.state = Object.assign({}, comp.state, p); late = true; return; }
+      var run = function () { draw.call(comp, p); };
+      if (comp.autoDraw && (auto || late)) { late = false; comp.autoDraw(run); } else { late = false; run(); }
+    };
+  }
+  document.addEventListener('DOMContentLoaded', guardDraw);
+  setInterval(function () { if (late && !A.holding()) { late = false; rerender(); } }, 500);
   function clearCache() { try { localStorage.removeItem('academy.cache'); } catch (e) {} }
   A.check = check;
 
@@ -252,16 +330,29 @@
     if (!any) return;
     mergePush(key, ch, what);
   }
+  // ── 서버의 한 줄을 '읽고 → 고치고 → 그 사이 아무도 안 바꿨을 때만 쓰기' ──
+  // 그 사이 다른 기기가 바꿨으면(updated_at이 다름) 다시 읽어 고침 → 여러 기기가 동시에 저장해도 서로 안 덮음 (출결·체험·설정·장부 공통)
+  // where = {칸: 값}, col = 내용 칸, make(지금 서버 내용) = 새 내용 (undefined = 안 씀, null = 줄 지움). 돌려줌 = {} 또는 {error}
+  function casRow(table, where, col, make, n) {
+    n = n || 0; var ks = Object.keys(where), on = function (q) { ks.forEach(function (k) { q = q.eq(k, where[k]); }); return q; };
+    return Promise.resolve(on(sb.from(table).select(col + ',updated_at')).maybeSingle()).then(function (r) {
+      if (r && r.error) return r;
+      var row = r && r.data, nv = make(row && row[col] != null ? JSON.parse(JSON.stringify(row[col])) : undefined);
+      if (nv === undefined || (nv === null && !row)) return {};
+      var v = { updated_by: A.staff.id, updated_at: new Date().toISOString().replace('Z', ('00' + Math.floor(Math.random() * 1000)).slice(-3) + 'Z') }; v[col] = nv;
+      var again = function () { return n >= 15 ? { error: { message: '다른 기기와 동시에 저장하는 중입니다' } } : new Promise(function (ok) { setTimeout(ok, 30 + Math.random() * 150); }).then(function () { return casRow(table, where, col, make, n + 1); }); };
+      if (!row) return Promise.resolve(sb.from(table).insert(Object.assign({}, where, v))).then(function (x) { return x && x.error ? (x.error.code === '23505' ? again() : x) : {}; });
+      return Promise.resolve(on(nv === null ? sb.from(table).delete() : sb.from(table).update(v)).eq('updated_at', row.updated_at).select(ks[0])).then(function (x) { return x && x.error ? x : x && x.data && x.data.length ? {} : again(); });
+    });
+  }
   var mergePend = {};
   function mergePush(key, ch, what) {
     var fail = function () { mergePend[key] = { ch: Object.assign({}, (mergePend[key] || {}).ch, ch), what: what }; unsentAdd('mg', key, function () {}); };
     mergeQ[key] = (mergeQ[key] || Promise.resolve()).then(function () {
-      return sb.from('app_settings').select('value').eq('key', key).maybeSingle().then(function (q) {
-        if (q && q.error) { report(q, what); return fail(); }
-        var cur = q && q.data && q.data.value && typeof q.data.value === 'object' && !Array.isArray(q.data.value) ? q.data.value : {};
-        Object.keys(ch).forEach(function (x) { if (ch[x] === null) delete cur[x]; else cur[x] = ch[x]; });
-        return sb.from('app_settings').upsert({ key: key, value: cur, updated_by: A.staff.id, updated_at: new Date().toISOString() }).then(function (r) { report(r, what); if (r && r.error) fail(); else unsentDel('mg', key); });
-      });
+      return casRow('app_settings', { key: key }, 'value', function (cur) {
+        cur = cur && typeof cur === 'object' && !Array.isArray(cur) ? cur : {};
+        Object.keys(ch).forEach(function (x) { if (ch[x] === null) delete cur[x]; else cur[x] = ch[x]; }); return cur;
+      }).then(function (r) { report(r, what); if (r && r.error) fail(); else unsentDel('mg', key); });
     }).catch(function (e) { console.warn(what, e); fail(); });
   }
   function resendMerges() { Object.keys(mergePend).forEach(function (key) { var p = mergePend[key]; delete mergePend[key]; mergePush(key, p.ch, p.what); }); }
@@ -287,7 +378,14 @@
     return o;
   }
 
-  A.load = function () {
+  // 불러오기. ① 겹쳐서 여러 번 부르면 마지막에 시작한 것만 씀 ② 불러오는 동안 이 브라우저에서 저장한 것이 있으면 옛 내용일 수 있어 처음부터 다시(최대 6번)
+  // ③ 출결·수납·일지·체험은 서버 내용 위에 '보낼 편지함'(아직 안 들어갔거나 불러오는 사이에 들어간 것)을 얹음 → 방금 찍은 출결이 사라지지 않음
+  var loadSeq = 0, loadP = null;
+  A.load = function () { var my = ++loadSeq; return (loadP = loadTry(my, 0)); };
+  function loadTry(my, n) {
+    var t0 = Date.now();
+    var old = function () { return my !== loadSeq; };
+    var redo = function () { return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return old() ? loadP : loadTry(my, n + 1); }); };
     return Promise.all([
       fetchAll(function () { return sb.from('students').select('*').order('reg_no').order('id'); }),
       // 저장한 순서(id)로: 원생마다 처음 것이 등록 때 정보, 그 뒤가 변경 (적용 날짜가 등록일보다 앞선 변경도 변경으로 읽음)
@@ -296,6 +394,8 @@
       fetchAll(function () { return sb.from('activity_log').select('*').order('at').order('id'); })
     ]).then(function (rs) {
       rs.forEach(function (r) { if (r.error) throw r.error; });
+      if (old()) return loadP;
+      if (n < 6 && wroteSince(t0)) return redo();
       var studs = rs[0].data, terms = rs[1].data, stats = rs[2].data, logs = rs[3].data;
       var byId = {}, byName = {}, list = [], hist = {}, shared = [], log = {};
       studs.forEach(function (s) { byId[s.id] = s; byName[s.name] = s; });
@@ -328,12 +428,11 @@
       logs.forEach(function (g) { var s = byId[g.student_id]; if (!s || !g.detail) return; (log[s.reg_no] = log[s.reg_no] || []).push(Object.assign({ at: msOf(g.at) }, g.detail)); });
       A.data = { students: list, byId: byId, byName: byName, hist: hist, log: log };
       applyLines();
-      known.shared = {}; shared.forEach(function (e) { known.shared[e.id] = e; });
-      known.status = {}; status.forEach(function (e) { known.status[e.id] = e; });
       // 아직 서버에 못 보낸 이 화면의 기록은 다시 불러와도 남김 (다음에 다시 보냄)
-      [['shared', 'academy.lessonChanges', shared], ['status', 'academy.statusChanges', status]].forEach(function (z) { var keepL = []; try { keepL = (JSON.parse(localStorage.getItem(z[1]) || '[]') || []).filter(function (e) { return e && unsent[z[0] + ':' + e.id] && !known[z[0]][e.id]; }); } catch (x) {} keepL.forEach(function (e) { z[2].push(e); }); });
+      [['shared', shared], ['status', status]].forEach(function (z) { Object.keys(listPend[z[0]]).forEach(function (id) { if (!z[1].some(function (e) { return e.id === id; })) z[1].push(listPend[z[0]][id]); }); });
       rawSet('academy.lessonChanges', JSON.stringify(shared));
       rawSet('academy.statusChanges', JSON.stringify(status));
+      applyParts();
       // 학원 공통 설정 (메뉴 탭 등). 표(app_settings)가 아직 없으면 이 브라우저 설정을 그대로 쓴다
       return Promise.all([
         sb.from('app_settings').select('key,value'),
@@ -346,27 +445,29 @@
         fetchAll(function () { return sb.from('trials').select('id,data').order('id'); }),
         fetchAll(function () { return sb.from('log_notes').select('kind,ym,k1,k2,body').order('kind').order('ym').order('k1').order('k2'); })
       ]).then(function (qs) {
+        if (old()) return loadP;
+        if (n < 6 && wroteSince(t0)) return redo();
         // 출석부 변경 기록 (009 SQL). 표가 없으면 이 브라우저에만 남김
         if (!qs[6].error) {
           A.clogReady = true;
           var cl = (qs[6].data || []).slice().reverse().map(function (r) { return { id: r.local_id, at: Date.parse(r.at), who: r.who, tab: r.tab, ym: r.ym, rid: r.rid, name: r.name, k: r.k, a: r.a || '', b: r.b || '' }; });
-          rawSet('academy.cellLog', JSON.stringify(cl)); known.clog = {}; cl.forEach(function (e) { known.clog[e.id] = 1; });
+          known.clog = {}; cl.forEach(function (e) { known.clog[e.id] = 1; });
+          // 불러오는 사이에(또는 불러오기 전에) 이 브라우저에서 남긴 줄은 그대로 두고, 아직 안 보낸 것이면 보냄
+          var clMine = []; try { clMine = (JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []).filter(function (e) { return e && e.id && !known.clog[e.id] && Date.now() - e.at < 600000; }); } catch (x) {}
+          cl = cl.concat(clMine); rawSet('academy.cellLog', JSON.stringify(cl)); if (clMine.length && window === window.top) syncClog(clMine);
         }
         // 출석부 저장 (008 SQL). 출결 칸은 'academy.attCells' = { '2026-11': { 'D원생번호': 칸 내용 } }
         A.attTried = true;
         if (!qs[3].error) {
           A.attReady = true;
           var ac = {}; (qs[3].data || []).forEach(function (r) { if (byId[r.student_id]) (ac[r.ym] = ac[r.ym] || {})['D' + r.student_id] = r.cells; });
-          known.att = attIdx(ac);
-          // 아직 서버에 못 보낸 칸(원생·달)은 이 화면 내용을 그대로 둠 → known은 서버 값이라 다음 저장 때 다시 보냄
-          if (A.unsentCount()) { var oldAc = {}; try { oldAc = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (x) {} Object.keys(unsent).forEach(function (u) { var m = /^att:(.+)\|(D\d+)$/.exec(u); if (!m) return; var lv = (oldAc[m[1]] || {})[m[2]]; if (lv) (ac[m[1]] = ac[m[1]] || {})[m[2]] = lv; else if (ac[m[1]]) delete ac[m[1]][m[2]]; }); }
+          overCells(ac, t0, byId);   // 이 기기에서 방금 넣은 칸을 얹음
           rawSet('academy.attCells', JSON.stringify(ac));
         }
         if (!qs[4].error && qs[4].data && (!qs[4].data.length || 'local_id' in qs[4].data[0])) {
           A.payReady = true;
           var pl = qs[4].data.map(function (r) { var s = byId[r.student_id]; if (!s) return null; return Object.assign({}, r.extra || {}, { id: r.local_id || ('P' + r.id), name: s.name, date: r.date, count: r.count, dur: r.dur, unit: r.unit, total: r.total, cls: r.cls }, r.kind === 'unpaid' ? { kind: 'unpaid' } : {}); }).filter(Boolean);
-          known.pay = idxList(pl);
-          if (A.unsentCount()) { var oldPl = []; try { oldPl = JSON.parse(localStorage.getItem('academy.payments') || '[]') || []; } catch (x) {} Object.keys(unsent).forEach(function (u) { var m = /^pay:(d?)(.+)$/.exec(u); if (!m) return; if (m[1]) pl = pl.filter(function (p) { return !p || p.id !== m[2]; }); else if (!pl.some(function (p) { return p && p.id === m[2]; })) { var lp = oldPl.find(function (p) { return p && p.id === m[2]; }); if (lp) pl.push(lp); } }); }
+          pl = overPays(pl, t0, byId);
           rawSet('academy.payments', JSON.stringify(pl));
         }
         // 체험레슨 (010 SQL): 출석부 칸('X'+id)·수납(kind 'trial')을 trials 표 한 줄에 같이 둠
@@ -377,7 +478,7 @@
           try { acT = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; plT = JSON.parse(localStorage.getItem('academy.payments') || '[]') || []; } catch (x) {}
           Object.keys(acT).forEach(function (ym) { Object.keys(acT[ym] || {}).forEach(function (k) { if (/^X/.test(k)) delete acT[ym][k]; }); });
           plT = plT.filter(function (p) { return !(p && p.kind === 'trial'); });
-          (qs[7].data || []).forEach(function (r) { var d = r.data || {}; if (!d.info) return; trL.push(d.info);
+          overTrials(qs[7].data || [], t0).forEach(function (r) { var d = r.data || {}; if (!d.info) return; trL.push(d.info);
             Object.keys(d.cells || {}).forEach(function (ym) { (acT[ym] = acT[ym] || {})['X' + d.info.id] = d.cells[ym]; });
             (d.pays || []).forEach(function (p) { plT.push(p);
               // 수납 기록은 있는데 출석부 칸에 ₩ 표시가 빠졌으면 되살림 (저장이 엇갈려 칸만 지워진 경우)
@@ -386,45 +487,49 @@
               if (sk[xk] && typeof sk[xk] === 'object' && Object.keys(sk[xk]).every(function (k) { return /^p\d+$/.test(k); })) { delete sk[xk]; trFix = true; }
               Object.keys(sk).forEach(function (k) { if (/^p\d+$/.test(k) && sk[k] === true) { delete sk[k]; trFix = true; } });
               if (!row['p' + dd] && row[dd] !== 'V') { row['p' + dd] = true; trFix = true; } }); });
+          var trWas = trFix && window === window.top ? trialData({ 'academy.trials': trL, 'academy.attCells': (function () { var o = {}; (qs[7].data || []).forEach(function (r) { var d = r.data || {}; if (d.info) Object.keys(d.cells || {}).forEach(function (ym) { (o[ym] = o[ym] || {})['X' + d.info.id] = d.cells[ym]; }); }); return o; })(), 'academy.payments': plT }) : null;
           rawSet('academy.trials', JSON.stringify(trL)); rawSet('academy.attCells', JSON.stringify(acT)); rawSet('academy.payments', JSON.stringify(plT));
-          known.trial = trialData();
-          if (trFix) { known.trial = {}; setTimeout(syncTrials, 500); }
+          if (trWas) triPut(trWas, trialData());
         }
         // 수업일지·업무일지 (011 SQL). 이 브라우저에만 있던 글은 처음 한 번 서버에 올림(서버에 같은 칸이 있으면 서버 글을 씀)
         A.logTried = true;
         if (qs[8] && !qs[8].error) {
           A.logReady = true;
           var srv = {}; (qs[8].data || []).forEach(function (r) { srv[[r.kind, r.ym, r.k1 || '', r.k2 || ''].join('|')] = r.body || ''; });
-          var mine = logFlat(), first = !localStorage.getItem('academy.logsUp'), add = [];
-          if (first) Object.keys(mine).forEach(function (k) { if (!(k in srv) && mine[k]) { srv[k] = mine[k]; add.push(k); } });
-          known.logs = Object.assign({}, srv);
-          if (A.unsentCount()) Object.keys(unsent).forEach(function (u) { var m = /^log:(.+)$/.exec(u); if (!m) return; if (mine[m[1]]) srv[m[1]] = mine[m[1]]; else delete srv[m[1]]; });
-          logWrite(srv); setTimeout(syncLogs, 0);   // 불러오기 전에 확인한 변동 알림(bellSeen) 등 이 기기 값이 더 새로우면 서버로
-          if (add.length) logPush(add.map(function (k) { return [k, srv[k]]; }));
+          var mine = logFlat(), first = !localStorage.getItem('academy.logsUp'), add = {};
+          if (first) Object.keys(mine).forEach(function (k) { if (!(k in srv) && mine[k]) { srv[k] = mine[k]; add['log|' + k] = mine[k]; } });
+          var srv0 = Object.assign({}, srv), lo = outOver('log|', t0); Object.keys(lo).forEach(function (k) { if (lo[k]) srv[k.slice(4)] = lo[k]; else delete srv[k.slice(4)]; });
+          logWrite(srv);
+          // 불러오기 전에 확인한 변동 알림(bellSeen) 등 이 기기 값이 더 새로우면 서버로
+          var nowF = logFlat(); Object.keys(nowF).forEach(function (k) { if (/^bellseen\|/.test(k) && nowF[k] !== (srv0[k] || '')) add['log|' + k] = nowF[k]; });
+          if (window === window.top && Object.keys(add).length) { outPut(add); logFlush(); }
           if (first) rawSet('academy.logsUp', '1');
         }
         if (!qs[5].error) {
           var tp = {}; (qs[5].data || []).forEach(function (r) { var s = byId[r.student_id]; if (s) tp[s.name] = r.plan_date; });
-          rawSet('academy.ticketPlans', JSON.stringify(tp)); known.tkp = tp;
+          rawSet('academy.ticketPlans', JSON.stringify(tp));
         }
         var q = qs[0];
-        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'stuLines' && r.value && typeof r.value === 'object') { rawSet('academy.stuLines', JSON.stringify(r.value)); applyLines(); } if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'stickBox') rawSet('academy.stickBox', JSON.stringify(r.value)); if (r.key === 'cuesheet') rawSet('academy.cuesheet', JSON.stringify(r.value)); if (r.key === 'holNotice') rawSet('academy.holNotice', JSON.stringify(r.value)); if (r.key === 'holNoticeCfg') rawSet('academy.holNoticeCfg', JSON.stringify(r.value)); if (r.key === 'staffLogs') rawSet('academy.staffLogs', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'noticeNew' && r.value && typeof r.value === 'object') rawSet('academy.noticeNew', JSON.stringify(r.value)); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(r.value)); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(r.value)); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
+        if (!q.error) (q.data || []).forEach(function (r) { if (r.key === 'menu') rawSet('academy.menu', JSON.stringify(r.value)); if (r.key === 'stuLines' && r.value && typeof r.value === 'object') { rawSet('academy.stuLines', JSON.stringify(r.value)); applyLines(); } if (r.key === 'perms') rawSet('academy.perms', JSON.stringify(r.value)); if (r.key === 'stickBox') rawSet('academy.stickBox', JSON.stringify(r.value)); if (r.key === 'cuesheet') rawSet('academy.cuesheet', JSON.stringify(r.value)); if (r.key === 'holNotice') rawSet('academy.holNotice', JSON.stringify(r.value)); if (r.key === 'holNoticeCfg') rawSet('academy.holNoticeCfg', JSON.stringify(r.value)); if (r.key === 'staffLogs') rawSet('academy.staffLogs', JSON.stringify(r.value)); if (r.key === 'staffOrder') rawSet('academy.staffOrder', JSON.stringify(r.value)); if (r.key === 'monthClose') rawSet('academy.monthClose', JSON.stringify(r.value || {})); if (r.key === 'writeOffs') rawSet('academy.writeOffs', JSON.stringify(r.value || [])); if (r.key === 'payNotice') rawSet('academy.payNotice', JSON.stringify(r.value || {})); if (r.key === 'noticeNew' && r.value && typeof r.value === 'object') rawSet('academy.noticeNew', JSON.stringify(r.value)); if (r.key === 'lessonTypes' && Array.isArray(r.value) && r.value.length) rawSet('academy.lessonTypes', JSON.stringify(r.value)); if (r.key === 'ledger' && r.value) rawSet('academy.ledger', JSON.stringify(ledOver(r.value))); if (r.key === 'ledgerItems' && Array.isArray(r.value)) rawSet('academy.ledgerItems', JSON.stringify(ledItemsOver(r.value))); if (r.key === 'holidays' && r.value) rawSet('academy.holidays', JSON.stringify(r.value)); if (r.key === 'siblings' && Array.isArray(r.value)) rawSet('academy.siblings', JSON.stringify(r.value)); if (r.key === 'sibEnds' && Array.isArray(r.value)) rawSet('academy.sibEnds', JSON.stringify(r.value)); if (r.key === 'sibFrom' && r.value && typeof r.value === 'object') rawSet('academy.sibFrom', JSON.stringify(r.value)); }); if (!q.error && !(q.data || []).some(function (r) { return r.key === 'monthClose'; })) rawSet('academy.monthClose', '{}');
+        if (!q.error) { var sa = (q.data || []).filter(function (r) { return r.key === 'subjAlias'; })[0]; if (sa && sa.value && typeof sa.value === 'object') rawSet('academy.subjAlias', JSON.stringify(sa.value)); else localStorage.removeItem('academy.subjAlias'); }
         // 형제 기록 한 번 비우기 (v0.119.9, 원장님 요청): 형제 정리 기록·합계 시작일만, 형제 묶음·출석·수납은 그대로. app_settings 'sibReset1' 있으면 다시 안 함
         if (!q.error && A.staff && A.staff.role === 'owner' && !(q.data || []).some(function (r) { return r.key === 'sibReset1'; })) { var nowIso = new Date().toISOString(); rawSet('academy.sibEnds', '[]'); rawSet('academy.sibFrom', '{}'); sb.from('app_settings').upsert([{ key: 'sibEnds', value: [], updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibFrom', value: {}, updated_by: A.staff.id, updated_at: nowIso }, { key: 'sibReset1', value: true, updated_by: A.staff.id, updated_at: nowIso }]).then(function (r) { report(r, '형제 기록 비우기'); }); };
         // 직원명부·수강과목 (표가 아직 없으면 건너뜀)
-        if (!qs[1].error) { var em = qs[1].data.map(empFromRow); rawSet('academy.employees', JSON.stringify(em)); known.emp = idxList(em); }
+        if (!qs[1].error) { var em = qs[1].data.map(empFromRow); rawSet('academy.employees', JSON.stringify(em)); }
         if (!qs[2].error) {
           var sj = qs[2].data.map(function (r) { return { id: 'J' + r.id, name: r.name, bg: r.bg, fg: r.fg, sort: r.sort }; });
           if (sj.length) rawSet('academy.subjects', JSON.stringify(sj)); else localStorage.removeItem('academy.subjects');
-          known.subj = idxList(sj);
         }
+        applyParts(); applyLines();
         // 탭을 옮기거나 새 창으로 열 때 로그인·불러오기 화면이 번쩍이지 않도록 이 브라우저에 저장 (로그아웃·로그인 만료면 지움)
         try { rawSet('academy.cache', JSON.stringify({ staff: A.staff, data: A.data })); } catch (e) {}
-        document.dispatchEvent(new CustomEvent('academy:data'));
+        A.loadedAt = Date.now();
+        tellData();
         flushLedger();
+        if (window === window.top) outResume();   // 지난번에 못 보낸 것이 남아 있으면 이어서 보냄
       });
     });
-  };
+  }
 
   function sidOfName(name) { var s = A.data && A.data.byName[name]; return s ? s.id : null; }
   function sidOfReg(reg) { var r = A.data && A.data.students.find(function (x) { return x.id === reg; }); return r ? r.dbId : null; }
@@ -463,7 +568,7 @@
   function report(r, what) { if (r && r.error) { console.warn(what, r.error); toast('저장하지 못했습니다: ' + what); } return r; }
   function toast(msg) {
     var t = document.getElementById('acToast');
-    if (!t) { t = el('<div id="acToast" style="font-family:Paperlogy,sans-serif;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1001;padding:10px 16px;border-radius:12px;background:#B4332B;color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.18)"></div>'); document.body.appendChild(t); }
+    if (!t) { t = el('<div id="acToast" style="font-family:Paperlogy,sans-serif;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1001;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;word-break:keep-all;padding:10px 16px;border-radius:12px;background:#B4332B;color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.18)"></div>'); document.body.appendChild(t); }
     t.textContent = msg; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(function () { t.style.display = 'none'; }, 4000);
   }
   A.toast = toast;
@@ -482,10 +587,44 @@
   };
   // 수입·지출: 바뀐 달·항목만 '대기'에 모아 두고, 서버의 최신 장부를 받아 그 부분만 합쳐 저장 (다른 컴퓨터에서 고친 달을 덮어쓰지 않음)
   // 저장에 실패하면 대기를 남겨 두고 빨간 띠 + 30초마다·인터넷 다시 연결되면 다시 시도, 다시 열어도 대기를 먼저 올림
-  function ledP() { try { return JSON.parse(localStorage.getItem('academy.ledgerPending') || 'null') || { ledger: {}, items: {}, order: null }; } catch (e) { return { ledger: {}, items: {}, order: null }; } }
+  // 장부 한 달을 낱개로 폄: {'fix|항목|칸': 값, 'vars|줄|칸': 값, 'vars#': [줄 순서], 'extra|…', 'incMemo|수납': 글, 'incOrder|수납': 순서, '@그 밖': 값}
+  function ledFlat(M) {
+    var o = {}; Object.keys(M || {}).forEach(function (g) { var V = M[g];
+      if ((g === 'vars' || g === 'extra') && Array.isArray(V)) { o[g + '#'] = V.map(function (x) { return x && x.id; }); V.forEach(function (x) { if (x) Object.keys(x).forEach(function (f) { o[g + '|' + x.id + '|' + f] = x[f]; }); }); }
+      else if (g === 'fix' && V && typeof V === 'object') Object.keys(V).forEach(function (id) { Object.keys(V[id] || {}).forEach(function (f) { o['fix|' + id + '|' + f] = V[id][f]; }); });
+      else if ((g === 'incMemo' || g === 'incOrder') && V && typeof V === 'object') Object.keys(V).forEach(function (id) { o[g + '|' + id] = V[id]; });
+      else o['@' + g] = V; });
+    return o;
+  }
+  function ledApply(M, ch) {   // 서버의 그 달 M에 바뀐 낱개 ch(null = 지움)를 얹음
+    M = JSON.parse(JSON.stringify(M || {})); var ord = {};
+    Object.keys(ch).forEach(function (k) { var v = ch[k], p = k.split('|'), g = p[0];
+      if (k.charAt(0) === '@') { if (v === null) delete M[k.slice(1)]; else M[k.slice(1)] = v; return; }
+      if (/#$/.test(k)) { ord[k.slice(0, -1)] = v; return; }
+      if (g === 'vars' || g === 'extra') { var L = M[g] = Array.isArray(M[g]) ? M[g] : [], x = L.filter(function (r) { return r && r.id === p[1]; })[0]; if (v === null) { if (x) delete x[p[2]]; } else { if (!x) { x = { id: p[1] }; L.push(x); } x[p[2]] = v; } return; }
+      var H = M[g] = M[g] || {}; if (g === 'fix') { var e = H[p[1]] = H[p[1]] || {}; if (v === null) delete e[p[2]]; else e[p[2]] = v; if (!Object.keys(e).length) delete H[p[1]]; } else if (v === null) delete H[p[1]]; else H[p[1]] = v; });
+    ['vars', 'extra'].forEach(function (g) { if (!Array.isArray(M[g])) return; M[g] = M[g].filter(function (r) { return r && r.id != null && Object.keys(r).length > 1; });   // 줄 지움 = 칸이 모두 지워지고 id만 남음
+      if (Array.isArray(ord[g])) { var pos = {}; ord[g].forEach(function (id, i) { pos[id] = i; }); M[g] = M[g].map(function (r, i) { return { r: r, k: r.id in pos ? pos[r.id] : 1e6 + i }; }).sort(function (a, b) { return a.k - b.k; }).map(function (z) { return z.r; }); } });
+    return M;
+  }
+  function ledP() { var P = null; try { P = JSON.parse(localStorage.getItem('academy.ledgerPending') || 'null'); } catch (e) {} P = P || {}; return { ledger: P.ledger || {}, cells: P.cells || {}, items: P.items || {}, order: P.order || null }; }
+  // 서버 장부·항목 위에 아직 못 보낸 것(대기)을 얹음 (보낼 때·새로 불러올 때 같이 씀)
+  function ledOver(L, P) {
+    P = P || ledP(); L = Object.assign({}, L);
+    Object.keys(P.ledger).forEach(function (ym) { if (P.ledger[ym] === null) delete L[ym]; else L[ym] = P.ledger[ym]; });   // 예전 버전이 남긴 대기(달 통째)
+    Object.keys(P.cells).forEach(function (ym) { L[ym] = ledApply(L[ym], P.cells[ym]); }); return L;
+  }
+  function ledItemsOver(I, P) {
+    P = P || ledP(); I = (I || []).slice();
+    Object.keys(P.items).forEach(function (id) { var i = I.findIndex(function (x) { return x && x.id === id; }); if (i >= 0) I[i] = P.items[id]; else I.push(P.items[id]); });
+    if (P.order) { var pos = {}; P.order.forEach(function (id, i) { pos[id] = i; }); I = I.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { var pa = a.x && a.x.id in pos ? pos[a.x.id] : 1e6 + a.i, pb = b.x && b.x.id in pos ? pos[b.x.id] : 1e6 + b.i; return pa - pb; }).map(function (o) { return o.x; }); }
+    return I;
+  }
+  function ledLeft(P) { return !!(Object.keys(P.ledger).length || Object.keys(P.cells).length || Object.keys(P.items).length || P.order); }
   function ledgerWrite(k, oldStr, newStr) {
     var P = ledP(), o, n; try { o = JSON.parse(oldStr || 'null'); n = JSON.parse(newStr || 'null'); } catch (e) { return; }
-    if (k === 'academy.ledger') { o = o || {}; n = n || {}; Object.keys(Object.assign({}, o, n)).forEach(function (ym) { if (JSON.stringify(o[ym]) !== JSON.stringify(n[ym])) P.ledger[ym] = n[ym] === undefined ? null : n[ym]; }); }
+    if (k === 'academy.ledger') { o = o || {}; n = n || {}; Object.keys(Object.assign({}, o, n)).forEach(function (ym) { if (JSON.stringify(o[ym]) === JSON.stringify(n[ym])) return; var a = ledFlat(o[ym]), b = ledFlat(n[ym]), C = P.cells[ym] = P.cells[ym] || {};
+      Object.keys(Object.assign({}, a, b)).forEach(function (x) { if (JSON.stringify(a[x]) !== JSON.stringify(b[x])) C[x] = b[x] === undefined ? null : b[x]; }); if (!Object.keys(C).length) delete P.cells[ym]; }); }
     else { var om = {}; (o || []).forEach(function (x) { if (x) om[x.id] = JSON.stringify(x); }); (n || []).forEach(function (x) { if (x && om[x.id] !== JSON.stringify(x)) P.items[x.id] = x; }); P.order = (n || []).map(function (x) { return x && x.id; }); }
     rawSet('academy.ledgerPending', JSON.stringify(P)); flushLedger();
   }
@@ -498,31 +637,36 @@
   A.unsentCount = function () { return Object.keys(unsent).length; };
   function resend() {
     if (!A.unsentCount()) return;
-    var rd = function (k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
-    try { syncAtt(rd('academy.attCells', {})); } catch (e) {}
-    try { syncPays(rd('academy.payments', [])); } catch (e) {}
-    try { syncList(rd('academy.statusChanges', []), 'status', saveStatus, 'status_changes'); } catch (e) {}
-    try { syncList(rd('academy.lessonChanges', []), 'shared', saveLesson, 'student_terms'); } catch (e) {}
-    try { syncLogs(); } catch (e) {}
-    try { syncTrials(); } catch (e) {}
+    try { outResume(true); } catch (e) {}
+    ['status', 'shared'].forEach(function (k) { Object.keys(listPend[k]).forEach(function (id) { try { listSend(k, listPend[k][id]); } catch (e) {} }); });
     try { resendSettings(); } catch (e) {}
     try { resendMerges(); } catch (e) {}
+    Object.keys(redoQ).forEach(function (id) { try { redoQ[id](); } catch (e) {} });
     clearTimeout(unsentT); unsentT = setTimeout(function () { if (A.unsentCount()) resend(); }, 20000);
+  }
+  // 한 번에 끝나는 저장(원생 정보·날짜별 변경·날짜 고침·지우기·직원·과목)도 인터넷이 끊겨 실패하면 될 때까지 다시 보냄. id가 같으면 마지막 것만
+  var redoQ = {};
+  function keepTry(id, fn, what) {
+    var bad = function (r) { report(r, what); if (r.error && (dead(r.error) || /^(42501|23505)$/.test(r.error.code || ''))) { delete redoQ[id]; unsentDel('one', id); return r; }   // 서버가 거절한 것은 다시 보내도 안 됨
+      redoQ[id] = run; unsentAdd('one', id, function () {}); return r; };
+    var run = function () { delete redoQ[id]; return Promise.resolve(fn()).then(function (r) { if (r && r.error) return bad(r); if (!redoQ[id]) unsentDel('one', id); return r || {}; }, function (e) { return bad(errOf(e)); }); };
+    return run();
   }
   window.addEventListener('online', function () { setTimeout(resend, 1000); });
   window.addEventListener('beforeunload', function (e) { if (A.unsentCount()) { e.preventDefault(); e.returnValue = ''; } });
   // 설정(app_settings) 저장: 실패하면 그 설정을 남겨 두고 다시 보냄 (다시 보낼 때는 이 브라우저의 지금 값)
   function setUp(key, v, dflt, what) {
     sb.from('app_settings').upsert({ key: key, value: JSON.parse(v || dflt), updated_by: A.staff.id, updated_at: new Date().toISOString() }).then(function (r) {
-      report(r, what); if (r && r.error) { setFail[key] = [dflt, what]; unsentAdd('set', key, function () {}); } else { delete setFail[key]; unsentDel('set', key); } });
+      report(r, what); if (r && r.error) { setFail[key] = [dflt, what, v]; unsentAdd('set', key, function () {}); return; }
+      if (setFail[key]) { delete setFail[key]; if (localStorage.getItem('academy.' + key) !== v) { rawSet('academy.' + key, v); tellData(); } } unsentDel('set', key); });
   }
   var setFail = {};
-  function resendSettings() { Object.keys(setFail).forEach(function (key) { var f = setFail[key]; setUp(key, localStorage.getItem('academy.' + key), f[0], f[1]); }); }
+  function resendSettings() { Object.keys(setFail).forEach(function (key) { var f = setFail[key]; setUp(key, f[2], f[0], f[1]); }); }
   function syncBar() {
     var b = document.getElementById('acSyncBar'), n = A.unsentCount();
     if (!n) { if (b) b.remove(); return; }
     if (!b) { b = el('<div id="acSyncBar" class="noprint noexp" style="position:fixed;left:0;right:0;top:0;z-index:1003;padding:8px 16px;background:#B4332B;color:#fff;font-size:13px;font-weight:600;text-align:center"></div>'); document.body.appendChild(b); }
-    b.textContent = '출결·수납·일지 ' + n + '건이 아직 서버에 저장되지 않았습니다 — 인터넷을 확인해 주세요 (저절로 다시 보냅니다, 창을 닫지 마세요)';
+    b.textContent = '입력한 내용 ' + n + '건이 아직 서버에 저장되지 않았습니다 — 인터넷을 확인해 주세요 (저절로 다시 보냅니다, 창을 닫지 마세요)';
   }
   function ledBar(on) {
     var b = document.getElementById('acLedBar');
@@ -531,35 +675,35 @@
   }
   function flushLedger() {
     if (!A.staff || A.staff.role !== 'owner') return;
-    var P = ledP(); if (!Object.keys(P.ledger).length && !Object.keys(P.items).length && !P.order) { ledBar(false); return; }
+    var P = ledP(); if (!ledLeft(P)) { ledBar(false); return; }
     if (ledBusy) { ledAgain = true; return; } ledBusy = true;
     var fail = function () { ledBusy = false; ledBar(true); clearTimeout(ledTimer); ledTimer = setTimeout(flushLedger, 30000); if (ledAgain) { ledAgain = false; flushLedger(); } };
-    sb.from('app_settings').select('key,value').in('key', ['ledger', 'ledgerItems']).then(function (q) {
-      if (q.error) return fail();
-      var L = {}, I = []; (q.data || []).forEach(function (r) { if (r.key === 'ledger' && r.value) L = r.value; if (r.key === 'ledgerItems' && Array.isArray(r.value)) I = r.value; });
-      Object.keys(P.ledger).forEach(function (ym) { if (P.ledger[ym] === null) delete L[ym]; else L[ym] = P.ledger[ym]; });
-      Object.keys(P.items).forEach(function (id) { var i = I.findIndex(function (x) { return x && x.id === id; }); if (i >= 0) I[i] = P.items[id]; else I.push(P.items[id]); });
-      if (P.order) { var pos = {}; P.order.forEach(function (id, i) { pos[id] = i; }); I = I.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { var pa = a.x && a.x.id in pos ? pos[a.x.id] : 1e6 + a.i, pb = b.x && b.x.id in pos ? pos[b.x.id] : 1e6 + b.i; return pa - pb; }).map(function (o) { return o.x; }); }
-      var now = new Date().toISOString();
-      Promise.all([sb.from('app_settings').upsert({ key: 'ledger', value: L, updated_by: A.staff.id, updated_at: now }), sb.from('app_settings').upsert({ key: 'ledgerItems', value: I, updated_by: A.staff.id, updated_at: now })]).then(function (rs) {
-        if (rs[0].error || rs[1].error) return fail();
-        // 기다리는 동안 새로 바뀐 것은 대기에 그대로 둠 (올린 것만 지움)
-        var P2 = ledP(); Object.keys(P.ledger).forEach(function (ym) { if (JSON.stringify(P2.ledger[ym]) === JSON.stringify(P.ledger[ym])) delete P2.ledger[ym]; });
-        Object.keys(P.items).forEach(function (id) { if (JSON.stringify(P2.items[id]) === JSON.stringify(P.items[id])) delete P2.items[id]; });
-        if (JSON.stringify(P2.order) === JSON.stringify(P.order)) P2.order = null;
-        var left = Object.keys(P2.ledger).length || Object.keys(P2.items).length || P2.order;
-        if (left) rawSet('academy.ledgerPending', JSON.stringify(P2)); else localStorage.removeItem('academy.ledgerPending');
-        if (!left) { rawSet('academy.ledger', JSON.stringify(L)); rawSet('academy.ledgerItems', JSON.stringify(I)); document.dispatchEvent(new CustomEvent('academy:data')); }
-        ledBusy = false; ledBar(false); clearTimeout(ledTimer);
-        if (ledAgain || left) { ledAgain = false; flushLedger(); }
-      }, fail);
+    var L = {}, I = [];
+    Promise.all([casRow('app_settings', { key: 'ledger' }, 'value', function (cur) {
+      L = cur && typeof cur === 'object' && !Array.isArray(cur) ? cur : {}; if (!Object.keys(P.ledger).length && !Object.keys(P.cells).length) return undefined;
+      return (L = ledOver(L, P));
+    }), casRow('app_settings', { key: 'ledgerItems' }, 'value', function (cur) {
+      I = Array.isArray(cur) ? cur : []; if (!Object.keys(P.items).length && !P.order) return undefined;
+      return (I = ledItemsOver(I, P));
+    })]).then(function (rs) {
+      if (rs[0].error || rs[1].error) return fail();
+      // 기다리는 동안 새로 바뀐 것은 대기에 그대로 둠 (올린 것만 지움)
+      var P2 = ledP(), drop = function (a, b) { Object.keys(b).forEach(function (k) { if (JSON.stringify(a[k]) === JSON.stringify(b[k])) delete a[k]; }); };
+      drop(P2.ledger, P.ledger); drop(P2.items, P.items); Object.keys(P.cells).forEach(function (ym) { if (!P2.cells[ym]) return; drop(P2.cells[ym], P.cells[ym]); if (!Object.keys(P2.cells[ym]).length) delete P2.cells[ym]; });
+      if (JSON.stringify(P2.order) === JSON.stringify(P.order)) P2.order = null;
+      var left = ledLeft(P2);
+      if (left) rawSet('academy.ledgerPending', JSON.stringify(P2)); else localStorage.removeItem('academy.ledgerPending');
+      if (!left) { rawSet('academy.ledger', JSON.stringify(L)); rawSet('academy.ledgerItems', JSON.stringify(I)); tellData(); }
+      ledBusy = false; ledBar(false); clearTimeout(ledTimer);
+      if (ledAgain || left) { ledAgain = false; flushLedger(); }
     }, fail);
   }
   A.flushLedger = flushLedger;
   window.addEventListener('online', function () { flushLedger(); });
-  window.addEventListener('beforeunload', function (e) { var P = ledP(); if (Object.keys(P.ledger).length || Object.keys(P.items).length || P.order) { e.preventDefault(); e.returnValue = ''; } });
-  var known = { shared: {}, status: {} }, idMap = {};
-  function dbIdOf(localId) { if (/^T\d+$/.test(localId) || /^S\d+$/.test(localId)) return Promise.resolve(+localId.slice(1)); return idMap[localId] || Promise.resolve(null); }
+  window.addEventListener('beforeunload', function (e) { if (ledLeft(ledP())) { e.preventDefault(); e.returnValue = ''; } });
+  var known = {}, idMap = {};
+  // 화면 번호 → 서버 번호. 이 화면에서 새로 만든 것(번호가 때: 'S1798…')은 저장하고 받은 번호로
+  function dbIdOf(localId) { var m = /^[TS](\d+)$/.exec(localId); return idMap[localId] || Promise.resolve(m && +m[1] < 1e11 ? +m[1] : null); }
 
   // 화면이 localStorage에 쓰는 기록을 받아 Supabase에 저장
   // 변경 기록(출석부 '변경 기록' 칸)에 수업·상태 변경도 한 줄씩 남긴다. k = 'EV', b = 설명
@@ -573,11 +717,36 @@
     return lines.map(function (L) { var o = Object.assign({}, L); C.forEach(function (e) { if (+e.line !== +L.n) return; if (e.teacher) { o.teacher = e.teacher; o.part = e.part || o.part; } if (e.days) o.days = e.days.map(function (x) { return LG[x] || x; }); }); return o; });
   };
   // 추가 과목(line 2부터) 변경은 그 과목 강사 탭의 변경으로
-  function evTeacher(name, line) { var L = evLine(name, line); if (L && L.teacher) return L.teacher; var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return (r && r.teacher) || ''; }
-  function addEv(name, text, date, line) {
+  function dayStr(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }   // 우리나라 날짜 (toISOString은 아침 9시 전이면 하루 전이 됨)
+  // ── 그 날짜(없으면 오늘)의 원생 정보 (모든 페이지 공통) ── 등록할 때 값 + 그 날까지 적용된 변경(수업 정보·수강료·현금영수증)
+  // A.data.students는 '등록할 때' 값이라 강사·요일·과목·횟수·수강료·반을 보여 주거나 계산할 때는 꼭 이것으로 읽는다. status = 지금 상태(마지막에 처리한 휴원·퇴원·복귀)
+  var rdC = {};   // 같은 내용이면 다시 풀지 않음 (원생마다 부르므로)
+  function rdList(k) { var v = localStorage.getItem(k) || '[]', c = rdC[k]; if (!c || c.s !== v) c = rdC[k] = { s: v, v: jsv(v, []) }; return c.v; }
+  A.stuAt = function (name, ymd) {
+    var r = name && typeof name === 'object' ? name : A.data && (A.data.students || []).find(function (x) { return x && x.name === name; }); if (!r) return null;
+    var td = ymd || dayStr(), o = Object.assign({}, r), by = function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); };
+    (((A.data || {}).hist || {})[r.id] || []).filter(function (h) { return h && h.patch && h.from <= td; }).sort(by).forEach(function (h) { o = mergeRec(o, h.patch); });
+    rdList('academy.lessonChanges').filter(function (e) { return e && e.name === r.name && !(+e.line > 1) && e.from <= td; }).sort(by).forEach(function (e) {
+      var p = lessonToPatch(e); if (!e.days) { delete p.day; delete p.days; delete p.extra.times; } o = mergeRec(o, p); });
+    var last = rdList('academy.statusChanges').filter(function (e) { return e && e.name === r.name; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).pop();
+    o.status = last && (last.kind === 'rest' || last.kind === 'out') ? last.kind : 'act';
+    return o;
+  };
+  // 지금 가르치는 강사·수업 요일 (두 과목이면 과목마다, 종료한 과목은 뺌): { teacher: 첫 강사, teachers: [강사], days: ['월', …] }
+  A.nowOf = function (name) {
+    var s = A.stuAt(name); if (!s) return null; var ex = s.extra || {}, td = dayStr(), SH = function (d) { return SHORT[d] || d; }, uq = function (L) { return L.filter(function (x, i) { return x && L.indexOf(x) === i; }); };
+    var L = A.linesEff(s.name, ex.lines || []).filter(function (x) { return x && +x.n > 1 && x.teacher && !(x.end && x.end < td); }), main = !(ex.mainEnd && L.length && ex.mainEnd < td);
+    var T = main ? [s.teacher || ''] : [], G = main ? (s.days || []).map(SH) : []; L.forEach(function (x) { T.push(x.teacher); G = G.concat((x.days || []).map(SH)); });
+    return { teacher: T[0] || s.teacher || '', teachers: uq(T), days: uq(G) };
+  };
+  function evTeacher(name, line) { var L = evLine(name, line); return L && L.teacher ? L.teacher : (A.stuAt(name) || {}).teacher || ''; }
+  // 지금 이 원생을 가르치는 강사 모두
+  function evTeachers(name) { var n = A.nowOf(name); return n && n.teachers.length ? n.teachers : [evTeacher(name)]; }
+  // tabs = 이 일이 걸린 강사들(없으면 지금 가르치는 강사 모두). 첫 강사 말고는 a = 'copy' → 원장님 알림·이름 옆 주황 점에는 한 번만 나옴
+  function addEv(name, text, date, line, tabs) {
     var L = []; try { L = JSON.parse(localStorage.getItem('academy.cellLog') || '[]') || []; } catch (e) {}
-    var now = Date.now(), d = /^\d{4}-\d{2}/.test(date || '') ? date : new Date().toISOString().slice(0, 10);
-    L.push({ id: 'E' + now + '-' + Math.random().toString(36).slice(2, 6), at: now, who: (A.staff && A.staff.name) || '', tab: evTeacher(name, line), ym: d.slice(0, 7), rid: '', name: name, k: 'EV', a: '', b: text });
+    var now = Date.now(), d = /^\d{4}-\d{2}/.test(date || '') ? date : dayStr(), T = (tabs || (+line > 1 ? [evTeacher(name, line)] : evTeachers(name))).filter(function (t, i, a) { return a.indexOf(t) === i && (t || a.length === 1); }); if (!T.length) T = [''];
+    T.forEach(function (t, i) { L.push({ id: 'E' + now + '-' + Math.random().toString(36).slice(2, 6), at: now, who: (A.staff && A.staff.name) || '', tab: t, ym: d.slice(0, 7), rid: '', name: name, k: 'EV', a: i ? 'copy' : '', b: text }); });
     localStorage.setItem('academy.cellLog', JSON.stringify(L.slice(-20000)));
     try { clAdd([name + ' · ' + text]); } catch (e) {}
   }
@@ -598,41 +767,47 @@
         if (e.days && !(pv.days && dayTxt(pv.days, pv.times) === dayTxt(e.days, e.times))) txt.push(sj + '수업 ' + (pv.days ? dayTxt(pv.days, pv.times) + ' → ' : '') + dayTxt(e.days, e.times));
         if (pv.stick !== undefined && e.stick !== undefined && !!pv.stick !== !!e.stick) txt.push('드럼스틱 보관 ' + (e.stick ? '함' : '안 함'));
         if (pv.days && !txt.length) return;
-        if (txt.length === 1 && txt[0].indexOf('드럼스틱') === 0) addEv(e.name, txt[0] + ' (' + md(e.from) + '부터)', e.from);
-        else addEv(e.name, (o ? '수업 변경 고침' : '수업 변경') + ' (' + md(e.from) + '부터) ' + (txt.join(' · ') || ''), e.from, e.line);
+        var Tb = e.teacher && pv.teacher && e.teacher !== pv.teacher ? [e.teacher, pv.teacher] : [e.teacher || evTeacher(e.name, e.line)];   // 강사가 바뀌면 새 강사·예전 강사 둘 다
+        if (txt.length === 1 && txt[0].indexOf('드럼스틱') === 0) addEv(e.name, txt[0] + ' (' + md(e.from) + '부터)', e.from, 0, Tb);
+        else addEv(e.name, (o ? '수업 변경 고침' : '수업 변경') + ' (' + md(e.from) + '부터) ' + (txt.join(' · ') || ''), e.from, e.line, Tb);
       } else {
         var lb = e.kind === 'back' && e.ticket ? (KN.back) : (KN[e.kind] || e.kind);
         if (!o) addEv(e.name, lb + ' 처리 (' + md(e.date) + ')' + (e.reason ? ' · 사유: ' + e.reason : ''), e.date);
         else if (o.date !== e.date) addEv(e.name, lb + ' 날짜 고침 ' + md(o.date) + ' → ' + md(e.date), e.date);
       }
     });
-    Object.keys(byId).forEach(function (id) { var o = byId[id], LN = evLine(o.name, o.line); addEv(o.name, (k === 'academy.lessonChanges' ? '수업 변경 취소 (' + md(o.from) + '부터)' + (LN && LN.part ? ' ' + LN.part : '') : (KN[o.kind] || o.kind) + ' 기록 지움 (' + md(o.date) + ')'), o.from || o.date, o.line); });
+    Object.keys(byId).forEach(function (id) { var o = byId[id], LN = evLine(o.name, o.line); addEv(o.name, (k === 'academy.lessonChanges' ? '수업 변경 취소 (' + md(o.from) + '부터)' + (LN && LN.part ? ' ' + LN.part : '') : (KN[o.kind] || o.kind) + ' 기록 지움 (' + md(o.date) + ')'), o.from || o.date, o.line, k === 'academy.lessonChanges' ? [evTeacher(o.name, o.line)].concat(o.teacher ? [o.teacher] : []) : null); });
   }
+  function jsv(v, d) { try { return JSON.parse(v || 'null') || d; } catch (e) { return d; } }
+  var LOG_KEYS = { 'academy.classLog': 1, 'academy.workLog': 1, 'academy.workMemo': 1, 'academy.attMemo': 1, 'academy.bellSeen': 1 };
+  var SEND_KEYS = Object.assign({ 'academy.lessonChanges': 1, 'academy.statusChanges': 1, 'academy.employees': 1, 'academy.subjects': 1, 'academy.attCells': 1, 'academy.payments': 1, 'academy.trials': 1, 'academy.ticketPlans': 1 }, LOG_KEYS);
   Storage.prototype.setItem = function (k, v) {
     var evOld = (this === window.localStorage && A.data && (k === 'academy.lessonChanges' || k === 'academy.statusChanges')) ? this.getItem(k) : null;
     var ledOld = (this === window.localStorage && (k === 'academy.ledger' || k === 'academy.ledgerItems')) ? this.getItem(k) : null;
     var clTrack = this === window.localStorage && CL_KEYS[k] && A.staff, clOld = clTrack ? this.getItem(k) : null;
     var mgOld = (this === window.localStorage && MERGE_KEYS[k]) ? this.getItem(k) : null;
+    // 쓰기 전 값: 서버에는 '이 쓰기가 바꾼 것만' 보냄 (예전에 알던 내용과 비교하면, 다른 창이 새로 불러온 사이에 없어 보이는 기록을 서버에서 지울 수 있음)
+    var was = (this === window.localStorage && A.data && SEND_KEYS[k]) ? this.getItem(k) : null;
     if (this === window.localStorage) safeSet(this, k, v); else origSet.call(this, k, v);
     if (this === window.localStorage && /^academy\./.test(k)) A.lastWrite = Date.now();
     if (evOld !== null) { try { evDiff(k, evOld, v); } catch (e) {} }
     if (clTrack && clOld !== v) { try { clAdd(clDescribe(k, clOld, v)); } catch (e) { console.warn(e); } }
     if (this !== window.localStorage || !A.data) return;
     try {
-      if (k === 'academy.lessonChanges') syncList(JSON.parse(v || '[]'), 'shared', saveLesson, 'student_terms');
-      else if (k === 'academy.statusChanges') syncList(JSON.parse(v || '[]'), 'status', saveStatus, 'status_changes');
-      else if (k === 'academy.employees') syncRows(JSON.parse(v || '[]'), 'emp', 'employees', 'E', empToRow, k);
-      else if (k === 'academy.subjects') syncRows(JSON.parse(v || '[]'), 'subj', 'subjects', 'J', function (e, i) { return { name: e.name, bg: e.bg || null, fg: e.fg || null, sort: i + 1 }; }, k);
+      if (k === 'academy.lessonChanges') syncList(jsv(v, []), 'shared', jsv(was, []));
+      else if (k === 'academy.statusChanges') syncList(jsv(v, []), 'status', jsv(was, []));
+      else if (k === 'academy.employees') syncRows(jsv(v, []), jsv(was, []), 'employees', 'E', empToRow, k);
+      else if (k === 'academy.subjects') syncRows(jsv(v, []), jsv(was, []), 'subjects', 'J', function (e, i) { return { name: e.name, bg: e.bg || null, fg: e.fg || null, sort: i + 1 }; }, k);
       else if (k === 'academy.menu') {
         if (!A.staff || A.staff.role !== 'owner') { toast('메뉴 탭은 원장님만 바꿀 수 있습니다'); return; }
         setUp('menu', v, 'null', '메뉴 탭 설정');
       }
-      else if (k === 'academy.attCells') syncAtt(JSON.parse(v || '{}'));
+      else if (k === 'academy.attCells') syncAtt(jsv(v, {}), jsv(was, {}));
       else if (k === 'academy.cellLog') syncClog(JSON.parse(v || '[]'));
-      else if (k === 'academy.payments') syncPays(JSON.parse(v || '[]'));
-      if (k === 'academy.trials' || k === 'academy.attCells' || k === 'academy.payments') syncTrials();
-      else if (k === 'academy.ticketPlans') syncPlans(JSON.parse(v || '{}'));
-      else if (k === 'academy.classLog' || k === 'academy.workLog' || k === 'academy.workMemo' || k === 'academy.attMemo' || k === 'academy.bellSeen') syncLogs();
+      else if (k === 'academy.payments') syncPays(jsv(v, []), jsv(was, []));
+      if (k === 'academy.trials' || k === 'academy.attCells' || k === 'academy.payments') syncTrials(k, was);
+      else if (k === 'academy.ticketPlans') syncPlans(jsv(v, {}), jsv(was, {}));
+      else if (LOG_KEYS[k]) syncLogs(k, was);
       else if (k === 'academy.ledger' || k === 'academy.ledgerItems') {
         if (!A.staff || A.staff.role !== 'owner') { toast('수입·지출은 원장님만 바꿀 수 있습니다'); return; }
         ledgerWrite(k, ledOld, v);
@@ -641,7 +816,7 @@
         if (!A.staff || A.staff.role !== 'owner') return;
         setUp('sibEnds', v, '[]', '형제 정리');
       }
-      else if (k === 'academy.stuLines') { mergeSet('stuLines', mgOld, v, '두 과목 수업'); applyLines(); }
+      else if (k === 'academy.stuLines') { if (!A.staff || A.staff.role !== 'owner') { toast('과목 추가·수업 종료는 원장님만 저장할 수 있습니다'); return; } mergeSet('stuLines', mgOld, v, '두 과목 수업'); applyLines(); }
       else if (k === 'academy.sibFrom') {
         if (!A.staff || A.staff.role !== 'owner') { toast('형제 합계 시작일은 원장님만 바꿀 수 있습니다'); return; }
         mergeSet('sibFrom', mgOld, v, '형제 합계 시작일');
@@ -694,60 +869,200 @@
         if (!A.staff || A.staff.role !== 'owner') return;
         setUp('staffLogs', v, 'null', '수업일지·업무일지 만들기');
       }
+      else if (k === 'academy.subjAlias') {
+        if (!A.staff || A.staff.role !== 'owner') return;
+        setUp('subjAlias', v, '{}', '과목 이름 바꾸기');
+      }
       else if (k === 'academy.staffOrder') {
         if (!A.staff || A.staff.role !== 'owner') { toast('직원 순서는 원장님만 바꿀 수 있습니다'); return; }
         setUp('staffOrder', v, 'null', '직원 순서');
       }
     } catch (e) { console.warn(e); }
   };
-  function syncList(list, kind, saveFn, table) {
-    var prev = known[kind], now = {};
-    list.forEach(function (e) { now[e.id] = e; if (!prev[e.id]) { var pr = saveFn(e); if (pr && pr.then) pr.then(function (id) { if (id == null) unsentAdd(kind, e.id, function () { if (known[kind]) delete known[kind][e.id]; }); else unsentDel(kind, e.id); }, function () { unsentAdd(kind, e.id, function () { if (known[kind]) delete known[kind][e.id]; }); }); } });
-    Object.keys(prev).forEach(function (id) { if (!now[id]) dbIdOf(id).then(function (n) { if (n) sb.from(table).delete().eq('id', n).then(function (r) { report(r, '삭제'); }); }); });
-    known[kind] = now;
-  }
-  // ---------- 출석부 저장 (008 SQL) ----------
-  function attIdx(ac) { var o = {}; Object.keys(ac || {}).forEach(function (ym) { Object.keys(ac[ym] || {}).forEach(function (k) { if (/^D\d+$/.test(k)) o[ym + '|' + k] = JSON.stringify(ac[ym][k]); }); }); return o; }
-  function syncAtt(ac) {
-    if (!A.attReady) { if (A.attTried) toast('출석부를 저장하려면 Supabase에서 008 SQL을 먼저 실행해 주세요'); return; }
-    A.attWrite = Date.now();
-    var prev = known.att || {}, now = attIdx(ac), up = [], patches = [];
-    Object.keys(now).forEach(function (k) {
-      if (prev[k] === now[k]) return;
-      var p = k.split('|'), cells = JSON.parse(now[k]), old = prev[k] ? JSON.parse(prev[k]) : {}, set = {}, del = [];
-      Object.keys(cells).forEach(function (c) { if (JSON.stringify(cells[c]) !== JSON.stringify(old[c])) set[c] = cells[c]; });
-      Object.keys(old).forEach(function (c) { if (!(c in cells)) del.push(c); });
-      patches.push({ p_student: +p[1].slice(1), p_ym: p[0], p_set: set, p_del: del, full: cells });
-    });
-    Object.keys(prev).forEach(function (k) { if (!(k in now)) { var p = k.split('|'); patches.push({ p_student: +p[1].slice(1), p_ym: p[0], p_set: {}, p_del: Object.keys(JSON.parse(prev[k])), full: {} }); } });
-    // 바뀐 칸만 서버에서 합침(012 SQL, att_patch) → 다른 사람이 같은 원생·달의 다른 칸을 동시에 고쳐도 안 덮음
-    function oldWay(x) {
-      if (!Object.keys(x.full).length) return sb.from('attendance_cells').delete().eq('student_id', x.p_student).eq('ym', x.p_ym).then(function (r) { report(r, '출석부 저장'); });
-      sb.from('attendance_cells').upsert({ student_id: x.p_student, ym: x.p_ym, cells: x.full, updated_by: A.staff.id, updated_at: new Date().toISOString() }, { onConflict: 'student_id,ym' }).then(function (r) { report(r, '출석부 저장'); });
+  // ── 되돌리기 공통(모든 페이지): 내가 한 변경(b 앞 → a 뒤)만 지금 값 c에서 거꾸로 함 ──
+  // 예전 내용을 통째로 다시 쓰면 그 사이 다른 기기에서 들어온 기록이 서버에서도 지워짐 → 내가 바꾼 곳만, 그곳이 그대로일 때만 되돌림
+  function canonV(v) { return v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canonV).join(',') + ']' : '{' + Object.keys(v).filter(function (k) { return v[k] != null; }).sort().map(function (k) { return JSON.stringify(k) + ':' + canonV(v[k]); }).join(',') + '}') : JSON.stringify(v == null ? null : v); }
+  function placeIn(base, extra, ref) { extra.forEach(function (x) { var i = ref.indexOf(x), at = 0; for (i--; i >= 0; i--) { var j = base.indexOf(ref[i]); if (j >= 0) { at = j + 1; break; } } base.splice(at, 0, x); }); return base; }
+  function revV(b, a, c) {
+    if (canonV(b) === canonV(a)) return c;
+    if (canonV(c) === canonV(a)) return b;
+    var O = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); }, idL = function (x) { return Array.isArray(x) && x.every(function (e) { return O(e) && e.id != null; }); }, sL = function (x) { return Array.isArray(x) && x.every(function (e) { return !O(e) && !Array.isArray(e); }); };
+    if (O(c) && (b == null || O(b)) && (a == null || O(a))) {
+      var o = Object.assign({}, c), B = b || {}, A1 = a || {}; Object.keys(Object.assign({}, B, A1)).forEach(function (k) { var v = revV(B[k], A1[k], c[k]); if (v == null) delete o[k]; else o[k] = v; });
+      if (b == null && Object.keys(o).length) ['id', 'cyc'].forEach(function (k) { if (k in c) o[k] = c[k]; }); return o;
     }
-    patches.forEach(function (x) {
-      if (A.attPatch === false) return oldWay(x);
-      var ak = x.p_ym + '|D' + x.p_student, sent = now[ak], before = prev[ak];
-      var attFail = function () { unsentAdd('att', ak, function () { if (known.att && known.att[ak] === sent) { if (before === undefined) delete known.att[ak]; else known.att[ak] = before; } }); };
-      sb.rpc('att_patch', { p_student: x.p_student, p_ym: x.p_ym, p_set: x.p_set, p_del: x.p_del }).then(function (r) {
-        if (r && r.error && !(r.error.code === 'PGRST202' || /att_patch/.test(r.error.message || ''))) attFail(); else if (r && !r.error) unsentDel('att', ak);
-        if (r && r.error && (r.error.code === 'PGRST202' || /att_patch/.test(r.error.message || ''))) { A.attPatch = false; console.warn('012 SQL 없음 → 예전 방식', r.error); toast('Supabase에서 012 SQL을 실행하면 동시 입력이 더 안전해집니다'); return oldWay(x); }
-        report(r, '출석부 저장');
-      });
-    });
-    known.att = now;
+    if (idL(c) && (b == null || idL(b)) && (a == null || idL(a)) && (b || []).length + (a || []).length + c.length) {
+      var M = function (L) { var m = {}; (L || []).forEach(function (e) { m[e.id] = e; }); return m; }, I = function (L) { return (L || []).map(function (e) { return e.id; }); }, mb = M(b), ma = M(a), mc = M(c), r = {};
+      Object.keys(Object.assign({}, mb, ma, mc)).forEach(function (id) { var v = mb[id] === undefined && ma[id] !== undefined && mc[id] !== undefined && canonV(ma[id]) !== canonV(mc[id]) ? mc[id] : revV(mb[id], ma[id], mc[id]); if (v != null) r[id] = v; });
+      var ib = I(b), ia = I(a), ic = I(c), has = function (x) { return x in r; }, moved = ib.filter(function (x) { return x in ma; }).join('\n') !== ia.filter(function (x) { return x in mb; }).join('\n');
+      var ord = moved ? placeIn(ib.filter(has), ic.filter(function (x) { return has(x) && !(x in mb); }), ic) : placeIn(ic.filter(has), ib.filter(function (x) { return has(x) && !(x in mc); }), ib);
+      return ord.map(function (x) { return r[x]; });
+    }
+    if (sL(c) && (b == null || sL(b)) && (a == null || sL(a))) {   // 날짜 목록 같은 것: 내가 더한 것은 빼고, 내가 뺀 것은 다시 넣음
+      var b1 = b || [], a1 = a || []; return placeIn(c.filter(function (x) { return !(a1.indexOf(x) >= 0 && b1.indexOf(x) < 0); }), b1.filter(function (x) { return a1.indexOf(x) < 0 && c.indexOf(x) < 0; }), b1);
+    }
+    return c;   // 그 사이 다른 기기가 같은 곳을 바꿈 → 그대로 둠
   }
-  function trialData() {
-    var L = [], ac = {}, pl = [], out = {};
-    try { L = JSON.parse(localStorage.getItem('academy.trials') || '[]') || []; ac = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; pl = JSON.parse(localStorage.getItem('academy.payments') || '[]') || []; } catch (e) {}
+  // 저장소 글자(JSON)로 부르기: 돌려줌 = 쓸 글자 (없앨 것이면 null)
+  A.rev = function (before, after, cur) { var v = revV(jsv(before, null), jsv(after, null), jsv(cur, null)); return v == null ? null : JSON.stringify(v); };
+  A.canon = canonV;
+  // 수업 변경·휴원/퇴원/복귀 목록: 새로 들어온 줄은 저장, 이 쓰기가 뺀 줄만 서버에서 지움
+  var LIST = { shared: ['student_terms', function (e) { return saveLesson(e); }], status: ['status_changes', function (e) { return saveStatus(e); }] }, listPend = { shared: {}, status: {} };
+  function listSend(kind, e) {
+    var bad = function () { listPend[kind][e.id] = e; unsentAdd(kind, e.id, function () {}); }, pr = LIST[kind][1](e);
+    if (pr && pr.then) pr.then(function (id) { if (id == null) bad(); else { delete listPend[kind][e.id]; unsentDel(kind, e.id); } }, bad);
+  }
+  function syncList(list, kind, old) {
+    var prev = {}, now = {}; old.forEach(function (e) { if (e) prev[e.id] = e; }); list.forEach(function (e) { if (e) now[e.id] = e; });
+    list.forEach(function (e) { if (e && !prev[e.id]) listSend(kind, e); });
+    Object.keys(prev).forEach(function (id) { if (now[id]) return; delete listPend[kind][id]; unsentDel(kind, id);
+      dbIdOf(id).then(function (n) { if (n) keepTry('del|' + LIST[kind][0] + '|' + n, function () { return sb.from(LIST[kind][0]).delete().eq('id', n); }, '삭제'); }); });
+  }
+  // ── 보낼 편지함('academy.out') ──
+  // 출결 칸·수납·일지 글·체험레슨은 쓰는 즉시 '바뀐 것만' 여기에 적고 서버로 보낸다. 서버에 들어간 것을 확인하면 ok를 적고 1분 뒤 지움.
+  // { 'att|2026-12|D4|D4-월|28': {v:'수', i:번호, t:때, ok:확인한 때}, 'pay|P17…': {v:{s:원생번호, e:수납 기록} / null = 지움}, 'log|work|나원장@2026-12||22': {v:글 / null}, 'tri|77001|…' }
+  // · 새로고침·창 닫기·인터넷 끊김에도 남아서 다음에 열 때 보냄
+  // · 불러올 때는 서버 내용 위에 얹음(overCells·overPays·overTrials) → 불러오는 사이에 찍은 출결이 사라지지 않음
+  // · 출결·체험은 서버의 그 원생·달을 읽어 바뀐 칸만 합치고, 그 사이 다른 기기가 바꿨으면 다시 읽어 합침(casRow) → 다른 날 출결·수납을 덮지 않음
+  var OUT = 'academy.out', outN = 0, outW0 = Math.random().toString(36).slice(2, 6);
+  function outR() { try { return JSON.parse(localStorage.getItem(OUT) || '{}') || {}; } catch (e) { return {}; } }
+  function outW(o) { if (Object.keys(o).length) rawSet(OUT, JSON.stringify(o)); else localStorage.removeItem(OUT); }
+  function outPut(ch) { var ks = Object.keys(ch); if (!ks.length) return; var o = outR(), now = Date.now(); ks.forEach(function (k) { o[k] = { v: ch[k] === undefined ? null : ch[k], i: outW0 + (++outN), t: now }; }); outW(o); }
+  // sent = 보낸 것 {키: 항목}. 보내는 사이에 또 바뀐 것(번호가 다름)은 그대로 남음
+  function outDone(sent) { var o = outR(), now = Date.now(); Object.keys(sent).forEach(function (k) { if (o[k] && o[k].i === sent[k].i) o[k].ok = now; }); Object.keys(o).forEach(function (k) { if (o[k].ok && now - o[k].ok > 60000) delete o[k]; }); outW(o); }
+  function outDrop(sent) { var o = outR(); Object.keys(sent).forEach(function (k) { if (o[k] && o[k].i === sent[k].i) delete o[k]; }); outW(o); }
+  function outWait(pre) { var o = outR(), r = {}; Object.keys(o).forEach(function (k) { if (k.indexOf(pre) === 0 && !o[k].ok) r[k] = o[k]; }); return r; }
+  // 불러온 서버 내용에 얹을 것: 아직 안 들어갔거나, 불러오기(t0)를 시작한 뒤에 들어간 것
+  function outOver(pre, t0) { var o = outR(), r = {}; Object.keys(o).forEach(function (k) { if (k.indexOf(pre) === 0 && (!o[k].ok || o[k].ok >= t0 - 300)) r[k] = o[k].v; }); return r; }
+  // 다시 보내도 안 되는 오류 (지운 원생 등)
+  function dead(e) { return !!e && /^(23503|23502|23514|22P02|22007|22008)$/.test(e.code || ''); }
+  function errOf(e) { return { error: { message: String((e && e.message) || e) } }; }
+  // 지난번에 못 보낸 것 이어서 보내기 (all = 방금 쓴 것까지 모두)
+  function outResume(all) {
+    var o = outR(), now = Date.now(), g = {}; Object.keys(o).forEach(function (k) { if (o[k].ok || (!all && now - o[k].t < 4000)) return; var p = k.split('|'); g[p[0] === 'att' ? 'att|' + p[1] + '|' + p[2] : p[0] === 'tri' ? 'tri|' + p[1] : p[0]] = 1; });
+    Object.keys(g).forEach(function (x) { if (x === 'pay') payFlush(); else if (x === 'log') logFlush(); else if (x.indexOf('att|') === 0) attFlush(x.slice(4)); else if (x.indexOf('tri|') === 0) triFlush(x.slice(4)); });
+  }
+  if (window === window.top) setInterval(function () { if (A.ready && A.staff) outResume(); }, 5000);
+  // ---------- 출석부 저장 (008 SQL, 012 SQL의 att_patch는 이제 쓰지 않음 — 실시간 알림만) ----------
+  // 칸 묶음 c({줄: {칸: 값}})에 바뀐 칸 ch({'줄|칸': 값, null = 지움})을 얹음. 돌려줌 = 건드린 줄들
+  function putCells(c, ch) {
+    var hit = {}; Object.keys(ch).forEach(function (x) { var i = x.indexOf('|'), rid = x.slice(0, i), k = x.slice(i + 1), row = Object.assign({}, c[rid] && typeof c[rid] === 'object' ? c[rid] : {});
+      if (ch[x] === null) delete row[k]; else row[k] = ch[x]; if (Object.keys(row).length) c[rid] = row; else delete c[rid]; hit[rid] = 1; }); return Object.keys(hit);
+  }
+  function overCells(ac, t0, byId) {
+    var o = outOver('att|', t0), g = {}; Object.keys(o).forEach(function (k) { var p = k.split('|'); if (byId && !byId[+p[2].slice(1)]) return; var ak = p[1] + '|' + p[2]; (g[ak] = g[ak] || {})[p.slice(3).join('|')] = o[k]; });
+    Object.keys(g).forEach(function (ak) { var p = ak.split('|'), M = ac[p[0]] = ac[p[0]] || {}, c = M[p[1]] = Object.assign({}, M[p[1]] || {}); putCells(c, g[ak]); if (!Object.keys(c).length) delete M[p[1]]; if (!Object.keys(M).length) delete ac[p[0]]; });
+  }
+  function syncAtt(ac, old) {
+    if (!A.attReady && A.attTried) { toast('출석부를 저장하려면 Supabase에서 008 SQL을 먼저 실행해 주세요'); return; }
+    var put = {}, aks = {};
+    Object.keys(Object.assign({}, old, ac)).forEach(function (ym) { var a = old[ym] || {}, b = ac[ym] || {};
+      Object.keys(Object.assign({}, a, b)).forEach(function (sk) { if (!/^D\d+$/.test(sk)) return; var x = a[sk] || {}, y = b[sk] || {}; if (JSON.stringify(x) === JSON.stringify(y)) return;
+        Object.keys(Object.assign({}, x, y)).forEach(function (rid) { var r0 = x[rid] || {}, r1 = y[rid] || {};
+          Object.keys(Object.assign({}, r0, r1)).forEach(function (k) { if (JSON.stringify(r0[k]) === JSON.stringify(r1[k])) return; put[['att', ym, sk, rid, k].join('|')] = r1[k] === undefined ? null : r1[k]; aks[ym + '|' + sk] = 1; }); }); }); });
+    outPut(put); Object.keys(aks).forEach(attFlush);
+  }
+  var attBusy = {};
+  function attFlush(ak) {   // ak = '2026-12|D4': 원생·달 하나씩 차례대로
+    if (attBusy[ak]) { attBusy[ak] = 2; return; }
+    var pre = 'att|' + ak + '|', W = outWait(pre), ks = Object.keys(W); if (!ks.length) return;
+    attBusy[ak] = 1;
+    var p = ak.split('|'), ym = p[0], sid = +p[1].slice(1);
+    var end = function (r) {
+      var again = attBusy[ak] === 2, er = r && r.error; delete attBusy[ak];
+      if (!er) { outDone(W); unsentDel('att', ak); if (again) attFlush(ak); return; }
+      report(r, '출석부 저장');
+      if (dead(er)) { outDrop(W); unsentDel('att', ak); } else unsentAdd('att', ak, function () {});
+    };
+    casRow('attendance_cells', { student_id: sid, ym: ym }, 'cells', function (srv) {
+      srv = srv || {}; var c = Object.assign({}, srv), ch = {}; ks.forEach(function (k) { ch[k.slice(pre.length)] = W[k].v; });
+      var same = !putCells(c, ch).some(function (rid) { return JSON.stringify(c[rid]) !== JSON.stringify(srv[rid]); });
+      return same ? undefined : Object.keys(c).length ? c : null;
+    }).then(end, function (e) { end(errOf(e)); });
+  }
+  // 여러 줄을 한 번에 보낸 결과 정리: 들어간 것 ok, 다시 보내도 안 되는 것은 버림, 나머지는 다시 보냄
+  function outEnd(kind, W, res, what) {
+    var ok = {}, gone = {}, er = null; res.forEach(function (x) { var e = x.r && x.r.error, id = x.k.slice(kind.length + 1); if (!e) { ok[x.k] = W[x.k]; unsentDel(kind, id); } else if (dead(e)) { gone[x.k] = W[x.k]; unsentDel(kind, id); console.warn(what, e); } else { er = x.r; unsentAdd(kind, id, function () {}); } });
+    outDone(ok); outDrop(gone); if (er) report(er, what);
+  }
+  function each(ks, r) { return ks.map(function (k) { return { k: k, r: r }; }); }
+  // ---------- 수납 ----------
+  function syncPays(list, old) {
+    if (!A.payReady && A.attTried) { toast('수납을 저장하려면 Supabase에서 008 SQL을 먼저 실행해 주세요'); return; }
+    var a = {}, b = {}, put = {}, ix = function (L, o) { (L || []).forEach(function (e) { if (e && e.id && e.kind !== 'trial' && !e.trial) o[e.id] = JSON.stringify(e); }); }; ix(old, a); ix(list, b);
+    Object.keys(b).forEach(function (id) { if (a[id] === b[id]) return; var e = JSON.parse(b[id]), sid = sidOfName(e.name); if (sid) put['pay|' + id] = { s: sid, e: e }; else console.warn('수납: 원생을 찾지 못함', e.name); });
+    Object.keys(a).forEach(function (id) { if (!(id in b)) put['pay|' + id] = null; });
+    outPut(put); payFlush();
+  }
+  function payRow(id, v) { var e = v.e; return { local_id: id, student_id: v.s, date: e.date, kind: e.kind === 'unpaid' ? 'unpaid' : 'normal', count: +e.count || 0, dur: +e.dur || null, unit: +e.unit || null, total: +e.total || 0, cls: e.cls === 'pro' ? 'pro' : 'hobby', extra: e, created_by: A.staff.id, updated_at: new Date().toISOString() }; }
+  var payBusy = 0;
+  function payFlush() {
+    if (payBusy) { payBusy = 2; return; }
+    var W = outWait('pay|'), ks = Object.keys(W), up = ks.filter(function (k) { return W[k].v; }), del = ks.filter(function (k) { return !W[k].v; }); if (!ks.length) return;
+    payBusy = 1;
+    var send = function (L) { return Promise.resolve(sb.from('payments').upsert(L.map(function (k) { return payRow(k.slice(4), W[k].v); }), { onConflict: 'local_id' })).then(function (r) {
+      return r && dead(r.error) && L.length > 1 ? Promise.all(L.map(function (k) { return send([k]); })).then(function (x) { return [].concat.apply([], x); }) : each(L, r); }, function (e) { return each(L, errOf(e)); }); };
+    Promise.all([up.length ? send(up) : [], del.length ? Promise.resolve(sb.from('payments').delete().in('local_id', del.map(function (k) { return k.slice(4); }))).then(function (r) { return each(del, r); }, function (e) { return each(del, errOf(e)); }) : []]).then(function (x) {
+      var again = payBusy === 2; payBusy = 0; outEnd('pay', W, x[0].concat(x[1]), '수납 저장'); if (again) payFlush(); });
+  }
+  function overPays(pl, t0, byId) {
+    var o = outOver('pay|', t0); Object.keys(o).forEach(function (k) { var id = k.slice(4), v = o[k]; pl = pl.filter(function (p) { return p.id !== id; }); if (v && v.e && byId[v.s]) pl.push(Object.assign({}, v.e, { name: byId[v.s].name })); }); return pl;
+  }
+  // ---------- 체험레슨 (010 SQL): 표 trials 한 줄 = { info, cells, pays } ----------
+  // ov = {저장 키: 값}: 저장소 대신 쓸 값 (쓰기 전 모양을 만들 때)
+  function trialData(ov) {
+    var rd = function (k, d) { if (ov && k in ov) return ov[k] || d; try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
+    var L = rd('academy.trials', []), ac = L.length ? rd('academy.attCells', {}) : {}, pl = L.length ? rd('academy.payments', []) : [], out = {};
     L.forEach(function (t) { if (!t || !t.id) return; var cells = {};
       Object.keys(ac).forEach(function (ym) { var c = (ac[ym] || {})['X' + t.id]; if (c && Object.keys(c).length) cells[ym] = c; });
       out[String(t.id)] = JSON.stringify({ info: t, cells: cells, pays: pl.filter(function (p) { return p && p.trial === t.id; }) }); });
     return out;
   }
-  // 수업일지·업무일지 ↔ log_notes: 'kind|ym|k1|k2' → 글
-  function logFlat() {
-    var o = {}, rd = function (k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+  // 체험 하나를 낱개로 폄: {'i': 정보, 'c|달|줄|칸': 값, 'p|수납 id': 기록}
+  function triFlat(d) {
+    var o = { i: d.info }; Object.keys(d.cells || {}).forEach(function (ym) { var C = d.cells[ym] || {}; Object.keys(C).forEach(function (rid) { if (C[rid] && typeof C[rid] === 'object') Object.keys(C[rid]).forEach(function (k) { o['c|' + ym + '|' + rid + '|' + k] = C[rid][k]; }); }); });
+    (d.pays || []).forEach(function (p) { if (p && p.id) o['p|' + p.id] = p; }); return o;
+  }
+  function triMerge(d0, ch) {
+    var d = { info: d0.info, cells: JSON.parse(JSON.stringify(d0.cells || {})), pays: (d0.pays || []).slice() };
+    Object.keys(ch).forEach(function (k) { var v = ch[k], p = k.split('|'); if (k === 'i') { d.info = v; return; }
+      if (p[0] === 'p') { var id = p.slice(1).join('|'); d.pays = d.pays.filter(function (x) { return x && x.id !== id; }); if (v) d.pays.push(v); return; }
+      if (p[0] !== 'c') return; var c = d.cells[p[1]] = d.cells[p[1]] || {}, one = {}; one[p.slice(2).join('|')] = v; putCells(c, one); if (!Object.keys(c).length) delete d.cells[p[1]]; });
+    return d;
+  }
+  function triPut(a, b) {
+    var put = {}, ids = {}, gone = {}, o = outR();
+    Object.keys(b).forEach(function (id) { if (a[id] === b[id]) return; var back = !!o['tri|' + id + '|x'], x = a[id] && !back ? triFlat(JSON.parse(a[id])) : {}, y = triFlat(JSON.parse(b[id])); ids[id] = 1; if (back) gone['tri|' + id + '|x'] = o['tri|' + id + '|x'];
+      Object.keys(Object.assign({}, x, y)).forEach(function (k) { if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) put['tri|' + id + '|' + k] = y[k] === undefined ? null : y[k]; }); });
+    Object.keys(a).forEach(function (id) { if (!(id in b)) { ids[id] = 1; put['tri|' + id + '|x'] = 1; } });   // 'x' = 통째로 지움
+    if (Object.keys(gone).length) outDrop(gone); outPut(put); Object.keys(ids).forEach(triFlush);
+  }
+  function syncTrials(k, was) {
+    var ov = {}; ov[k] = jsv(was, k === 'academy.attCells' ? {} : []);
+    var a = trialData(ov), b = trialData(); if (!Object.keys(a).length && !Object.keys(b).length) return;
+    if (!A.trialReady && A.trialTried) { toast('체험레슨을 저장하려면 Supabase에서 010 SQL을 먼저 실행해 주세요'); return; }
+    triPut(a, b);
+  }
+  var triBusy = {};
+  function triFlush(id) {
+    if (triBusy[id]) { triBusy[id] = 2; return; }
+    var pre = 'tri|' + id + '|', W = outWait(pre), ks = Object.keys(W); if (!ks.length) return;
+    triBusy[id] = 1;
+    var end = function (r) { var again = triBusy[id] === 2, er = r && r.error; delete triBusy[id];
+      if (!er) { outDone(W); unsentDel('tri', id); if (again) triFlush(id); return; }
+      report(r, '체험레슨 저장'); if (dead(er)) { outDrop(W); unsentDel('tri', id); } else unsentAdd('tri', id, function () {}); };
+    (W[pre + 'x'] ? Promise.resolve(sb.from('trials').delete().eq('id', id)) : casRow('trials', { id: id }, 'data', function (cur) {
+      var ch = {}; ks.forEach(function (k) { ch[k.slice(pre.length)] = W[k].v; }); var d = triMerge(cur || {}, ch); return d.info ? d : undefined;   // 정보가 없으면 다른 기기에서 지운 체험
+    })).then(end, function (e) { end(errOf(e)); });
+  }
+  function overTrials(rows, t0) {
+    var o = outOver('tri|', t0), g = {}; Object.keys(o).forEach(function (k) { var p = k.split('|'); (g[p[1]] = g[p[1]] || {})[p.slice(2).join('|')] = o[k]; });
+    var out = rows.map(function (r) { var id = String(r.id), ch = g[id]; if (!ch) return r; delete g[id]; return ch.x ? null : { id: r.id, data: triMerge(r.data || {}, ch) }; }).filter(Boolean);
+    Object.keys(g).forEach(function (id) { if (!g[id].x && g[id].i) out.push({ id: id, data: triMerge({}, g[id]) }); }); return out;
+  }
+  // ---------- 수업일지·업무일지·MEMO (011 SQL, log_notes): 'kind|ym|k1|k2' → 글 ----------
+  function logFlat(ov) {
+    var o = {}, rd = function (k) { if (ov && k in ov) return ov[k] || {}; try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
     var C = rd('academy.classLog'), W = rd('academy.workLog'), M = rd('academy.workMemo');
     Object.keys(C).forEach(function (ym) { Object.keys(C[ym] || {}).forEach(function (k1) { var d = ((C[ym] || {})[k1] || {}).d || {}; Object.keys(d).forEach(function (k2) { if (d[k2]) o[['class', ym, k1, k2].join('|')] = String(d[k2]); }); }); });
     Object.keys(W).forEach(function (ym) { var v = W[ym];
@@ -771,57 +1086,33 @@
     rawSet('academy.attMemo', JSON.stringify(T));
     rawSet('academy.classLog', JSON.stringify(C)); rawSet('academy.workLog', JSON.stringify(W)); rawSet('academy.workMemo', JSON.stringify(M));
   }
-  function logPush(pairs) {
-    var up = [], now = new Date().toISOString();
-    pairs.forEach(function (x) { var p = x[0].split('|');
-      if (x[1]) up.push({ kind: p[0], ym: p[1], k1: p[2], k2: p[3], body: x[1], updated_by: A.staff.id, updated_at: now });
-      else sb.from('log_notes').delete().eq('kind', p[0]).eq('ym', p[1]).eq('k1', p[2]).eq('k2', p[3]).then(function (r) { report(r, '일지 저장'); if (r && r.error) unsentAdd('log', x[0], function () { if (known.logs && !(x[0] in known.logs) && x[2] !== undefined) known.logs[x[0]] = x[2]; }); else unsentDel('log', x[0]); }); });
-    if (up.length) sb.from('log_notes').upsert(up, { onConflict: 'kind,ym,k1,k2' }).then(function (r) { report(r, '일지 저장'); up.forEach(function (u) { var k = [u.kind, u.ym, u.k1, u.k2].join('|'); if (r && r.error) unsentAdd('log', k, function () { if (known.logs && known.logs[k] === u.body) delete known.logs[k]; }); else unsentDel('log', k); }); });
+  function syncLogs(k, was) {
+    if (!A.logReady && A.logTried) { toast('수업일지·업무일지를 서버에 저장하려면 Supabase에서 011 SQL을 먼저 실행해 주세요'); return; }
+    var ov = {}; ov[k] = jsv(was, {}); var a = logFlat(ov), b = logFlat(), put = {};
+    Object.keys(Object.assign({}, a, b)).forEach(function (x) { if (a[x] !== b[x]) put['log|' + x] = b[x] || null; });
+    outPut(put); logFlush();
   }
-  function syncLogs() {
-    if (!A.logReady) { if (A.logTried) toast('수업일지·업무일지를 서버에 저장하려면 Supabase에서 011 SQL을 먼저 실행해 주세요'); return; }
-    var now = logFlat(), prev = known.logs || {}, ch = [];
-    Object.keys(now).forEach(function (k) { if (prev[k] !== now[k]) ch.push([k, now[k], prev[k]]); });
-    Object.keys(prev).forEach(function (k) { if (!(k in now)) ch.push([k, '', prev[k]]); });
-    known.logs = now; if (ch.length) logPush(ch);
-  }
-  function syncTrials() {
-    var now = trialData(), prev = known.trial || {};
-    if (!A.trialReady) { if (A.trialTried && Object.keys(now).length) toast('체험레슨을 저장하려면 Supabase에서 010 SQL을 먼저 실행해 주세요'); return; }
-    var up = [];
-    Object.keys(now).forEach(function (id) { if (prev[id] !== now[id]) up.push({ id: id, data: JSON.parse(now[id]), updated_by: A.staff.id, updated_at: new Date().toISOString() }); });
-    Object.keys(prev).forEach(function (id) { if (!(id in now)) sb.from('trials').delete().eq('id', id).then(function (r) { report(r, '체험레슨 삭제'); if (r && r.error) unsentAdd('trial', 'd' + id, function () { if (known.trial && !(id in known.trial)) known.trial[id] = prev[id]; }); else unsentDel('trial', 'd' + id); }); });
-    if (up.length) sb.from('trials').upsert(up).then(function (r) { report(r, '체험레슨 저장'); up.forEach(function (u) { if (r && r.error) unsentAdd('trial', u.id, function () { if (known.trial) delete known.trial[u.id]; }); else unsentDel('trial', u.id); }); });
-    known.trial = now;
-  }
-  function syncPays(list) {
-    if (!A.payReady) { if (A.attTried) toast('수납을 저장하려면 Supabase에서 008 SQL을 먼저 실행해 주세요'); return; }
-    var prev = known.pay || {}, now = {}, up = [];
-    (list || []).forEach(function (e) {
-      if (!e || !e.id) return;
-      if (e.kind === 'trial') return;
-      var sid = sidOfName(e.name); if (!sid) return;
-      var js = JSON.stringify(e); now[e.id] = js; if (prev[e.id] === js) return;
-      up.push({ local_id: e.id, student_id: sid, date: e.date, kind: e.kind === 'unpaid' ? 'unpaid' : 'normal', count: +e.count || 0, dur: +e.dur || null, unit: +e.unit || null, total: +e.total || 0, cls: e.cls === 'pro' ? 'pro' : 'hobby', extra: e, created_by: A.staff.id, updated_at: new Date().toISOString() });
-    });
-    Object.keys(prev).forEach(function (id) { if (!(id in now)) sb.from('payments').delete().eq('local_id', id).then(function (r) { report(r, '수납 취소'); if (r && r.error) unsentAdd('pay', 'd' + id, function () { if (known.pay && !(id in known.pay)) known.pay[id] = prev[id]; }); else unsentDel('pay', 'd' + id); }); });
-    if (up.length) { var upIds = up.map(function (x) { return x.local_id; }); sb.from('payments').upsert(up, { onConflict: 'local_id' }).then(function (r) { report(r, '수납 저장'); upIds.forEach(function (id) { if (r && r.error) unsentAdd('pay', id, function () { if (known.pay) delete known.pay[id]; }); else unsentDel('pay', id); }); }); }
-    known.pay = now;
+  var logBusy = 0;
+  function logFlush() {
+    if (logBusy) { logBusy = 2; return; }
+    var W = outWait('log|'), ks = Object.keys(W), up = ks.filter(function (k) { return W[k].v; }), del = ks.filter(function (k) { return !W[k].v; }); if (!ks.length) return;
+    logBusy = 1; var now = new Date().toISOString(), at = function (k) { var p = k.slice(4).split('|'); return { kind: p[0], ym: p[1], k1: p[2] || '', k2: p[3] || '' }; };
+    var jobs = del.map(function (k) { var q = at(k); return Promise.resolve(sb.from('log_notes').delete().eq('kind', q.kind).eq('ym', q.ym).eq('k1', q.k1).eq('k2', q.k2)).then(function (r) { return each([k], r); }, function (e) { return each([k], errOf(e)); }); });
+    if (up.length) jobs.push(Promise.resolve(sb.from('log_notes').upsert(up.map(function (k) { return Object.assign(at(k), { body: W[k].v, updated_by: A.staff.id, updated_at: now }); }), { onConflict: 'kind,ym,k1,k2' })).then(function (r) { return each(up, r); }, function (e) { return each(up, errOf(e)); }));
+    Promise.all(jobs).then(function (x) { var again = logBusy === 2; logBusy = 0; outEnd('log', W, [].concat.apply([], x), '일지 저장'); if (again) logFlush(); });
   }
   function syncClog(list) {
     if (!A.clogReady) return;
     var seen = known.clog = known.clog || {}, up = [];
     (list || []).forEach(function (e) { if (!e || !e.id || seen[e.id]) return; seen[e.id] = 1; up.push({ local_id: e.id, at: new Date(e.at).toISOString(), who: e.who, tab: e.tab, ym: e.ym, rid: String(e.rid), name: e.name, k: e.k, a: e.a, b: e.b }); });
-    if (up.length) sb.from('cell_log').upsert(up, { onConflict: 'local_id', ignoreDuplicates: true }).then(function (r) { if (r && r.error && r.error.code !== '23505') { console.warn('변경 기록', r.error); toast('변경 기록 저장 안 됨: ' + (r.error.message || r.error.code || '')); } });
+    if (up.length) sb.from('cell_log').upsert(up, { onConflict: 'local_id', ignoreDuplicates: true }).then(function (r) { if (!(r && r.error) || r.error.code === '23505') return;
+      if (!r.error.code) { up.forEach(function (u) { delete seen[u.local_id]; }); return; }   // 인터넷이 잠깐 끊김 → 다음 기록 때 같이 다시 보냄
+      console.warn('변경 기록', r.error); toast('변경 기록 저장 안 됨: ' + (r.error.message || r.error.code || '')); });
   }
-  function syncPlans(all) {
-    var prev = known.tkp || {}, now = {};
-    Object.keys(all || {}).forEach(function (nm) {
-      var sid = sidOfName(nm); if (!sid) return; now[nm] = all[nm];
-      if (prev[nm] !== all[nm]) sb.from('ticket_plans').upsert({ student_id: sid, plan_date: all[nm], updated_by: A.staff.id, updated_at: new Date().toISOString() }, { onConflict: 'student_id' }).then(function (r) { report(r, '레슨시작일 예정'); });
-    });
-    Object.keys(prev).forEach(function (nm) { if (!(nm in now)) { var sid = sidOfName(nm); if (sid) sb.from('ticket_plans').delete().eq('student_id', sid).then(function (r) { report(r, '레슨시작일 예정'); }); } });
-    known.tkp = now;
+  function syncPlans(all, prev) {
+    Object.keys(all || {}).forEach(function (nm) { var sid = sidOfName(nm); if (!sid || prev[nm] === all[nm]) return;
+      keepTry('plan|' + sid, function () { return sb.from('ticket_plans').upsert({ student_id: sid, plan_date: all[nm], updated_by: A.staff.id, updated_at: new Date().toISOString() }, { onConflict: 'student_id' }); }, '레슨시작일 예정'); });
+    Object.keys(prev || {}).forEach(function (nm) { if (nm in all) return; var sid = sidOfName(nm); if (sid) keepTry('plan|' + sid, function () { return sb.from('ticket_plans').delete().eq('student_id', sid); }, '레슨시작일 예정'); });
   }
   // 직원명부·수강과목: 새 줄은 insert(번호를 받아 id를 바꿔 둠), 바뀐 줄은 update, 빠진 줄은 delete
   function idxList(list) { var o = {}; (list || []).forEach(function (e) { o[e.id] = JSON.stringify(e); }); return o; }
@@ -831,9 +1122,9 @@
   function empFromRow(r) { if (r && 'login_id' in r) hasLoginCol = true; if (r && 'admin' in r) hasAdminCol = true; if (r && 'color' in r) hasColorCol = true; return { id: 'E' + r.id, seq: r.seq, role: r.role, titles: r.titles && r.titles.length ? r.titles : [r.role], name: r.name, phone: r.phone || '', addr: r.addr || '', duty: r.duty || '', email: r.email || '', loginId: r.login_id || '', subjects: r.subjects || [], tab: r.tab !== false, hire: r.hire_date || '', leave: r.leave_date || '', leaveReason: r.leave_reason || '', memo: r.memo || '', admin: !!r.admin, color: r.color || '', linked: !!r.user_id }; }
   function empToRow(e) { var o = { seq: e.seq, role: e.role, titles: e.titles || [e.role], name: e.name, phone: e.phone || null, addr: e.addr || null, duty: e.duty || null, email: e.email || null, subjects: e.subjects || [], tab: e.tab !== false, hire_date: e.hire || null, leave_date: e.leave || null, leave_reason: e.leaveReason || null, memo: e.memo || null }; if (hasAdminCol) o.admin = !!e.admin; if (hasLoginCol) o.login_id = e.loginId || null; if (hasColorCol) o.color = e.color || null; else if (e.color) toast('강사 이름 색을 저장하려면 Supabase에서 007 SQL을 먼저 실행해 주세요'); return o; }
   var pending = {};
-  function syncRows(list, kind, table, P, toRow, key) {
+  function syncRows(list, old, table, P, toRow, key) {
     if (!A.staff || A.staff.role !== 'owner') { toast('원장님만 바꿀 수 있습니다'); return; }
-    var prev = known[kind] || {}, now = {}, re = new RegExp('^' + P + '\\d+$');
+    var prev = idxList(old), now = {}, re = new RegExp('^' + P + '\\d+$');
     list.forEach(function (e, i) {
       now[e.id] = JSON.stringify(e);
       if (!re.test(e.id)) {
@@ -843,15 +1134,14 @@
           var nid = P + r.data.id, cur = [];
           try { cur = JSON.parse(localStorage.getItem(key) || '[]'); } catch (x) {}
           cur.forEach(function (x) { if (x.id === e.id) x.id = nid; });
-          rawSet(key, JSON.stringify(cur)); known[kind] = idxList(cur);
+          rawSet(key, JSON.stringify(cur));
           if (A.onIds) A.onIds(e.id, nid);
         });
       } else if (prev[e.id] !== now[e.id]) {
-        sb.from(table).update(toRow(e, i)).eq('id', +e.id.slice(P.length)).then(function (r) { report(r, '저장'); });
+        keepTry('row|' + table + '|' + e.id, function () { return sb.from(table).update(toRow(e, i)).eq('id', +e.id.slice(P.length)); }, '저장');
       }
     });
-    Object.keys(prev).forEach(function (id) { if (!now[id] && re.test(id)) sb.from(table).delete().eq('id', +id.slice(P.length)).then(function (r) { report(r, '삭제'); }); });
-    known[kind] = now;
+    Object.keys(prev).forEach(function (id) { if (!now[id] && re.test(id)) keepTry('row|' + table + '|' + id, function () { return sb.from(table).delete().eq('id', +id.slice(P.length)); }, '삭제'); });
   }
   // 직원 ↔ 로그인 계정 연결 (계정은 Supabase 대시보드에서 먼저 만듦)
   A.linkAccount = function (empId, mail) {
@@ -861,11 +1151,12 @@
   };
   function saveLesson(e) {
     var sid = sidOfName(e.name); if (!sid) return;
+    A.busy++; var done = function () { A.busy = Math.max(0, A.busy - 1); };
     var v = {}; ['days', 'times', 'stick', 'teacher', 'part'].forEach(function (k) { if (e[k] !== undefined) v[k] = e[k]; });
     if (e.prev) v._prev = e.prev;
     if (e.line && e.line !== 1) v.line = e.line;
     idMap[e.id] = sb.from('student_terms').insert({ student_id: sid, section: 'lesson', from_date: e.from, value: v, created_by: A.staff.id }).select('id').single()
-      .then(function (r) { report(r, '수업 정보 변경'); return r.data ? r.data.id : null; }, function () { return null; });
+      .then(function (r) { done(); report(r, '수업 정보 변경'); return r.data ? r.data.id : null; }, function () { done(); return null; });
     return idMap[e.id];
   }
   function saveStatus(e) {
@@ -900,9 +1191,11 @@
   // 저장이 끝나기 전에 다른 페이지로 넘어가면 새 페이지가 덜 저장된 데이터를 불러온다 → 저장이 끝난 뒤 넘어간다
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href]');
-    if (!a || !A.busy || !/\.html(#.*)?$/.test(a.getAttribute('href') || '')) return;
-    e.preventDefault(); toast('저장하는 중이에요. 끝나면 넘어갑니다');
-    var go = a.href, t = setInterval(function () { if (!A.busy) { clearInterval(t); location.href = go; } }, 150);
+    if (!a || !/\.html([?#].*)?$/.test(a.getAttribute('href') || '')) return;
+    // 방금 찍은 출결·수납을 보내는 중이면 말없이 잠깐(1.5초까지) 기다렸다 넘어감 (못 보내도 편지함에 남아 다음 화면에서 이어서 보냄)
+    var soft = !A.busy, t0 = Date.now(); if (soft && !Object.keys(outWait('')).length) return;
+    e.preventDefault(); if (!soft) toast('저장하는 중이에요. 끝나면 넘어갑니다');
+    var go = a.href, t = setInterval(function () { if (soft ? (!Object.keys(outWait('')).length || Date.now() - t0 > 1500) : !A.busy) { clearInterval(t); location.href = go; } }, soft ? 60 : 150);
   }, true);
   // 다른 탭(창)에서 데이터를 새로 불러오면 이 탭도 바로 바꾼다 (원생 등록·삭제 등)
   window.addEventListener('storage', function (e) {
@@ -911,17 +1204,28 @@
     try { var c = JSON.parse(e.newValue); if (c && c.data) { A.data = c.data; applyLines(); document.dispatchEvent(new CustomEvent('academy:data')); rerender(); } } catch (x) {}
   });
   A.addStudent = function (rec) {
-    try { addEv(rec.name, '신규 등록 (' + md(anyToYmd(rec.join) || '') + ') · ' + (rec.teacher || '') + ' ' + dayTxt(rec.days || [], (rec.extra || {}).times), anyToYmd(rec.join)); } catch (e) {}
     var raw = Object.assign({}, rec, { dbId: null });
-    try { linesPut(rec.id, rec.extra); } catch (e) {}
     A.data.students.push(raw);
     A.busy++;
     var end = function (v) { A.busy = Math.max(0, A.busy - 1); return v; };
-    return sb.from('students').insert(studentRow(rec)).select('*').single().then(function (r) {
-      report(r, '원생 등록'); if (!r.data) return null;
+    // 다른 기기에서 먼저 쓴 등록번호면 서버의 가장 큰 번호 다음으로 다시 (번호를 직접 정했으면 그대로 알림)
+    var ins = function (n) {
+      return Promise.resolve(sb.from('students').insert(studentRow(rec)).select('*').single()).then(function (r) {
+        if (!(r && r.error && r.error.code === '23505' && n < 5)) return r;
+        // 앞서 누른 것이 사실은 들어가 있었으면(답만 못 받음) 그 원생으로 이어서
+        return Promise.resolve(sb.from('students').select('*').eq('reg_no', rec.id).maybeSingle()).then(function (h) { if (h && h.data && h.data.name === rec.name) return { data: h.data, was: true }; if (rec.manualId) return r;
+        return Promise.resolve(sb.from('students').select('reg_no').order('reg_no', { ascending: false }).limit(1)).then(function (m) { var x = m && m.data && m.data[0] && +m.data[0].reg_no; if (!x) return r; rec.id = raw.id = x + 1; return ins(n + 1); }); });
+      });
+    };
+    var again = function (fn, n) { return Promise.resolve(fn()).then(function (q) { return q && q.error && n < 5 ? new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return again(fn, n + 1); }) : q; }); };
+    return ins(0).then(function (r) {
+      report(r, '원생 등록'); if (!r.data) { A.data.students = A.data.students.filter(function (x) { return x !== raw; }); return null; }
       raw.dbId = r.data.id; A.data.byId[r.data.id] = r.data; A.data.byName[r.data.name] = r.data;
-      var from = anyToYmd(rec.join) || new Date().toISOString().slice(0, 10), T = termsOf(rec);
-      return sb.from('student_terms').insert(['lesson', 'fee', 'cash'].map(function (k) { return { student_id: r.data.id, section: k, from_date: from, value: T[k], created_by: A.staff.id }; }))
+      try { addEv(rec.name, '신규 등록 (' + md(anyToYmd(rec.join) || '') + ') · ' + (rec.teacher || '') + ' ' + dayTxt(rec.days || [], (rec.extra || {}).times), anyToYmd(rec.join), 0, [rec.teacher || ''].concat(((rec.extra || {}).lines || []).map(function (L) { return L && L.teacher; }).filter(Boolean))); } catch (e) {}
+      // 같은 등록번호를 쓰던(지운) 원생의 과목 2가 새 원생에게 붙지 않게, 과목이 하나면 비움
+      try { linesPut(rec.id, { lines: (rec.extra || {}).lines || [], mainEnd: (rec.extra || {}).mainEnd || '' }); } catch (e) {}
+      var from = anyToYmd(rec.join) || dayStr(), T = termsOf(rec);
+      return (r.was ? Promise.resolve(sb.from('student_terms').select('id').eq('student_id', r.data.id).limit(1)) : Promise.resolve({})).then(function (z) { return z.data && z.data.length ? {} : again(function () { return sb.from('student_terms').insert(['lesson', 'fee', 'cash'].map(function (k) { return { student_id: r.data.id, section: k, from_date: from, value: T[k], created_by: A.staff.id }; })); }, 0); })
         .then(function (q) { report(q, '원생 등록(수업·수강료)'); return Promise.resolve(A.load()).then(function () { return r.data.id; }, function () { return r.data.id; }); });
     }).then(end, function (e) { end(); throw e; });
   };
@@ -930,34 +1234,57 @@
     var sid = sidOfReg(reg); if (!sid) return;
     try { linesPut(reg, (basic || {}).extra); } catch (e) {}
     var raw = A.data.students.find(function (x) { return x.id === reg; });
-    try { var SN = { lesson: '수업 정보', fee: '수강료·반', cash: '현금영수증' }; addEv((basic && basic.name) || (raw && raw.name) || '', '원생 정보 수정' + ((newHist || []).length ? ' · ' + newHist.map(function (h) { return (SN[h.sec] || h.sec) + ' 변경 (' + md(h.from) + '부터)'; }).join(', ') : '') + ((dropHids || []).length ? ' · 예정 변경 취소' : ''), (newHist && newHist[0] && newHist[0].from) || ''); } catch (e) {}
+    try { var SN = { lesson: '수업 정보', fee: '수강료·반', cash: '현금영수증' }; addEv((basic && basic.name) || (raw && raw.name) || '', '원생 정보 수정' + ((newHist || []).length ? ' · ' + newHist.map(function (h) { return (SN[h.sec] || h.sec) + ' 변경 (' + md(h.from) + '부터)'; }).join(', ') : '') + ((dropHids || []).length ? ' · 예정 변경 취소' : ''), (newHist && newHist[0] && newHist[0].from) || '', 0, raw ? evTeachers(raw.name) : null); } catch (e) {}
     if (raw) { var keep = Object.assign({}, raw.extra); Object.assign(raw, mergeRec(raw, basic)); raw.extra = Object.assign(keep, (basic || {}).extra); }
     var row = studentRow(Object.assign({}, raw || {}, basic, { id: reg, extra: Object.assign({}, (raw || {}).extra, (basic || {}).extra) }));
     delete row.reg_no;
-    sb.from('students').update(row).eq('id', sid).then(function (r) { report(r, '원생 정보 수정'); if (r && !r.error && A.data.byId[sid]) { var nm0 = A.data.byId[sid].name; if (nm0 !== row.name) { delete A.data.byName[nm0]; A.data.byId[sid].name = row.name; A.data.byName[row.name] = A.data.byId[sid]; } } });
+    var nm0 = (A.data.byId[sid] || {}).name, ren = !!nm0 && !!row.name && nm0 !== row.name;
+    if (ren) renameLocal(sid, nm0, row.name);
+    var renDone = false; keepTry('stu|' + sid, function () { return Promise.resolve(sb.from('students').update(row).eq('id', sid)).then(function (r) { if (ren && !renDone && !(r && r.error)) { renDone = true; renameSettings(nm0, row.name); } return r; }); }, '원생 정보 수정').then(function (r) { if (ren && r && r.error && !redoQ['stu|' + sid]) renameLocal(sid, row.name, nm0); });
     (dropHids || []).forEach(function (h) { A.deleteTerm(h); });
     // 날짜별 변경(반·수강료 등)은 저장되는 대로 이 브라우저의 데이터·캐시에도 넣어 출석부가 새로고침 없이 바로 쓰게 한다
     var HS = A.data.hist = A.data.hist || {}, L = HS[reg] = (HS[reg] || []).filter(function (h) { return (dropHids || []).indexOf(h.hid) < 0; });
     A.busy++;
     var ps = (newHist || []).map(function (h) {
-      return (idMap[h.hid] = sb.from('student_terms').insert({ student_id: sid, section: h.sec, from_date: h.from, value: h.patch, created_by: A.staff.id }).select('id').single()
-        .then(function (r) { report(r, '날짜별 변경'); if (r.data) L.push({ hid: 'T' + r.data.id, sec: h.sec, from: h.from, prev: h.prev, patch: h.patch }); return r.data ? r.data.id : null; }));
+      var got; idMap[h.hid] = new Promise(function (ok) { got = ok; });
+      return keepTry('term|' + h.hid, function () { return Promise.resolve(sb.from('student_terms').insert({ student_id: sid, section: h.sec, from_date: h.from, value: h.patch, created_by: A.staff.id }).select('id').single())
+        .then(function (r) { if (r && r.data) { L.push({ hid: 'T' + r.data.id, sec: h.sec, from: h.from, prev: h.prev, patch: h.patch }); got(r.data.id); } return r; }); }, '날짜별 변경');
     });
     Promise.all(ps).then(function () {
       try { rawSet('academy.cache', JSON.stringify({ staff: A.staff, data: A.data })); } catch (e) {}
       A.busy = Math.max(0, A.busy - 1); rerender();
     }, function () { A.busy = Math.max(0, A.busy - 1); });
   };
+  // 이름을 바꾸면: 이 화면의 이름 찾기표와 이름으로 이어진 기록(수납·수업 변경·휴원/복귀·레슨시작일 예정)도 바로 새 이름으로 (서버는 원생 번호로 이어져 있어 그대로)
+  function renameLocal(sid, a, b) {
+    var st = A.data.byId[sid]; if (!st) return; delete A.data.byName[a]; st.name = b; A.data.byName[b] = st;
+    ['academy.payments', 'academy.lessonChanges', 'academy.statusChanges'].forEach(function (k) { var L = jsv(localStorage.getItem(k), []), hit = false; L.forEach(function (e) { if (e && e.name === a && e.kind !== 'trial') { e.name = b; hit = true; } }); if (hit) rawSet(k, JSON.stringify(L)); });
+    var TP = jsv(localStorage.getItem('academy.ticketPlans'), {}); if (a in TP) { TP[b] = TP[a]; delete TP[a]; rawSet('academy.ticketPlans', JSON.stringify(TP)); }
+  }
+  // 이름으로 저장된 설정(수납 안내 발송 기록·메모, 새 원생 점, 미납 정리, 드럼스틱 보관함)의 이름 바꾸기. b가 없으면(원생 삭제) 지움
+  function renameSettings(a, b) {
+    clMute = true;
+    try {
+      ['academy.payNotice', 'academy.noticeNew'].forEach(function (k) { var o = jsv(localStorage.getItem(k), {}); if (!(a in o)) return; if (b) o[b] = o[a]; delete o[a]; localStorage.setItem(k, JSON.stringify(o)); });
+      var W = jsv(localStorage.getItem('academy.writeOffs'), []); if (W.some(function (x) { return x && x.name === a; })) localStorage.setItem('academy.writeOffs', JSON.stringify(b ? W.map(function (x) { return x && x.name === a ? Object.assign({}, x, { name: b }) : x; }) : W.filter(function (x) { return !(x && x.name === a); })));
+      var S = jsv(localStorage.getItem('academy.stickBox'), null), hit = S && (S.slots || []).some(function (L) { return (L || []).indexOf(a) >= 0; }); if (hit && b) { S.slots = S.slots.map(function (L) { return (L || []).map(function (n) { return n === a ? b : n; }); }); localStorage.setItem('academy.stickBox', JSON.stringify(S)); }
+    } catch (e) { console.warn(e); }
+    clMute = false;
+  }
   // 휴원·퇴원 날짜 고치기
-  A.updateStatusDate = function (localId, date) { dbIdOf(localId).then(function (n) { if (n) sb.from('status_changes').update({ date: date }).eq('id', n).then(function (r) { report(r, '휴원·퇴원 날짜 고치기'); }); }); };
-  A.deleteTerm = function (hid) { dbIdOf(hid).then(function (n) { if (n) sb.from('student_terms').delete().eq('id', n).then(function (r) { report(r, '예정 취소'); }); }); };
+  A.updateStatusDate = function (localId, date) { dbIdOf(localId).then(function (n) { if (n) keepTry('sdate|' + n, function () { return sb.from('status_changes').update({ date: date }).eq('id', n); }, '휴원·퇴원 날짜 고치기'); }); };
+  A.deleteTerm = function (hid) { dbIdOf(hid).then(function (n) { if (n) keepTry('del|student_terms|' + n, function () { return sb.from('student_terms').delete().eq('id', n); }, '예정 취소'); }); };
   // 원생 삭제: 수업 정보·휴원/퇴원·출결·수납·수강권 계획은 표 연결(on delete cascade)로 같이 지워진다. 변경 기록도 지운 뒤 전체를 다시 불러온다
   A.deleteStudent = function (reg) {
     var sid = sidOfReg(reg); if (!sid) return Promise.resolve(false);
-    try { var rr = A.data.students.find(function (x) { return x.id === reg; }); if (rr) addEv(rr.name, '원생 삭제'); } catch (e) {}
+    var rr = A.data.students.find(function (x) { return x.id === reg; }), nmD = (rr && rr.name) || '';
+    try { if (rr) addEv(nmD, '원생 삭제'); } catch (e) {}
     return sb.from('activity_log').delete().eq('student_id', sid)
       .then(function () { return sb.from('students').delete().eq('id', sid); })
-      .then(function (r) { if (report(r, '원생 삭제').error) return false; return Promise.resolve(A.load()).then(function () { return true; }); });
+      .then(function (r) { if (report(r, '원생 삭제').error) return false;
+        // 이름·등록번호로 저장된 것도 정리 (같은 이름·번호의 새 원생에게 붙지 않게)
+        try { renameSettings(nmD, ''); linesPut(reg, { lines: [] }); var o = outR(), dr = {}; Object.keys(o).forEach(function (k) { if (k.indexOf('att|') === 0 ? k.split('|')[2] === 'D' + sid : k.indexOf('pay|') === 0 && o[k].v && o[k].v.s === sid) dr[k] = o[k]; }); outDrop(dr); } catch (e) { console.warn(e); }
+        return Promise.resolve(A.load()).then(function () { return true; }); });
   };
   A.logEvent = function (reg, item) {
     var sid = sidOfReg(reg); if (!sid) return;
@@ -997,10 +1324,6 @@
     try { if (localStorage.getItem(TOKEN_KEY)) c = JSON.parse(localStorage.getItem('academy.cache') || 'null'); } catch (e) {}
     if (!c || !c.data || !c.staff) return;
     A.data = c.data; A.staff = c.staff; A.ready = true; A.fromCache = true;
-    var idx = function (k) { var o = {}; try { (JSON.parse(localStorage.getItem(k) || '[]') || []).forEach(function (e) { o[e.id] = e; }); } catch (e) {} return o; };
-    known.shared = idx('academy.lessonChanges'); known.status = idx('academy.statusChanges');
-    var idx2 = function (k) { try { return idxList(JSON.parse(localStorage.getItem(k) || '[]') || []); } catch (e) { return {}; } };
-    known.emp = idx2('academy.employees'); known.subj = idx2('academy.subjects');
   })();
   function start() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -1014,19 +1337,21 @@
   // 화면을 보고 있을 때 90초마다, 다른 앱·탭에 갔다가 돌아오면 바로(20초 지났으면). 글자를 치는 중·창(팝업)이 열려 있을 때·방금 저장한 직후(8초)·저장 중에는 미룬다.
   // 수납 안내·수강생대장은 숨은 출석부(아래 calc 창)가 불러오고 계산해 주므로 스스로는 안 불러온다 (내용은 storage 이벤트로 받음).
   var CALC_HOST = window === window.top && /(notice|notice-list|students|stats)\.html$/.test(location.pathname);
+  // 화면 안에 숨겨 띄운 출석부 중 계산 창(calc)만 스스로 새로 불러오고, 나머지(통계 세기·수강 내역 팝업·시트)는 저장소 알림으로 받음 (같은 내용을 두 번씩 불러오지 않게)
+  var SUB_WIN = window !== window.top && !/[?&]calc=/.test(location.search);
   var lastLoad = Date.now(), loadingNow = false;
   function busyNow() {
     if (!A.ready || !A.staff || loadingNow || A.busy) return true;
-    if (A.lastWrite && Date.now() - A.lastWrite < 8000) return true;
+    if ((A.lastWrite && Date.now() - A.lastWrite < 8000) || wroteSince(Date.now() - 5000)) return true;
     if (window === window.top) {
       var a = document.activeElement;
-      if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'button'))) return true;
+      if (a && !a.readOnly && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'button')) && (Date.now() - keyAt < 180000 || dirty(a))) return true;
       if (document.querySelector('[role="dialog"]:not([hidden])')) return true;
     }
     return false;
   }
   function refresh() {
-    if (CALC_HOST || document.hidden || busyNow()) return;
+    if (CALC_HOST || SUB_WIN || document.hidden || busyNow()) return;
     if (A.unsentCount && A.unsentCount()) { resend(); return; }
     loadingNow = true; lastLoad = Date.now();
     Promise.resolve(A.load()).then(function () { loadingNow = false; rerender(); }, function () { loadingNow = false; });
@@ -1037,30 +1362,27 @@
 
   // ── 실시간 반영 (012 SQL로 attendance_cells 알림 켬): 다른 사람이 출결·수납 칸을 저장하면 1~2초 안에 이 화면에도 ──
   // 칸은 바로 바꿔 넣고, 수납 기록 등 나머지는 3초 뒤 한 번 다시 불러옴(refresh, 바쁘면 미룸). 글자 입력 중·창이 열려 있으면 다시 그리기만 미룸.
-  var rtChan = null, rtDraw = false, rtLoadT = 0;
+  var rtChan = null, rtDraw = false, rtCells = false, rtLoadT = 0;
   function rtApply(row, gone) {
     if (!row || row.student_id == null || !row.ym || !A.data || !A.data.byId[row.student_id]) return;
-    var key = row.ym + '|D' + row.student_id, val = gone ? null : (row.cells || {});
-    var now = val && Object.keys(val).length ? JSON.stringify(val) : undefined;
-    known.att = known.att || {};
-    if (known.att[key] === now) return;   // 내가 저장한 것이 되돌아온 알림
-    // 글자 순서만 다른 같은 내용(서버 jsonb는 키 순서를 바꿈)도 내 것으로 봄
+    var sk = 'D' + row.student_id, o = {}, ac = jsv(localStorage.getItem('academy.attCells'), {}), cur = (ac[row.ym] || {})[sk] || {};
+    o[row.ym] = {}; if (!gone && row.cells && Object.keys(row.cells).length) o[row.ym][sk] = row.cells;
+    // 이 기기에서 방금 넣은(보내는 중이거나 막 들어간) 칸은 얹음 → 알림이 조금 늦게 와도 사라지지 않음
+    var mine = outOver('att|' + row.ym + '|' + sk + '|', Date.now() - 10000), ch = {}; Object.keys(mine).forEach(function (k) { ch[k.split('|').slice(3).join('|')] = mine[k]; });
+    var now = Object.assign({}, o[row.ym][sk] || {}); putCells(now, ch);
+    // 글자 순서만 다른 같은 내용(서버 jsonb는 키 순서를 바꿈)이면 그대로 둠 = 내가 저장한 것이 되돌아온 알림
     var canon = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}' : JSON.stringify(v); };
-    try { if (known.att[key] && now && canon(JSON.parse(known.att[key])) === canon(val)) return; } catch (x) {}
-    // 이 컴퓨터에서 방금(5초 안) 출석부를 저장했으면 알림 내용으로 덮지 않음 — 저장 중인 칸이 사라지는 것 막기. 잠시 뒤 다시 불러와 맞춤
-    if (A.attWrite && Date.now() - A.attWrite < 5000) { clearTimeout(rtLoadT); rtLoadT = setTimeout(function () { lastLoad = 0; refresh(); }, 6000); return; }
-    var ac = {}; try { ac = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (x) {}
-    if (now) (ac[row.ym] = ac[row.ym] || {})['D' + row.student_id] = val; else if (ac[row.ym]) delete ac[row.ym]['D' + row.student_id];
+    if (canon(cur) === canon(now)) return;
+    if (Object.keys(now).length) (ac[row.ym] = ac[row.ym] || {})[sk] = now; else if (ac[row.ym]) delete ac[row.ym][sk];
     rawSet('academy.attCells', JSON.stringify(ac));
-    if (now) known.att[key] = now; else delete known.att[key];
-    rtDraw = true; rtTick();
+    rtDraw = rtCells = true; rtTick();
     clearTimeout(rtLoadT); rtLoadT = setTimeout(function () { lastLoad = 0; refresh(); }, 3000);
   }
   function rtTick() {
     if (!rtDraw) return;
-    var a = document.activeElement, typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'button'));
-    if (A.busy || (window === window.top && (typing || document.querySelector('[role="dialog"]:not([hidden])')))) return setTimeout(rtTick, 1000);
-    rtDraw = false; rerender();
+    if (A.busy) return setTimeout(rtTick, 1000);
+    var c = rtCells; rtDraw = rtCells = false;
+    if (c) quietly(function () { try { if (typeof comp !== 'undefined' && comp && comp._st) comp._st({ key: 'academy.attCells' }); } catch (e) { console.warn(e); } }); else rerender();
   }
   function rtStart() {
     // 숨은 계산 창(다른 화면 안)은 실시간 알림을 받지 않음: 옛 내용을 저장소에 써서 출석부 창의 방금 넣은 칸을 덮는 것 막기
@@ -1118,7 +1440,7 @@
   // 내용이 바뀌면(저장소 쓰기를 전후 비교) 알아보기 쉬운 줄로 남김: { id, at, who, page, lines: [글] } → 'academy.changeLog' + 서버 change_log
   // 페이지 맨 아래 '시트로 보기' 왼쪽에 '기록' 버튼을 저절로 붙이고, 누르면 오른쪽에 그 페이지 기록 칸이 열림 (새 페이지도 저절로)
   var CL_KEYS = { 'academy.payNotice': 1, 'academy.ledger': 1, 'academy.ledgerItems': 1, 'academy.payments': 1, 'academy.writeOffs': 1, 'academy.ticketPlans': 1, 'academy.siblings': 1, 'academy.sibEnds': 1, 'academy.sibFrom': 1, 'academy.perms': 1, 'academy.stickBox': 1, 'academy.cuesheet': 1 };
-  var CL_PAGE_NAME = { students: '수강생대장', notice: '수납 안내', 'notice-list': '수납 안내', money: '수입·지출', settings: '설정' };
+  var CL_PAGE_NAME = { students: '수강생대장', notice: '수납 안내', 'notice-list': '수납 안내', money: '수입·지출', settings: '설정', stats: '통계' };
   function clPage() { var p = pPage(); return p === 'notice-list' ? 'notice' : p; }
   function clOn() { var p = pPage(); return window === window.top && p !== 'attendance' && p !== 'sheet' && p !== 'money-sheet'; }
   function jp(v, d) { try { var x = JSON.parse(v || 'null'); return x == null ? d : x; } catch (e) { return d; } }
@@ -1229,11 +1551,12 @@
     }
     return L;
   }
+  var clMute = false;   // 이름 바꾸기처럼 내용이 안 바뀐 저장은 기록하지 않음
   function clAdd(lines) {
-    if (!lines || !lines.length || !clOn() || !A.staff) return;
+    if (!lines || !lines.length || clMute || !clOn() || !A.staff) return;
     var now = Date.now(), e = { id: 'C' + now + '-' + Math.random().toString(36).slice(2, 6), at: now, who: (A.staff.name || '') + (now < clTagUntil ? ' · ' + clTag : ''), page: clPage(), lines: lines.slice(0, 200) };
     var L = jp(localStorage.getItem('academy.changeLog'), []); L.push(e); origSet.call(localStorage, 'academy.changeLog', JSON.stringify(L.slice(-3000)));
-    if (A.clReady !== false) sb.from('change_log').insert({ local_id: e.id, at: new Date(now).toISOString(), who: e.who, page: e.page, lines: e.lines }).then(function (r) { if (r && r.error) { A.clReady = false; console.warn('변경 기록 저장 안 됨(014 SQL?)', r.error); } });
+    if (A.clReady !== false) sb.from('change_log').insert({ local_id: e.id, at: new Date(now).toISOString(), who: e.who, page: e.page, lines: e.lines }).then(function (r) { if (r && r.error) { if (r.error.code) A.clReady = false; console.warn('변경 기록 저장 안 됨(014 SQL?)', r.error); } });
     clDraw();
   }
   A.clAdd = clAdd;
@@ -1248,7 +1571,7 @@
   var clServer = [];
   function clLoad() {
     fetchAll(function () { return sb.from('change_log').select('local_id,at,who,page,lines').eq('page', clPage()).order('at', { ascending: false }).order('id', { ascending: false }); }, 2000).then(function (r) {
-      if (r.error) { A.clReady = false; return; }
+      if (r.error) { if (r.error.code) A.clReady = false; return; }
       A.clReady = true; clServer = (r.data || []).map(function (x) { return { id: x.local_id, at: Date.parse(x.at), who: x.who, page: x.page, lines: x.lines || [] }; });
       clDraw();
     });

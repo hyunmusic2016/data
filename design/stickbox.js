@@ -14,7 +14,7 @@
     '.sbnm{font-size:var(--msz,22px);font-weight:var(--mwt,600);line-height:var(--mlh,1.25);letter-spacing:var(--mls,0);padding:1px 10px;border-radius:8px;white-space:nowrap}' +
     '.sbnote{flex:none;text-align:center;font-size:var(--tsz,15px);font-weight:var(--twt,400);padding-top:.25cm;letter-spacing:var(--tls,.3px);line-height:1.3;white-space:pre-wrap}';
   var CSS = CARD_CSS +
-    '#stickHost .sbwrap{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}' +
+    '#stickHost .sbwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#stickHost .sbwrap>:first-child{margin-left:auto}#stickHost .sbwrap>:last-child{margin-right:auto}' +
     '#stickHost .sbleft{display:flex;flex-direction:column;gap:10px}' +
     '#stickHost .sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#5E6873}' +
     '#stickHost .sbbar b{color:#17201C;font-weight:600}' +
@@ -72,7 +72,8 @@
       ch.filter(function (c) { return c && c.name === r.name && !(+c.line > 1) && c.stick !== undefined && (!c.from || c.from <= td); }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (c) { stick = !!c.stick; });
       var last = null; st.forEach(function (e) { if (e && e.name === r.name && (!last || (e.at || 0) >= (last.at || 0))) last = e; });
       var stat = last && last.kind === 'rest' ? 'rest' : last && last.kind === 'out' ? 'out' : 'act';
-      return { name: r.name, stick: stick, stat: stat, teacher: r.teacher || '', day: r.day || '' };
+      var nw = A && A.data && A.nowOf ? A.nowOf(r.name) : null;   // 지금 강사·요일
+      return { name: r.name, stick: stick, stat: stat, teacher: nw ? nw.teacher : r.teacher || '', day: nw ? A.stuAt(r.name).day || '' : r.day || '' };
     });
   }
 
@@ -215,8 +216,10 @@
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); }
     else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y' || (e.shiftKey && (e.key === 'z' || e.key === 'Z')))) { e.preventDefault(); redo(); }
   });
-  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.lessonChanges' || e.key === 'academy.statusChanges' || e.key === 'academy.cache') draw(); });
-  document.addEventListener('academy:data', function () { draw(); });
+  // 치는 중(글자 크기·아래 글 칸)에는 다시 그리기를 미룸
+  var lateT = 0; function autoDraw() { clearTimeout(lateT); if (window.academy && window.academy.holding && window.academy.holding()) { lateT = setTimeout(autoDraw, 700); return; } draw(); }
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.lessonChanges' || e.key === 'academy.statusChanges' || e.key === 'academy.cache') autoDraw(); });
+  document.addEventListener('academy:data', autoDraw);
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   window.StickBox = { draw: draw, print: doPrint };
 })();

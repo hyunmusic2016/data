@@ -17,7 +17,7 @@ a.b{background:#00A6AB;color:#fff}.ok{border-color:#2E9E5B;color:#2E9E5B}
 </style></head><body><div class="w"><h1><span>강사별 출석부 주소</span></h1><div class="card" id="list"></div></div>
 <script>
 const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const td=new Date().toISOString().slice(0,10);
+const t0=new Date(),td=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
 let E=(J('academy.employees')||[]).slice().sort((a,b)=>(a.seq||0)-(b.seq||0));
 const ord=J('academy.staffOrder'),out=[],seen={};
 (Array.isArray(ord)?ord:[]).forEach(c=>{const e=E.find(x=>x.id===c.id);if(e&&!seen[e.id]){seen[e.id]=1;out.push(Object.assign({},e,{use:c.use!==false}))}});

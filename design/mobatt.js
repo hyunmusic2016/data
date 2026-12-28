@@ -400,6 +400,12 @@
     var K = curK(), Y = C.kY(K), M = C.kM(K), ND = new Date(Y, M, 0).getDate(), T = today();
     if (S.k !== K) { S.k = K; S.day = T.k === K ? T.d : 1; S.scrollTo = true; }
     if (S.day > ND) S.day = ND;
+    // 켜 둔 채 날이 바뀌면: 어제의 '오늘'을 보고 있었을 때만 새 오늘로 옮김 (열린 창이 있으면 닫힌 뒤에)
+    var tNow = T.k * 40 + T.d;
+    if (S.ty !== tNow) {
+      var wasToday = S.ty && K * 40 + S.day === S.ty, dlgOn = S.pop || document.querySelector('[role=dialog]:not([hidden])');
+      if (!wasToday || !dlgOn) { S.ty = tNow; if (wasToday) { S.scrollTo = true; if (T.k === K) S.day = T.d; else setTimeout(function () { goDay(T.k, T.d); }, 0); } }
+    }
     var D = S.day, wd = W[new Date(Y, M - 1, D).getDay()], isToday = T.k === K && T.d === D;
     var meta = C._meta || {}, groups = C._pgList || [], tName = (C.tKey() || '').replace(' 원장님', ''), tCol = C.teacherColor ? C.teacherColor(tName) : ['#E6F6F6', '#00A6AB'];
     var hide = C._rowHide || [];
@@ -580,7 +586,12 @@
   }
 
   function rowOf(gk, i) { var g = (C._pgList || []).filter(function (x) { return String(x.key) === gk; })[0]; return g ? g.rows[+i] : null; }
-  function pick(r) { C.setState({ sel: { r1: r.mR, r2: r.mR, c1: S.day, c2: S.day }, pop: null }); }
+  // 칸을 고를 때는 줄 번호가 아니라 그 원생 줄로 (확인창이 떠 있는 동안 다른 기기에서 원생이 추가·이동돼 줄이 밀려도 옆 원생에게 찍히지 않게)
+  function pick(r) {
+    var R = (C._rowSids || []).findIndex(function (x) { return String(x) === String(r.mId); });
+    if (R < 0) { var A0 = window.academy; if (A0 && A0.toast) A0.toast('원생 목록이 바뀌었습니다. 다시 눌러 주세요'); redraw(); return false; }
+    C.setState({ sel: { r1: R, r2: R, c1: S.day, c2: S.day }, pop: null }); return true;
+  }
   function redraw() { render(C); }
   function goDay(k, d) {
     S.anim = (k * 40 + d) < (curK() * 40 + S.day) ? 'l' : 'r';
@@ -635,7 +646,7 @@
     if (ds.mkgo) { var mc = document.querySelector('#mobRoot [data-card="' + ds.mkgo + '"]'); if (mc) { mc.scrollIntoView({ block: 'center', behavior: 'smooth' }); mc.classList.add('flash'); setTimeout(function () { mc.classList.remove('flash'); }, 1800); } return; }
     if (ds.lt) { C.setState({ ltInfo: true }); return; }
     if (ds.inst) { instGo(); return; }
-    if (ds.sc) { if (shaky(e)) return; var sp = ds.sc.split('|'); S.day = +sp[2]; S.pop = null; var sr0 = rowOf(sp[0], +sp[1]); if (!sr0) return; S.msel = sp[0] + '|' + sp[1] + '|' + sp[2]; pick(sr0); C.openPop('main'); redraw(); return; }
+    if (ds.sc) { if (shaky(e)) return; var sp = ds.sc.split('|'); S.day = +sp[2]; S.pop = null; var sr0 = rowOf(sp[0], +sp[1]); if (!sr0) return; S.msel = sp[0] + '|' + sp[1] + '|' + sp[2]; if (!pick(sr0)) return; C.openPop('main'); redraw(); return; }
     if (ds.msheet) { S.sheet = true; S.pop = null; S.msel = null; var Tq = today(); goDay(Tq.k, Tq.d); return; }
     if (ds.msx) { S.sheet = false; S.pop = null; S.tp = false; S.msel = null; try { var A0 = window.academy, me = A0 && A0.staff && A0.staff.name; if (me) { var ti = C.teacherList().findIndex(function (t) { return String(t[0]).replace(' 원장님', '') === me; }); if (ti >= 0 && ti !== (C.state.teacher || 0)) C.pickTeacher(ti); } } catch (x) {} var Tq2 = today(); goDay(Tq2.k, Tq2.d); return; }
     if (ds.mstp) { S.tp = !S.tp; redraw(); return; } if (ds.mstpi != null) { S.tp = false; S.msel = null; C.pickTeacher(+ds.mstpi); redraw(); return; } if (ds.msm) { var mk2 = curK() + +ds.msm; if (sheetIdx(mk2) >= 0) goDay(mk2, 1); return; }
@@ -646,7 +657,7 @@
       if (ds.a === 'name') { r.quick(); return; }
       if (ds.a === 'tk') { r.tkClick(); return; }
       var cur = ((r.cells || [])[S.day - 1] || {}).mk || '', v = ds.k, nm = r.name, when = C.kM(curK()) + '/' + S.day;
-      var run = function (fn, note) { pick(r); fn(); if (note !== false) toast(nm + ' ' + C.kM(curK()) + '/' + S.day + ' ' + (note || kName(v) + ' 입력')); };
+      var run = function (fn, note) { if (!pick(r)) return; fn(); if (note !== false) toast(nm + ' ' + C.kM(curK()) + '/' + S.day + ' ' + (note || kName(v) + ' 입력')); };
       // 출결은 언제나 확인창을 거쳐 넣음 (오늘이 아닌 날짜면 노란 안내 띠)
       var Tt = today(), notToday = !(Tt.k === curK() && Tt.d === S.day), wdN = W[new Date(C.kY(curK()), C.kM(curK()) - 1, S.day).getDay()];
       var lc0 = (r.mLtC ? r.mLtC(S.day) : '') || '#00A6AB';
@@ -704,7 +715,7 @@
   // 휴대폰 '뒤로' 버튼 = 열린 창 닫기: 창이 열리면 기록 한 칸을 쌓고, 뒤로 가면 페이지 대신 맨 위 창을 닫음(Esc와 같음)
   (function () {
     var held = false, skip = false, t = 0;
-    var open = function () { return !!(S.pop || document.querySelector('[role=dialog]')); };
+    var open = function () { return !!(S.pop || document.querySelector('[role=dialog]:not([hidden])')); };
     var sync = function () { t = 0; if (!ON) return; var o = open();
       if (o && !held) { held = true; try { history.pushState({ mobPop: 1 }, ''); } catch (x) {} }
       else if (!o && held) { held = false; if (history.state && history.state.mobPop) { skip = true; history.back(); } } };

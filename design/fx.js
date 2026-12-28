@@ -5,6 +5,27 @@
   var css = W.map(function (w) { return "@font-face{font-family:'Paperlogy';font-weight:" + w[0] + ";font-display:swap;src:url('" + B + w[1] + ".woff2') format('woff2')}"; }).join('');
   var st = document.createElement('style'); st.id = 'paperlogyFont'; st.textContent = css + '@media (max-width:760px){.appver{top:auto!important;bottom:1px!important;right:12px!important}}html.mob .appver{display:none!important}';   // 휴대폰: 버전은 원래 자리(맨 아래 오른쪽), 모바일 출석부는 자기 맨 아래 줄에
   (document.head || document.documentElement).appendChild(st);
+  // 휴대폰 폭에서 출석부 말고 다른 탭(컴퓨터 모양)을 열 때만: 로그인 이름이 메뉴를 가리지 않게, 아래 버튼·등록 창·직원 창·통계 카드가 화면 폭에 맞게 (인쇄·모바일 출석부 제외)
+  var ph = document.createElement('style'), R = [
+    '#acUserName{display:none!important}', '#acUser{right:10px!important}', 'nav[aria-label="주 메뉴"]{padding-right:70px}',
+    '.botbar{flex-wrap:wrap!important}', '.botbar button{white-space:nowrap!important;flex:none!important}', '.botbar a{white-space:nowrap!important;flex:none!important}',
+    '.sumrow{position:sticky;left:0;align-self:flex-start!important;flex-direction:column!important;width:calc(100vw - 104px)!important}',
+    '.regdlg{width:calc(100vw - 16px)!important;max-width:none!important;max-height:calc(100dvh - 16px)!important;border-radius:20px!important}',
+    '.regdlg>div:first-child{flex-wrap:wrap!important;gap:10px!important;padding:12px 14px!important}', '.regdlg>div:first-child>span{white-space:nowrap}', '.regdlg>div:first-child>label{margin-left:0!important;white-space:nowrap}',
+    '#regBody{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;gap:12px!important}', '#regBody>section{grid-column:auto!important;padding:16px 14px!important}',
+    '#regBody [style*="repeat(4, minmax(0, 1fr))"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}', '#r_cashno{min-width:0!important;width:100%}',
+    '.regdlg>div:last-child{gap:8px!important;padding:12px 14px!important}', '.regdlg>div:last-child button{white-space:nowrap;padding:0 14px!important}',
+    '[role="dialog"][aria-label^="직원 "]{width:calc(100vw - 16px)!important;max-width:none!important;padding:16px 12px!important}', '[role="dialog"][aria-label^="직원 "]>[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}',
+    '[role="dialog"][aria-label^="직원 "] section{grid-row:auto!important}', '[role="dialog"][aria-label^="직원 "] section>[style*="nowrap"]{flex-wrap:wrap!important}', '[role="dialog"][aria-label^="직원 "] button{white-space:nowrap}', '[role="dialog"][aria-label^="직원 "] section[aria-label="로그인"]>div{grid-template-columns:minmax(0,1fr)!important}', '#e_email{min-width:0}',
+    '[role="dialog"][aria-label^="학원 휴일"] input{min-width:0;max-width:100%;box-sizing:border-box}', '[role="dialog"][aria-label^="학원 휴일"] label{min-width:0}',
+    '[role="dialog"][aria-label="항목별 보기"]{min-width:0!important;width:calc(100vw - 16px)!important;max-width:none!important}', '[role="dialog"][aria-label="항목별 보기"]>div:first-child{flex-wrap:wrap}',
+    '[role="dialog"][aria-label="필터"]{position:fixed!important;left:12px!important;right:12px!important;top:120px!important;width:auto!important;max-width:none!important;max-height:calc(100dvh - 140px);overflow:auto}',
+    '#cfgDlg{width:calc(100vw - 16px)!important;max-width:none!important}', '#cfgDlg>div:first-child{flex-wrap:wrap;gap:8px!important;padding:12px!important}', '#cfgDlg button{white-space:nowrap}', '#colsBody{grid-template-columns:minmax(0,1fr)!important;padding:12px!important}',
+    '[role="dialog"][aria-label="직원명부 설정"]>div:first-child{flex-wrap:wrap}', '[role="dialog"][aria-label="직원명부 설정"] button{white-space:nowrap}',
+    '.menurow{flex-wrap:wrap!important}', '.hn-wrap{flex-direction:column;height:auto!important}', '.hn-hol{flex-wrap:wrap}', '.hn-hol .n{flex:1 1 110px!important}', '.hn-kind{margin-left:auto}', '.hn-left{width:auto!important;max-height:300px}', '.hn-right{flex:none!important}',
+    '#scr .grid{grid-template-columns:minmax(0,1fr)}', '#scr .grid>.card{grid-column:auto}', '#scr .tg{grid-template-columns:minmax(0,1fr)}', '#scr .rk{grid-template-columns:minmax(0,1fr)}', '#scr .ch{white-space:nowrap}', '#scr .ch small{white-space:normal;text-align:right}'];
+  ph.id = 'phoneFix'; ph.textContent = '@media screen and (max-width:760px){' + R.map(function (x) { return 'html:not(.mob) ' + x; }).join('') + '}';
+  (document.head || document.documentElement).appendChild(ph);
 })();
 // 화면 효과 (모든 페이지 공통). 페이지는 바뀔 때마다 통째로 다시 그려지므로,
 // 다시 그리기 직전(before)과 직후(after)를 비교해서 "정말 바뀐 것"에만 짧은 효과를 준다.
@@ -137,6 +158,8 @@
       dlgRect = {}; Object.keys(prev.dlg).forEach(function (k) { var r = prev.dlg[k].getBoundingClientRect(); if (r.width) dlgRect[k] = r; });
     },
     after: function (app, comp) {
+      // 칸의 처음 값을 적어 둠 → 치다 만 글자가 있는지 db.js(A.holding)가 알아보는 데 씀 (있으면 저절로 다시 그리기를 미룸)
+      app.querySelectorAll('input, textarea, select').forEach(function (e) { e.__v0 = e.value; e.__c0 = e.checked; });
       if (RM || !prev || exporting()) { prev = null; return; }
       var now = snap(app, comp), P = prev; prev = null;
       carry(app);
@@ -247,7 +270,7 @@
       if (document.documentElement.classList.contains('mob')) {
         var tryIt = function () {
           var A = window.academy || {}, ae = document.activeElement, ts = document.getElementById('mobToast');
-          var busy = document.querySelector('[role=dialog], #mobRoot .scrim') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) || A.busy || (A.unsentCount && A.unsentCount()) || Date.now() - (A.lastWrite || 0) < 6000 || (ts && ts.offsetParent);
+          var busy = document.querySelector('[role=dialog]:not([hidden]), #mobRoot .scrim') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) || A.busy || (A.unsentCount && A.unsentCount()) || Date.now() - (A.lastWrite || 0) < 6000 || (ts && ts.offsetParent);
           if (busy) { setTimeout(tryIt, 3000); return; }
           location.reload();
         };

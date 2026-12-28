@@ -168,7 +168,7 @@ function mount(){var h=document.getElementById('cueHost');if(!h||h===host)return
 if(!document.getElementById('cueCss')){var s=document.createElement('style');s.id='cueCss';s.textContent=CSS;document.head.appendChild(s);}
 host.innerHTML=HTML;LS.forEach(function(x){host.addEventListener(x[0],x[1]);});ld();draw();}
 window.addEventListener('storage',function(e){if(e.key===K&&host&&document.body.contains(host)&&!host.contains(document.activeElement)){ld();draw();}});
-document.addEventListener('keydown',function(e){if(!host||!document.body.contains(host)||host.contains(e.target))return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||document.querySelector('[role=dialog]'))return;if(ced&&(e.ctrlKey||e.metaKey)&&/^[zZyY]$/.test(e.key)){e.preventDefault();step(/[zZ]/.test(e.key)&&!e.shiftKey);}});
+document.addEventListener('keydown',function(e){if(!host||!document.body.contains(host)||host.contains(e.target))return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||document.querySelector('[role=dialog]:not([hidden])'))return;if(ced&&(e.ctrlKey||e.metaKey)&&/^[zZyY]$/.test(e.key)){e.preventDefault();step(/[zZ]/.test(e.key)&&!e.shiftKey);}});
 new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
 function doPrint(){var ae=document.activeElement;if(ae&&host&&host.contains(ae)&&ae.blur){ae.blur();}var fe=host&&host.querySelector('#foot');if(fe&&fe.value!==(D.foot||'')){D.foot=fe.value;save();}ld();
 // 인쇄: 디자인은 인쇄용(주황 아이콘·CUE SHEET·청록 표), 배치(열 폭 비율·줄 높이·줄바꿈)는 화면과 같게 그린 뒤 A4 가로에 맞게 통째로 줄임

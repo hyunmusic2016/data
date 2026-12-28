@@ -13,7 +13,7 @@
     '.hn-kind .k0.on{background:#E5484D;color:#fff}.hn-kind .k1.on{background:#7B5CF5;color:#fff}.hn-kind .k2.on{background:#12A9AE;color:#fff}' +
     '.hn-times{display:flex;gap:6px;margin:0 0 8px 36px;font-size:12px;color:#6B7280;align-items:center}' +
     '.hn-times input{width:46px;height:24px;border:1px solid #D5DAD8;border-radius:6px;text-align:center;font:inherit;font-size:12px}' +
-    '.hn-tabs{display:flex;gap:6px;margin-bottom:12px;align-items:center}.hn-tabs button{height:36px;padding:0 16px;border-radius:10px;border:1.5px solid #E2E6E4;background:#fff;font:inherit;font-size:14px;cursor:pointer}' +
+    '.hn-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}.hn-tabs button{white-space:nowrap;flex:none;height:36px;padding:0 16px;border-radius:10px;border:1.5px solid #E2E6E4;background:#fff;font:inherit;font-size:14px;cursor:pointer}' +
     '.hn-tabs button.on{background:#00A6AB;border-color:#00A6AB;color:#fff}.hn-tabs .go{margin-left:auto;background:#00A6AB;border-color:#00A6AB;color:#fff}' +
     '.hn-pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.6;background:#FAFBFA;border:1px solid #E2E6E4;border-radius:12px;padding:16px;margin:0;max-height:620px;overflow:auto}' +
     '.hn-tabs .gear{width:36px;padding:0;display:grid;place-items:center;color:#5E6873}' +
@@ -28,7 +28,7 @@
     '#holnHost .poster [data-e]{cursor:move;outline:none;position:relative;transform-origin:center}#holnHost .poster [data-e]:hover{box-shadow:0 0 0 1.5px #9ED9DB}#holnHost .poster .hn-sel{box-shadow:0 0 0 1.5px #00A6AB!important;z-index:2}' +
     '#holnHost .poster [contenteditable]{cursor:text;box-shadow:0 0 0 2px #00A6AB!important;background:rgba(255,255,255,.6)}' +
     '.hn-hd{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:#fff;border:2px solid #00A6AB;border-radius:50%;cursor:nwse-resize;z-index:3;font-style:normal}' +
-    '.hn-zm{display:flex;margin-left:auto;border:1.5px solid #E2E6E4;border-radius:10px;overflow:hidden}.hn-zm button{height:33px!important;border:0!important;border-radius:0!important;padding:0 10px!important;min-width:34px;font-size:15px!important}.hn-zm button[data-zm="0"]{font-size:12px!important;min-width:52px;border-left:1px solid #EEF0EF!important;border-right:1px solid #EEF0EF!important}.hn-zm+.go{margin-left:6px!important}.hn-right .pwrap,.hc-dlg .pwrap{width:max-content;min-width:100%}.hc-tabs .hn-zm button{height:29px!important}'+
+    '.hn-zm{display:flex;flex:none;margin-left:auto;border:1.5px solid #E2E6E4;border-radius:10px;overflow:hidden}.hn-zm button{height:33px!important;border:0!important;border-radius:0!important;padding:0 10px!important;min-width:34px;font-size:15px!important}.hn-zm button[data-zm="0"]{font-size:12px!important;min-width:52px;border-left:1px solid #EEF0EF!important;border-right:1px solid #EEF0EF!important}.hn-zm+.go{margin-left:6px!important}.hn-right .pwrap,.hc-dlg .pwrap{width:max-content;min-width:100%}.hc-tabs .hn-zm button{height:29px!important}'+
     '.hn-empty{font-size:13px;color:#8A949E;padding:20px}'+
     '.hn-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:#3B4540;background:#F6F8F7;border:1px solid #E2E6E4;border-radius:10px;padding:6px 10px;margin:0 0 8px;min-height:34px}.hn-info b{font-weight:600;color:#00A6AB}.hn-in0{color:#8A949E}.hn-al{display:flex;align-items:center;gap:4px;margin-left:auto}.hn-al button{height:28px!important;width:30px;padding:0!important;display:inline-grid;place-items:center;color:#3B4540;font-size:12px!important;border-radius:7px!important}.hn-al .sep{width:1px;height:18px;background:#D5DAD8;margin:0 2px}' +
     '.hn-mpre{outline:2px solid #00A6AB!important;outline-offset:2px;background-color:rgba(0,166,171,.08)!important}' +
@@ -535,12 +535,13 @@
   document.addEventListener('keydown', function (e) {
     if (!host || !document.body.contains(host) || !(e.ctrlKey || e.metaKey) || e.altKey) return;
     var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox')) return;
-    if (document.querySelector('[role=dialog]')) return;
+    if (document.querySelector('[role=dialog]:not([hidden])')) return;
     var k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); step(true); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); step(false); }
   });
-  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'academy.holidays') draw(); });
-  document.addEventListener('academy:data', function () { if (!host || !host.querySelector('[contenteditable]:focus, .hc-dlg')) draw(); });
-  window.addEventListener('storage', function (e) { if (e.key === CKEY) draw(); });
+  // 치는 중에는 다시 그리기를 미룸
+  var lateT = 0; function autoDraw() { clearTimeout(lateT); if (host && host.querySelector('.hc-dlg')) return; if ((window.academy && window.academy.holding && window.academy.holding()) || (host && host.querySelector('[contenteditable]:focus'))) { lateT = setTimeout(autoDraw, 700); return; } draw(); }
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === CKEY || e.key === 'academy.holidays') autoDraw(); });
+  document.addEventListener('academy:data', autoDraw);
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   window.HolNotice = { draw: draw, print: doPrint };
 })();

@@ -13,6 +13,14 @@
   html.tdesk .hpt { width: 230px !important; padding: 0 0 0 16px !important; justify-content: flex-start !important; }
 @media (max-width: 1620px) { html.tdesk .hpt { flex: 0 1 230px !important; min-width: 150px; } .hpbox:has(.hpch) .hpic { display: none !important; } .hpbox:has(.hpch) > span { padding-left: 16px !important; } }
   @media (max-width: 1480px) { html:not(.tdesk) .hpt { padding: 0 12px !important; gap: 8px !important; } .hpbox:has(.hpch > :nth-child(5)) + .hpt [aria-label] { font-size: 0 !important; gap: 0 !important; padding: 4px !important; } .hpbox { padding: 0 10px !important; } .hpsep { margin: 0 11px !important; } .hpch { max-width: 60px !important; } .hpch:has(> :nth-child(5)) { max-width: 90px !important; } .hpch:has(> :nth-child(3)) > span { height: 17px !important; font-size: 11px !important; } html.tdesk .hpt { flex: 0 1 230px !important; min-width: 150px; } }
+/* 유형 칩이 7개가 넘으면 작게 해서 두 줄 안에 (알약 밖으로 안 나가게) */
+  .hbar .hpch:has(> :nth-child(7)) { max-width: 108px !important; } .hbar .hpch:has(> :nth-child(9)) { max-width: 134px !important; } .hbar .hpch:has(> :nth-child(7)) > span { height: 17px !important; min-width: 22px !important; padding: 0 4px !important; box-sizing: border-box !important; font-size: 10.5px !important; }
+/* 더 좁은 화면(작은 노트북·태블릿): 머리줄이 오른쪽으로 잘리지 않게 제목·달·버튼·칩 차례로 줄임 */
+  @media screen and (max-width: 1560px) { .hbar button[title="달 고르기"] { min-width: 0 !important; padding: 0 2px !important; } }
+  @media screen and (max-width: 1530px) { .hbar [data-fxhl] { font-size: 22px !important; } }
+  @media screen and (max-width: 1400px) { .hbar > span:first-child { gap: 10px !important; padding-left: 14px !important; } .hbar [role="tablist"] { padding: 0 8px !important; gap: 5px !important; } .hbar [role="tablist"] button { padding: 0 10px !important; } .hbar [role="tablist"] button > span { display: none !important; } }
+  @media screen and (max-width: 1290px) { .hbar .hpch { display: none !important; } html:not(.tdesk) .hbar .hpt { display: none !important; } }
+  @media screen and (max-width: 980px) { .hbar { flex-wrap: wrap !important; height: auto !important; min-height: 76px; padding: 10px 0 !important; row-gap: 8px !important; } }
 .tav{transition:transform .28s cubic-bezier(.3,1.6,.5,1),box-shadow .28s}.tav:hover{transform:rotate(-10deg) scale(1.1)}.tav svg{transition:transform .28s}.tav:hover svg{transform:scale(1.08)}@keyframes onlPulse{0%{box-shadow:0 0 0 0 rgba(61,190,110,.55)}70%{box-shadow:0 0 0 6px rgba(61,190,110,0)}100%{box-shadow:0 0 0 0 rgba(61,190,110,0)}}.onl-pulse{animation:onlPulse 1.8s ease-out infinite}@keyframes tabOnl{0%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,.45)}60%{opacity:.75;box-shadow:0 0 0 5px rgba(61,190,110,0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(61,190,110,0)}}@media (prefers-reduced-motion:reduce){.onl-pulse{animation:none}.tav,.tav svg{transition:none}}.expitem:hover{background:#F2F5F3!important}.cgrip:hover,.cgrip:active{background:linear-gradient(#00A6AB,#00A6AB) center/2px 100% no-repeat}.arow:hover>span,.arow:hover>button{box-shadow:inset 0 1px 0 #AEB7B2,inset 0 -1px 0 #AEB7B2}.shell{height:100vh!important;min-height:0!important}.shellmain{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:14px!important}.shell>header,.shell>nav,.shell>div:not(.shellmain){flex:none!important}.shellmain>*:not(.shellsec){flex:none}.shellsec{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.shellscroll{flex:1 1 auto;min-height:0;overflow:auto!important}
 @media print{.shell{height:auto!important}.shellmain{overflow:visible!important}.shellsec{display:block!important}.shellscroll{overflow:visible!important}}
 .ponly{display:none!important}.psum{display:none!important}@media print{:root{--psum:60px}.psum{display:flex!important}}@media print{.ponly{display:flex!important}.scronly{display:none!important}}.phead{position:sticky;top:0;z-index:6;background:#FFFFFF;box-shadow:0 6px 10px -8px rgba(23,32,28,.25)}@media print{.phead{position:static!important;box-shadow:none!important}}
@@ -76,7 +84,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.22</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.23</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -93,7 +101,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
 
     <sc-if value="{{isSheet}}" hint-placeholder-val="{{ true }}">
     <section aria-label="출석부" data-exp="1" class="shellsec" tabIndex="0" onKeyDown="{{onKey}}" style="outline: none; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; overflow: clip; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)">
-      <div class="scronly" style="display: grid; flex: none; border-bottom: 1px solid #EBEEEC"><span style="{{hd.barS}}"><span style="{{hd.titleBox}}"><span data-fxc="logo" style="{{hd.logo}}"><sc-if value="{{hd.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{hd.isClass}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{hd.isWork}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span><span data-fxhl="hl" style="{{c.titleText}}">{{hd.title}}</span><span style="{{c.divider}}"></span><span style="{{c.month}}; display: inline-flex; align-items: center; gap: 6px; position: relative"><button type="button" class="noexp noprint" aria-label="이전 달" title="{{mn.prevTip}}" onClick="{{mn.prev}}" style="{{mn.btn}}">‹</button><span style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1"><button type="button" onClick="{{mn.open}}" title="달 고르기" style="{{mn.lab}}; height: 26px">{{monthLabel}}</button><sc-if value="{{mn.off}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px"><span class="noexp noprint" style="{{mn.offChip}}">{{mn.offTxt}}</span><button type="button" class="noexp noprint" onClick="{{mn.today}}" style="{{mn.offBtn}}">이번 달로 ›</button></span></sc-if></span><button type="button" class="noexp noprint" aria-label="다음 달" title="{{mn.nextTip}}" onClick="{{mn.next}}" style="{{mn.btn}}">›</button><sc-if value="{{mn.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mn.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mn.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mn.yPrev}}" style="{{mn.btn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mn.year}}년</b><button type="button" aria-label="다음 해" onClick="{{mn.yNext}}" style="{{mn.btn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mn.months}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" title="{{mm.tip}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mn.today}}" style="{{mn.foot}}">이번 달</button><button type="button" aria-label="닫기" onClick="{{mn.close}}" style="{{mn.foot}}">닫기</button></div></div></sc-if></span></span><span style="flex: 1 1 auto"></span><span class="noexp noprint" role="tablist" aria-label="화면" style="display: flex; align-items: center; gap: 8px; padding: 0 16px"><sc-for list="{{hd.nav}}" as="n" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{n.on}}" onClick="{{n.go}}" aria-label="{{n.label}}로 가기" style="{{n.style}}"><span style="{{n.icon}}"><sc-if value="{{n.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{n.isClass}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{n.isWork}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span>{{n.label}}</button></sc-for></span><span class="hpbox" style="{{hd.pillBox}}"><span style="{{hd.pill}}"><span role="button" tabindex="0" aria-label="레슨 유형별 횟수 보기" onClick="{{ltInfoOpen}}" style="{{hd.lesson}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"></path></svg></span><span>레슨횟수</span><span style="{{hd.pNum}}">{{lessonCount}}<span style="{{hd.pUnit}}">회</span></span><sc-if value="{{lessonChipsOn}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{lessonTypesChips}}" as="lt" hint-placeholder-count="2"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.n}}</span></sc-for></span></sc-if></span><span class="hpsep" style="{{hd.pSep}}"></span><span style="{{hd.count}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>재원</span><span style="{{hd.pNum}}">{{headCount}}<span style="{{hd.pUnit}}">명</span></span><sc-if value="{{headParts.length}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{headParts}}" as="hp" hint-placeholder-count="2"><span title="{{hp.title}}" style="{{hp.style}}">{{hp.n}}</span></sc-for></span></sc-if></span></span></span><span class="hpt" style="{{hd.teacher}}"><span class="tav" data-fxc="tav" title="{{teacherPart}}" style="{{teacherAvatar}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{teacherIcon}}"></path></svg></span><span style="display: flex; align-items: center; gap: 7px; line-height: 1.25; white-space: nowrap"><span style="display: flex; align-items: center"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{teacherName}}</span></span><sc-if value="{{onl.show}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{onl.tip}}" aria-label="{{onl.tip}}" style="{{onl.style}}"><span class="{{onl.dotCls}}" style="{{onl.dot}}"></span>{{onl.label}}</span></sc-if></span></span></span></div>
+      <div class="scronly" style="display: grid; flex: none; border-bottom: 1px solid #EBEEEC"><span class="hbar" style="{{hd.barS}}"><span style="{{hd.titleBox}}"><span data-fxc="logo" style="{{hd.logo}}"><sc-if value="{{hd.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{hd.isClass}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{hd.isWork}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span><span data-fxhl="hl" style="{{c.titleText}}">{{hd.title}}</span><span style="{{c.divider}}"></span><span style="{{c.month}}; display: inline-flex; align-items: center; gap: 6px; position: relative"><button type="button" class="noexp noprint" aria-label="이전 달" title="{{mn.prevTip}}" onClick="{{mn.prev}}" style="{{mn.btn}}">‹</button><span style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1"><button type="button" onClick="{{mn.open}}" title="달 고르기" style="{{mn.lab}}; height: 26px">{{monthLabel}}</button><sc-if value="{{mn.off}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px"><span class="noexp noprint" style="{{mn.offChip}}">{{mn.offTxt}}</span><button type="button" class="noexp noprint" onClick="{{mn.today}}" style="{{mn.offBtn}}">이번 달로 ›</button></span></sc-if></span><button type="button" class="noexp noprint" aria-label="다음 달" title="{{mn.nextTip}}" onClick="{{mn.next}}" style="{{mn.btn}}">›</button><sc-if value="{{mn.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mn.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mn.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mn.yPrev}}" style="{{mn.btn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mn.year}}년</b><button type="button" aria-label="다음 해" onClick="{{mn.yNext}}" style="{{mn.btn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mn.months}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" title="{{mm.tip}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mn.today}}" style="{{mn.foot}}">이번 달</button><button type="button" aria-label="닫기" onClick="{{mn.close}}" style="{{mn.foot}}">닫기</button></div></div></sc-if></span></span><span style="flex: 1 1 auto"></span><span class="noexp noprint" role="tablist" aria-label="화면" style="display: flex; align-items: center; gap: 8px; padding: 0 16px"><sc-for list="{{hd.nav}}" as="n" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{n.on}}" onClick="{{n.go}}" aria-label="{{n.label}}로 가기" style="{{n.style}}"><span style="{{n.icon}}"><sc-if value="{{n.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{n.isClass}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{n.isWork}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span>{{n.label}}</button></sc-for></span><span class="hpbox" style="{{hd.pillBox}}"><span style="{{hd.pill}}"><span role="button" tabindex="0" aria-label="레슨 유형별 횟수 보기" onClick="{{ltInfoOpen}}" style="{{hd.lesson}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"></path></svg></span><span>레슨횟수</span><span style="{{hd.pNum}}">{{lessonCount}}<span style="{{hd.pUnit}}">회</span></span><sc-if value="{{lessonChipsOn}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{lessonTypesChips}}" as="lt" hint-placeholder-count="2"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.n}}</span></sc-for></span></sc-if></span><span class="hpsep" style="{{hd.pSep}}"></span><span style="{{hd.count}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>재원</span><span style="{{hd.pNum}}">{{headCount}}<span style="{{hd.pUnit}}">명</span></span><sc-if value="{{headParts.length}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{headParts}}" as="hp" hint-placeholder-count="2"><span title="{{hp.title}}" style="{{hp.style}}">{{hp.n}}</span></sc-for></span></sc-if></span></span></span><span class="hpt" style="{{hd.teacher}}"><span class="tav" data-fxc="tav" title="{{teacherPart}}" style="{{teacherAvatar}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{teacherIcon}}"></path></svg></span><span style="display: flex; align-items: center; gap: 7px; line-height: 1.25; white-space: nowrap"><span style="display: flex; align-items: center"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{teacherName}}</span></span><sc-if value="{{onl.show}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{onl.tip}}" aria-label="{{onl.tip}}" style="{{onl.style}}"><span class="{{onl.dotCls}}" style="{{onl.dot}}"></span>{{onl.label}}</span></sc-if></span></span></span></div>
       <div id="sheetScroll" class="shellscroll"><div style="min-width: 1080px; font-size: 13px">
 
         <div class="phead" style="{{gridStyle}}">
@@ -179,7 +187,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     </sc-if>
     <sc-if value="{{lg.isClass}}" hint-placeholder-val="{{ false }}">
     <section aria-label="수업일지" data-exp="1" class="shellsec" style="background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; overflow: clip; display: flex; flex-direction: column; min-height: 0">
-      <div style="display: grid; border-bottom: 1px solid #EBEEEC"><span style="{{hd.barS}}"><span style="{{hd.titleBox}}"><span data-fxc="logo" style="{{hd.logo}}"><sc-if value="{{hd.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{hd.isClass}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{hd.isWork}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span><span data-fxhl="hl" style="{{c.titleText}}">{{hd.title}}</span><span style="{{c.divider}}"></span><span style="{{c.month}}; display: inline-flex; align-items: center; gap: 6px; position: relative"><button type="button" class="noexp noprint" aria-label="이전 달" title="{{mn.prevTip}}" onClick="{{mn.prev}}" style="{{mn.btn}}">‹</button><span style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1"><button type="button" onClick="{{mn.open}}" title="달 고르기" style="{{mn.lab}}; height: 26px">{{monthLabel}}</button><sc-if value="{{mn.off}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px"><span class="noexp noprint" style="{{mn.offChip}}">{{mn.offTxt}}</span><button type="button" class="noexp noprint" onClick="{{mn.today}}" style="{{mn.offBtn}}">이번 달로 ›</button></span></sc-if></span><button type="button" class="noexp noprint" aria-label="다음 달" title="{{mn.nextTip}}" onClick="{{mn.next}}" style="{{mn.btn}}">›</button><sc-if value="{{mn.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mn.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mn.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mn.yPrev}}" style="{{mn.btn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mn.year}}년</b><button type="button" aria-label="다음 해" onClick="{{mn.yNext}}" style="{{mn.btn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mn.months}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" title="{{mm.tip}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mn.today}}" style="{{mn.foot}}">이번 달</button><button type="button" aria-label="닫기" onClick="{{mn.close}}" style="{{mn.foot}}">닫기</button></div></div></sc-if></span></span><span style="flex: 1 1 auto"></span><span class="noexp noprint" role="tablist" aria-label="화면" style="display: flex; align-items: center; gap: 8px; padding: 0 16px"><sc-for list="{{hd.nav}}" as="n" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{n.on}}" onClick="{{n.go}}" aria-label="{{n.label}}로 가기" style="{{n.style}}"><span style="{{n.icon}}"><sc-if value="{{n.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{n.isClass}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{n.isWork}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span>{{n.label}}</button></sc-for></span><span class="hpbox" style="{{hd.pillBox}}"><span style="{{hd.pill}}"><span role="button" tabindex="0" aria-label="레슨 유형별 횟수 보기" onClick="{{ltInfoOpen}}" style="{{hd.lesson}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"></path></svg></span><span>레슨횟수</span><span style="{{hd.pNum}}">{{lessonCount}}<span style="{{hd.pUnit}}">회</span></span><sc-if value="{{lessonChipsOn}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{lessonTypesChips}}" as="lt" hint-placeholder-count="2"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.n}}</span></sc-for></span></sc-if></span><span class="hpsep" style="{{hd.pSep}}"></span><span style="{{hd.count}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>재원</span><span style="{{hd.pNum}}">{{headCount}}<span style="{{hd.pUnit}}">명</span></span><sc-if value="{{headParts.length}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{headParts}}" as="hp" hint-placeholder-count="2"><span title="{{hp.title}}" style="{{hp.style}}">{{hp.n}}</span></sc-for></span></sc-if></span></span></span><span class="hpt" style="{{hd.teacher}}"><span class="tav" data-fxc="tav" title="{{teacherPart}}" style="{{teacherAvatar}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{teacherIcon}}"></path></svg></span><span style="display: flex; align-items: center; gap: 7px; line-height: 1.25; white-space: nowrap"><span style="display: flex; align-items: center"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{teacherName}}</span></span><sc-if value="{{onl.show}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{onl.tip}}" aria-label="{{onl.tip}}" style="{{onl.style}}"><span class="{{onl.dotCls}}" style="{{onl.dot}}"></span>{{onl.label}}</span></sc-if></span></span></span></div>
+      <div style="display: grid; border-bottom: 1px solid #EBEEEC"><span class="hbar" style="{{hd.barS}}"><span style="{{hd.titleBox}}"><span data-fxc="logo" style="{{hd.logo}}"><sc-if value="{{hd.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{hd.isClass}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{hd.isWork}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span><span data-fxhl="hl" style="{{c.titleText}}">{{hd.title}}</span><span style="{{c.divider}}"></span><span style="{{c.month}}; display: inline-flex; align-items: center; gap: 6px; position: relative"><button type="button" class="noexp noprint" aria-label="이전 달" title="{{mn.prevTip}}" onClick="{{mn.prev}}" style="{{mn.btn}}">‹</button><span style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1"><button type="button" onClick="{{mn.open}}" title="달 고르기" style="{{mn.lab}}; height: 26px">{{monthLabel}}</button><sc-if value="{{mn.off}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px"><span class="noexp noprint" style="{{mn.offChip}}">{{mn.offTxt}}</span><button type="button" class="noexp noprint" onClick="{{mn.today}}" style="{{mn.offBtn}}">이번 달로 ›</button></span></sc-if></span><button type="button" class="noexp noprint" aria-label="다음 달" title="{{mn.nextTip}}" onClick="{{mn.next}}" style="{{mn.btn}}">›</button><sc-if value="{{mn.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mn.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mn.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mn.yPrev}}" style="{{mn.btn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mn.year}}년</b><button type="button" aria-label="다음 해" onClick="{{mn.yNext}}" style="{{mn.btn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mn.months}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" title="{{mm.tip}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mn.today}}" style="{{mn.foot}}">이번 달</button><button type="button" aria-label="닫기" onClick="{{mn.close}}" style="{{mn.foot}}">닫기</button></div></div></sc-if></span></span><span style="flex: 1 1 auto"></span><span class="noexp noprint" role="tablist" aria-label="화면" style="display: flex; align-items: center; gap: 8px; padding: 0 16px"><sc-for list="{{hd.nav}}" as="n" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{n.on}}" onClick="{{n.go}}" aria-label="{{n.label}}로 가기" style="{{n.style}}"><span style="{{n.icon}}"><sc-if value="{{n.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{n.isClass}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{n.isWork}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span>{{n.label}}</button></sc-for></span><span class="hpbox" style="{{hd.pillBox}}"><span style="{{hd.pill}}"><span role="button" tabindex="0" aria-label="레슨 유형별 횟수 보기" onClick="{{ltInfoOpen}}" style="{{hd.lesson}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"></path></svg></span><span>레슨횟수</span><span style="{{hd.pNum}}">{{lessonCount}}<span style="{{hd.pUnit}}">회</span></span><sc-if value="{{lessonChipsOn}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{lessonTypesChips}}" as="lt" hint-placeholder-count="2"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.n}}</span></sc-for></span></sc-if></span><span class="hpsep" style="{{hd.pSep}}"></span><span style="{{hd.count}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>재원</span><span style="{{hd.pNum}}">{{headCount}}<span style="{{hd.pUnit}}">명</span></span><sc-if value="{{headParts.length}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{headParts}}" as="hp" hint-placeholder-count="2"><span title="{{hp.title}}" style="{{hp.style}}">{{hp.n}}</span></sc-for></span></sc-if></span></span></span><span class="hpt" style="{{hd.teacher}}"><span class="tav" data-fxc="tav" title="{{teacherPart}}" style="{{teacherAvatar}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{teacherIcon}}"></path></svg></span><span style="display: flex; align-items: center; gap: 7px; line-height: 1.25; white-space: nowrap"><span style="display: flex; align-items: center"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{teacherName}}</span></span><sc-if value="{{onl.show}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{onl.tip}}" aria-label="{{onl.tip}}" style="{{onl.style}}"><span class="{{onl.dotCls}}" style="{{onl.dot}}"></span>{{onl.label}}</span></sc-if></span></span></span></div>
       <div id="clScroll" class="shellscroll" style="overflow: auto; flex: 1 1 auto; min-height: 0">
         <div style="min-width: {{lg.c.minW}}">
           <div style="{{lg.c.gridHead}}; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid #DDE2DF">
@@ -216,7 +224,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
     </sc-if>
     <sc-if value="{{lg.isWork}}" hint-placeholder-val="{{ false }}">
     <section aria-label="업무일지" data-exp="1" class="shellsec" style="background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; overflow: clip; display: flex; flex-direction: column; min-height: 0">
-      <div style="display: grid; border-bottom: 1px solid #EBEEEC"><span style="{{hd.barS}}"><span style="{{hd.titleBox}}"><span data-fxc="logo" style="{{hd.logo}}"><sc-if value="{{hd.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{hd.isClass}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{hd.isWork}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span><span data-fxhl="hl" style="{{c.titleText}}">{{hd.title}}</span><span style="{{c.divider}}"></span><span style="{{c.month}}; display: inline-flex; align-items: center; gap: 6px; position: relative"><button type="button" class="noexp noprint" aria-label="이전 달" title="{{mn.prevTip}}" onClick="{{mn.prev}}" style="{{mn.btn}}">‹</button><span style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1"><button type="button" onClick="{{mn.open}}" title="달 고르기" style="{{mn.lab}}; height: 26px">{{monthLabel}}</button><sc-if value="{{mn.off}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px"><span class="noexp noprint" style="{{mn.offChip}}">{{mn.offTxt}}</span><button type="button" class="noexp noprint" onClick="{{mn.today}}" style="{{mn.offBtn}}">이번 달로 ›</button></span></sc-if></span><button type="button" class="noexp noprint" aria-label="다음 달" title="{{mn.nextTip}}" onClick="{{mn.next}}" style="{{mn.btn}}">›</button><sc-if value="{{mn.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mn.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mn.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mn.yPrev}}" style="{{mn.btn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mn.year}}년</b><button type="button" aria-label="다음 해" onClick="{{mn.yNext}}" style="{{mn.btn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mn.months}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" title="{{mm.tip}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mn.today}}" style="{{mn.foot}}">이번 달</button><button type="button" aria-label="닫기" onClick="{{mn.close}}" style="{{mn.foot}}">닫기</button></div></div></sc-if></span></span><span style="flex: 1 1 auto"></span><span class="noexp noprint" role="tablist" aria-label="화면" style="display: flex; align-items: center; gap: 8px; padding: 0 16px"><sc-for list="{{hd.nav}}" as="n" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{n.on}}" onClick="{{n.go}}" aria-label="{{n.label}}로 가기" style="{{n.style}}"><span style="{{n.icon}}"><sc-if value="{{n.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{n.isClass}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{n.isWork}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span>{{n.label}}</button></sc-for></span><span class="hpbox" style="{{hd.pillBox}}"><span style="{{hd.pill}}"><span role="button" tabindex="0" aria-label="레슨 유형별 횟수 보기" onClick="{{ltInfoOpen}}" style="{{hd.lesson}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"></path></svg></span><span>레슨횟수</span><span style="{{hd.pNum}}">{{lessonCount}}<span style="{{hd.pUnit}}">회</span></span><sc-if value="{{lessonChipsOn}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{lessonTypesChips}}" as="lt" hint-placeholder-count="2"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.n}}</span></sc-for></span></sc-if></span><span class="hpsep" style="{{hd.pSep}}"></span><span style="{{hd.count}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>재원</span><span style="{{hd.pNum}}">{{headCount}}<span style="{{hd.pUnit}}">명</span></span><sc-if value="{{headParts.length}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{headParts}}" as="hp" hint-placeholder-count="2"><span title="{{hp.title}}" style="{{hp.style}}">{{hp.n}}</span></sc-for></span></sc-if></span></span></span><span class="hpt" style="{{hd.teacher}}"><span class="tav" data-fxc="tav" title="{{teacherPart}}" style="{{teacherAvatar}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{teacherIcon}}"></path></svg></span><span style="display: flex; align-items: center; gap: 7px; line-height: 1.25; white-space: nowrap"><span style="display: flex; align-items: center"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{teacherName}}</span></span><sc-if value="{{onl.show}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{onl.tip}}" aria-label="{{onl.tip}}" style="{{onl.style}}"><span class="{{onl.dotCls}}" style="{{onl.dot}}"></span>{{onl.label}}</span></sc-if></span></span></span></div>
+      <div style="display: grid; border-bottom: 1px solid #EBEEEC"><span class="hbar" style="{{hd.barS}}"><span style="{{hd.titleBox}}"><span data-fxc="logo" style="{{hd.logo}}"><sc-if value="{{hd.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{hd.isClass}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{hd.isWork}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span><span data-fxhl="hl" style="{{c.titleText}}">{{hd.title}}</span><span style="{{c.divider}}"></span><span style="{{c.month}}; display: inline-flex; align-items: center; gap: 6px; position: relative"><button type="button" class="noexp noprint" aria-label="이전 달" title="{{mn.prevTip}}" onClick="{{mn.prev}}" style="{{mn.btn}}">‹</button><span style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1"><button type="button" onClick="{{mn.open}}" title="달 고르기" style="{{mn.lab}}; height: 26px">{{monthLabel}}</button><sc-if value="{{mn.off}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 4px"><span class="noexp noprint" style="{{mn.offChip}}">{{mn.offTxt}}</span><button type="button" class="noexp noprint" onClick="{{mn.today}}" style="{{mn.offBtn}}">이번 달로 ›</button></span></sc-if></span><button type="button" class="noexp noprint" aria-label="다음 달" title="{{mn.nextTip}}" onClick="{{mn.next}}" style="{{mn.btn}}">›</button><sc-if value="{{mn.pick}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" onClick="{{mn.close}}" style="position: fixed; inset: 0; z-index: 60"></span><div class="noexp noprint" role="dialog" aria-label="달 고르기" style="{{mn.box}}"><div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><button type="button" aria-label="이전 해" onClick="{{mn.yPrev}}" style="{{mn.btn}}">‹</button><b style="font-size: 16px; font-weight: 600; color: #17201C">{{mn.year}}년</b><button type="button" aria-label="다음 해" onClick="{{mn.yNext}}" style="{{mn.btn}}">›</button></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px"><sc-for list="{{mn.months}}" as="mm" hint-placeholder-count="12"><button type="button" onClick="{{mm.go}}" title="{{mm.tip}}" style="{{mm.style}}">{{mm.t}}</button></sc-for></div><div style="display: flex; justify-content: space-between; margin-top: 12px"><button type="button" onClick="{{mn.today}}" style="{{mn.foot}}">이번 달</button><button type="button" aria-label="닫기" onClick="{{mn.close}}" style="{{mn.foot}}">닫기</button></div></div></sc-if></span></span><span style="flex: 1 1 auto"></span><span class="noexp noprint" role="tablist" aria-label="화면" style="display: flex; align-items: center; gap: 8px; padding: 0 16px"><sc-for list="{{hd.nav}}" as="n" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{n.on}}" onClick="{{n.go}}" aria-label="{{n.label}}로 가기" style="{{n.style}}"><span style="{{n.icon}}"><sc-if value="{{n.isAtt}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"></path></svg></sc-if><sc-if value="{{n.isClass}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg></sc-if><sc-if value="{{n.isWork}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2M9 12l2 2 4-4"></path></svg></sc-if></span>{{n.label}}</button></sc-for></span><span class="hpbox" style="{{hd.pillBox}}"><span style="{{hd.pill}}"><span role="button" tabindex="0" aria-label="레슨 유형별 횟수 보기" onClick="{{ltInfoOpen}}" style="{{hd.lesson}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"></path></svg></span><span>레슨횟수</span><span style="{{hd.pNum}}">{{lessonCount}}<span style="{{hd.pUnit}}">회</span></span><sc-if value="{{lessonChipsOn}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{lessonTypesChips}}" as="lt" hint-placeholder-count="2"><span title="{{lt.title}}" style="{{lt.style}}">{{lt.n}}</span></sc-for></span></sc-if></span><span class="hpsep" style="{{hd.pSep}}"></span><span style="{{hd.count}}"><span class="hpic" style="{{hd.pIc}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span>재원</span><span style="{{hd.pNum}}">{{headCount}}<span style="{{hd.pUnit}}">명</span></span><sc-if value="{{headParts.length}}" hint-placeholder-val="{{ false }}"><span class="hpch" style="{{hd.chips}}"><sc-for list="{{headParts}}" as="hp" hint-placeholder-count="2"><span title="{{hp.title}}" style="{{hp.style}}">{{hp.n}}</span></sc-for></span></sc-if></span></span></span><span class="hpt" style="{{hd.teacher}}"><span class="tav" data-fxc="tav" title="{{teacherPart}}" style="{{teacherAvatar}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{teacherIcon}}"></path></svg></span><span style="display: flex; align-items: center; gap: 7px; line-height: 1.25; white-space: nowrap"><span style="display: flex; align-items: center"><span style="font-size: 14px; font-weight: 600; color: #17201C">{{teacherName}}</span></span><sc-if value="{{onl.show}}" hint-placeholder-val="{{ false }}"><span class="noexp noprint" title="{{onl.tip}}" aria-label="{{onl.tip}}" style="{{onl.style}}"><span class="{{onl.dotCls}}" style="{{onl.dot}}"></span>{{onl.label}}</span></sc-if></span></span></span></div>
       <div id="wlScroll" class="shellscroll" style="overflow: auto; flex: 1 1 auto; min-height: 0">
         <div style="display: flex; align-items: stretch; gap: 16px; min-width: 1060px; padding: 16px; box-sizing: border-box">
         <div style="flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(130px, 1fr)); border-left: 1px solid #EBEEEC; border-top: 1px solid #EBEEEC; border-radius: 12px; overflow: clip">
@@ -934,7 +942,7 @@ class Component extends DCLogic {
   }
   // 휴원·퇴원 날짜 고치기: 같은 기록의 날짜만 바꾼다 (DB는 academy.updateStatusDate)
   saveStatusDate(S, date) {
-    const list = this.readStatus(), e = list.find(x => x.id === S.editId); if (!e) return;
+    const list = this.readStatus(), e = list.find(x => x.id === S.editId) || list.filter(x => x.name === S.name && x.kind !== 'back').sort((a, b) => (a.at || 0) - (b.at || 0)).pop(); if (!e) return;
     e.date = date;
     try { localStorage.setItem('academy.statusChanges', JSON.stringify(list)); } catch (x) {}
     const A = window.academy; if (A && A.updateStatusDate) A.updateStatusDate(e.id, date);
@@ -987,6 +995,8 @@ class Component extends DCLogic {
     const kNow = this.kOf(this.todayYmd()), k0 = Math.min.apply(null, ks), all0 = this.readCloses(), TL = this.teacherList(), nmOf = t => String(t[0]).replace(' 원장님', '');
     const months = []; for (let k = k0; k < kNow; k++) if (this.closeDue(k) && TL.some(t => { const ck = this.ymK(k) + '|' + nmOf(t); return !all0[ck] && !all0['_open|' + ck]; })) months.push(k);
     if (!months.length) return;
+    // 화면을 며칠 켜 둔 채였으면 옛 내용으로 마감하지 않게 먼저 새로 불러옴 (다 불러오면 4초 뒤 여기로 다시 옴)
+    if (Date.now() - (A.loadedAt || 0) > 120000) { Promise.resolve(A.load()).catch(() => {}); return; }
     this._acRun = true; let n = 0; this._wantT = false; this._wantK = 0;   // 처음 열 때 '내 탭·이번 달'로 되돌리는 것을 끔 (다른 강사 탭을 그리는 중에 내 탭으로 바뀌어 엉뚱한 원생이 저장되지 않게)
     // 오래된 달부터 한 달씩 (다음 달 계산이 앞 달 마감 상태에서 이어지도록 달마다 바로 저장), 달마다 원래 화면으로 돌려놓고 쉬어 감
     const step = () => {
@@ -1040,7 +1050,7 @@ class Component extends DCLogic {
     this._pc = refs;
     if (first) { this._pcBase = JSON.stringify(this.buildCells()); return; }
     clearTimeout(this._pcT);
-    this._pcT = setTimeout(() => {
+    this._pcGo = () => {
       const N = this.buildCells(), js = JSON.stringify(N);
       let cur = '';
       try { cur = localStorage.getItem('academy.attCells') || ''; } catch (e) {}
@@ -1065,7 +1075,20 @@ class Component extends DCLogic {
       }
       this._pcBase = js;
       if (out !== cur) { this.logCells(cur, out); try { localStorage.setItem('academy.attCells', out); } catch (e) {} }
-    }, 0);
+    };
+    this._pcT = setTimeout(() => this.pcFlush(), 0);
+  }
+  // 아직 저장소에 안 쓴 칸이 있으면 바로 씀 (다른 기기·다시 불러온 내용을 받아 화면을 바꾸기 직전에도 — 방금 찍은 칸이 사라지지 않게)
+  pcFlush() { if (!this._pcT) return; clearTimeout(this._pcT); this._pcT = 0; if (this._pcGo) this._pcGo(); }
+  // 저절로 다시 그릴 때(다른 기기가 저장함·다시 불러옴, db.js가 부름) 원생 줄이 밀려도 고른 칸·열린 출결 창이 옆 원생에게 가지 않게: 줄 번호가 아니라 그 원생 줄을 따라감
+  autoDraw(draw) {
+    const S0 = this._rowSids || []; draw();
+    const s = this.state.sel, S1 = this._rowSids || []; if (!s) return;
+    const a = S0[s.r1], b = S0[s.r2]; if (S1[s.r1] === a && S1[s.r2] === b) return;
+    const r1 = S1.indexOf(a), r2 = S1.indexOf(b), ok = a != null && b != null && r1 >= 0 && r2 >= 0 && r2 - r1 === s.r2 - s.r1;
+    const ns = ok ? Object.assign({}, s, { r1: r1, r2: r2 }) : null;
+    if (this._force && this._force === JSON.stringify(s)) this._force = ns ? JSON.stringify(ns) : null;
+    this.setState(ns ? { sel: ns } : { sel: null, pop: null });
   }
   // 강사 탭을 바꾸면 항상 이번 달 (시트가 없으면 만들어서)
   tKey(i) { const L = this.teacherList(); return ((L[Math.min(i == null ? (this.state.teacher || 0) : i, L.length - 1)] || [])[0]) || ''; }
@@ -1155,7 +1178,8 @@ class Component extends DCLogic {
         const E = ev[s.id] || {};
         const weeks = [];
         for (let w = 0; w < nW; w++) weeks.push({ items: [] });
-        Object.keys(E).filter(k => /^\d+$/.test(k) && MK[E[k]]).map(Number).sort((a, b) => a - b).forEach(d => {
+        // 강사를 옮긴 원생: 자기가 한 수업만 (예전 강사 수업은 새 강사 일지에, 새 강사 수업은 예전 강사 일지에 안 나옴 — 출석부 칸과 같음)
+        Object.keys(E).filter(k => /^\d+$/.test(k) && MK[E[k]] && !(s.mvT && !this.cellMine(s, E, m, +k))).map(Number).sort((a, b) => a - b).forEach(d => {
           const M = MK[E[d]], att = E[d] === '수', note = att ? (notes[d] || '') : '', raw = notes[d] || '', CC = this.state.clCopied;
           if (note) nNotes++;
           weeks[Math.floor((d - 1 + off) / 7)].items.push(Object.assign({ label: this.kM(m) + '월 ' + d + '일 (' + '일월화수목금토'[new Date(this.kY(m), this.kM(m) - 1, d).getDay()] + ') ' + M[0], att: att, note: note, empty: att && !note, xnote: att ? '' : raw },
@@ -1243,7 +1267,9 @@ class Component extends DCLogic {
     const e = A[A.length - 1];
     if (dir < 0) { this._jPast = A.slice(0, -1); this._jFut = (this._jFut || []).concat([e]); }
     else { this._jFut = A.slice(0, -1); this._jPast = (this._jPast || []).concat([e]); }
-    this._jApplying = true; try { localStorage.setItem(e.key, (dir < 0 ? e.prev : e.next) || '{}'); } catch (x) {} this._jApplying = false;
+    // 내가 고친 글만 되돌림 (그 사이 다른 선생님이 적은 글은 그대로)
+    const A0 = window.academy, bf = dir < 0 ? e.prev : e.next, af = dir < 0 ? e.next : e.prev;
+    this._jApplying = true; try { localStorage.setItem(e.key, (A0 && A0.rev ? A0.rev(bf, af, localStorage.getItem(e.key)) : bf) || '{}'); } catch (x) {} this._jApplying = false;
     const p = { logView: e.at.logView, wlEdit: null, jTick: Date.now() };
     if ((this.state.teacher || 0) !== e.at.teacher) Object.assign(p, { teacher: e.at.teacher, sel: null }, this.sheetFor(e.at.teacher));
     if (e.at.sheet != null) p.sheet = e.at.sheet;
@@ -1724,9 +1750,9 @@ class Component extends DCLogic {
       const t = last[nm(r) + '|' + (r.line || 1)];
       if (!t || r.g === '퇴휴') { out.push(r); return; }
       const sameMon = this.kOf(t.from) === MON, day = +t.from.slice(8, 10);
-      const mvT = { from: t.from, prev: t.prev.teacher, to: t.teacher, me: me };
+      const mvT = { from: t.from, prev: t.prev.teacher, to: t.teacher, me: me, part0: t.prev.part || '' };
       if (me === t.teacher) out.push(Object.assign({}, r, { dimBefore: sameMon ? day : 0, mvT: mvT }));
-      else if (me === t.prev.teacher && sameMon) out.push(Object.assign({}, r, { g: '퇴휴', origG: r.g, status: '강사 변경', outDate: t.from, moveTo: t.teacher, dimFrom: day, mvT: mvT, canInfo: true, tInfo: { from: t.prev.teacher, to: t.teacher, date: t.from, days: t.days || [], times: t.times || {} } }));
+      else if (me === t.prev.teacher && (sameMon || this.hasMine(r, MON, me))) out.push(Object.assign({}, r, { g: '퇴휴', origG: r.g, status: '강사 변경', outDate: t.from, moveTo: t.teacher, dimFrom: sameMon ? day : 1, mvT: mvT, canInfo: true, tInfo: { from: t.prev.teacher, to: t.teacher, date: t.from, days: t.days || [], times: t.times || {} } }));
     });
     return out;
   }
@@ -1749,7 +1775,7 @@ class Component extends DCLogic {
   // 'academy.holidays' = { kr: { key: { 해: 'off'|'short'|'normal' } }, custom: [{ id, date, name, kind, teachers: [이름], every }] } / app_settings 'holidays'
   // 공휴일 설정은 고른 해부터 다음 해들에도 그대로(그 해 이전 값 중 가장 최근 해), every = 매년 같은 날 반복
   krHolidays(Y) {
-    const LUN = { 2026: ['02-17', '05-24', '09-25'], 2027: ['02-07', '05-13', '09-15'], 2028: ['01-26', '05-02', '10-03'], 2029: ['02-13', '05-20', '09-22'], 2030: ['02-03', '05-09', '09-12'],
+    const LUN = { 2026: ['02-17', '05-24', '09-25'], 2027: ['02-07', '05-13', '09-15'], 2028: ['01-27', '05-02', '10-03'], 2029: ['02-13', '05-20', '09-22'], 2030: ['02-03', '05-09', '09-12'],
       2031: ['01-23', '05-28', '10-01'], 2032: ['02-11', '05-16', '09-19'], 2033: ['01-31', '05-06', '09-08'], 2034: ['02-19', '05-25', '09-27'], 2035: ['02-08', '05-15', '09-16'],
       2036: ['01-28', '05-03', '10-04'], 2037: ['02-15', '05-22', '09-24'], 2038: ['02-04', '05-11', '09-13'], 2039: ['01-24', '04-30', '10-02'], 2040: ['02-12', '05-18', '09-21'] };
     const ELEC = { '2026-06-03': '전국동시지방선거', '2028-04-12': '국회의원선거', '2030-06-05': '전국동시지방선거', '2032-04-14': '국회의원선거', '2034-06-07': '전국동시지방선거', '2036-04-09': '국회의원선거', '2038-06-02': '전국동시지방선거', '2040-04-11': '국회의원선거' };
@@ -1758,7 +1784,7 @@ class Component extends DCLogic {
     const at = (md, add) => { const t = new Date(Y + '-' + md + 'T00:00:00'); t.setDate(t.getDate() + (add || 0)); return t; };
     // [key, 이름, 날짜들, 대체 규칙: 'we' = 토·일, 'sun' = 일요일(설·추석), '' = 없음]
     const EV = [['newyear', '신정', [at('01-01')], ''], ['seol', '설날', [at(L[0], -1), at(L[0]), at(L[0], 1)], 'sun'], ['march1', '삼일절', [at('03-01')], 'we'],
-      ['children', '어린이날', [at('05-05')], 'we'], ['buddha', '부처님오신날', [at(L[1])], 'we'], ['memorial', '현충일', [at('06-06')], ''], ['constitution', '제헌절', [at('07-17')], 'we'],
+      ['labor', '노동절', [at('05-01')], 'we'], ['children', '어린이날', [at('05-05')], 'we'], ['buddha', '부처님오신날', [at(L[1])], 'we'], ['memorial', '현충일', [at('06-06')], ''], ['constitution', '제헌절', [at('07-17')], 'we'],
       ['liberation', '광복절', [at('08-15')], 'we'], ['chuseok', '추석', [at(L[2], -1), at(L[2]), at(L[2], 1)], 'sun'], ['foundation', '개천절', [at('10-03')], 'we'],
       ['hangul', '한글날', [at('10-09')], 'we'], ['xmas', '성탄절', [at('12-25')], 'we']];
     const out = [], S = {}, N = {};
@@ -2099,6 +2125,7 @@ class Component extends DCLogic {
     const o = {}; (ym ? [ym] : Object.keys(this._ciVal)).forEach(y => { const c = (this._ciVal[y] || {})[sid] || {}; Object.keys(c).forEach(id => { const v = c[id]; if (v && typeof v === 'object' && Object.keys(v).some(k => v[k] && !/^by/.test(k))) o[id] = 1; }); });
     return o;
   }
+  hasMine(r, MON, me) { const e = (this.monthEvents(MON) || {})[r.id] || {}; return Object.keys(e).some(k => /^\d+$/.test(k) && e[k] && e['by' + k] === me); }
   monthRows(base, MON, mEnd) {
     if (!base.length || !base[0].dbId) return base;
     const TL0 = this.teacherList(); const me = TL0[Math.min(this.state.teacher || 0, TL0.length - 1)][0].replace(' 원장님', '');
@@ -2110,7 +2137,8 @@ class Component extends DCLogic {
       if (r.lineEnd && r.lineEnd < this.ymK(MON) + '-01') return false;   // 추가 과목 수업 종료: 종료한 달까지만
       const ch = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
       const t = ch.length ? ch[ch.length - 1].teacher : r.teacher;
-      const movedOut = ch.some(e => e.prev && e.prev.teacher === me && this.kOf(e.from) === MON);
+      // 옮긴 달, 또는 그 뒤 달이라도 이 강사가 적어 둔 칸(다음 달로 잡은 보강 등)이 남아 있으면 '이동' 줄로 보여 줌
+      const movedOut = ch.some(e => e.prev && e.prev.teacher === me && (this.kOf(e.from) === MON || this.hasMine(r, MON, me)));
       if (t !== me && !movedOut) return false;
       // 휴원·퇴원 기록 없이 DB 상태만 휴원·퇴원인 원생은 빼기
       if (r.dbStatus && r.dbStatus !== 'act' && !stl.some(e => e.name === nm(r))) return false;
@@ -2125,7 +2153,7 @@ class Component extends DCLogic {
     }).map(r => {
       // 이 강사에게서 다른 강사로 옮긴 원생('이동' 줄): 옮기기 전날 기준 반으로 보여 준다
       const mv = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.teacher !== me && e.prev && e.prev.teacher === me && e.from <= mEnd).sort((a, b) => a.from < b.from ? 1 : -1)[0];
-      const at = mv && this.kOf(mv.from) === MON ? new Date(new Date(mv.from + 'T00:00:00').getTime() - 864e5).toISOString().slice(0, 10) : mEnd;
+      const at = mv && this.kOf(mv.from) === MON ? 'mv' : mEnd;
       return Object.assign({}, r, { rowBg: this.proOn(r, mv && at !== mEnd ? (() => { const d = new Date(mv.from + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })() : mEnd) ? '#E9E1F7' : undefined });
     });
   }
@@ -2511,12 +2539,12 @@ class Component extends DCLogic {
     if (!window._chgTipOn) { window._chgTipOn = 1; const tip = document.createElement('div'); tip.className = 'noexp noprint'; tip.setAttribute('role', 'tooltip'); tip.style.cssText = 'position: fixed; z-index: 99999; display: none; max-width: 420px; padding: 10px 13px; border-radius: 10px; background: #FFFFFF; border: 1px solid #F3C9A6; box-shadow: 0 6px 20px rgba(23,32,28,0.16); color: #17201C; font-size: 15px; font-weight: 600; line-height: 1.55; white-space: pre-line; pointer-events: none; font-family: \'Paperlogy\', \'Paperlogy 4 Regular\', \'Apple SD Gothic Neo\', \'Malgun Gothic\', sans-serif'; document.body.appendChild(tip);
       document.addEventListener('mouseover', e => { const el = e.target && e.target.closest && e.target.closest('[data-chg]'); const v = el && el.getAttribute('data-chg'); if (!v) { tip.style.display = 'none'; return; } tip.textContent = v; tip.style.display = 'block'; const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight; let x = r.left, y = r.bottom + 6; if (x + w > innerWidth - 8) x = innerWidth - 8 - w; if (y + h > innerHeight - 8) y = r.top - 6 - h; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; });
       document.addEventListener('scroll', () => { tip.style.display = 'none'; }, true); }
-    this._st = e => { if (e.key === 'academy.lessonChanges') this.setState({ shared: this.readShared() }); if (e.key === 'academy.statusChanges') this.setState({ statusList: this.readStatus() }); if (e.key === 'academy.attCells' && this.dbMode()) { const A9 = window.academy; if (window === window.top && A9 && A9.attWrite && Date.now() - A9.attWrite < 4000) { clearTimeout(this._stT); this._stT = setTimeout(() => this._st({ key: 'academy.attCells' }), 4000); return; } const c = this.cellsState(); this._snap = null; this.stampCells(c); this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this.setState({ ev: c.ev, evByMonth: c.evByMonth, mkTimes: c.mkTimes, mkLinks: c.mkLinks }); this._pcBase = JSON.stringify(this.buildCells()); } };
+    this._st = e => { if (e.key === 'academy.lessonChanges') this.setState({ shared: this.readShared() }); if (e.key === 'academy.statusChanges') this.setState({ statusList: this.readStatus() }); if (e.key === 'academy.attCells' && this.dbMode()) { this.pcFlush(); const c = this.cellsState(); this._snap = null; this.stampCells(c); this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this.setState({ ev: c.ev, evByMonth: c.evByMonth, mkTimes: c.mkTimes, mkLinks: c.mkLinks }); this._pcBase = JSON.stringify(this.buildCells()); } };
     window.addEventListener('storage', this._st);
     // 시트로 보기 창 아래 달 막대(sheetbar.js)가 opener 대신 저장소로 보낸 명령 (맨 위 창만, 숨은 계산 창 제외)
     if (window === window.top) window.addEventListener('storage', e => { if (e.key === 'sheetcmd.attendance' && e.newValue) { try { this.sheetCmd(JSON.parse(e.newValue)); } catch (x) {} } });
     // Supabase에서 새로 불러오면 휴원·퇴원·수업 정보 변경을 다시 읽는다
-    this._dbl = () => { const c = this.dbMode() ? this.cellsState() : {}; if (c.ev) { this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this._snap = null; this.stampCells(c); } this.setState(Object.assign({ shared: this.readShared(), statusList: this.readStatus() }, c)); if (c.ev) this._pcBase = JSON.stringify(this.buildCells()); setTimeout(() => this.mkSweep(), 300); };
+    this._dbl = () => { this.pcFlush(); const c = this.dbMode() ? this.cellsState() : {}; if (c.ev) { this._pc = [c.ev, c.evByMonth, c.mkTimes, c.mkLinks]; this._snap = null; this.stampCells(c); } this.setState(Object.assign({ shared: this.readShared(), statusList: this.readStatus() }, c)); if (c.ev) this._pcBase = JSON.stringify(this.buildCells()); setTimeout(() => this.mkSweep(), 300); };
     document.addEventListener('academy:data', this._dbl);
     // 보강 '시' 칸: 원래 숫자 뒤에 이어 쳐서 12를 넘으면(4 → 47) 방금 친 숫자만 남김
     document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'mkHour' && +t.value > 12) t.value = t.value.slice(-1); });
@@ -2799,24 +2827,25 @@ class Component extends DCLogic {
   subjTagOf(s) {
     if (!s || s.trial) return null;
     const me = (this.tKey() || '').replace(' 원장님', ''), e = this.employeeList().find(x => x.name === me), main = e && (e.subjects || [])[0];
-    const info = this.stuInfo(String(s.name || '').replace('$', '')) || {}, part = s.part || info.part || '';
+    const info = this.stuInfo(String(s.name || '').replace('$', '')) || {}, part = (s.status === '강사 변경' && s.mvT && s.mvT.part0) || s.part || info.part || '';   // 예전 강사 '이동' 줄은 옮기기 전 과목
     if (!part || !main || part === main) return null;
     const c = this.partColors()[part] || ['#EEF1F0', '#3A4450'];
     return { t: part + ' (추가 과목)', icon: this.teacherIconPath(part), st: 'display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: ' + c[0] + '; color: ' + c[1] + '; flex: none' };
   }
-  stuInfo(name) {
+  // ymd = 그 날짜 기준 (없으면 오늘): 바뀐 강사·요일·횟수·수강료까지 반영한 값 (등록할 때 값이 아님)
+  stuInfo(name, ymd) {
     let hit = null;
     try { const v = JSON.parse(localStorage.getItem('academy.students') || '[]'); hit = (Array.isArray(v) ? v : []).find(x => x.name === name) || null; } catch (e) {}
     const A = window.academy;
     if (hit || !(A && A.data && Array.isArray(A.data.students))) return hit;
-    const r = A.data.students.find(x => x.name === name);
-    if (!r) return null;
-    const ex = r.extra || {}, fl = r.flags || {};
+    const r0 = A.data.students.find(x => x.name === name);
+    if (!r0) return null;
+    const r = A.stuAt ? A.stuAt(r0, ymd) : r0, ex = r.extra || {}, fl = r.flags || {};
     const to12 = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? ((+m[1] % 12) || 12) + ':' + m[2] : ''; };
     const days = r.days || ['변동'];
     return { id: r.id, join: r.join, name: r.name, cls: fl.pro ? 'pro' : 'hobby', part: r.part || '', teacher: r.teacher || '', day: r.day || days.join('·'),
       timeTxt: days.map(d => to12((ex.times || {})[d])).filter(Boolean).join(' · '), count: +ex.count || 4, dur: +ex.dur || 60, unit: +ex.unit || (fl.pro ? 62500 : 40000), total: +ex.total || (+ex.unit || (fl.pro ? 62500 : 40000)) * (+ex.count || 4),
-      ...(c => ({ cashOn: c.on, cashType: c.type, cashNo: c.no }))(this.cashAt(r, this.todayYmd())), phone: r.phone || '', guardian: r.guardian || '', gphone: r.gphone || '', status: r.status || 'act' };
+      ...(c => ({ cashOn: c.on, cashType: c.type, cashNo: c.no }))(this.cashAt(r0, this.todayYmd())), phone: r.phone || '', guardian: r.guardian || '', gphone: r.gphone || '', status: r.status || 'act' };
   }
   openPay(late) {
     if (!this.can('att.pay')) { const A0 = window.academy; if (A0 && A0.toast) A0.toast('권한이 없습니다'); return; }
@@ -2829,7 +2858,7 @@ class Component extends DCLogic {
     const s0 = this.students().find(x => x.id === c0.sid);
     if (!s0) return;
     const name = s0.name.replace('$', '');
-    const info = s0.trial ? null : this.stuInfo(name);
+    const info = s0.trial ? null : this.stuInfo(name, late ? '' : this.ymK(m) + '-' + String(c0.d).padStart(2, '0'));   // 누른 칸 날짜의 반·횟수·수강료
     let pro = info ? info.cls === 'pro' : !!s0.rowBg;
     let count = info ? info.count : (s0.tickets || (s0.nameBg ? 8 : 4));
     let unit = info ? info.unit : (pro ? 62500 : 40000);
@@ -2876,7 +2905,13 @@ class Component extends DCLogic {
   readPays() {
     try { const v = JSON.parse(localStorage.getItem('academy.payments') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
-  writePays(list) { try { localStorage.setItem('academy.payments', JSON.stringify(list)); } catch (e) {} }
+  writePays(list) {
+    // 이 동작이 바꾼 수납 기록 {id: [앞, 뒤]}: 바로 이어지는 commit이 되돌리기 단계에 같이 넣음 (₩ 칸만 되돌아오고 수납 기록은 안 돌아오는 것 막기)
+    const a = {}, b = {}, df = this._payDf = this._payDf || {}; this.readPays().forEach(x => { if (x && x.id) a[x.id] = x; }); (list || []).forEach(x => { if (x && x.id) b[x.id] = x; });
+    Object.keys(Object.assign({}, a, b)).forEach(id => { if (JSON.stringify(a[id]) !== JSON.stringify(b[id])) df[id] = [df[id] ? df[id][0] : a[id] || null, b[id] || null]; });
+    setTimeout(() => { this._payDf = null; }, 0);
+    try { localStorage.setItem('academy.payments', JSON.stringify(list)); } catch (e) {}
+  }
   savePay() {
     const P = this.state.pay;
     if (!P) return;
@@ -2913,7 +2948,7 @@ class Component extends DCLogic {
     if (P.add) {
       // 같은 날 추가 수납: 칸 표시는 그대로(₩ 뒤에 건수), 수납 기록만 한 건 더
       this.writePays(this.readPays().concat([Object.assign({ id: 'P' + Date.now(), at: Date.now() }, rec, { date: P.origDate })]));
-      this.setState({ pay: null });
+      this.commit(Object.assign(this.writeCells([], ''), { pay: null }));
       this.focusSheet();
       if (P.cash) {
         this.setState({ cashNotice: [{ name: P.name, type: (P.pro ? '전문반' : '취미반') + ' · ' + P.count + '회', purpose: P.cashType === 'biz' ? '사업자 (지출증빙)' : '개인 (소득공제)', amount: Number(P.total || 0).toLocaleString('ko-KR') + '원', no: P.cashNo || '—' }] });
@@ -2925,7 +2960,7 @@ class Component extends DCLogic {
       // 수납 수정: 내용 바꾸고, 날짜가 바뀌면 출석부 수납 표시도 그 날짜 칸으로 옮긴다
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(P.date || '');
       if (!m) return;
-      const nm = +m[2], nd = +m[3];
+      const nm = this.kOf(P.date), nd = +m[3];
       const list = this.readPays();
       const i = P.recId ? list.findIndex(x => x.id === P.recId) : list.findIndex(x => x.name === P.name && x.date === P.origDate);
       if (i >= 0) list[i] = Object.assign({}, list[i], rec, { edited: Date.now() }); else list.push(Object.assign({ id: 'P' + Date.now(), at: Date.now() }, rec));
@@ -2937,7 +2972,7 @@ class Component extends DCLogic {
         patch.pay = null;
         if (nm === P.m) patch.sel = { r1: this.state.sel ? this.state.sel.r1 : 0, r2: this.state.sel ? this.state.sel.r1 : 0, c1: nd, c2: nd };
         this.commit(patch);
-      } else this.setState({ pay: null });
+      } else this.commit(Object.assign(this.writeCells([], ''), { pay: null }));
       this.focusSheet();
       return;
     }
@@ -2948,16 +2983,14 @@ class Component extends DCLogic {
     if (grp) rec.grp = grp;
     const sibRecs = [], sibOps = [], A1 = window.academy, rd = +rec.date.slice(8, 10), rm = this.kOf(rec.date);
     sibOn.forEach((x, i) => {
-      const I = this.stuInfo(x.name) || {}, dbs = A1 && A1.data && (A1.data.students || []).find(r => r && r.name === x.name);
+      const I = this.stuInfo(x.name, rec.date) || {}, dbs = A1 && A1.data && (A1.data.students || []).find(r => r && r.name === x.name);
       const wd = '일월화수목금토'[new Date(rec.date + 'T00:00:00').getDay()], rows = dbs && dbs.dbId ? this.dbRows().filter(r => r.sid === 'D' + dbs.dbId) : this.studentsCore().filter(r => String(r.name || '').replace('$', '') === x.name), row = rows.find(r => r.g === wd) || rows[0], sid = row ? row.id : '';
       sibRecs.push({ id: 'P' + now0 + 's' + i, at: now0 + 1 + i, name: x.name, date: rec.date, amount: x.amt, count: I.count || 4, dur: I.dur || 60, unit: I.unit || 0, total: x.amt, cls: I.cls || 'hobby', teacher: I.teacher || '', grp: grp });
       if (sid) sibOps.push({ m: rm, sid: sid, d: rd, key: 'p' + rd, v: true });
     });
     const sibNames = sibOn.map(x => x.name);
     this.writePays(this.readPays().filter(x => !((x.name === rec.name || sibNames.indexOf(x.name) >= 0) && x.date === rec.date && x.kind !== 'repay')).concat([Object.assign({ id: 'P' + now0, at: now0 }, rec)], sibRecs));
-    this.setState({ pay: null });
-    this.applyMark('V', { noNotice: true });
-    if (sibOps.length) this.commit(this.writeCells(sibOps, ''));
+    { const pv = this.writeCells([{ m: P.m, sid: P.sid, d: P.d, key: 'p' + P.d, v: true }].concat(sibOps), ''); pv.pay = null; pv.pop = null; this.commit(pv); this.focusSheet(); }
     // 현금영수증 발급 대상자는 수납한 뒤에도 발급 안내 창을 한 번 더 띄운다 (이번 수납 금액·횟수로)
     if (P.cash) {
       this.setState({ cashNotice: [{ name: P.name, type: (P.pro ? '전문반' : '취미반') + ' · ' + P.count + '회', purpose: P.cashType === 'biz' ? '사업자 (지출증빙)' : '개인 (소득공제)', amount: Number(P.total || 0).toLocaleString('ko-KR') + '원', no: P.cashNo || '—' }] });
@@ -3004,7 +3037,7 @@ class Component extends DCLogic {
     if (isNaN(cnt) || isNaN(amt)) { this.setState({ refund: Object.assign({}, R, { err: '재결제 회차와 금액을 적어 주세요. (재결제 없으면 0)' }) }); return; }
     const now = Date.now(), rid = 'P' + now + 'r';
     const list = this.readPays().map(x => x.id === R.rec.id ? Object.assign({}, x, { refund: { date: date, count: cnt, amt: amt, id: rid, at: now } }) : x);
-    if (cnt > 0 || amt > 0) list.push({ id: rid, at: now, name: R.name, date: date, count: cnt, amount: amt, total: amt, kind: 'repay', of: R.rec.id, cls: R.rec.cls, unit: R.rec.unit, dur: R.rec.dur });
+    if (cnt > 0 || amt > 0) list.push(Object.assign({ id: rid, at: now, name: R.name, date: date, count: cnt, amount: amt, total: amt, kind: 'repay', of: R.rec.id, cls: R.rec.cls, unit: R.rec.unit, dur: R.rec.dur }, R.rec.trial ? { trial: R.rec.trial } : {}));   // 체험 환불은 체험 기록과 같이 저장
     this.writePays(list);
     const d = +date.slice(8, 10), patch = this.writeCells([{ m: this.kOf(date), sid: R.sid, d: d, key: 'R' + d, v: R.rec.id }], '');
     patch.refund = null;
@@ -3048,10 +3081,10 @@ class Component extends DCLogic {
   }
   // 칸을 지울 때 그 칸 수납 기록 지우기 (형제 같이 수납이면 형제 것도, 형제 칸 ₩도)
   dropPayRecs(isDel) {
-    const pl = this.readPays(), keep = pl.filter(x => !isDel(x)); if (keep.length === pl.length) return;
+    const pl = this.readPays(), keep = pl.filter(x => !isDel(x)); if (keep.length === pl.length) return [];
     const G = this.grpDrop(keep, pl.filter(isDel));
     this.writePays(G.list);
-    if (G.ops.length) setTimeout(() => this.commit(this.writeCells(G.ops, '')), 0);
+    return G.ops;   // 형제 칸 ₩ 지우기 (부른 쪽이 같은 동작에 넣음)
   }
   cancelPay() {
     const P = this.state.pay;
@@ -3062,8 +3095,7 @@ class Component extends DCLogic {
       // 같은 날 여러 건 중 한 건만 취소: 칸 표시는 남긴다
       const G1 = this.grpDrop(all0.filter(x => x.id !== P.recId), all0.filter(x => x.id === P.recId));
       this.writePays(G1.list);
-      this.setState({ pay: null });
-      if (G1.ops.length) this.commit(this.writeCells(G1.ops, ''));
+      this.commit(Object.assign(this.writeCells(G1.ops, ''), { pay: null }));
       this.focusSheet();
       return;
     }
@@ -3209,13 +3241,13 @@ class Component extends DCLogic {
           cashList.push({ name: s0.name.replace('$', ''), type: (s0.rowBg ? '전문반' : '취미반') + ' · ' + T0 + '회', purpose: '개인 (소득공제)', amount: amt.toLocaleString('ko-KR') + '원', no: s0.cashNo || '010-0000-' + String(1000 + s0.id * 37).slice(-4) });
         });
       }
-      if (allPaid) this.dropPays(cells, m);
-      items = cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'p' + c.d, v: allPaid ? '' : true }));
+      const so = allPaid ? this.dropPays(cells, m) : [];
+      items = cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'p' + c.d, v: allPaid ? '' : true })).concat(so);
     } else if (!v) {
       items = cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'dp' + c.d, v: '' })).concat(cells.map(c => ({ m: m, sid: c.sid, d: c.d, v: '' }))).concat(cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'p' + c.d, v: '' })), cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 's' + c.d, v: '' })));
       // Delete로 지우면 그 칸의 수납 기록(같은 날 여러 건 포함)도 모두 지운다
       { const stu = this.students(), del = {}; cells.forEach(c => { const s0 = stu.find(x => x.id === c.sid); if (s0) del[s0.name.replace('$', '') + '|' + this.ymK(m) + '-' + String(c.d).padStart(2, '0')] = 1; });
-        this.dropPayRecs(x => !!del[x.name + '|' + x.date]); }
+        items = items.concat(this.dropPayRecs(x => !!del[x.name + '|' + x.date])); }
     } else {
       const allSame = cells.every(c => (cur[c.sid] || {})[c.d] === v);
       items = cells.map(c => ({ m: m, sid: c.sid, d: c.d, v: allSame ? '' : v }));
@@ -3232,16 +3264,16 @@ class Component extends DCLogic {
   dropPays(cells, m) {
     const stu = this.students(), del = {};
     cells.forEach(c => { const s0 = stu.find(x => x.id === c.sid); if (s0) del[s0.name.replace('$', '') + '|' + this.ymK(m) + '-' + String(c.d).padStart(2, '0')] = 1; });
-    this.dropPayRecs(x => !!del[x.name + '|' + x.date]);
+    return this.dropPayRecs(x => !!del[x.name + '|' + x.date]);
   }
   clearPart(which) {
     const cells = this.selCells();
     if (!cells.length) return;
     const m = this.sheetList()[this.state.sheet][1] || 11;
-    if (which === 'pay') this.dropPays(cells, m);
+    const so = which === 'pay' ? this.dropPays(cells, m) : [];
     const cur = this.monthEvents(m);
     const items = which === 'pay'
-      ? cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'p' + c.d, v: '' })).concat(cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'dp' + c.d, v: '' })))
+      ? cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'p' + c.d, v: '' })).concat(cells.map(c => ({ m: m, sid: c.sid, d: c.d, key: 'dp' + c.d, v: '' })), so)
       : cells.filter(c => (cur[c.sid] || {})[c.d] !== 'V').map(c => ({ m: m, sid: c.sid, d: c.d, v: '' }));
     const patch = this.writeCells(items, '');
     patch.pop = null;
@@ -3404,8 +3436,14 @@ class Component extends DCLogic {
     const curM = this.sheetList()[this.state.sheet][1] || 11;
     const cells = this.selCells();
     const sids = [...new Set(cells.map(c => c.sid))];
+    // 고른 날에 이미 다른 출결(출석·결석·보강·연기)이 있으면 덮어써서 지우지 않고 알려 줌. 원래 잡아 둔 보강 날 그대로(시간만 고침)이고 출결을 넣었으면 그 출결은 그대로 둠
+    const keepS = {}, bad = [];
+    sids.forEach(sid => { const v = ((this.monthEvents(m) || {})[sid] || {})[d]; if (!v || v === 'V' || (m === curM && cells.some(c => c.sid === sid && +c.d === d))) return;
+      if (cells.some(c => { const T = c.sid === sid && this.mkTgt(curM, (this.state.mkLinks || {})[curM + '-' + c.d + '-' + sid]); return T && T.m === m && T.d === d; })) { if (v !== 'M') keepS[sid] = 1; } else bad.push([sid, v]); });
+    if (bad.length) { const s1 = this.students().find(x => x.id === bad[0][0]), A0 = window.academy, msg = ((s1 && String(s1.name).replace('$', '')) || '이') + ' 원생은 ' + this.kM(m) + '/' + d + '에 이미 ' + ({ '수': '출석', '결': '결석', '보': '보강', '연': '연기', 'M': '다른 보강' }[bad[0][1]] || '출결') + '이 있어요. 다른 날을 골라 주세요';
+      if (A0 && A0.toast) A0.toast(msg.replace('연기이', '연기가')); if (dEl) dEl.focus(); return; }
     const old = this.mkOld(cells, curM);
-    const items = old.items.concat(cells.map(c => ({ m: curM, sid: c.sid, d: c.d, v: '보' }))).concat(sids.filter(sid => !(m === curM && cells.some(c => c.sid === sid && +c.d === d))).map(sid => ({ m: m, sid: sid, d: d, v: 'M' }))); // 같은 날 보강이면 그 칸은 '보' 그대로(시간만 저장)
+    const items = old.items.concat(cells.map(c => ({ m: curM, sid: c.sid, d: c.d, v: '보' }))).concat(sids.filter(sid => !keepS[sid] && !(m === curM && cells.some(c => c.sid === sid && +c.d === d))).map(sid => ({ m: m, sid: sid, d: d, v: 'M' }))); // 같은 날 보강이면 그 칸은 '보' 그대로(시간만 저장)
     const patch = this.writeCells(items, '');
     const times = old.times;
     const links = old.links;
@@ -3418,29 +3456,53 @@ class Component extends DCLogic {
     this.focusSheet();
   }
   snap() {
-    return { ev: this.state.ev, evByMonth: this.state.evByMonth, mkTimes: this.state.mkTimes };
+    return { ev: this.state.ev, evByMonth: this.state.evByMonth, mkTimes: this.state.mkTimes, mkLinks: this.state.mkLinks };
   }
   commit(patch) {
     if ((patch.ev || patch.evByMonth) && !patch.mkLinks) { this.mkDrop(patch); this.mkBack(patch); }
-    patch.past = (this.state.past || []).concat([this.snap()]).slice(-100);
+    // 되돌리기 한 단계 = 앞(b)·뒤(a) 칸 + 이 동작이 바꾼 수납 기록(pd)
+    const b = this.snap(), a = {}, pd = this._payDf; this._payDf = null; Object.keys(b).forEach(k => { a[k] = patch[k] || b[k]; });
+    patch.past = (this.state.past || []).concat([{ b: b, a: a, pd: pd && Object.keys(pd).length ? pd : null }]).slice(-100);
     patch.future = [];
     this.setState(patch);
   }
-  undo() {
-    const past = this.state.past || [];
-    if (!past.length) return;
-    const prev = past[past.length - 1];
-    this._logTag = '되돌리기';
-    this.setState(Object.assign({}, prev, { past: past.slice(0, -1), future: (this.state.future || []).concat([this.snap()]), pop: null }));
+  undo() { this.histStep(true); }
+  redo() { this.histStep(false); }
+  // 되돌리기·다시 하기: 그 동작이 바꾼 칸(출결·수납·보강 일정·칸 주인)과 수납 기록만 — 그 사이 다른 기기에서 들어온 출결은 그대로 둠
+  histStep(back) {
+    const st = this.state, P = st.past || [], F = st.future || [], L = back ? P : F; if (!L.length) return;
+    const e = L[L.length - 1], next = this.cellsBack(back ? e.a : e.b, back ? e.b : e.a);
+    this._logTag = back ? '되돌리기' : '다시 하기';
+    if (e.pd) this.paysBack(e.pd, back);
+    this._snap = null; this.stampCells(next);   // 칸 주인을 지금 탭 강사로 다시 적지 않음
+    this.setState(Object.assign(next, back ? { past: P.slice(0, -1), future: F.concat([e]) } : { future: F.slice(0, -1), past: P.concat([e]) }, { pop: null }));
     this.focusSheet();
   }
-  redo() {
-    const fut = this.state.future || [];
-    if (!fut.length) return;
-    const next = fut[fut.length - 1];
-    this._logTag = '다시 하기';
-    this.setState(Object.assign({}, next, { future: fut.slice(0, -1), past: (this.state.past || []).concat([this.snap()]), pop: null }));
-    this.focusSheet();
+  // X = 지금 있어야 할 값(그 동작이 남긴 것), Y = 돌아갈 값. 지금 값이 X와 다르면(다른 사람이 바꿈) 그 칸은 그대로
+  cellsBack(X, Y) {
+    const S = this.snap(), same = (p, q) => JSON.stringify(p) === JSON.stringify(q), ks = (p, q) => Object.keys(Object.assign({}, p || {}, q || {}));
+    const month = (cur, x, y) => {
+      let out = cur; if (x === y) return cur;
+      ks(x, y).forEach(rid => {
+        const xr = (x || {})[rid] || {}, yr = (y || {})[rid] || {}, ch = xr === yr ? [] : ks(xr, yr).filter(k => !same(xr[k], yr[k])); if (!ch.length) return;
+        const row = Object.assign({}, (out || {})[rid] || {}), kept = {}, put = k => { if (yr[k] === undefined) delete row[k]; else row[k] = yr[k]; };
+        ch.filter(k => !/^by\d+$/.test(k)).forEach(k => { if (same(row[k], xr[k])) put(k); else kept[(/(\d+)$/.exec(k) || [])[1]] = 1; });
+        ch.filter(k => /^by\d+$/.test(k) && !kept[k.slice(2)]).forEach(put);
+        if (out === cur) out = Object.assign({}, cur || {}); out[rid] = row;
+      });
+      return out;
+    };
+    const flat = (cur, x, y) => { const o = Object.assign({}, cur || {}); if (x !== y) ks(x, y).forEach(k => { if (same((x || {})[k], (y || {})[k]) || !same(o[k], (x || {})[k])) return; if ((y || {})[k] === undefined) delete o[k]; else o[k] = y[k]; }); return o; };
+    const bm = Object.assign({}, S.evByMonth), xb = X.evByMonth || {}, yb = Y.evByMonth || {}; ks(xb, yb).forEach(m => { bm[m] = month(bm[m], xb[m], yb[m]); });
+    return { ev: month(S.ev, X.ev, Y.ev), evByMonth: bm, mkTimes: flat(S.mkTimes, X.mkTimes, Y.mkTimes), mkLinks: flat(S.mkLinks, X.mkLinks, Y.mkLinks) };
+  }
+  // pd = {수납 id: [앞 기록, 뒤 기록]} (없던 것·지운 것은 null)
+  paysBack(pd, back) {
+    const key = x => { const o = {}; ['date', 'amount', 'count', 'total', 'kind', 'ben', 'refund', 'name'].forEach(k => { o[k] = x[k]; }); const A = window.academy; return A && A.canon ? A.canon(o) : JSON.stringify(o); };
+    const L = this.readPays(), out = [], seen = {};
+    L.forEach(x => { const d = x && pd[x.id]; if (!d) { out.push(x); return; } seen[x.id] = 1; const X = d[back ? 1 : 0], Y = d[back ? 0 : 1]; if (!X || key(X) !== key(x)) out.push(x); else if (Y) out.push(Y); });
+    Object.keys(pd).forEach(id => { if (seen[id]) return; const X = pd[id][back ? 1 : 0], Y = pd[id][back ? 0 : 1]; if (!X && Y) out.push(Y); });
+    this.writePays(out); this._payDf = null;
   }
   selKey(e) {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) {
@@ -3957,7 +4019,7 @@ class Component extends DCLogic {
           marks = marks.slice(c); used = used - c; T = T0; paid = false; payDate = null;
           rest.forEach((t, i) => { const n = i + 1; if (t.kind === '결') { t.text = '결' + n; t.what = n + '회차 결석 · 미납 수업'; } else { t.text = String(n); t.what = n + '회차 출석 · 미납 수업'; } });
           tCells = rest;
-          firstDate = rest.length ? rest[0].m + '/' + rest[0].d : '';
+          firstDate = rest.length ? this.kM(rest[0].m) + '/' + rest[0].d : '';
         }
       } else if (used < T) { queue.push(c); queueD.push(dt); queueB.push(ben); }
       else { keepStart(firstDate, lastLesson); payDate = after(dt); curBen = ben; T = c; used = 0; marks = []; firstDate = ''; tCells = []; prevT = 0; prevMarks = []; tkSeq++; }
@@ -4051,7 +4113,7 @@ class Component extends DCLogic {
         SB.forEach(x => {
           const e = EVm[x.id] || {};
           // 수강생대장에서 나중에 받은 차액: 'LD'+날짜 = 금액
-          Object.keys(e).filter(k => /^LD\d{4}-\d{2}-\d{2}$/.test(k)).forEach(k => { diffPaid += +e[k] || 0; const p = k.slice(2).split('-').map(Number); diffDate = p[1] + '/' + p[2]; diffDateM = p[1]; });
+          Object.keys(e).filter(k => /^LD\d{4}-\d{2}-\d{2}$/.test(k)).forEach(k => { diffPaid += +e[k] || 0; const p = k.slice(2).split('-').map(Number); diffDate = p[1] + '/' + p[2]; diffDateM = this.kOf(k.slice(2)); });
           Object.keys(e).filter(k => /^L\d{4}-\d{2}-\d{2}$/.test(k)).sort().forEach(k => {
             const ds = k.slice(1); const pr = PAYS[s0.name.replace('$', '') + '|' + ds];
             const p = ds.split('-').map(Number);
@@ -4093,7 +4155,7 @@ class Component extends DCLogic {
     let calcPrev = null;
     // 레슨시작일 예정: 원장님이 직접 넣은 날짜가 있으면 그것, 없으면 입금일(수납 날짜)부터 가장 가까운 수업 요일 (R은 직접 넣어야 함, 입금일을 모르면 직접 입력)
     // 최근 3일(72시간) 안에 바뀐 내용(수업 변경·휴원·퇴원·복귀·신규·수강료 변경·미납 정리 등) → 이름 오른쪽 위 주황 점 + 마우스 올리면 내용
-    const CHG = (() => { const o = {}, lim = Date.now() - 72 * 3600 * 1000; this.readCellLog().forEach(e => { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name) return; const b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return; const d = new Date(e.at); (o[e.name] = o[e.name] || []).push((d.getMonth() + 1) + '/' + d.getDate() + ' ' + b + (e.who ? ' · ' + e.who : '')); }); return o; })();
+    const CHG = (() => { const o = {}, lim = Date.now() - 72 * 3600 * 1000; this.readCellLog().forEach(e => { if (!e || e.k !== 'EV' || !(e.at >= lim) || !e.name || e.a === 'copy') return; const b = String(e.b || ''); if (b === '원생 삭제' || (b.indexOf('원생 정보 수정') === 0 && b.indexOf(' 변경 (') < 0)) return; const d = new Date(e.at); (o[e.name] = o[e.name] || []).push((d.getMonth() + 1) + '/' + d.getDate() + ' ' + b + (e.who ? ' · ' + e.who : '')); }); return o; })();
     const NEWI = (() => { const o = {}; try { (JSON.parse(localStorage.getItem('academy.students') || '[]') || []).forEach(x => { o[x.name] = x; }); } catch (e) {} return o; })();
     const TKP = (() => { try { return JSON.parse(localStorage.getItem('academy.ticketPlans') || '{}') || {}; } catch (e) { return {}; } })();
     const planOf = (s, r) => {
@@ -4110,7 +4172,10 @@ class Component extends DCLogic {
     };
 
     // 수강권 칸 모양 (동그라미 + 레슨시작일·상태 줄 + 미납금액 수납완료 줄). 출석부 화면과 수강생대장 휴원·퇴원 탭이 같이 쓴다
-    const tkView = (s, r) => {
+    // MV = 어느 달 기준으로 볼지(없으면 지금 보는 달). 수납 안내·수강생대장에 넘길 때는 계산한 달
+    const MON0 = MON;
+    const tkView = (s, r, MV) => {
+    const MON = MV || MON0;
     const dots = [], dotGroups = [];
     // 동그라미 크기 10px (v0.54.0, 예전 7px)
     const DOT = 'width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; ';
@@ -4596,7 +4661,8 @@ class Component extends DCLogic {
     });
     const curT = TEACHERS[Math.min(st.teacher || 0, TEACHERS.length - 1)], curC = curT[3] || PART[curT[1]] || ['#EEF1F0', '#3A4450'];
     // 수강생대장 휴원·퇴원 탭 '수강권' 칸과 연동: 가장 최근 달까지 이어서 계산한 지금 수강권을 이름별로 저장 (academy.tickets)
-    try {
+    // 통계 세기(lstat)·시트(sheetfor)용 숨은 창은 여러 달을 돌아가며 그리므로 쓰지 않음
+    if (!this._sheetFor) try {
       const Mx = Math.max.apply(null, this.sheetList().map(x => x[1]).filter(m => m > 0));
       const baseAll = this.baseRows();
       const calcs = {};
@@ -4616,7 +4682,7 @@ class Component extends DCLogic {
         const x = calcOf(mm)(s0);
         // 휴원·퇴원 원생이 미납 중이면 수업완료된 지난 수강권은 빼고 미납(빨간 점선)만 보여 준다
         const owe = sm && !x.paid && !(x.newReg && x.used === 0);
-        const v0 = tkView(sm ? Object.assign({}, s0, { g: '퇴휴' }, stx.kind === 'out' ? { status: '퇴원' } : {}) : s0, owe ? Object.assign({}, x, { prevT: 0, prevMarks: [] }) : x);
+        const v0 = tkView(sm ? Object.assign({}, s0, { g: '퇴휴' }, stx.kind === 'out' ? { status: '퇴원' } : {}) : s0, owe ? Object.assign({}, x, { prevT: 0, prevMarks: [] }) : x, mm);
         const v = owe ? Object.assign({}, v0, { subParts: v0.subParts.filter(p => /미납/.test(p.t)).map(p => Object.assign({}, p, { t: p.t.replace(/^[\s,·]+/, '') })) }) : v0;
         // 휴원·퇴원 원생이 남은 수업·미납·차액 없이 끝났으면 '수업완료'로 (입금 전 상태로 보이지 않게)
         const leftN = x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, diffN = Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0));
@@ -4627,7 +4693,7 @@ class Component extends DCLogic {
         // 수납 안내 탭: 재원생이 마지막 회차를 쓴 순간(수업완료) 또는 미납 중이면 due. cyc = 마지막 수납 날짜(새로 수납하면 바뀌어 발송 기록이 새로 시작)
         const pool0 = sm ? null : this.sibPool(nm, calcOf(mm), baseAll);
         const dueNow = !sm && s0.dbStatus !== 'rest' && s0.dbStatus !== 'out' && (pool0 ? pool0.due && (this.sibGroups().find(g => g.indexOf(nm) >= 0) || [nm])[0] === nm : ((x.paid && x.used >= x.T && !qn) || (!x.paid && !(x.newReg && x.used === 0))));
-        tks[nm] = { due: dueNow, stKind: sm && stx ? stx.kind : '', stDate: sm && stx ? String(stx.date || '') : '', stAt: sm && stx ? (stx.at || 0) : 0, cyc: String(x.payDate == null ? '' : x.payDate), teacher: (() => { const A9 = window.academy, st9 = A9 && A9.data && (A9.data.students || []).find(z => z && z.dbId === s0.dbId), ex9 = (st9 && st9.extra) || {}, td9 = this.todayYmd(); const L9 = ex9.mainEnd && ex9.mainEnd < td9 && (A9.linesEff ? A9.linesEff(nm, ex9.lines) : ex9.lines || []).find(L => L && +L.n > 1 && L.teacher && (!L.end || L.end >= td9)); return L9 ? L9.teacher : (s0.teacher || ''); })(), days: baseAll.filter(z => (z.sid || z.id) === (s0.sid || s0.id)).map(z => z.g), left: x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, n: !x.paid && !(x.newReg && x.used === 0) ? x.used : 0, diffLeft: Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0)), unit: (s0.reg != null && this.unitOn(s0, tdy)) || (proT ? 62500 : 40000), pro: proT, rid: s0.id, sm: sm, text: doneOut ? '수업완료' : text, line: doneOut ? '수업완료' : v.subParts.map(p => p.t).join('') + (v.lateLine ? ' · ' + v.lateLine : ''),
+        tks[nm] = { due: dueNow, stKind: sm && stx ? stx.kind : '', stDate: sm && stx ? String(stx.date || '') : '', stAt: sm && stx ? (stx.at || 0) : 0, cyc: x.payDate ? x.payDate.getFullYear() + '-' + String(x.payDate.getMonth() + 1).padStart(2, '0') + '-' + String(x.payDate.getDate()).padStart(2, '0') : '', ...(N9 => ({ teacher: N9 ? N9.teacher : (s0.teacher || ''), days: N9 ? N9.days : baseAll.filter(z => (z.sid || z.id) === (s0.sid || s0.id)).map(z => z.g) }))(window.academy && academy.nowOf && s0.dbId ? academy.nowOf(nm) : null), left: x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, n: !x.paid && !(x.newReg && x.used === 0) ? x.used : 0, diffLeft: Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0)), unit: (s0.reg != null && this.unitOn(s0, tdy)) || (proT ? 62500 : 40000), pro: proT, rid: s0.id, sm: sm, text: doneOut ? '수업완료' : text, line: doneOut ? '수업완료' : v.subParts.map(p => p.t).join('') + (v.lateLine ? ' · ' + v.lateLine : ''),
           dotLines: (pool0 ? pool0.lines : v.dotLines).map(l => ({ groups: l.groups.map(g => ({ dots: g.dots.map(d => ({ style: d.style, bw: d.bw || '' })) })) })),
           // 형제 묶음 원생은 수납 안내·수강생대장에도 형제 합계 동그라미 + '5/8'
           subParts: pool0 ? [] : doneOut ? [{ t: '수업완료', style: 'color: #007E82; font-weight: 600' }] : v.subParts, lateLine: pool0 ? '' : v.lateLine, queueTxt: pool0 ? '' : v.queueTxt };
@@ -4638,10 +4704,10 @@ class Component extends DCLogic {
     { const ord = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']), by = {};
       Object.keys(lessonBy).forEach(k => { const b = lessonBy[k]; by[k] = { name: b.name, n: b.n, amt: b.amt || 0, bg: b.bg, fg: b.fg, o: ord.indexOf(k) < 0 ? 99 : ord.indexOf(k) }; });
       const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), c: String(c.o.text || '').replace(/[^0-9]/g, ''), s: c.s.sid || c.s.id, i: c.s.id, mk: c.o.kind === 'M' ? 1 : 0, a: +c.o.amt || 0, p: c.s.trial ? (c.s.trial.subject || '') : '' }));
-      this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by };
+      this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status && !s0.trial).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by };
       // 맨 위 창: 지금 보고 있는 강사·달 레슨 통계를 바로 저장 (숨은 출석부를 기다리지 않음)
       if (window === window.top && !this.state.logView && this.dbMode() && this._lsRec.t) { const r9 = this._lsRec, js9 = JSON.stringify(r9); if (js9 !== this._lsLast) { this._lsLast = js9; setTimeout(() => { try { const X = JSON.parse(localStorage.getItem('academy.lessonStats') || '{}') || {}; X[r9.t + '|' + r9.ym] = r9; if (!X._at) X._at = Date.now(); localStorage.setItem('academy.lessonStats', JSON.stringify(X)); } catch (e) {} }, 0); } } }
-    this._meta = { byType: Object.keys(lessonBy).map(k => lessonBy[k].name + ' ' + lessonBy[k].n).join(' / '), mon: MON, nd: ND, first: FIRST, teacher: curT[0], lessons: lessonCount, hobby: lessonHobby, pro: lessonPro, count: Object.keys(all.filter(s0 => !s0.status).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length };
+    this._meta = { byType: Object.keys(lessonBy).map(k => lessonBy[k].name + ' ' + lessonBy[k].n).join(' / '), mon: MON, nd: ND, first: FIRST, teacher: curT[0], lessons: lessonCount, hobby: lessonHobby, pro: lessonPro, count: Object.keys(all.filter(s0 => !s0.status && !s0.trial).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length };
 
     return {
       showTTabs: this.teacherList().length > 1 || !this.isTeacherUser(), teacherTabs: teacherTabs,
@@ -4815,7 +4881,7 @@ class Component extends DCLogic {
           bens: [['', '없음'], ['free', '무료'], ['half', '50%']].map(b => { const on = ((P.ben && P.ben.kind) || '') === b[0], K = b[0] ? this.trialKinds().find(x => x[0] === b[0]) : ['', '', '#E6F6F6', '#007E82']; return { label: b[1], on: on ? 'true' : 'false', style: 'height: 32px; padding: 0 12px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid ' + (on ? K[3] : '#DDE2DF') + '; background: ' + (on ? K[2] : '#FFFFFF') + '; color: ' + (on ? K[3] : '#5E6873'),
             pick: () => { const el = document.getElementById('pay_benN'); const n = el ? (parseInt(String(el.value).replace(/[^0-9]/g, ''), 10) || 0) : ((P.ben && P.ben.n) || 1); upd({ ben: { kind: b[0], n: n } }); } }; }),
           cashOn: P.cash,
-          ...(() => { if (P.paid || P.trial || P.add) return { sibShow: false, sibs: [] }; const L = this.sibsPayable(P.name).map((n, i) => { const I = this.stuInfo(n) || {}; return { name: n, sub: [I.teacher, I.count ? I.count + '회' : ''].filter(Boolean).join(' · '), cid: 'pay_sib_' + i, aid: 'pay_siba_' + i, on: !!(P.sibOn || {})[n], tog: e => { const on = !!e.target.checked, P1 = this.state.pay; if (P1) this.setState({ pay: Object.assign({}, P1, { sibOn: Object.assign({}, P1.sibOn, { [n]: on }) }) }); }, amt: (P.sibAmt || {})[n] != null ? P.sibAmt[n] : Number(I.total || 0).toLocaleString('ko-KR'), amtIn: e => { const el = e.target, dg = el.value.replace(/[^0-9]/g, ''); el.value = dg ? Number(dg).toLocaleString('ko-KR') : ''; const P1 = this.state.pay; if (P1) { P1.sibAmt = Object.assign({}, P1.sibAmt, { [n]: el.value }); } } }; }); return { sibShow: L.length > 0, sibs: L }; })(),
+          ...(() => { if (P.paid || P.trial || P.add) return { sibShow: false, sibs: [] }; const L = this.sibsPayable(P.name).map((n, i) => { const I = this.stuInfo(n, P.date) || {}; return { name: n, sub: [I.teacher, I.count ? I.count + '회' : ''].filter(Boolean).join(' · '), cid: 'pay_sib_' + i, aid: 'pay_siba_' + i, on: !!(P.sibOn || {})[n], tog: e => { const on = !!e.target.checked, P1 = this.state.pay; if (P1) this.setState({ pay: Object.assign({}, P1, { sibOn: Object.assign({}, P1.sibOn, { [n]: on }) }) }); }, amt: (P.sibAmt || {})[n] != null ? P.sibAmt[n] : Number(I.total || 0).toLocaleString('ko-KR'), amtIn: e => { const el = e.target, dg = el.value.replace(/[^0-9]/g, ''); el.value = dg ? Number(dg).toLocaleString('ko-KR') : ''; const P1 = this.state.pay; if (P1) { P1.sibAmt = Object.assign({}, P1.sibAmt, { [n]: el.value }); } } }; }); return { sibShow: L.length > 0, sibs: L }; })(),
           cashLine: (P.cashType === 'biz' ? '사업자 (지출증빙)' : '개인 (소득공제)') + ' · 발급 번호 ' + (P.cashNo || '—') + ' · 현금으로 받으면 학원 단말기로 ' + won(P.total - this.benDisc(P)) + '원 발급',
           closeLabel: P.paid ? '닫기' : '취소',
           goLabel: P.add ? '추가 수납하기' : P.paid ? '수정 저장' : P.umode ? '미납금액 수납하기' : '수납하기',
@@ -4950,7 +5016,7 @@ class Component extends DCLogic {
           out: () => this.openAStatus('out'),
           key: e => { e.stopPropagation(); if (e.key === 'Escape') { this.setState({ qe: null }); this.focusSheet(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); this.saveQuick(); } },
           setDate: e => upd({ date: e.target.value }),
-          dayOpts: ORD.map(d => { const on = Q.days.indexOf(d) >= 0; return { label: d, on: on ? 'true' : 'false', pick: () => upd({ days: on ? Q.days.filter(x => x !== d) : (Q.multi ? Q.days.concat([d]) : [d]) }),
+          dayOpts: ORD.map(d => { const on = Q.days.indexOf(d) >= 0; return { label: d, on: on ? 'true' : 'false', pick: () => { const has = x => !!(Q.times[x] && Q.times[x].h), from = Q.days.find(has) || Object.keys(Q.times).find(has); upd(Object.assign({ days: on ? Q.days.filter(x => x !== d) : (Q.multi ? Q.days.concat([d]) : [d]) }, !on && !has(d) && from ? { times: Object.assign({}, Q.times, { [d]: Object.assign({}, Q.times[from]) }) } : {})); },
             style: 'height: 42px; padding: 0; border-radius: 11px; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: ' + DC[d][0] + '; color: ' + DC[d][1] + '; border: 2px solid ' + DC[d][1] + '; font-weight: 600' : 'background: #FFFFFF; color: #3A4450; border: 1px solid #DDE2DF; font-weight: 500') }; }),
           multiOn: Q.multi ? 'true' : 'false',
           multiToggle: () => upd({ multi: !Q.multi, days: Q.multi ? Q.days.slice(0, 1) : Q.days }),
