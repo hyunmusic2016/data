@@ -66,7 +66,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.13</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.14</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -659,7 +659,8 @@ class Component extends DCLogic {
     const RM = this.state.removed || [];
     return this.baseStudents().concat(this.state.added || []).filter(s => RM.indexOf(s.id) < 0).reduce((outL, s) => {
       let x = ch[s.id] ? this.mergeRec(s, ch[s.id]) : s;
-      this.allHist(s.id, x.name).filter(h => h.from <= today).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0).forEach(h => { x = this.mergeRec(x, h.patch); });
+      this.allHist(s.id, x.name).filter(h => h.from <= today && !(h.line > 1)).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0).forEach(h => { x = this.mergeRec(x, h.patch); });
+      if (((x.extra || {}).lines || []).length) x = Object.assign({}, x, { extra: Object.assign({}, x.extra, { lines: this.linesNow(x.name, x.extra.lines) }) });
       // 휴원·퇴원·복귀 (출석부와 같이 쓰는 기록): 가장 나중에 처리한 것
       const st = (this.state.statusShared || []).filter(e => e.name === x.name).sort((a, b) => (a.at || 0) - (b.at || 0)).pop();
       if (st) {
@@ -849,7 +850,7 @@ class Component extends DCLogic {
       const c = (this.state.changes || {})[id];
       name = (c && c.name) || (b && b.name);
     }
-    const sh = (this.state.shared || []).filter(e => e.name === name).map(e => ({ hid: e.id, sec: 'lesson', from: e.from, patch: this.sharedToPatch(e), prev: e.prev ? this.sharedToPatch(e.prev) : {} }));
+    const sh = (this.state.shared || []).filter(e => e.name === name).map(e => ({ hid: e.id, line: +e.line || 1, sec: 'lesson', from: e.from, patch: this.sharedToPatch(e), prev: e.prev ? this.sharedToPatch(e.prev) : {} }));
     return ((this.state.hist || {})[id] || []).concat(sh);
   }
   patchStudent(id, patch) {
@@ -868,6 +869,9 @@ class Component extends DCLogic {
     return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   }
   // 추가 과목(둘째 과목부터): 창 값 → 저장 모양 [{n,teacher,part,days,times:'h:mm',from,stickBox,end}]
+  // 출석부 간단 수정으로 바꾼 추가 과목 요일·시간(과목 번호가 있는 변경, 오늘까지 적용된 마지막 것)
+  lineChg(name, n) { const td = this.todayYmd(); return (this.state.shared || []).filter(e => e.name === name && +e.line === +n && e.days && e.from <= td).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0)).pop(); }
+  linesNow(name, lines) { return (lines || []).map(L => { const e = L && L.n > 1 && this.lineChg(name, L.n); if (!e) return L; const p = this.sharedToPatch(e); return Object.assign({}, L, { days: p.days, times: p.extra.times }); }); }
   linesOut(r) {
     const DORD = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '변동'];
     return (r.lines || []).filter(L => L.teacher || L.end).map(L => { const days = (L.days || []).slice().sort((x, y) => DORD.indexOf(x) - DORD.indexOf(y)), times = {};
@@ -1052,12 +1056,12 @@ class Component extends DCLogic {
     if (s.status === 'rest' && !has('rest') && s.restDate) ev.push({ d: ymd(s.restDate), kind: 'rest', title: '휴원', lines: [s.restReason ? '사유: ' + s.restReason : '', s.restTicket ? '그 당시 수강권: ' + s.restTicket : ''].filter(Boolean) });
     if (s.status === 'out' && !has('out') && s.leave) ev.push({ d: ymd(s.leave), kind: 'out', title: '퇴원', lines: [s.leaveReason ? '사유: ' + s.leaveReason : ''].filter(Boolean) });
     logs.filter(l => !(SLt.length && (l.kind === 'rest' || l.kind === 'out' || l.kind === 'back'))).forEach(l => ev.push(l));
-    this.allHist(s.id, s.name).forEach(h => ev.push({ d: h.from, kind: 'change', title: SECN[h.sec] + ' 변경', future: h.from > td, diffs: this.diffFields(h.prev || {}, h.patch), at: 0 }));
+    this.allHist(s.id, s.name).forEach(h => ev.push({ d: h.from, kind: 'change', title: (h.line > 1 ? '과목 ' + h.line + ' ' : '') + SECN[h.sec] + ' 변경', future: h.from > td, diffs: this.diffFields(h.prev || {}, h.patch), at: 0 }));
     return ev.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : (b.at || 0) - (a.at || 0));
   }
   schedEntries(id, sec, skip) {
     const td = this.todayYmd();
-    return this.allHist(id).filter(h => h.sec === sec && h.from > td && (skip || []).indexOf(h.hid) < 0).sort((a, b) => a.from < b.from ? -1 : 1);
+    return this.allHist(id).filter(h => h.sec === sec && !(h.line > 1) && h.from > td && (skip || []).indexOf(h.hid) < 0).sort((a, b) => a.from < b.from ? -1 : 1);
   }
   cancelSched(hid) {
     const R = this.state.reg;
@@ -1480,6 +1484,13 @@ class Component extends DCLogic {
       // 기본 정보는 바로, 나머지는 지금 값을 그대로 두고 적용 날짜부터 바뀌게 기록
       const base = this.mergeRec(this.mergeRec(this.mergeRec(now.basic, was.lesson), was.fee), was.cash);
       base.flags = Object.assign({}, (this.students().find(x => x.id === r.editId) || {}).flags, base.flags);
+      const lineNew = [];
+      { const s9 = this.students().find(x => x.id === r.editId) || {}, n9 = String(s9.name || '').replace('$', ''), raw9 = ((((window.academy || {}).data || {}).students || []).find(x => x && x.id === r.editId) || {}).extra || {}, S9 = p => { const q = this.patchToShared({ days: p.days, extra: { times: p.times } }); return { days: q.days, times: q.times }; };
+        // 출석부에서 요일·시간을 바꾼 적 있는 추가 과목을 여기서 또 바꾸면 오늘부터 바뀌는 기록으로 남김 (지난 기록이 새 값을 덮지 않게)
+        const LL = (now.basic.extra.lines || []).map(L => { const e = this.lineChg(n9, L.n); if (!e) return L; const a = S9(L), b0 = this.sharedToPatch(e), b = S9({ days: b0.days, times: b0.extra.times });
+          if (JSON.stringify(a) !== JSON.stringify(b)) lineNew.push(Object.assign({ id: 'L' + Date.now() + '_' + L.n, at: Date.now(), name: now.basic.name, line: L.n, from: this.todayYmd() }, a, { prev: b }));
+          const o = (raw9.lines || []).find(x => +x.n === +L.n); return o ? Object.assign({}, L, { days: o.days, times: o.times }) : L; });
+        now.basic.extra.lines = base.extra.lines = LL; }
       const H = Object.assign({}, this.state.hist);
       // '고치기'로 불러온 예정은 지우고 새로 저장 (바꾼 게 없으면 그대로 취소됨)
       const drop = Object.values(r.replace || {});
@@ -1496,6 +1507,7 @@ class Component extends DCLogic {
       // 수업 정보는 출석부와 같이 쓰는 기록으로
       let SH = (this.state.shared || []).filter(e => drop.indexOf(e.id) < 0);
       if (changed.indexOf('lesson') >= 0) SH = SH.concat([Object.assign({ id: 'L' + Date.now(), name: now.basic.name, from: r.dates.lesson, at: Date.now() }, this.patchToShared(now.lesson), { prev: this.patchToShared(was.lesson) })]);
+      SH = SH.concat(lineNew);
       this.writeShared(SH);
       const basicDiff = this.diffFields(was.basic, now.basic);
       const L = basicDiff.length ? this.addLog(r.editId, { d: this.todayYmd(), kind: 'edit', title: '기본 정보 수정', diffs: basicDiff }) : this.state.log;

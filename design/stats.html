@@ -106,7 +106,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.13</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.14</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
@@ -411,7 +411,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     var regN = T.filter(function (t) { return t.reg; }).length;
     var t2 = T.length ? '<div style="font-size:30px;font-weight:700;color:#8B6CC9">' + Math.round(regN / T.length * 100) + '%<small style="font-size:13px;color:#8A949E;font-weight:500;margin-left:8px">체험 ' + T.length + '명 중 ' + regN + '명 등록</small></div><div class="sub2">강사별</div>' + grp('teacher') + '<div class="sub2">과목별</div>' + grp('subject') : '<div class="empty">이 기간 체험레슨이 없어요</div>';
     // 3. 요일·시간대 분포 (지금 재원생 수업 시간)
-    var LCH = (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.days && x.from && x.from <= END; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }), LAST = {}; LCH.forEach(function (x) { LAST[x.name] = x; });
+    var LCH = (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.days && x.from && x.from <= END; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }), LAST = {}; LCH.forEach(function (x) { if (!(+x.line > 1)) LAST[x.name] = x; });
     var HT = {}, Wd = ['월', '화', '수', '목', '금', '토'], hrs = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9], noT = 0, noL = []; now.forEach(function (r) { var x = LAST[r.name], TM = {}, D = [];
       if (x) { D = x.days.map(function (d) { return String(d).charAt(0); }); Object.keys(x.times || {}).forEach(function (d) { TM[String(d).charAt(0)] = x.times[d]; }); }
       else { var T0 = (r.extra || {}).times || {}; Object.keys(T0).forEach(function (d) { TM[String(d).charAt(0)] = T0[d]; }); D = (r.days || []).map(function (d) { return String(d).charAt(0); }); }

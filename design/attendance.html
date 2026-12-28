@@ -95,7 +95,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.13</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.14</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1645,7 +1645,7 @@ class Component extends DCLogic {
       const ev = MON === 11 ? (this.state.ev || {}) : (this.state.evByMonth[MON] || {});
       const list = act.days.map(d => {
         const ex = rows.find(x => x.g === d) || spare.shift();
-        return Object.assign({}, ex || first, { id: ex ? ex.id : lk + '-' + d, g: d, time: pmT(act.times[d]), stick: !!act.stick });
+        return Object.assign({}, ex || first, { id: ex ? ex.id : lk + '-' + d, _orph: false, g: d, time: pmT(act.times[d]), stick: !!act.stick });
       });
       // 요일 수가 줄었는데 남은 줄에 이번 달 출결이 있으면 지우지 않고 둔다
       spare.forEach(x => { if (Object.keys(ev[x.id] || {}).length) list.push(Object.assign({}, x)); });
@@ -2002,7 +2002,7 @@ class Component extends DCLogic {
   }
   openQuick(s) {
     const key = String(s.sid || s.id).replace(/^K/, '');
-    const ln = s.line || 1; const rows = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === key && (x.line || 1) === ln && x.g !== '퇴휴');
+    const ln = s.line || 1; const rows = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === key && (x.line || 1) === ln && !x._orph && x.g !== '퇴휴');
     const times = {};
     rows.forEach(x => { const m = /^(\d{1,2}):(\d{2})$/.exec(x.time || ''); if (m) times[x.g] = { h: String((+m[1] % 12) || 12), m: m[2] }; });
     this.setState({ qe: { rowId: s.id, key: key, line: ln, name: s.name.replace('$', ''), days: rows.map(x => x.g), multi: rows.length > 1, times: times, stick: !!s.stick, date: this.todayYmd(), err: '' } });
@@ -2017,7 +2017,7 @@ class Component extends DCLogic {
     const days = Q.days.slice().sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b));
     const times = {};
     days.forEach(d => { const t = Q.times[d] || {}; const h = parseInt(t.h, 10); if (h) times[d] = String(h < 12 ? h + 12 : h).padStart(2, '0') + ':' + String(t.m || '0').padStart(2, '0'); });
-    const cur = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === Q.key && (x.line || 1) === (Q.line || 1) && x.g !== '퇴휴');
+    const cur = this.students().filter(x => String(x.sid || x.id).replace(/^K/, '') === Q.key && (x.line || 1) === (Q.line || 1) && !x._orph && x.g !== '퇴휴');
     const prev = { days: cur.map(x => x.g), times: cur.reduce((o, x) => { if (x.time) o[x.g] = x.time; return o; }, {}), stick: !!(cur[0] || {}).stick };
     const list = this.readShared().concat([{ id: 'L' + Date.now(), at: Date.now(), name: Q.name, line: Q.line || 1, from: Q.date, days: days, times: times, prev: prev }]);
     try { localStorage.setItem('academy.lessonChanges', JSON.stringify(list)); } catch (e) {}
@@ -2087,10 +2087,16 @@ class Component extends DCLogic {
       (Array.isArray(ex.lines) ? ex.lines : []).forEach(L => {
         if (!L || !(+L.n > 1)) return;
         const n = +L.n, ld = (L.days && L.days.length ? L.days : ['변동']).map(d => SH[d] || (LG[d] ? d : null)).filter(Boolean);
-        ld.forEach(g => {
+        // 요일을 바꿔도 전에 찍은 출결이 보이게: 새 요일 칸이 아직 비어 있으면 예전 요일 줄 번호를 이어 쓰고, 남은 예전 줄은 기록이 있는 달에만 보임(_orph)
+        const pre = 'D' + r.dbId + '#' + n + '-', has = this.cellIds('D' + r.dbId), chg = {};
+        (this.state.shared || []).forEach(e => { if (e && e.name === r.name && +e.line === n) (e.days || []).forEach(d => { chg[d] = 1; }); });
+        const old = ['월', '화', '수', '목', '금', '토', 'R'].filter(d => has[pre + d] && ld.indexOf(d) < 0), idOf = {};
+        ld.forEach(g => { const k = has[pre + g] ? -1 : old.findIndex(d => !chg[d]); idOf[g] = pre + (k >= 0 ? old.splice(k, 1)[0] : g); });
+        ld.concat(old).forEach(g => {
+          const orph = !idOf[g];
           const m = /^(\d{1,2}):(\d{2})$/.exec((L.times || {})[LG[g]] || '');
           const time = m ? String(+m[1] < 12 ? +m[1] + 12 : +m[1]).padStart(2, '0') + ':' + m[2] : undefined;
-          out.push({ id: 'D' + r.dbId + '#' + n + '-' + g, sid: 'D' + r.dbId, line: n, lineEnd: L.end || '', part: L.part || '', dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (this.cashAt(r, this.todayYmd()).on ? '$' : ''), start: 0, fresh: true, time: time,
+          out.push({ id: idOf[g] || pre + g, _orph: orph, sid: 'D' + r.dbId, line: n, lineEnd: L.end || '', part: L.part || '', dbId: r.dbId, reg: r.id, basePro: !!fl.pro, g: g, name: r.name + (this.cashAt(r, this.todayYmd()).on ? '$' : ''), start: 0, fresh: true, time: time,
             stick: !!L.stickBox, teacher: L.teacher || '', join: L.from || db.join_date || '', dbStatus: db.status || 'act', tickets: cnt,
             rowBg: fl.pro ? '#E9E1F7' : undefined, cashNo: ex.cashNo || '' });
         });
@@ -2099,6 +2105,13 @@ class Component extends DCLogic {
     return out;
   }
   // 이 강사 탭·이 달에 나올 원생만: 그 달 담당 강사가 이 강사(그 달에 이 강사에게서 다른 강사로 옮긴 원생 포함), 입원 날짜가 이 달 끝 이전
+  // 원생 하나('D12')의 출결·수납이 적힌 줄 번호들 (모든 달)
+  cellIds(sid, ym) {
+    let raw = '{}'; try { raw = localStorage.getItem('academy.attCells') || '{}'; } catch (e) {}
+    if (raw !== this._ciStr) { this._ciStr = raw; try { this._ciVal = JSON.parse(raw) || {}; } catch (e) { this._ciVal = {}; } }
+    const o = {}; (ym ? [ym] : Object.keys(this._ciVal)).forEach(y => { const c = (this._ciVal[y] || {})[sid] || {}; Object.keys(c).forEach(id => { const v = c[id]; if (v && typeof v === 'object' && Object.keys(v).some(k => v[k] && !/^by/.test(k))) o[id] = 1; }); });
+    return o;
+  }
   monthRows(base, MON, mEnd) {
     if (!base.length || !base[0].dbId) return base;
     const TL0 = this.teacherList(); const me = TL0[Math.min(this.state.teacher || 0, TL0.length - 1)][0].replace(' 원장님', '');
@@ -2106,6 +2119,7 @@ class Component extends DCLogic {
     const nm = r => r.name.replace('$', '');
     return base.filter(r => {
       if (r.join && r.join > mEnd) return false;
+      if (r._orph && !this.cellIds('D' + r.dbId, this.ymK(MON))[r.id]) return false;
       if (r.lineEnd && r.lineEnd < this.ymK(MON) + '-01') return false;   // 추가 과목 수업 종료: 종료한 달까지만
       const ch = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
       const t = ch.length ? ch[ch.length - 1].teacher : r.teacher;
@@ -3974,7 +3988,7 @@ class Component extends DCLogic {
       const tMin = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return 9999; let h = +m[1]; if (h < 12) h += 12; return h * 60 + +m[2]; };
       let brC = null; const phRow = id => { brC = brC || this.baseRows(); return brC.find(r => r.id === id); };
       const sbOf = EVm => { if (s0.trial || !/^D\d+$/.test(String(k))) return sibs;
-        const ph = Object.keys(EVm || {}).filter(id => { const m = /^(D\d+)(?:#(\d+))?-/.exec(id); return m && m[1] === k && !sibLn[+(m[2] || 1)] && !sibs.some(x => x.id === id); }).map(id => { const r = phRow(id) || {}; return { id: id, g: r.g || id.split('-').pop(), time: r.time || '', _ph: true }; });
+        const ph = Object.keys(EVm || {}).filter(id => { const m = /^(D\d+)(?:#(\d+))?-/.exec(id); return m && m[1] === k && (+m[2] > 1 || !sibLn[1]) && !sibs.some(x => x.id === id); }).map(id => { const r = phRow(id) || {}; return { id: id, g: r.g || id.split('-').pop(), time: r.time || '', _ph: true }; });
         return ph.length ? sibs.concat(ph).sort((a, b) => tMin(a.time) - tMin(b.time)) : sibs; };
       const runMonth = (Mm, cur) => {
         const EVm = cur ? EV : this.monthEvents(Mm);
