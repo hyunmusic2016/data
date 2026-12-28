@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=12"></script>
-<script src="db.js?v=1.1.3"></script>
+<script src="db.js?v=1.1.4"></script>
 <script src="fx.js?v=10"></script>
 <style>@media (max-width: 1520px) { .qbox { width: 130px !important; } }
 @media (max-width: 760px) { #ltBar { flex: 1 1 100% !important; max-width: none !important; margin: 0 !important; } }
@@ -66,7 +66,7 @@ html.bwp .printonly .pcell,html.bwp .printonly .phead{border-color:#000!importan
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.20</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.21</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 40px; box-sizing: border-box">
@@ -871,7 +871,16 @@ class Component extends DCLogic {
   // 추가 과목(둘째 과목부터): 창 값 → 저장 모양 [{n,teacher,part,days,times:'h:mm',from,stickBox,end}]
   // 출석부 간단 수정으로 바꾼 추가 과목 요일·시간(과목 번호가 있는 변경, 오늘까지 적용된 마지막 것)
   lineChg(name, n) { const td = this.todayYmd(); return (this.state.shared || []).filter(e => e.name === name && +e.line === +n && e.days && e.from <= td).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0)).pop(); }
-  linesNow(name, lines) { return (lines || []).map(L => { const e = L && L.n > 1 && this.lineChg(name, L.n); if (!e) return L; const p = this.sharedToPatch(e); return Object.assign({}, L, { days: p.days, times: p.extra.times }); }); }
+  linesNow(name, lines) { return (lines || []).map(L => { const e = L && L.n > 1 && this.lineChg(name, L.n); if (!e) return L; const p = this.sharedToPatch(e); const t = this.lineTch(name, L.n); return Object.assign({}, L, { days: p.days, times: p.extra.times }, e.stick === undefined ? {} : { stickBox: !!e.stick }, t ? { teacher: t.teacher, part: t.part || L.part } : {}); }); }
+  lineTch(name, n) { const td = this.todayYmd(); return (this.state.shared || []).filter(e => e.name === name && +e.line === +n && e.teacher && e.from <= td).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0)).pop(); }
+  // 추가 과목 줄('D12#2-수')에 적힌 출결·수납: {과목 번호: {n: 칸 수, by: {강사: 1}, first: 첫 날짜}}
+  lineCells(reg) {
+    const A = window.academy, r = A && A.data && (A.data.students || []).find(x => x && x.id === reg), o = {}; if (!r || !r.dbId) return o;
+    let C = {}; try { C = JSON.parse(localStorage.getItem('academy.attCells') || '{}') || {}; } catch (e) {}
+    Object.keys(C).forEach(ym => { const M = (C[ym] || {})['D' + r.dbId] || {}; Object.keys(M).forEach(id => { const m = /#(\d+)-/.exec(id), c = M[id]; if (!m || !c || typeof c !== 'object') return;
+      Object.keys(c).forEach(k => { const d = /^(?:p|dp)?(\d+)$/.exec(k); if (!d || !c[k]) return; const x = o[m[1]] = o[m[1]] || { n: 0, by: {}, first: '' }, ymd = ym + '-' + String(d[1]).padStart(2, '0'); x.n++; if (c['by' + d[1]]) x.by[c['by' + d[1]]] = 1; if (!x.first || ymd < x.first) x.first = ymd; }); }); });
+    return o;
+  }
   linesOut(r) {
     const DORD = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '변동'];
     return (r.lines || []).filter(L => L.teacher || L.end).map(L => { const days = (L.days || []).slice().sort((x, y) => DORD.indexOf(x) - DORD.indexOf(y)), times = {};
@@ -1485,15 +1494,22 @@ class Component extends DCLogic {
       const base = this.mergeRec(this.mergeRec(this.mergeRec(now.basic, was.lesson), was.fee), was.cash);
       base.flags = Object.assign({}, (this.students().find(x => x.id === r.editId) || {}).flags, base.flags);
       const lineNew = [], lineCut = [];
-      { const s9 = this.students().find(x => x.id === r.editId) || {}, n9 = String(s9.name || '').replace('$', ''), raw9 = ((((window.academy || {}).data || {}).students || []).find(x => x && x.id === r.editId) || {}).extra || {}, S9 = p => { const q = this.patchToShared({ days: p.days, extra: { times: p.times } }); return { days: q.days, times: q.times }; };
+      { const s9 = this.students().find(x => x.id === r.editId) || {}, n9 = String(s9.name || '').replace('$', ''), raw9 = ((((window.academy || {}).data || {}).students || []).find(x => x && x.id === r.editId) || {}).extra || {}, S9 = p => { const q = this.patchToShared({ days: p.days, extra: { times: p.times } }); return { days: q.days, times: q.times }; }, CEL = this.lineCells(r.editId), was8 = r.orig ? this.linesOut(r.orig) : [];
+        // 지웠다가 다시 넣은 과목: 같은 강사면 전에 찍은 출결을 이어 쓰고, 다른 강사면 새 번호(예전 강사 출결이 새 강사 출석부에 들어가지 않게)
+        { const NL = now.basic.extra.lines || [];
+          NL.forEach(L => { if (was8.some(w => +w.n === +L.n) && (raw9.lines || []).some(x => +x.n === +L.n)) return; const free = k => !NL.some(x => x !== L && +x.n === +k);
+            const back = Object.keys(CEL).find(k => free(k) && Object.keys(CEL[k].by).join('|') === L.teacher);
+            if (back) { L.n = +back; if (CEL[back].first && (!L.from || CEL[back].first < L.from)) L.from = CEL[back].first; }
+            else if (CEL[L.n] || (this.state.shared || []).some(e => e.name === n9 && +e.line === +L.n)) L.n = Math.max(1, ...Object.keys(CEL).map(Number), ...NL.map(x => +x.n || 1), ...(this.state.shared || []).filter(e => e.name === n9).map(e => +e.line || 1)) + 1; }); }
         // 추가 과목 요일·시간을 여기서 바꾸면 그 과목의 예약된 변경(오늘 뒤 날짜)은 취소 (그 날짜에 예전 예약으로 돌아가지 않게), 과목을 지우면 그 과목 변경 기록도 지움
         { const was9 = r.orig ? this.linesOut(r.orig) : [], now9 = now.basic.extra.lines || [], td9 = this.todayYmd();
-          was9.forEach(w => { const L = now9.find(x => +x.n === +w.n), sg = x => JSON.stringify(S9(x)); if (L && sg(L) === sg(w)) return;
+          was9.forEach(w => { const L = now9.find(x => +x.n === +w.n), sg = x => JSON.stringify(S9(x)); if (L && sg(L) === sg(w) && L.teacher === w.teacher) return;
             (this.state.shared || []).forEach(e => { if (e.name === n9 && +e.line === +w.n && (!L || e.from > td9)) lineCut.push(e.id); }); }); }
-        // 출석부에서 요일·시간을 바꾼 적 있는 추가 과목을 여기서 또 바꾸면 오늘부터 바뀌는 기록으로 남김 (지난 기록이 새 값을 덮지 않게)
-        const LL = (now.basic.extra.lines || []).map(L => { const e = this.lineChg(n9, L.n); if (!e) return L; const a = S9(L), b0 = this.sharedToPatch(e), b = S9({ days: b0.days, times: b0.extra.times });
+        // 출결이 있거나 바꾼 적 있는 추가 과목의 강사·요일·시간을 바꾸면 오늘부터 바뀌는 기록으로 남김 (예전 강사 출결·지난 달 출석부는 그대로). 아직 출결이 없는 과목은 바로 고침
+        const LL = (now.basic.extra.lines || []).map(L => { const w = was8.find(x => +x.n === +L.n), o = (raw9.lines || []).find(x => +x.n === +L.n), t8 = this.lineTch(n9, L.n); if (!w || !o || !(this.lineChg(n9, L.n) || t8 || CEL[L.n])) return L;
+          const a = S9(L), b = S9(w); if (L.teacher !== w.teacher || (t8 && L.part !== w.part)) { a.teacher = L.teacher; a.part = L.part; b.teacher = w.teacher; b.part = w.part; } a.stick = !!L.stickBox; b.stick = !!w.stickBox;
           if (JSON.stringify(a) !== JSON.stringify(b)) lineNew.push(Object.assign({ id: 'L' + Date.now() + '_' + L.n, at: Date.now(), name: now.basic.name, line: L.n, from: this.todayYmd() }, a, { prev: b }));
-          const o = (raw9.lines || []).find(x => +x.n === +L.n); return o ? Object.assign({}, L, { days: o.days, times: o.times }) : L; });
+          return Object.assign({}, L, { days: o.days, times: o.times, stickBox: !!o.stickBox }, L.teacher !== w.teacher || t8 ? { teacher: o.teacher, part: o.part } : {}); });
         now.basic.extra.lines = base.extra.lines = LL; }
       const H = Object.assign({}, this.state.hist);
       // '고치기'로 불러온 예정은 지우고 새로 저장 (바꾼 게 없으면 그대로 취소됨)
@@ -1956,7 +1972,7 @@ class Component extends DCLogic {
           const pl = TEACH[L.teacher] || [];
           return { no: n, tid: 'ln_t_' + n, fid: 'ln_f_' + n, eid: 'ln_e_' + n, from: L.from || '', end: L.end || '', unend: () => put({ end: '' }),
             boxSt: 'display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 14px; ' + (L.end && L.end < this.todayYmd() ? 'border: 1.5px dashed #C9CFCC; background: #F4F5F4; opacity: .75' : 'border: 1.5px dashed #A9C3EE; background: #F6F9FE'),
-            del: () => { if (!confirm('과목 ' + n + '을(를) 지우시겠습니까?')) return; this.setReg({ lines: (this.state.reg.lines || []).filter(x => x.n !== n) }); },
+            del: () => { const c9 = this.lineCells(this.state.reg.editId)[n]; if (!confirm(c9 ? '과목 ' + n + '에 찍은 출결·수납이 ' + c9.n + '칸 있습니다.\n지우면 ' + (Object.keys(c9.by).join('·') || L.teacher) + ' 출석부에서 이 원생 줄과 출결이 보이지 않습니다.\n\n그만두는 것이면 지우지 말고, 출석부에서 원생 이름을 눌러 \'수업 종료\'를 해 주세요.\n\n그래도 과목 ' + n + '을(를) 지우시겠습니까?' : '과목 ' + n + '을(를) 지우시겠습니까?')) return; this.setReg({ lines: (this.state.reg.lines || []).filter(x => x.n !== n) }); },
             topts: [{ v: '', label: '강사 선택', sel: !L.teacher }].concat(Object.keys(TEACH).map(t => ({ v: t, label: t + (ROLE[t] === '원장' ? ' 원장님' : ' 강사') + (TEACH[t].length ? ' · ' + TEACH[t].join('·') : ''), sel: L.teacher === t }))),
             setT: e => { const t = e.target.value, ps = TEACH[t] || []; put({ teacher: t, part: ps.indexOf(L.part) >= 0 ? L.part : (ps[0] || '') }); },
             parts: pl.map(p => ropt(p, L.part === p, () => put({ part: p }), PART[p])),

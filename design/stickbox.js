@@ -69,7 +69,7 @@
     var ch = jp('academy.lessonChanges', []) || [], st = jp('academy.statusChanges', []) || [], td = today();
     return list.map(function (r) {
       var stick = !!((r.extra || {}).stickBox);
-      ch.filter(function (c) { return c && c.name === r.name && c.stick !== undefined && (!c.from || c.from <= td); }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (c) { stick = !!c.stick; });
+      ch.filter(function (c) { return c && c.name === r.name && !(+c.line > 1) && c.stick !== undefined && (!c.from || c.from <= td); }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (c) { stick = !!c.stick; });
       var last = null; st.forEach(function (e) { if (e && e.name === r.name && (!last || (e.at || 0) >= (last.at || 0))) last = e; });
       var stat = last && last.kind === 'rest' ? 'rest' : last && last.kind === 'out' ? 'out' : 'act';
       return { name: r.name, stick: stick, stat: stat, teacher: r.teacher || '', day: r.day || '' };

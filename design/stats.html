@@ -7,7 +7,7 @@
 <title>통계</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=12"></script>
-<script src="db.js?v=1.1.3"></script>
+<script src="db.js?v=1.1.4"></script>
 <script src="fx.js?v=10"></script>
 <style>
 *{box-sizing:border-box}
@@ -106,7 +106,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
 </head>
 <body>
 <div class="shell" id="app" style="display: flex; flex-direction: column; height: 100vh; font-family: 'Paperlogy', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #17201C; background: #F3F5F4; font-variant-numeric: tabular-nums">
-<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.20</span></header>
+<header class="noprint" style="flex: none; background: #FFFFFF; border-bottom: 1px solid #C6CDC7; padding: 8px 24px 0; display: flex; flex-direction: column;"><nav aria-label="주 메뉴" id="menu" style="display: flex; flex-wrap: wrap; gap: 2px"></nav><span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.21</span></header>
 <main class="shellmain" style="flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 28px 14px; box-sizing: border-box; overflow: hidden">
 <section class="shellsec" id="sec" aria-label="통계" style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 16px; box-shadow: 0 1px 3px rgba(23, 32, 28, 0.05)"></section>
 <div class="noprint" id="foot" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none">
@@ -146,6 +146,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   // 과목 1을 수업 종료한 원생: 그 날 뒤로는 남은 첫 과목 강사·과목이 담당
   function lineNow(r, ymd) { var ex = (r && r.extra) || {}; if (!ex.mainEnd || ex.mainEnd >= ymd) return null; return (ex.lines || []).filter(function (L) { return L && +L.n > 1 && L.teacher && (!L.end || L.end >= ymd); })[0] || null; }
   function students() { var A = window.academy, L = (A && A.data && A.data.students) || []; if (!L.length) { var c = jp('academy.cache', null); L = (c && c.data && c.data.students) || []; }
+    if (A && A.linesEff) L = L.map(function (r) { return ((r.extra || {}).lines || []).length ? Object.assign({}, r, { extra: Object.assign({}, r.extra, { lines: A.linesEff(r.name, r.extra.lines) }) }) : r; });
     var td = new Date(), ty = td.getFullYear() + '-' + pad(td.getMonth() + 1) + '-' + pad(td.getDate()); return L.map(function (r) { var ln = lineNow(r, ty); return ln ? Object.assign({}, r, { teacher: ln.teacher, part: ln.part || r.part, _t0: r.teacher, _p0: r.part }) : r; }); }
   function statusList() { return (jp('academy.statusChanges', []) || []).filter(Boolean); }
   // 그 날짜 끝에 원생 상태: 입원 전 = null, 아니면 그 날까지 기록(날짜순·같은 날은 처리순) 마지막
@@ -186,8 +187,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
     // 체험레슨 줄('X'+id)은 수업 탭에서만: 가짜 원생 { trial }로 넣음
     if (withTr) (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.id != null) bySid['X' + t.id] = { name: t.name, teacher: t.teacher, extra: {}, flags: {}, times: {}, trial: t }; });
     // 강사 이동한 원생: 주인 표시(by) 없이 적힌 칸은 예전 강사 것 (출석부 cellMine과 같음)
-    var MV = {}, mEnd = ym + '-31'; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.teacher && x.prev && x.prev.teacher && x.teacher !== x.prev.teacher && x.from <= mEnd; })
-      .sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x) { MV[x.name] = x; });
+    var MV = {}, LMV = {}, mEnd = ym + '-31'; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.teacher && x.prev && x.prev.teacher && x.teacher !== x.prev.teacher && x.from <= mEnd; })
+      .sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x) { if (+x.line > 1) (LMV[x.name + '|' + x.line] = LMV[x.name + '|' + x.line] || []).push(x); else MV[x.name] = x; });
     Object.keys(M).forEach(function (sid) {
       var r = bySid[sid]; if (!r) return; var C = M[sid] || {};
       Object.keys(C).forEach(function (row) { if (row[0] === '_') return; var e = C[row] || {}, g = row.split('-')[1] || '';
@@ -196,7 +197,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
         Object.keys(e).forEach(function (q) { if (!/^\d+$/.test(q)) return; var v = e[q], kind = v === '수' ? 'att' : v === '결' ? 'abs' : v === '보' ? 'mk' : v === '연' ? 'pp' : v === 'M' ? (e['s' + q] === '수' ? 'att' : e['s' + q] === '결' ? 'abs' : '') : ''; if (!kind) return;
           var t = LN ? (e['by' + q] || LN.teacher || '') : MV[r.name] ? (e['by' + q] || MV[r.name].prev.teacher) : (e['by' + q] || r._t0 || r.teacher || ''); if (S.t && t !== S.t) return;
           var ymd = ym + '-' + pad(q), w = W7[new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, +q).getDay()];
-          out.push({ r: rr, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
+          var PM = LN && t !== LN.teacher && (LMV[r.name + '|' + LN.n] || []).filter(function (x) { return x.prev.teacher === t; }).pop(), r2 = PM ? Object.assign({}, rr, { teacher: t, part: PM.prev.part || rr.part }) : rr;   // 강사를 옮긴 추가 과목: 예전 강사가 한 수업은 예전 강사·과목
+          out.push({ r: r2, t: t, kind: kind, ymd: ymd, w: w, g: g, makeup: v === 'M' }); }); });
     });
     return out;
   }
@@ -293,7 +295,8 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
   function akm(by, k) { return by && by._a ? (by._a[k] || 0) : (by[k] || 0) * unitOf(k); }
   function aUnit(by, k) { return by && by._a ? Math.round((by._a[k] || 0) / ((by[k] || 1))) : unitOf(k); }
   // 출석부가 센 수업(lessonStats who)을 원생 수강과목별로: {과목: {달: {유형: 횟수, _a: 금액, _o}}}, 금액 = 그 강사·달·유형 평균 회당
-  function lsBySub(recs) { var P = {}, TS = {}, out = {}; students().forEach(function (r) { var n0 = String(r.name || '').replace('$', ''); P[n0] = r.part || '기타'; ((r.extra || {}).lines || []).forEach(function (L) { if (L && L.teacher) P[n0 + '|' + L.teacher] = L.part || P[n0]; }); }); (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.name) TS[t.name] = t.subject || '기타'; });
+  function lsBySub(recs) { var P = {}, TS = {}, out = {}; students().forEach(function (r) { var n0 = String(r.name || '').replace('$', ''); P[n0] = r.part || '기타'; ((r.extra || {}).lines || []).forEach(function (L) { if (L && L.teacher) P[n0 + '|' + L.teacher] = L.part || P[n0]; }); });
+    (jp('academy.lessonChanges', []) || []).forEach(function (x) { if (x && +x.line > 1 && x.prev && x.prev.teacher && x.prev.part && !P[x.name + '|' + x.prev.teacher]) P[x.name + '|' + x.prev.teacher] = x.prev.part; }); (jp('academy.trials', []) || []).forEach(function (t) { if (t && t.name) TS[t.name] = t.subject || '기타'; });
     recs.forEach(function (rec) { var U = {}; Object.keys(rec.by || {}).forEach(function (k) { var b = rec.by[k], nm = b.name.replace(/ 레슨$/, ''); U[nm] = { u: b.n ? (b.amt || 0) / b.n : 0, b: b }; LCOL[nm] = [b.bg, b.fg, b.fg]; });
       (rec.who || []).forEach(function (w) { var u = U[w.y]; if (!u) return; var sj = w.tr ? (w.p || TS[w.n] || '기타') : (P[w.n + '|' + rec.t] || P[w.n] || '기타'), m = ((out[sj] = out[sj] || {})[rec.ym] = out[sj][rec.ym] || { _a: {}, _o: {} }); m[w.y] = (m[w.y] || 0) + 1; m._a[w.y] = (m._a[w.y] || 0) + (w.a != null ? w.a : u.u); m._o[w.y] = u.b.o; }); });
     Object.keys(out).forEach(function (sj) { Object.keys(out[sj]).forEach(function (ym) { var m = out[sj][ym]; Object.keys(m._a).forEach(function (k) { m._a[k] = Math.round(m._a[k]); }); }); }); return out; }
@@ -394,7 +397,7 @@ svg rect,svg path{transition:opacity .15s,filter .15s}svg rect:hover,svg path:ho
       card(4, '#00A6AB', '유지율', 'N달 전 재원생 중 ' + NL + '에도 다니는 비율', hbars(ret, '%', 100)) + stuMore(F, SL, now, durs, card(12, '#00A6AB', '원생 구성', NL + ' 재원생 ' + now.length + '명', comp)) + '</div>';
   }
   // 원생 탭 추가 카드 6개
-  function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); var ln = lineNow(r, ymd); return ln ? ln.teacher : t; }
+  function tAt(r, ymd) { var t = r.teacher || ''; (jp('academy.lessonChanges', []) || []).filter(function (x) { return x && x.name === r.name && !(+x.line > 1) && x.teacher && x.from; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }).forEach(function (x, i, L) { if (i === 0 && x.prev && x.prev.teacher && x.from > ymd) t = x.prev.teacher; if (x.from <= ymd) t = x.teacher; }); var ln = lineNow(r, ymd); return ln ? ln.teacher : t; }
   function hb2(lb, txt, w, c) { return '<div class="hb"><span>' + esc(lb) + '</span><div><i style="width:' + Math.min(100, w) + '%;background:' + c + '"></i></div><b style="width:auto;min-width:72px">' + txt + '</b></div>'; }
   function md(d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
   function stuMore(F, SL, now, durs, compCard) { var Y = S.ym.slice(0, 4), END = Y + '-12-31' > TODAY ? TODAY : Y + '-12-31', NL = END === TODAY ? '지금' : Y + '년 말';

@@ -167,7 +167,7 @@
       var nn = L.filter(function (e) { return e.at > sv && !mine(e); }).length;
       var h = '<div class="bh"><span class="bic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span><b>변동 알림</b>' + (nn ? '<span class="bn">새 ' + nn + '</span>' : '') + '<span>최근 7일</span><button type="button" class="bx" aria-label="닫기">×</button></div><div class="bl">';
       if (!L.length) h += '<div class="be">새 변동이 없어요.</div>';
-      var stkU = function (n) { var v; try { (JSON.parse(localStorage.getItem('academy.lessonChanges') || '[]') || []).forEach(function (c) { if (c && c.name === n && c.stick !== undefined) v = !!c.stick; }); } catch (x) {} if (v !== undefined) return v; var r0 = ((A.data && A.data.students) || []).find(function (x) { return x && x.name === n; }); return !!(r0 && r0.extra && r0.extra.stickBox); };
+      var stkU = function (n) { var v; try { (JSON.parse(localStorage.getItem('academy.lessonChanges') || '[]') || []).forEach(function (c) { if (c && c.name === n && !(+c.line > 1) && c.stick !== undefined) v = !!c.stick; }); } catch (x) {} if (v !== undefined) return v; var r0 = ((A.data && A.data.students) || []).find(function (x) { return x && x.name === n; }); return !!(r0 && r0.extra && r0.extra.stickBox); };
       var stk = function (e) { var b = String(e.b || ''); if (b.indexOf('드럼스틱') >= 0) return b.indexOf('안 함') >= 0 ? '보관함 사용 끝' : '보관함 새로 사용'; if (/^신규 등록/.test(b) && stkU(e.name)) return '보관함 새 사용자'; if (/^퇴원 처리/.test(b) && stkU(e.name)) return '보관함 사용자 퇴원'; return ''; };
       L.forEach(function (e) { var d = new Date(e.at), sk = stk(e), dk = (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; if (dk !== day) { day = dk; h += '<div class="bd">' + dk + '</div>'; }
         var tn = String(e.tab || '').replace(' 원장님', ''), tc = tn ? tcol(tn) : ['#E6F6F6', '#007E82'];
@@ -563,7 +563,15 @@
 
   // 화면이 localStorage에 쓰는 기록을 받아 Supabase에 저장
   // 변경 기록(출석부 '변경 기록' 칸)에 수업·상태 변경도 한 줄씩 남긴다. k = 'EV', b = 설명
-  function evLine(name, line) { if (!(+line > 1)) return null; var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return ((r && r.extra && r.extra.lines) || []).find(function (L) { return L && +L.n === +line; }) || null; }
+  function evLine(name, line) { if (!(+line > 1)) return null; var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return A.linesEff(name, (r && r.extra && r.extra.lines) || []).find(function (L) { return L && +L.n === +line; }) || null; }
+  // 추가 과목의 지금(그 날짜) 강사·과목·요일: 저장된 과목 줄 + 그 과목 수업 변경 기록 (수납 안내·통계·출석부가 같이 씀)
+  A.linesEff = function (name, lines, ymd) {
+    var d0 = new Date(), td = ymd || d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2), C = [];
+    if (!(lines || []).length) return [];
+    try { C = (JSON.parse(localStorage.getItem('academy.lessonChanges') || '[]') || []).filter(function (e) { return e && e.name === name && +e.line > 1 && e.from <= td; }).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0); }); } catch (e) {}
+    var LG = { '월': '월요일', '화': '화요일', '수': '수요일', '목': '목요일', '금': '금요일', '토': '토요일', 'R': '변동' };
+    return lines.map(function (L) { var o = Object.assign({}, L); C.forEach(function (e) { if (+e.line !== +L.n) return; if (e.teacher) { o.teacher = e.teacher; o.part = e.part || o.part; } if (e.days) o.days = e.days.map(function (x) { return LG[x] || x; }); }); return o; });
+  };
   // 추가 과목(line 2부터) 변경은 그 과목 강사 탭의 변경으로
   function evTeacher(name, line) { var L = evLine(name, line); if (L && L.teacher) return L.teacher; var r = A.data && (A.data.students || []).find(function (x) { return x.name === name; }); return (r && r.teacher) || ''; }
   function addEv(name, text, date, line) {
@@ -586,6 +594,7 @@
       if (k === 'academy.lessonChanges') {
         if (o && JSON.stringify(o) === JSON.stringify(e)) return;
         var pv = e.prev || {}, txt = [], LN = evLine(e.name, e.line), sj = LN && LN.part ? LN.part + ' ' : '';
+        if (e.teacher && pv.teacher && e.teacher !== pv.teacher) txt.push(sj + '강사 ' + pv.teacher + ' → ' + e.teacher);
         if (e.days && !(pv.days && dayTxt(pv.days, pv.times) === dayTxt(e.days, e.times))) txt.push(sj + '수업 ' + (pv.days ? dayTxt(pv.days, pv.times) + ' → ' : '') + dayTxt(e.days, e.times));
         if (pv.stick !== undefined && e.stick !== undefined && !!pv.stick !== !!e.stick) txt.push('드럼스틱 보관 ' + (e.stick ? '함' : '안 함'));
         if (pv.days && !txt.length) return;

@@ -76,7 +76,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.20</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.21</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -1620,8 +1620,9 @@ class Component extends DCLogic {
       done[lk] = 1;
       let act = P[P.length - 1];
       // 다른 강사로 옮긴 원생의 예전 강사 탭('이동' 줄): 옮기기 전 요일·시간 그대로
-      { const mv = P.filter(e => e.teacher && e.prev && e.prev.teacher && e.teacher !== e.prev.teacher).pop(), TL9 = this.teacherList(), me9 = TL9[Math.min(this.state.teacher || 0, TL9.length - 1)][0].replace(' 원장님', '');
-        if (mv && mv.teacher !== me9 && mv.prev.teacher === me9 && (mv.prev.days || []).length) act = Object.assign({}, act, { days: mv.prev.days, times: mv.prev.times || {}, stick: mv.prev.stick === undefined ? act.stick : mv.prev.stick }); }
+      const MV9 = P.filter(e => e.teacher && e.prev && e.prev.teacher && e.teacher !== e.prev.teacher), TC9 = P.filter(e => e.teacher).pop();
+      { const TL9 = this.teacherList(), me9 = TL9[Math.min(this.state.teacher || 0, TL9.length - 1)][0].replace(' 원장님', ''), mv = (MV9[MV9.length - 1] || {}).teacher === me9 ? null : MV9.filter(e => e.prev.teacher === me9).pop();
+        if (mv && (mv.prev.days || []).length) act = Object.assign({}, act, { days: mv.prev.days, times: mv.prev.times || {}, stick: mv.prev.stick === undefined ? act.stick : mv.prev.stick }); }
       const rows = base.filter(x => String(x.sid || x.id) === key && (x.line || 1) === (r.line || 1) && x.g !== '퇴휴');
       const first = rows[0];
       const spare = rows.filter(x => act.days.indexOf(x.g) < 0);
@@ -1629,7 +1630,7 @@ class Component extends DCLogic {
       const list = act.days.map(d => {
         const own = r.line > 1 ? spare.findIndex(x => x.id === lk + '-' + d) : -1;
         const ex = rows.find(x => x.g === d) || (own >= 0 ? spare.splice(own, 1)[0] : spare.length && !(r.line > 1 && act.days.some(z => z !== d && spare[0].id === lk + '-' + z && !rows.some(x => x.g === z))) ? spare.shift() : null);
-        return Object.assign({}, ex || first, { id: ex ? ex.id : lk + '-' + d, _orph: false, g: d, time: pmT(act.times[d]), stick: !!act.stick });
+        return Object.assign({}, ex || first, { id: ex ? ex.id : lk + '-' + d, _orph: false, g: d, time: pmT(act.times[d]), stick: !!act.stick }, r.line > 1 && TC9 ? { teacher: TC9.teacher, part: TC9.part || first.part } : {});
       });
       // 요일 수가 줄었는데 남은 줄에 이번 달 출결이 있으면 지우지 않고 둔다
       spare.forEach(x => { if (Object.keys(ev[x.id] || {}).length) list.push(Object.assign({}, x)); });
@@ -1711,10 +1712,12 @@ class Component extends DCLogic {
     // 새 강사 출석부에는 같은 수강권으로 이어서 나온다. 다음 달부터 예전 강사 출석부에는 나오지 않는다.
     const TL0 = this.teacherList(); const me = TL0[Math.min(this.state.teacher || 0, TL0.length - 1)][0].replace(' 원장님', '');
     const nm = r => r.name.replace('$', '');
-    const last = {};
+    const last = {}, mine = {};
     shared.filter(e => e.teacher && e.prev && e.prev.teacher && e.teacher !== e.prev.teacher && e.from <= mEnd)
       .sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0))
-      .forEach(e => { last[e.name + '|' + (e.line || 1)] = e; });
+      .forEach(e => { const k9 = e.name + '|' + (e.line || 1); last[k9] = e; if (e.prev.teacher === me) mine[k9] = e; });
+    // 한 달에 두 번 넘게 옮긴 원생: 처음·중간 강사 탭은 자기가 넘겨준 이동 기준으로 '이동' 줄
+    Object.keys(mine).forEach(k9 => { if (last[k9].teacher !== me) last[k9] = mine[k9]; });
     if (!Object.keys(last).length) return rows;
     const out = [];
     rows.forEach(r => {
@@ -2027,7 +2030,7 @@ class Component extends DCLogic {
   // 수업 종료한 과목 줄: 수강을 이어 쓰는 남은 과목 강사
   lineEndTo(r) {
     const A = window.academy, st = A && A.data && (A.data.students || []).find(x => x && x.dbId === r.dbId); if (!st) return '';
-    const ex = st.extra || {}, d = r.lineEnd, L = [{ n: 1, teacher: st.teacher, end: ex.mainEnd }].concat((ex.lines || []).map(x => ({ n: +x.n, teacher: x.teacher, end: x.end })));
+    const ex = st.extra || {}, d = r.lineEnd, L = [{ n: 1, teacher: st.teacher, end: ex.mainEnd }].concat((A.linesEff ? A.linesEff(st.name, ex.lines) : ex.lines || []).map(x => ({ n: +x.n, teacher: x.teacher, end: x.end })));
     const o = L.find(x => x.n !== (r.line || 1) && x.teacher && (!x.end || x.end > d)); return o ? o.teacher : '';
   }
   endLine(ok) {
@@ -4624,7 +4627,7 @@ class Component extends DCLogic {
         // 수납 안내 탭: 재원생이 마지막 회차를 쓴 순간(수업완료) 또는 미납 중이면 due. cyc = 마지막 수납 날짜(새로 수납하면 바뀌어 발송 기록이 새로 시작)
         const pool0 = sm ? null : this.sibPool(nm, calcOf(mm), baseAll);
         const dueNow = !sm && s0.dbStatus !== 'rest' && s0.dbStatus !== 'out' && (pool0 ? pool0.due && (this.sibGroups().find(g => g.indexOf(nm) >= 0) || [nm])[0] === nm : ((x.paid && x.used >= x.T && !qn) || (!x.paid && !(x.newReg && x.used === 0))));
-        tks[nm] = { due: dueNow, stKind: sm && stx ? stx.kind : '', stDate: sm && stx ? String(stx.date || '') : '', stAt: sm && stx ? (stx.at || 0) : 0, cyc: String(x.payDate == null ? '' : x.payDate), teacher: (() => { const A9 = window.academy, st9 = A9 && A9.data && (A9.data.students || []).find(z => z && z.dbId === s0.dbId), ex9 = (st9 && st9.extra) || {}, td9 = this.todayYmd(); const L9 = ex9.mainEnd && ex9.mainEnd < td9 && (ex9.lines || []).find(L => L && +L.n > 1 && L.teacher && (!L.end || L.end >= td9)); return L9 ? L9.teacher : (s0.teacher || ''); })(), days: baseAll.filter(z => (z.sid || z.id) === (s0.sid || s0.id)).map(z => z.g), left: x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, n: !x.paid && !(x.newReg && x.used === 0) ? x.used : 0, diffLeft: Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0)), unit: (s0.reg != null && this.unitOn(s0, tdy)) || (proT ? 62500 : 40000), pro: proT, rid: s0.id, sm: sm, text: doneOut ? '수업완료' : text, line: doneOut ? '수업완료' : v.subParts.map(p => p.t).join('') + (v.lateLine ? ' · ' + v.lateLine : ''),
+        tks[nm] = { due: dueNow, stKind: sm && stx ? stx.kind : '', stDate: sm && stx ? String(stx.date || '') : '', stAt: sm && stx ? (stx.at || 0) : 0, cyc: String(x.payDate == null ? '' : x.payDate), teacher: (() => { const A9 = window.academy, st9 = A9 && A9.data && (A9.data.students || []).find(z => z && z.dbId === s0.dbId), ex9 = (st9 && st9.extra) || {}, td9 = this.todayYmd(); const L9 = ex9.mainEnd && ex9.mainEnd < td9 && (A9.linesEff ? A9.linesEff(nm, ex9.lines) : ex9.lines || []).find(L => L && +L.n > 1 && L.teacher && (!L.end || L.end >= td9)); return L9 ? L9.teacher : (s0.teacher || ''); })(), days: baseAll.filter(z => (z.sid || z.id) === (s0.sid || s0.id)).map(z => z.g), left: x.paid ? Math.max(0, x.T - x.used) + x.queue.reduce((n, c) => n + c, 0) : 0, n: !x.paid && !(x.newReg && x.used === 0) ? x.used : 0, diffLeft: Math.max(0, (x.diffDue || 0) - (x.diffPaid || 0)), unit: (s0.reg != null && this.unitOn(s0, tdy)) || (proT ? 62500 : 40000), pro: proT, rid: s0.id, sm: sm, text: doneOut ? '수업완료' : text, line: doneOut ? '수업완료' : v.subParts.map(p => p.t).join('') + (v.lateLine ? ' · ' + v.lateLine : ''),
           dotLines: (pool0 ? pool0.lines : v.dotLines).map(l => ({ groups: l.groups.map(g => ({ dots: g.dots.map(d => ({ style: d.style, bw: d.bw || '' })) })) })),
           // 형제 묶음 원생은 수납 안내·수강생대장에도 형제 합계 동그라미 + '5/8'
           subParts: pool0 ? [] : doneOut ? [{ t: '수업완료', style: 'color: #007E82; font-weight: 600' }] : v.subParts, lateLine: pool0 ? '' : v.lateLine, queueTxt: pool0 ? '' : v.queueTxt };

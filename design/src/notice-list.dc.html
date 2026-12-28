@@ -458,7 +458,7 @@ class Component extends DCLogic {
     const r = A.data.students.find(x => x.name === name); if (!r) return [];
     const ex = r.extra || {}, t0 = new Date(), td = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
     const out = (!ex.mainEnd || ex.mainEnd > td) && r.teacher ? [r.teacher] : [];
-    (ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end > td)) out.push(x.teacher); });
+    (A.linesEff ? A.linesEff(name, ex.lines) : ex.lines || []).forEach(x => { if (x && +x.n > 1 && x.teacher && (!x.end || x.end > td)) out.push(x.teacher); });
     return out;
   }
   stuInfo(name) {
@@ -470,7 +470,7 @@ class Component extends DCLogic {
     if (!r) return null;
     // 과목 1을 수업 종료한 두 과목 원생: 남은 첫 과목 강사·요일
     const ex = r.extra || {}, t0 = new Date(), td = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
-    const L = ex.mainEnd && ex.mainEnd < td && (ex.lines || []).find(x => x && +x.n > 1 && x.teacher && (!x.end || x.end >= td));
+    const L = ex.mainEnd && ex.mainEnd < td && (A.linesEff ? A.linesEff(name, ex.lines) : ex.lines || []).find(x => x && +x.n > 1 && x.teacher && (!x.end || x.end >= td));
     if (L) return { name: r.name, teacher: L.teacher, day: (L.days || []).map(d => d === '변동' ? 'R' : (L.days.length > 1 ? d[0] : d)).join('·') };
     return { name: r.name, teacher: r.teacher || '', day: r.day || (r.days || []).join('·') };
   }
