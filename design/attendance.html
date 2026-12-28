@@ -95,7 +95,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.21</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.22</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2030,7 +2030,7 @@ class Component extends DCLogic {
     try { localStorage.setItem('academy.lessonChanges', JSON.stringify(list)); } catch (e) {}
     // 옮겨 간 줄을 보여 주고 잠깐 표시
     const before = cur.map(x => x.g).join('·'), after = days.join('·');
-    this._flash = { key: Q.key, tag: before !== after ? '→ ' + after : '수정됨' };
+    this._flash = { key: Q.key, line: Q.line || 1, tag: before !== after ? '→ ' + after : '수정됨' };
     clearTimeout(this._ft);
     this._ft = setTimeout(() => { this._flash = null; this.setState({}); }, 30000);
     this.setState({ shared: list, qe: null });
@@ -4275,8 +4275,8 @@ class Component extends DCLogic {
           pool: pool ? { lines: pool.lines, title: pool.title, cnt: Math.min(pool.fill, pool.cap) + '/' + pool.cap } : null,
           name: s.name.replace('$', ''), mR: R, mId: s.id, mSid: s.sid || s.id, mPro: !!s.rowBg, mLtC: d => (this.ltStyle(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')) || {}).dot || '#00A6AB', mTr: s.trial ? (d => this.trSesAt(s.trial, this.ymK(MON) + '-' + String(d).padStart(2, '0'))) : null, mProOn: d => !s.trial && this.proOn(s, this.ymK(MON) + '-' + String(d).padStart(2, '0')),
           quick: () => { if (s.trial) { this.openTrial(s.trial); return; } if (s.g !== '퇴휴' || s.lnEnded || (s.canBack && (!this.can('att.status') || document.documentElement.classList.contains('mob')))) this.openQuick(s); else if (s.canBack) this.openBack(s); else if (s.canInfo) this.setState({ tinfo: Object.assign({ rowId: s.id, name: s.name.replace('$', ''), ticket: (this._tk || {})[s.id] || '' }, s.tInfo) }); setTimeout(() => { const d = document.getElementById('tiDlg'); if (d) d.focus(); }, 30); },
-          rowCls: 'arow' + (this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') ? ' aflash' : ''),
-          flashTag: this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') ? this._flash.tag : '',
+          rowCls: 'arow' + (this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') && (!this._flash.line || this._flash.line === (s.line || 1)) ? ' aflash' : ''),
+          flashTag: this._flash && this._flash.key === String(s.sid || s.id).replace(/^K/, '') && (!this._flash.line || this._flash.line === (s.line || 1)) ? this._flash.tag : '',
           nameCls: (s.g !== '퇴휴' || s.lnEnded || s.canBack || s.canInfo) ? 'qname' + ((st.qe && st.qe.rowId === s.id) || (st.ast && st.ast.rowId === s.id) || (st.tinfo && st.tinfo.rowId === s.id) ? ' qsel' : '') : '',
           // 이름에 마우스를 올려도 설명 말풍선은 띄우지 않음
           nameTitle: '',
