@@ -163,7 +163,7 @@
 - 원생 등록은 저장이 끝나면 `A.load()`로 다시 불러옴. 원생 등록·반/수강료 변경·휴원/퇴원/복귀 저장 중(`A.busy`)에 .html 링크를 누르면 끝난 뒤 넘어감. 다른 탭이 'academy.cache'를 새로 쓰면 storage 이벤트로 이 탭도 바로 갱신.
 - student_terms는 저장한 순서(id)로 불러옴: 원생·항목마다 첫 줄 = 등록 때 정보, 나머지 = 변경(적용 날짜가 등록일보다 앞서도 변경). 적용 날짜 순서로 불러오면 이른 날짜의 변경이 등록 정보로 잘못 읽힘.
 - 로그인 사이트 출석부 줄 = DB 원생(`dbRows()`, 요일마다 한 줄, 출결 키 'D'+원생번호), 강사 탭·달별로 거름(`monthRows()`).
-- SQL 파일(원장님이 SQL Editor에서 순서대로 실행): schema.sql, 002_app_settings, 003_employees_subjects, 004_employee_duty, 005_employee_titles, 006_employee_admin, 007_employee_color, 008_attendance_save, 009_cell_log, 010_trials, 011_logs, 012_att_patch(칸 합쳐 저장 + 실시간 알림 켜기), 013_staff_seen(마지막 접속), 014_change_log(페이지 변경 기록), 015_backup(백업 불러오기), 016_login_id(한글 로그인 아이디), 017_admin_owner(행정 = 원장 권한), 018_login_id_fix(아이디 NFC 비교·이메일 없으면 계정 이메일).
+- SQL 파일(원장님이 SQL Editor에서 순서대로 실행): schema.sql, 002_app_settings, 003_employees_subjects, 004_employee_duty, 005_employee_titles, 006_employee_admin, 007_employee_color, 008_attendance_save, 009_cell_log, 010_trials, 011_logs, 012_att_patch(칸 합쳐 저장 + 실시간 알림 켜기), 013_staff_seen(마지막 접속), 014_change_log(페이지 변경 기록), 015_backup(백업 불러오기), 016_login_id(한글 로그인 아이디), 017_admin_owner(행정 = 원장 권한), 018_login_id_fix(아이디 NFC 비교·이메일 없으면 계정 이메일), 019_drum_sync(드럼 예약 사이트 정기 수업 자동 반영: 설정 표 drum_sync_cfg의 강사 재원생 수업·연기·보강 → 예약 사이트, 받는 쪽 hyunmusic2016/drum `supabase/attendance_sync.sql`. `drum_sync_push`는 잠금으로 한 번에 하나씩 계산·전송 — 동시 저장 때 예전 내용이 나중 번호로 가지 않게. 과목 2부터(value.line)의 변경은 안 섞음. 결과 보기 `select * from drum_sync_report();`).
 - 실제 원생 불러오기 SQL은 GitHub에 올리지 않고 원장님께 파일로만 드린다(지금 DB에는 시험용 실제 명단 75명).
 
 ## 통계 (design/stats.html, 원장님만 = page.money 권한)
