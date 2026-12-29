@@ -1,5 +1,5 @@
 // 변경 기록을 시트로 보기 (구글시트 '버전 기록'처럼): 기록 하나를 고르면 그때의 출석부 전체를 그려서 보여 주고 바뀐 칸을 초록으로 표시.
-// ① 원래 창: HistView.update(o) — 위 띠(날짜·사람·바뀐 칸 ∧ ∨)와 보이는 iframe(attendance.html?sheetfor=1&histv=1)
+// ① 원래 창: HistView.update(o) — 위 띠(날짜·사람)와 보이는 iframe(attendance.html?sheetfor=1&histv=1)
 // ② iframe 창: 저장소를 '읽기만' 하고, 변경 기록(cellLog)을 거꾸로 되짚어 그 시점의 출결·수납·수업 변경·휴원으로 바꿔서 출석부가 스스로 그리게 함
 // 안전: iframe 창은 localStorage 쓰기와 서버 쓰기를 모두 막음 → 지금 출석부는 절대 바뀌지 않음
 (function () {
@@ -48,7 +48,7 @@
     var css = document.createElement('style');
     css.textContent = 'html.hvw,html.hvw body{overscroll-behavior:none}html.hvw header,html.hvw .noprint,html.hvw [role=tablist],html.hvw [role=dialog],html.hvw .pnote,html.hvw .cgrip,html.hvw .hpt,html.hvw #acUser,html.hvw #acToast,html.hvw .appver{display:none!important}'
       + 'html.hvw .shellmain{padding:0!important;gap:0!important}html.hvw .shellsec{border:none!important;border-radius:0!important;box-shadow:none!important}html.hvw button,html.hvw .qname{cursor:default!important}'
-      + 'html.hvw button[data-cell].hvc{background:#BDEBC8!important;box-shadow:inset 0 0 0 2px #3FAE63!important}html.hvw button[data-cell].hvn{box-shadow:inset 0 0 0 3px #1E8E46!important}html.hvw .hvr{background:#E6F6EA!important}'
+      + 'html.hvw button[data-cell].hvc{background:#BDEBC8!important;box-shadow:inset 0 0 0 2px #3FAE63!important}html.hvw .hvr{background:#E6F6EA!important}'
       + 'html.hvw .arow>*:not(.hvc):not(.hvp):not(:has(.hvc)),html.hvw .phead>*,html.hvw .hbar,html.hvw .grp>*:not(.arow):not(:has(.hvc,.hvp)){filter:grayscale(1)}' /* 바뀐 것만 색, 나머지는 회색톤 */
       + '@media (max-width:760px){html.hvw .hbar{display:none!important}html.hvw .phead>span:nth-of-type(3),html.hvw .arow>span:first-child{position:sticky!important;left:0;z-index:3;background-color:#FFFFFF}html.hvw .arow>span.hvr:first-child{background-color:#E6F6EA!important}}'
       + '#hvTip{position:fixed;z-index:99;padding:7px 11px;border-radius:10px;background:#17201C;color:#FFFFFF;font:600 13px ' + FONT + ';white-space:nowrap;pointer-events:none;box-shadow:0 8px 22px rgba(23,32,28,.28)}#hvTip s{color:#AEB7B2;font-weight:500}#hvTip i{font-style:normal;color:#8FE0A8}';
@@ -99,7 +99,7 @@
   }
 
   // ───────── ① 원래 창 ─────────
-  var box = null, fr = null, src = '', cur = null, sent = '', step = 0, O = null, tm = null;
+  var box = null, fr = null, src = '', cur = null, sent = '', O = null, tm = null;
   var mob = function () { return document.documentElement.classList.contains('mob'); };
   function close() { clearInterval(tm); tm = null; if (box) box.remove(); box = fr = cur = null; src = sent = ''; }
   function payload(o) {
@@ -119,14 +119,9 @@
   function push() {
     if (!fr || !O) return; var w = fr.contentWindow, H = null; try { if (w.location.href.indexOf(src) < 0) return; H = w.HistView; } catch (e) {} if (!H || !H.ready || !H.ready()) return;
     var key = O.v.id + '|' + O.v.end + '|' + O.log.length; if (sent === key) return;
-    cur = payload(O); H.set(JSON.stringify(cur)); sent = key; step = 0; fr.style.opacity = '1'; box.querySelector('[data-hv-load]').style.display = 'none'; go(0); setTimeout(function () { if (sent === key) go(step); }, 250);
+    cur = payload(O); H.set(JSON.stringify(cur)); sent = key; fr.style.opacity = '1'; box.querySelector('[data-hv-load]').style.display = 'none'; go(); setTimeout(function () { if (sent === key) go(); }, 250);
   }
-  function go(i) {
-    var n = cur ? cur.cells.length : 0; step = n ? (i + n) % n : 0;
-    box.querySelector('[data-hv-n]').innerHTML = n ? '바뀐 칸 <b style="font-weight:600;color:#1E8E46">' + (step + 1) + '</b> / ' + n : cur && cur.names.length ? '원생 정보 변경' : '';
-    box.querySelectorAll('[data-hv-s]').forEach(function (b) { b.style.visibility = n > 1 ? 'visible' : 'hidden'; });
-    try { fr.contentWindow.HistView.step(n ? step : -1); } catch (e) {}
-  }
+  function go() { try { fr.contentWindow.HistView.step(cur && cur.cells.length ? 0 : -1); } catch (e) {} }   // 첫 바뀐 칸으로 스크롤
   function build(m) {
     var bt = 'height: 34px; border-radius: 10px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none';
     box = document.createElement('div'); box.id = 'histView'; box.className = 'noprint noexp'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '그때 출석부'); box.setAttribute('data-nodrag', '1');
@@ -134,19 +129,15 @@
     box.innerHTML = '<div style="flex: none; display: flex; flex-wrap: ' + (m ? 'wrap' : 'nowrap') + '; align-items: center; gap: 8px ' + (m ? 7 : 12) + 'px; min-height: 52px; padding: ' + (m ? '8px 10px' : '0 14px') + '; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #DDE2DF">'
       + '<button type="button" data-hv-x aria-label="닫기" title="돌아가기" style="' + bt + '; width: 34px; font-size: 17px">‹</button>'
       + '<span data-hv-t style="font-size: ' + (m ? 15 : 17) + 'px; font-weight: 600; white-space: nowrap"></span><span data-hv-w style="font-size: 13px; color: #5E6873; white-space: nowrap"></span>'
-      + '<span style="flex: 1 1 0"></span><span data-hv-n style="font-size: 13px; color: #3A4450; white-space: nowrap"></span>'
-      + '<button type="button" data-hv-s="-1" aria-label="앞 칸" style="' + bt + '; width: 34px; font-size: 14px">∧</button><button type="button" data-hv-s="1" aria-label="다음 칸" style="' + bt + '; width: 34px; font-size: 14px">∨</button>'
-      + (m ? '' : '<button type="button" data-hv-g style="' + bt + '; padding: 0 12px; font-size: 13px">지금 출석부에서 보기</button>') + '</div>'
+      + '</div>'
       + '<div style="position: relative; flex: 1; min-height: 0; ' + (m ? '' : 'margin-right: 380px') + '"><iframe title="그때 출석부" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #FFFFFF; opacity: 0"></iframe><div data-hv-load style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #8A949E">그때 출석부를 그리는 중…</div></div>';
     document.body.appendChild(box); fr = box.querySelector('iframe');
     box.addEventListener('click', function (e) {
       if (e.target.closest('[data-hv-x]')) { O.onClose(); return; }
-      var s = e.target.closest('[data-hv-s]'); if (s) { go(step + +s.getAttribute('data-hv-s')); return; }
-      if (e.target.closest('[data-hv-g]')) O.onLive();
     });
   }
   window.HistView = {
-    // o = { v: 고른 기록, ti, ym, log: 변경 기록 모두, nameOf(e), what([k, a, b, rid]) → [전, 후], onClose, onLive }
+    // o = { v: 고른 기록, ti, ym, log: 변경 기록 모두, nameOf(e), what([k, a, b, rid]) → [전, 후], onClose }
     update: function (o) {
       if (!o || !o.v) { close(); return; } O = o; if (!box) build(mob());
       var d = new Date(o.v.start), p2 = function (n) { return String(n).padStart(2, '0'); };
@@ -156,8 +147,8 @@
       if (s !== src) { src = s; sent = ''; fr.style.opacity = '0'; box.querySelector('[data-hv-load]').style.display = 'flex'; try { fr.contentWindow.location.replace(s); } catch (e) { fr.src = s; } }   /* replace: 휴대폰 '뒤로' 기록이 안 쌓이게 */
       clearInterval(tm); tm = setInterval(push, 200); push();
     },
-    key: function (k) { if (!box) return; if (k === 'Escape') O.onClose(); else if (k === 'ArrowDown') go(step + 1); else if (k === 'ArrowUp') go(step - 1); },
+    key: function (k) { if (!box) return; if (k === 'Escape') O.onClose(); },
     isOpen: function () { return !!box; }, close: close
   };
-  window.addEventListener('keydown', function (e) { if (!box || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'Escape' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); window.HistView.key(e.key); } }, true);
+  window.addEventListener('keydown', function (e) { if (!box || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); window.HistView.key(e.key); } }, true);
 })();

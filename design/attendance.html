@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=14"></script>
 <script src="mobatt.js?v=160"></script>
-<script src="histview.js?v=4"></script>
+<script src="histview.js?v=5"></script>
 <script src="db.js?v=1.1.6"></script>
 <script src="fx.js?v=11"></script>
 <style>/* 좁은 화면(노트북): 레슨횟수·재원 칩 두 줄, 강사 칸 좁게 */
@@ -104,7 +104,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.4.0</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.4.1</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3777,7 +3777,7 @@ class Component extends DCLogic {
     const mob = document.documentElement.classList.contains('mob');
     HV.update({ v: v, ti: this.state.teacher || 0, ym: this.ymK(K), log: this.histLog(), nameOf: e => { const m = this.histMk(e); return m ? m.who : e.name; },
       what: q => { const mk = q[3] === '_mk' ? '보강 시간 ' : q[3] === '_ml' ? '보강 날짜 ' : ''; return mk ? [mk + (q[1] || '없음'), q[2] || '없음'] : [this.cellWhat(q[0], q[1]), this.cellWhat(q[0], q[2])]; },
-      onClose: () => this.setState({ hist: mob ? Object.assign({}, this.state.hist, { view: false }) : null }), onLive: () => { this.setState({ hist: Object.assign({}, this.state.hist, { view: false }) }); this.histPick(v); } });
+      onClose: () => this.setState({ hist: mob ? Object.assign({}, this.state.hist, { view: false }) : null }) });
   }
   histVersions() {
     const H = this.state.hist || {}, scope = H.scope || 'me', ym = this.ymK(this.histK()), tab = this.tKey() || '';
