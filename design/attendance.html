@@ -9,7 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="logpanel.js?v=12"></script>
 <script src="mobatt.js?v=160"></script>
-<script src="db.js?v=1.1.5"></script>
+<script src="histview.js?v=1"></script>
+<script src="db.js?v=1.1.6"></script>
 <script src="fx.js?v=11"></script>
 <style>/* 좁은 화면(노트북): 레슨횟수·재원 칩 두 줄, 강사 칸 좁게 */
   html.tdesk .hpt { width: 230px !important; padding: 0 0 0 16px !important; justify-content: flex-start !important; }
@@ -103,7 +104,7 @@ if (new URLSearchParams(location.search).get('pop')) { document.documentElement.
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.24</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.3.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -2153,6 +2154,7 @@ class Component extends DCLogic {
     const nm = r => r.name.replace('$', '');
     return base.filter(r => {
       if (r.join && r.join > mEnd) return false;
+      if (window.HistView && window.HistView.hide && window.HistView.hide(nm(r))) return false;   // 그때 출석부: 그 뒤에 등록한 원생
       if (r._orph && !this.cellIds('D' + r.dbId, this.ymK(MON))[r.id]) return false;
       if (r.lineEnd && r.lineEnd < this.ymK(MON) + '-01') return false;   // 추가 과목 수업 종료: 종료한 달까지만
       const ch = shared.filter(e => e.name === nm(r) && (e.line || 1) === (r.line || 1) && e.teacher && e.from <= mEnd).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : (a.at || 0) - (b.at || 0));
@@ -2161,7 +2163,7 @@ class Component extends DCLogic {
       const movedOut = ch.some(e => e.prev && e.prev.teacher === me && (this.kOf(e.from) === MON || this.hasMine(r, MON, me)));
       if (t !== me && !movedOut) return false;
       // 휴원·퇴원 기록 없이 DB 상태만 휴원·퇴원인 원생은 빼기
-      if (r.dbStatus && r.dbStatus !== 'act' && !stl.some(e => e.name === nm(r))) return false;
+      if (r.dbStatus && r.dbStatus !== 'act' && !stl.some(e => e.name === nm(r)) && !(window.HistView && window.HistView.had && window.HistView.had(nm(r)))) return false;
       // 이 달 1일 전에 이미 휴원·퇴원 중이고, 이 달 복귀·재등록도 없고, 이 달 출결·수납 칸도 없으면 빼기 (휴원 중 퇴원 처리만 한 원생)
       { const f1 = this.ymK(MON) + '-01', sl = stl.filter(e => e.name === nm(r) && e.date && (e.kind === 'rest' || e.kind === 'out' || e.kind === 'back'));
         const pre = sl.filter(e => e.date < f1).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0)).pop();
@@ -2504,7 +2506,7 @@ class Component extends DCLogic {
     { const SP = new URLSearchParams(location.search);
       if (SP.get('sheetfor')) {
         const key = SP.get('key') || '', ym = SP.get('ym') || '', ti = +SP.get('teacher') || 0;
-        this._sheetFor = true;
+        this._sheetFor = true; if (window.HistView && window.HistView.mount) window.HistView.mount(this);
         const go = () => { let i = this.sheetList().findIndex(x => x[1] > 0 && this.ymK(x[1]) === ym);
           if (i < 0) { const m = this.kOf(ym + '-01'); this.setState({ extra: this.state.extra.concat([m]).sort((a, b) => b - a) }); const j = this.sheetList().findIndex(x => x[1] === m); if (j >= 0) this.setState({ sheet: j, logView: null }); }
           else this.setState({ sheet: i, logView: null }); };
@@ -3758,9 +3760,23 @@ class Component extends DCLogic {
     if (pre) return v === 'true' ? '표시' : v;
     return ({ '수': '출석', '결': '결석', '보': '보강', '연': '연기', 'V': '수납', 'M': '보강 수업' })[v] || v;
   }
+  // 변경 기록 모두: 이 브라우저 것(최근 4천 줄) + 서버에서 따로 불러온 이 달 것(오래된 달도 보이게, 기록 칸을 열 때만)
+  histLog() { const L = this.readCellLog(), X = this._hvLog || []; if (!X.length) return L; const has = {}; L.forEach(e => { has[e.id] = 1; }); return X.filter(e => !has[e.id]).concat(L); }
+  histFetch() { const A = window.academy, MON = this.sheetList()[this.state.sheet][1] || 11, ym = this.ymK(MON); if (!A || !A.histLoad || this._hvYm === ym) return; this._hvYm = ym;
+    A.histLoad(ym).then(r => { this._hvLog = r || []; if (this.state.hist) this.setState({}); }).catch(() => { this._hvYm = ''; }); }
+  // 고른 기록을 '그때 출석부' 시트로 (histview.js)
+  histShow(V, H) {
+    const HV = window.HistView; if (!HV || HV.IN) return;
+    const v = H.open && H.view ? V.find(x => x.id === H.sel) : null;
+    if (!v || !this.dbMode()) { if (HV.isOpen()) HV.close(); return; }
+    const MON = this.sheetList()[this.state.sheet][1] || 11, mob = document.documentElement.classList.contains('mob');
+    HV.update({ v: v, ti: this.state.teacher || 0, ym: this.ymK(MON), log: this.histLog(), nameOf: e => { const m = this.histMk(e); return m ? m.who : e.name; },
+      what: q => { const mk = q[3] === '_mk' ? '보강 시간 ' : q[3] === '_ml' ? '보강 날짜 ' : ''; return mk ? [mk + (q[1] || '없음'), q[2] || '없음'] : [this.cellWhat(q[0], q[1]), this.cellWhat(q[0], q[2])]; },
+      onClose: () => this.setState({ hist: mob ? Object.assign({}, this.state.hist, { view: false }) : null }), onLive: () => { this.setState({ hist: Object.assign({}, this.state.hist, { view: false }) }); this.histPick(v); } });
+  }
   histVersions() {
     const H = this.state.hist || {}, scope = H.scope || 'me', MON = this.sheetList()[this.state.sheet][1] || 11, ym = this.ymK(MON), tab = this.tKey() || '';
-    let L = this.readCellLog();
+    let L = this.histLog();
     const tn = x => String(x || '').replace(' 원장님', '');
     if (scope === 'me') L = L.filter(e => tn(e.tab) === tn(tab) && e.ym === ym);
     else if (scope === 'all') L = L.filter(e => e.ym === ym);
@@ -3820,13 +3836,14 @@ class Component extends DCLogic {
       const sc = (H.scope || 'me');
       clearTimeout(this._lpT);
       this._lpT = setTimeout(() => {
-        if (!H.open) { if (this._lpOn && window.LogPanel.isOpen()) window.LogPanel.close(); this._lpOn = false; return; }
+        if (!H.open) { if (this._lpOn && window.LogPanel.isOpen()) window.LogPanel.close(); this._lpOn = false; this.histShow([], {}); return; }
         this._lpOn = true;
         window.LogPanel.render({ sub: '출석부', color: ['#00A6AB', '#E6F6F6', '#BFEAEB'], groups: groups,
           scopes: [], who: (tn => { const c = this.teacherColor(tn) || []; return tn ? { name: tn, bg: c[0], fg: c[1] } : null; })(String(this.tKey() || '').replace(' 원장님', '')),
           onScope: i => { const s = scopeL[i]; this.setState({ hist: Object.assign({}, H, { scope: s[0], sel: null, hl: null, stu: s[0] === 'stu' ? (curStu || H.stu || '') : H.stu }) }); },
           note: sc === 'stu' ? (H.stu ? H.stu + ' 원생의 모든 기록' : '출석부에서 원생 칸을 하나 고른 뒤 다시 누르세요') : '',
-          onPick: i => this.histPick(V[i]), onClose: () => { this._lpOn = false; this.setState({ hist: null }); } });
+          onPick: i => { if (window.HistView && this.dbMode()) this.setState({ hist: Object.assign({}, this.state.hist, { sel: V[i].id, view: true, hl: null }) }); else this.histPick(V[i]); }, onClose: () => { this._lpOn = false; this.setState({ hist: null }); } });
+        this.histFetch(); this.histShow(V, H);
       }, 0);
     }
     return {
@@ -3835,7 +3852,7 @@ class Component extends DCLogic {
       note: (H.scope || 'me') === 'stu' ? (H.stu ? H.stu + ' 원생의 모든 기록' : '출석부에서 원생 칸을 하나 고른 뒤 다시 누르세요') : (H.scope === 'all' ? '이 달 모든 강사 탭의 기록' : '지금 보는 출석부의 기록') + ' · 누르면 바뀐 칸이 초록색',
       scopes: scopeL.map(s => ({ label: s[1], style: 'height: 30px; padding: 0 10px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid ' + ((H.scope || 'me') === s[0] ? '#00A6AB; background: #E6F6F6; color: #007E82' : '#D9DEE3; background: #FFFFFF; color: #3A4450'),
         pick: () => this.setState({ hist: Object.assign({}, H, { scope: s[0], sel: null, hl: null, stu: s[0] === 'stu' ? (curStu || H.stu || '') : H.stu }) }) })),
-      toggle: () => this.setState({ hist: H.open ? null : { open: true, scope: 'me' } }),
+      toggle: () => { if (H.open) { this.setState({ hist: null }); return; } const v0 = this.histVersions()[0]; this.setState({ hist: Object.assign({ open: true, scope: 'me' }, v0 ? { sel: v0.id, view: true } : {}) }); },   // 열면 가장 최근 기록의 출석부부터
       close: () => this.setState({ hist: null })
     };
   }

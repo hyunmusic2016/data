@@ -565,6 +565,15 @@
     }
     return page(0);
   }
+  // 출석부 '기록'(그때 출석부 보기): 그 달 첫 기록부터 지금까지의 변경 기록을 모두 (열 때만 불러옴, 브라우저에 안 쌓음)
+  A.histLoad = function (ym) {
+    var col = 'local_id,at,who,tab,ym,rid,name,k,a,b';
+    return Promise.resolve(sb.from('cell_log').select(col).eq('ym', ym).order('at').limit(1)).then(function (r) {
+      if (r.error) throw r.error; if (!r.data || !r.data.length) return [];
+      var at0 = r.data.map(function (x) { return x.at; }).sort()[0];
+      return fetchAll(function () { return sb.from('cell_log').select(col).gte('at', at0).order('at').order('id'); });
+    }).then(function (r) { if (r.error) throw r.error; return (r.data || r || []).map(function (r) { return { id: r.local_id, at: Date.parse(r.at), who: r.who, tab: r.tab, ym: r.ym, rid: r.rid, name: r.name, k: r.k, a: r.a || '', b: r.b || '' }; }); });
+  };
   function report(r, what) { if (r && r.error) { console.warn(what, r.error); toast('저장하지 못했습니다: ' + what); } return r; }
   function toast(msg) {
     var t = document.getElementById('acToast');
