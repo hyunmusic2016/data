@@ -84,7 +84,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.23</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.2.24</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -4703,7 +4703,7 @@ class Component extends DCLogic {
     } catch (e) {}
     { const ord = this.lessonTypes().map(t => t.id).concat(['xh', 'xp', 'BNfree', 'BNhalf', 'TRfree', 'TRhalf', 'TRhobby', 'TRpro']), by = {};
       Object.keys(lessonBy).forEach(k => { const b = lessonBy[k]; by[k] = { name: b.name, n: b.n, amt: b.amt || 0, bg: b.bg, fg: b.fg, o: ord.indexOf(k) < 0 ? 99 : ord.indexOf(k) }; });
-      const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), c: String(c.o.text || '').replace(/[^0-9]/g, ''), s: c.s.sid || c.s.id, i: c.s.id, mk: c.o.kind === 'M' ? 1 : 0, a: +c.o.amt || 0, p: c.s.trial ? (c.s.trial.subject || '') : '' }));
+      const who = lessonCells.filter(c => c.o && c.o.cnt && lessonBy[c.o.cnt]).map(c => ({ n: String(c.s.name || '').replace('$', ''), tr: c.s.trial ? 1 : 0, g: c.s.trial ? '체험' : (c.o.g || ''), og: !c.s.trial && c.s.g === '퇴휴' ? ({ '강사 변경': '이동' }[c.s.status] || c.s.status || '') : '', tm: c.o.tm || '', d: c.o.d, k: c.o.kind, y: (lessonBy[c.o.cnt].name || '').replace(/ 레슨$/, ''), c: String(c.o.text || '').replace(/[^0-9]/g, ''), s: c.s.sid || c.s.id, i: c.s.id, mk: c.o.kind === 'M' ? 1 : 0, a: +c.o.amt || 0, p: c.s.trial ? (c.s.trial.subject || '') : '' }));
       this._lsRec = { who: who, t: String(curT[0] || '').replace(' 원장님', ''), ym: this.ymK(MON), n: lessonCount, act: Object.keys(all.filter(s0 => !s0.status && !s0.trial).reduce((o, s0) => { o[s0.sid || s0.id] = 1; return o; }, {})).length, by: by };
       // 맨 위 창: 지금 보고 있는 강사·달 레슨 통계를 바로 저장 (숨은 출석부를 기다리지 않음)
       if (window === window.top && !this.state.logView && this.dbMode() && this._lsRec.t) { const r9 = this._lsRec, js9 = JSON.stringify(r9); if (js9 !== this._lsLast) { this._lsLast = js9; setTimeout(() => { try { const X = JSON.parse(localStorage.getItem('academy.lessonStats') || '{}') || {}; X[r9.t + '|' + r9.ym] = r9; if (!X._at) X._at = Date.now(); localStorage.setItem('academy.lessonStats', JSON.stringify(X)); } catch (e) {} }, 0); } } }
@@ -5075,8 +5075,8 @@ class Component extends DCLogic {
         lessonCells.forEach(e => { if (!lessonBy[e.o.cnt] || (!AL && e.o.cnt !== k) || seen.has(e.o)) return; seen.add(e.o); const id = String(e.s.id); (by[id] = by[id] || { s: e.s, L: [] }).L.push(e.o); });
         const ri = id => { const i = RS.findIndex(x => String(x) === id); return i < 0 ? 9999 : i; };
         const list = Object.keys(by).sort((a, c) => ri(a) - ri(c)).map(id => by[id]);
-        const GW = { '월': ['#FCE8D9', '#B5622A'], '화': ['#FBE3E8', '#B5475F'], '수': ['#E3F0DA', '#4F7A35'], '목': ['#DDEBF7', '#3B6FC4'], '금': ['#ECE3F7', '#7A5FBF'], '토': ['#E6E9F2', '#4A5A80'] };
-        const groups = []; list.forEach(x => { const g = x.s.g === '퇴휴' ? (x.s.status || '휴원·퇴원') : (x.s.g || ''); let G = groups[groups.length - 1]; if (!G || G.g !== g) groups.push(G = { g: g, rows: [] });
+        const GW = { '월': ['#FCE8D9', '#B5622A'], '화': ['#FBE3E8', '#B5475F'], '수': ['#E3F0DA', '#4F7A35'], '목': ['#DDEBF7', '#3B6FC4'], '금': ['#ECE3F7', '#7A5FBF'], '토': ['#E6E9F2', '#4A5A80'], '체험': ['#FFF4C2', '#7A6200'], '휴원': ['#FFF4E0', '#9A5B00'], '퇴원': ['#FCEBEA', '#B4332B'], '이동': ['#E3ECFD', '#2952A3'] };   // 요일 아닌 묶음은 출석부 왼쪽 묶음 칸과 같은 색
+        const groups = []; list.forEach(x => { const g = x.s.g === '퇴휴' ? ({ '강사 변경': '이동' }[x.s.status] || x.s.status || '휴원·퇴원') : (x.s.g || ''); let G = groups[groups.length - 1]; if (!G || G.g !== g) groups.push(G = { g: g, rows: [] });
           const L = x.L.slice().sort((a, c) => a.d - c.d);
           G.rows.push({ name: x.s.name.replace('$', ''), time: String(x.s.time || '').replace(/^(\d{1,2})(?=:)/, h => String(+h > 12 ? +h - 12 : +h)), n: L.length, chips: L.map(o => { const ab = o.kind === '결', b = lessonBy[o.cnt] || {}; return { t: this.kM(o.m) + '/' + o.d, n: String(o.text || '').replace(/[^0-9]/g, '') || '·', abs: ab,
             go: () => this.goCell(x.s.id, o.m, o.d), title: this.kM(o.m) + '/' + o.d + ' (' + WD[new Date(this.kY(o.m), this.kM(o.m) - 1, o.d).getDay()] + ') ' + (ab ? '결석' : '출석') + ' · 출석부 그 칸으로 가기',

@@ -310,12 +310,12 @@
     var h = '<div class="lsh lsdh"><span class="l"><button type="button" class="bk" data-back="1" aria-label="뒤로">‹</button></span><span class="c">' + mv(-1) + '<b>' + (+LS.ym.slice(0, 4) !== new Date().getFullYear() ? LS.ym.slice(0, 4) + '년 ' : '') + mo + '월 레슨 내역</b>' + mv(1) + '</span><span class="r"><span class="lhn"><b>' + L.length + '</b>회 · ' + Object.keys(L.reduce(function (o, w) { o[w.n] = 1; return o; }, {})).length + '명</span><button type="button" class="x" aria-label="닫기">×</button></span></div>' +
       '<div class="lty"><button type="button" data-ty="*" class="all' + (AL ? ' on' : '') + '">전체 ' + tot + '</button><i class="ltsep"></i>' + ks.map(function (k) { return '<button type="button" data-ty="' + k + '" class="' + (k === LS.ty ? 'on' : '') + '" style="background:' + (by[k].bg || '#E6F6F6') + ';color:' + (by[k].fg || '#007E82') + (k === LS.ty ? ';box-shadow:0 0 0 2px ' + (by[k].fg || '#007E82') : '') + '">' + esc(nm(k)) + ' ' + by[k].n + '</button>'; }).join('') + '</div>' +
       '<div class="lsl">';
-    var DW = ['월', '화', '수', '목', '금', '토', '일'], DC = { 월: ['#FCE8D9', '#B5622A'], 화: ['#FBE3E8', '#B5475F'], 수: ['#E3F0DA', '#4F7A35'], 목: ['#DDEBF7', '#3B6FC4'], 금: ['#ECE3F7', '#7A5FBF'], 토: ['#E6E9F2', '#4A5A80'], 일: ['#FDE2E4', '#C0392B'] };
-    var gs = {}; L.forEach(function (w) { var g = w.g || '기타'; (gs[g] = gs[g] || {}); (gs[g][w.n] = gs[g][w.n] || { tm: w.tm, L: [] }).L.push(w); });
-    var gk = Object.keys(gs).sort(function (a, b) { var x = DW.indexOf(a), y = DW.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
+    var DW = ['월', '화', '수', '목', '금', '토', '일'], DC = { 월: ['#FCE8D9', '#B5622A'], 화: ['#FBE3E8', '#B5475F'], 수: ['#E3F0DA', '#4F7A35'], 목: ['#DDEBF7', '#3B6FC4'], 금: ['#ECE3F7', '#7A5FBF'], 토: ['#E6E9F2', '#4A5A80'], 일: ['#FDE2E4', '#C0392B'], R: ['#EEF1F0', '#5E6873'], 체험: ['#FFF4C2', '#7A6200'], 휴원: ['#FFF4E0', '#9A5B00'], 퇴원: ['#FCEBEA', '#B4332B'], 이동: ['#E3ECFD', '#2952A3'] }, OW = ['R', '체험', '휴원', '퇴원', '이동', '수업 종료'];   // 요일 아닌 묶음은 데스크탑 출석부 묶음 칸과 같은 색
+    var gs = {}; L.forEach(function (w) { var g = w.og || (w.g === '퇴휴' ? '휴원·퇴원' : w.g) || '기타'; (gs[g] = gs[g] || {}); (gs[g][w.n] = gs[g][w.n] || { tm: w.tm, L: [] }).L.push(w); });
+    var gk = Object.keys(gs).sort(function (a, b) { var ix = function (g) { var i = DW.indexOf(g), j = OW.indexOf(g); return i >= 0 ? i : j >= 0 ? 10 + j : 30; }; return ix(a) - ix(b); });
     if (!L.length) h += '<div class="lse">레슨 기록이 없어요.</div>';
     gk.forEach(function (g) {
-      var c = DC[g] || ['#FDE7D2', '#9A4A12'];
+      var c = DC[g] || ['#EEF1F0', '#5E6873'];
       var gn = Object.keys(gs[g]), gc = gn.reduce(function (a, n) { return a + gs[g][n].L.length; }, 0);
       h += '<div class="ldg"><span style="background:' + c[0] + ';color:' + c[1] + '">' + esc(g) + '</span><em>' + gn.length + '명 · ' + gc + '회</em><i></i></div>';
       Object.keys(gs[g]).sort(function (a, b) { return String(gs[g][a].tm).localeCompare(String(gs[g][b].tm)) || a.localeCompare(b); }).forEach(function (n) {
