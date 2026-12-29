@@ -150,7 +150,7 @@
       if (!o || !o.v) { close(); return; } O = o; if (!box) build(mob());
       var d = new Date(o.v.start), p2 = function (n) { return String(n).padStart(2, '0'); };
       box.querySelector('[data-hv-t]').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ') ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + (mob() ? '' : ' 출석부');
-      box.querySelector('[data-hv-w]').textContent = mob() ? '' : o.v.who + ' 수정 · 보기 전용';
+      box.querySelector('[data-hv-w]').textContent = mob() ? '' : String(o.v.who || '').replace(/ · (되돌리기|다시 하기)$/, '') + ' 수정 · 보기 전용';
       var s = 'attendance.html?sheetfor=1&histv=1&teacher=' + o.ti + '&ym=' + o.ym + '&key=histv';
       if (s !== src) { src = s; sent = ''; fr.style.opacity = '0'; box.querySelector('[data-hv-load]').style.display = 'flex'; fr.src = s; }
       clearInterval(tm); tm = setInterval(push, 200); push();
