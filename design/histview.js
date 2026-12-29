@@ -49,6 +49,7 @@
     css.textContent = 'html.hvw,html.hvw body{overscroll-behavior:none}html.hvw header,html.hvw .noprint,html.hvw [role=tablist],html.hvw [role=dialog],html.hvw .pnote,html.hvw .cgrip,html.hvw .hpt,html.hvw #acUser,html.hvw #acToast,html.hvw .appver{display:none!important}'
       + 'html.hvw .shellmain{padding:0!important;gap:0!important}html.hvw .shellsec{border:none!important;border-radius:0!important;box-shadow:none!important}html.hvw button,html.hvw .qname{cursor:default!important}'
       + 'html.hvw button[data-cell].hvc{background:#BDEBC8!important;box-shadow:inset 0 0 0 2px #3FAE63!important}html.hvw button[data-cell].hvn{box-shadow:inset 0 0 0 3px #1E8E46!important}html.hvw .hvr{background:#E6F6EA!important}'
+      + 'html.hvw .arow>*:not(.hvc):not(.hvp):not(:has(.hvc)),html.hvw .phead>*,html.hvw .hbar,html.hvw .grp>*:not(.arow):not(:has(.hvc,.hvp)){filter:grayscale(1)}' /* 바뀐 것만 색, 나머지는 회색톤 */
       + '@media (max-width:760px){html.hvw .hbar{display:none!important}html.hvw .phead>span:nth-of-type(3),html.hvw .arow>span:first-child{position:sticky!important;left:0;z-index:3;background-color:#FFFFFF}html.hvw .arow>span.hvr:first-child{background-color:#E6F6EA!important}}'
       + '#hvTip{position:fixed;z-index:99;padding:7px 11px;border-radius:10px;background:#17201C;color:#FFFFFF;font:600 13px ' + FONT + ';white-space:nowrap;pointer-events:none;box-shadow:0 8px 22px rgba(23,32,28,.28)}#hvTip s{color:#AEB7B2;font-weight:500}#hvTip i{font-style:normal;color:#8FE0A8}';
     (document.head || document.documentElement).appendChild(css);
@@ -70,9 +71,9 @@
       tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = (r.top - h - 7 > 4 ? r.top - h - 7 : r.bottom + 7) + 'px';
     };
     var mark = function () {
-      if (!HV) return; document.querySelectorAll('.hvc,.hvn,.hvr').forEach(function (x) { x.classList.remove('hvc', 'hvn', 'hvr'); });
+      if (!HV) return; document.querySelectorAll('.hvc,.hvn,.hvr,.hvp').forEach(function (x) { x.classList.remove('hvc', 'hvn', 'hvr', 'hvp'); });
       HV.cells.forEach(function (c, i) { var b = find(c); if (!b) return; b.classList.add('hvc'); if (i === now) b.classList.add('hvn'); var a = b.closest('.arow') || b.parentElement; if (a && a.firstElementChild) a.firstElementChild.classList.add('hvr'); });
-      if (HV.names.length) document.querySelectorAll('.arow > span:first-child').forEach(function (s) { var t = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), n; while ((n = t.nextNode())) { var v = n.nodeValue.trim(); if (v) { if (HV.names.indexOf(v) >= 0) s.classList.add('hvr'); break; } } });
+      if (HV.names.length) document.querySelectorAll('.arow > span:first-child').forEach(function (s) { var t = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), n; while ((n = t.nextNode())) { var v = n.nodeValue.trim(); if (v) { if (HV.names.indexOf(v) >= 0) s.classList.add('hvr', 'hvp'); break; } } });
       place();
     };
     var mt = null; new MutationObserver(function (L) { if (L.every(function (m) { return m.target === document.body || (tip && tip.contains(m.target)); })) return; clearTimeout(mt); mt = setTimeout(mark, 30); }).observe(document.documentElement, { childList: true, subtree: true });
