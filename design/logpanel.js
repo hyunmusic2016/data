@@ -2,7 +2,7 @@
 // LogPanel.render({ sub, color: [진한, 옅은, 형광펜], iconBg, iconFg, scopes: [{label, on}], onScope(i), note, groups: [{ at, who, where, count, sel, lines: [글 | {who, head, a, b, bad}] }], onPick(i), onClose, empty })
 (function () {
   var FONT = "'Paperlogy', 'Paperlogy 4 Regular', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
-  var el = null, q = '', last = null;
+  var el = null, q = '', last = null, mp = null;   // mp = 달 고르기 창이 보는 해 (닫혀 있으면 null)
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // 글 한 줄 '이름 · 내용 옛값 → 새값' 을 나눔
   function split(l) {
@@ -60,8 +60,16 @@
     sc.style.display = (o.scopes && o.scopes.length) || o.month ? 'flex' : 'none';
     sc.innerHTML = (o.scopes || []).map(function (s, i) { return '<button type="button" data-lp-s="' + i + '" style="height: 30px; padding: 0 11px; border-radius: 999px; font-family: ' + FONT + '; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid ' + (s.on ? C[0] + '; background: ' + C[1] + '; color: ' + chipFg : '#DDE2DF; background: #FFFFFF; color: #5E6873') + '">' + esc(s.label) + '</button>'; }).join('');
     // 달 옮기기 (출석부): ‹ 2026년 12월 ›
-    if (o.month) { var mb = 'width: 30px; height: 30px; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #5E6873; font-family: ' + FONT + '; font-size: 15px; cursor: pointer';
-      sc.style.alignItems = 'center'; sc.innerHTML = '<button type="button" data-lp-m="-1" aria-label="앞 달" style="' + mb + '">‹</button><b style="min-width: 104px; text-align: center; font-size: 14px; font-weight: 600; color: #17201C">' + esc(o.month.label) + '</b><button type="button" data-lp-m="1" aria-label="다음 달" style="' + mb + '">›</button>'; }
+    if (o.month) { var M = o.month, mb = 'width: 32px; height: 32px; padding: 0; border-radius: 9px; border: 1px solid #DDE2DF; background: #FFFFFF; color: #3A4450; font-family: ' + FONT + '; font-size: 16px; cursor: pointer';
+      var ft = 'height: 30px; padding: 0 12px; border: 1px solid #DDE2DF; border-radius: 8px; background: #FFFFFF; font-family: ' + FONT + '; font-size: 13px; font-weight: 600; color: #3A4450; cursor: pointer';
+      sc.style.alignItems = 'center'; sc.style.position = 'relative';
+      sc.innerHTML = '<button type="button" data-lp-m="' + (M.k - 1) + '" aria-label="앞 달" style="' + mb + '">‹</button><button type="button" data-lp-mp aria-label="달 고르기" style="min-width: 120px; height: 32px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; font-family: ' + FONT + '; font-size: 17px; font-weight: 600; color: #3A4450; cursor: pointer">' + esc(M.label) + '</button><button type="button" data-lp-m="' + (M.k + 1) + '" aria-label="다음 달" style="' + mb + '">›</button>'
+        + (M.k !== M.today ? '<button type="button" data-lp-m="' + M.today + '" style="margin-left: auto; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid #E9D18A; background: #FFF8E1; color: #8A5A00; font-family: ' + FONT + '; font-size: 12px; font-weight: 600; cursor: pointer">이번 달로 ›</button>' : '')
+        + (mp == null ? '' : '<div data-lp-box style="position: absolute; top: 40px; left: 0; z-index: 5; width: 260px; box-sizing: border-box; padding: 14px; background: #FFFFFF; border: 1px solid #E3E8E6; border-radius: 16px; box-shadow: 0 12px 32px rgba(23,32,28,0.16)">'
+          + '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px"><button type="button" data-lp-y="-1" aria-label="앞 해" style="' + mb + '">‹</button><b style="font-size: 15px; font-weight: 600">' + mp + '년</b><button type="button" data-lp-y="1" aria-label="다음 해" style="' + mb + '">›</button></div>'
+          + '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (x) { var k = (mp - 2026) * 12 + x, on = k === M.k, td = k === M.today, h = M.has.indexOf(k) >= 0;
+            return '<button type="button" data-lp-m="' + k + '" style="height: 38px; border-radius: 10px; font-family: ' + FONT + '; font-size: 14px; cursor: pointer; ' + (on ? 'background: #00A6AB; color: #FFFFFF; border: 1px solid #00A6AB; font-weight: 600' : 'background: ' + (h ? '#FFFFFF' : '#F6F7F7') + '; color: ' + (h ? '#17201C' : '#9AA3A0') + '; border: ' + (td ? '2px solid #00A6AB' : '1px solid #E3E8E6') + '; font-weight: ' + (td ? 600 : 500)) + '">' + x + '월</button>'; }).join('') + '</div>'
+          + '<div style="display: flex; justify-content: space-between; margin-top: 10px"><button type="button" data-lp-m="' + M.today + '" style="' + ft + '">이번 달</button><button type="button" data-lp-mp style="' + ft + '">닫기</button></div></div>'); }
     var nt = el.querySelector('[data-lp-note]'); nt.textContent = o.note || ''; nt.style.display = o.note ? 'block' : 'none'; nt.style.background = o.noteWarn ? '#FFF4E0' : 'transparent'; nt.style.color = o.noteWarn ? '#9A5B00' : '#8A949E'; nt.style.padding = o.noteWarn ? '8px 10px' : '0 2px';
   }
   function build() {
@@ -86,7 +94,12 @@
     inp.oninput = function () { q = inp.value; draw(); };
     el.querySelector('[data-lp-close]').onclick = function () { var f = last.onClose; LogPanel.close(); if (f) f(); };
     el.addEventListener('click', function (e) {
-      var mv = e.target.closest('[data-lp-m]'); if (mv && last.month && last.month.go) { last.month.go(+mv.getAttribute('data-lp-m')); return; }
+      if (last.month) {
+        var mv = e.target.closest('[data-lp-m]'); if (mv) { mp = null; el.querySelector('[data-lp-list]').scrollTop = 0; last.month.go(+mv.getAttribute('data-lp-m')); draw(); return; }
+        if (e.target.closest('[data-lp-mp]')) { mp = mp == null ? 2026 + Math.floor((last.month.k - 1) / 12) : null; draw(); return; }
+        var yv = e.target.closest('[data-lp-y]'); if (yv) { mp = Math.max(2026, mp + +yv.getAttribute('data-lp-y')); draw(); return; }
+        if (e.target.closest('[data-lp-box]')) return; if (mp != null) { mp = null; draw(); return; }
+      }
       var s = e.target.closest('[data-lp-s]'); if (s && last.onScope) { last.onScope(+s.getAttribute('data-lp-s')); return; }
       var g = e.target.closest('[data-lp-g]'); if (g && last.onPick) last.onPick(+g.getAttribute('data-lp-g'));
     });
@@ -94,7 +107,7 @@
   }
   var LogPanel = {
     render: function (o) {
-      last = o; if (!el || !el.isConnected) { q = ''; build(); }
+      last = o; if (!el || !el.isConnected) { q = ''; mp = null; build(); }
       var C = o.color || ['#00A6AB', '#E6F6F6', '#BFEAEB'];
       var ic = el.querySelector('[data-lp-icon]'); ic.style.background = o.iconBg || C[0]; ic.style.color = o.iconFg || '#FFFFFF';
       el.querySelector('[data-lp-title]').style.background = 'linear-gradient(transparent 60%, ' + C[2] + ' 60%)';
@@ -107,4 +120,5 @@
     isOpen: function () { return !!(el && el.isConnected); }
   };
   window.LogPanel = LogPanel;
+  window.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || mp == null || !LogPanel.isOpen()) return; e.preventDefault(); e.stopImmediatePropagation(); mp = null; draw(); }, true);   // Esc: 달 고르기 창부터 닫음
 })();

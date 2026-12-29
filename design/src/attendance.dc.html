@@ -84,7 +84,7 @@ html.bwp section[aria-label="출석부"] [style*="dashed"]{border-color:#000!imp
         <a href="{{t.href}}" style="{{t.style}}">{{t.label}}<span style="font-size: 11px; color: #66716A; margin-left: 4px">{{t.cnt}}</span></a>
       </sc-for>
     </nav>
-    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.3.2</span>
+    <span class="appver noprint" style="position: fixed; top: 16px; right: calc(24px + var(--acw, 0px)); z-index: 35; font-size: 11px; color: #8A949E; pointer-events: none">v1.4.0</span>
   </header>
 
   <main class="shellmain" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 6px 28px 40px; box-sizing: border-box">
@@ -3741,20 +3741,25 @@ class Component extends DCLogic {
   }
   // 변경 기록 모두: 이 브라우저 것(최근 4천 줄) + 서버에서 따로 불러온 이 달 것(오래된 달도 보이게, 기록 칸을 열 때만)
   histLog() { const L = this.readCellLog(), X = this._hvLog || []; if (!X.length) return L; const has = {}; L.forEach(e => { has[e.id] = 1; }); return X.filter(e => !has[e.id]).concat(L); }
-  histFetch() { const A = window.academy, MON = this.sheetList()[this.state.sheet][1] || 11, ym = this.ymK(MON); if (!A || !A.histLoad || this._hvYm === ym) return; this._hvYm = ym;
-    A.histLoad(ym).then(r => { this._hvLog = r || []; if (this.state.hist) this.setState({}); }).catch(() => { this._hvYm = ''; }); }
+  histFetch() { const A = window.academy, ym = this.ymK(this.histK()); if (!A || !A.histLoad || this._hvYm === ym || Date.now() - (this._hvErr || 0) < 10000) return; this._hvYm = ym; this._hvBusy = true;
+    A.histLoad(ym).then(r => { if (this._hvYm !== ym) return; this._hvBusy = false; this._hvLog = r || []; if (this.state.hist) this.setState({}); }).catch(() => { if (this._hvYm !== ym) return; this._hvYm = ''; this._hvBusy = false; this._hvErr = Date.now(); if (this.state.hist) this.setState({}); }); }
+  // 기록에서 보는 달 (hist.k, 기록 칸의 ‹ 달 ›로 옮김). 안 옮겼으면 출석부에서 보던 달. 출석부 화면의 달은 그대로
+  histK() { return (this.state.hist || {}).k || this.sheetList()[this.state.sheet][1] || 11; }
+  histGo(k) { if (!(k > 0)) return; const mob = document.documentElement.classList.contains('mob'); this._hvErr = 0;
+    this.setState({ hist: Object.assign({}, this.state.hist, { k: k, sel: null, hl: null, view: !mob }) }); }
   // 고른 기록을 '그때 출석부' 시트로 (histview.js)
   histShow(V, H) {
     const HV = window.HistView; if (!HV || HV.IN) return;
-    const v = H.open && H.view ? V.find(x => x.id === H.sel) : null;
+    let v = H.open && H.view ? V.find(x => x.id === H.sel) || (H.k ? V[0] : null) : null; const K = this.histK();
+    if (!v && H.open && H.view && H.k) { if (this._hvBusy && HV.isOpen()) return; const t = this._hvT = this._hvT || Date.now(); v = { id: 'none|' + K, ym: this.ymK(K), start: t, end: t, list: [], none: this.kLabel(K) + ' 출석부' }; }   // 기록 없는 달: 그 달 출석부만
     if (!v || !this.dbMode()) { if (HV.isOpen()) HV.close(); return; }
-    const MON = this.sheetList()[this.state.sheet][1] || 11, mob = document.documentElement.classList.contains('mob');
-    HV.update({ v: v, ti: this.state.teacher || 0, ym: this.ymK(MON), log: this.histLog(), nameOf: e => { const m = this.histMk(e); return m ? m.who : e.name; },
+    const mob = document.documentElement.classList.contains('mob');
+    HV.update({ v: v, ti: this.state.teacher || 0, ym: this.ymK(K), log: this.histLog(), nameOf: e => { const m = this.histMk(e); return m ? m.who : e.name; },
       what: q => { const mk = q[3] === '_mk' ? '보강 시간 ' : q[3] === '_ml' ? '보강 날짜 ' : ''; return mk ? [mk + (q[1] || '없음'), q[2] || '없음'] : [this.cellWhat(q[0], q[1]), this.cellWhat(q[0], q[2])]; },
       onClose: () => this.setState({ hist: mob ? Object.assign({}, this.state.hist, { view: false }) : null }), onLive: () => { this.setState({ hist: Object.assign({}, this.state.hist, { view: false }) }); this.histPick(v); } });
   }
   histVersions() {
-    const H = this.state.hist || {}, scope = H.scope || 'me', MON = this.sheetList()[this.state.sheet][1] || 11, ym = this.ymK(MON), tab = this.tKey() || '';
+    const H = this.state.hist || {}, scope = H.scope || 'me', ym = this.ymK(this.histK()), tab = this.tKey() || '';
     let L = this.histLog();
     const tn = x => String(x || '').replace(' 원장님', '');
     if (scope === 'me') L = L.filter(e => tn(e.tab) === tn(tab) && e.ym === ym);
@@ -3781,10 +3786,11 @@ class Component extends DCLogic {
   }
   histPick(v) {
     const hl = {}; v.list.forEach(e => { const d = (/(\d+)$/.exec(e.k) || [])[1]; if (d) hl[e.rid + '|' + this.kOf(e.ym + '-01') + '|' + d] = true; });
-    const patch = { hist: Object.assign({}, this.state.hist, { sel: v.id, hl: hl }) };
+    const patch = { hist: Object.assign({}, this.state.hist, { sel: v.id, hl: hl, k: 0 }) };
     const ti = this.teacherList().findIndex(t => String(t[0]).replace(' 원장님', '') === String(v.tab || '').replace(' 원장님', ''));
     if (ti >= 0 && ti !== (this.state.teacher || 0)) Object.assign(patch, { teacher: ti, sel: null, logView: null }, this.sheetFor(ti));
-    const m = this.kOf(v.ym + '-01'), si = this.sheetList().findIndex(t => t[1] === m);
+    const m = this.kOf(v.ym + '-01'); let si = this.sheetList().findIndex(t => t[1] === m);
+    if (si < 0) { this.setState({ extra: this.state.extra.concat([m]).sort((a, b) => b - a) }); si = this.sheetList().findIndex(t => t[1] === m); }
     if (si >= 0) { patch.sheet = si; patch.logView = null; }
     this.setState(patch);
     // 바뀐 칸(초록)으로 스크롤 — 칸이 없는 기록(수업 변경·휴원 등)은 그 원생 줄로
@@ -3808,7 +3814,9 @@ class Component extends DCLogic {
         pick: () => this.histPick(v) }; });
     // 공통 '변경 기록' 칸(logpanel.js, 모든 페이지 같은 디자인)으로 그림. 없으면(캔버스) 아래 예전 칸
     if (window.LogPanel) {
-      const groups = V.slice(0, 300).map(v => { const on = H.sel === v.id, cells = v.list.filter(e => e.k !== 'EV').length;
+      if (H.open) this.histFetch();
+      const selId = V.some(v => v.id === H.sel) ? H.sel : H.k && H.view && V[0] ? V[0].id : H.sel, hK = this.histK(), tK = this.kOf(this.todayYmd());
+      const groups = V.slice(0, 300).map(v => { const on = selId === v.id, cells = v.list.filter(e => e.k !== 'EV').length;
         const lines = v.list.slice(0, on ? 50 : 3).map(e => { if (e.k === 'EV') return { who: e.name, head: e.b, add: true }; const hm = this.histMk(e), dd = hm ? hm.d : (/(\d+)$/.exec(e.k) || [])[1]; return { who: hm ? hm.who : e.name, head: (+e.ym.slice(5)) + '/' + dd + (hm ? ' ' + hm.lab : ''), a: this.cellWhat(e.k, e.a) || '빈칸', b: this.cellWhat(e.k, e.b) || '빈칸', bad: !e.b, add: !!e.b }; });
         if (!on && v.list.length > 3) lines.push({ more: '+' + (v.list.length - 3) + '칸 더 보기 ▾' });
         return { at: v.start, who: v.who, sel: on, n: v.list.length, count: cells ? '칸 ' + cells + '개' : v.list.length + '건', where: (H.scope || 'me') !== 'me' ? v.tab.replace(' 원장님', '') + ' 탭 · ' + this.kLabel(this.kOf(v.ym + '-01')) : '', lines: lines }; });
@@ -3818,11 +3826,12 @@ class Component extends DCLogic {
         if (!H.open) { if (this._lpOn && window.LogPanel.isOpen()) window.LogPanel.close(); this._lpOn = false; this.histShow([], {}); return; }
         this._lpOn = true;
         window.LogPanel.render({ sub: '출석부', color: ['#00A6AB', '#E6F6F6', '#BFEAEB'], groups: groups,
+          month: { k: hK, today: tK, label: this.kLabel(hK), has: this.sheetList().map(t => t[1]).filter(x => x > 0), go: k => this.histGo(k) }, empty: this._hvBusy ? '기록을 불러오는 중…' : '이 달에는 기록이 없습니다',
           scopes: [], who: (tn => { const c = this.teacherColor(tn) || []; return tn ? { name: tn, bg: c[0], fg: c[1] } : null; })(String(this.tKey() || '').replace(' 원장님', '')),
           onScope: i => { const s = scopeL[i]; this.setState({ hist: Object.assign({}, H, { scope: s[0], sel: null, hl: null, stu: s[0] === 'stu' ? (curStu || H.stu || '') : H.stu }) }); },
           note: sc === 'stu' ? (H.stu ? H.stu + ' 원생의 모든 기록' : '출석부에서 원생 칸을 하나 고른 뒤 다시 누르세요') : '',
           onPick: i => { if (window.HistView && this.dbMode()) this.setState({ hist: Object.assign({}, this.state.hist, { sel: V[i].id, view: true, hl: null }) }); else this.histPick(V[i]); }, onClose: () => { this._lpOn = false; this.setState({ hist: null }); } });
-        this.histFetch(); this.histShow(V, H);
+        this.histShow(V, H);
       }, 0);
     }
     return {

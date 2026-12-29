@@ -117,7 +117,7 @@
       hide: after.filter(function (e) { return e.k === 'EV' && /^신규 등록/.test(e.b || ''); }).map(function (e) { return e.name; }) };
   }
   function push() {
-    if (!fr || !O) return; var w = fr.contentWindow, H = null; try { H = w.HistView; } catch (e) {} if (!H || !H.ready || !H.ready()) return;
+    if (!fr || !O) return; var w = fr.contentWindow, H = null; try { if (w.location.href.indexOf(src) < 0) return; H = w.HistView; } catch (e) {} if (!H || !H.ready || !H.ready()) return;
     var key = O.v.id + '|' + O.v.end + '|' + O.log.length; if (sent === key) return;
     cur = payload(O); H.set(JSON.stringify(cur)); sent = key; step = 0; fr.style.opacity = '1'; box.querySelector('[data-hv-load]').style.display = 'none'; go(0); setTimeout(function () { if (sent === key) go(step); }, 250);
   }
@@ -150,10 +150,10 @@
     update: function (o) {
       if (!o || !o.v) { close(); return; } O = o; if (!box) build(mob());
       var d = new Date(o.v.start), p2 = function (n) { return String(n).padStart(2, '0'); };
-      box.querySelector('[data-hv-t]').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ') ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + (mob() ? '' : ' 출석부');
-      box.querySelector('[data-hv-w]').textContent = mob() ? '' : String(o.v.who || '').replace(/ · (되돌리기|다시 하기)$/, '') + ' 수정 · 보기 전용';
+      box.querySelector('[data-hv-t]').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ') ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + (mob() ? '' : ' 출석부'); if (o.v.none) box.querySelector('[data-hv-t]').textContent = o.v.none;
+      box.querySelector('[data-hv-w]').textContent = mob() ? '' : o.v.none ? '기록 없음 · 보기 전용' : String(o.v.who || '').replace(/ · (되돌리기|다시 하기)$/, '') + ' 수정 · 보기 전용';
       var s = 'attendance.html?sheetfor=1&histv=1&teacher=' + o.ti + '&ym=' + o.ym + '&key=histv';
-      if (s !== src) { src = s; sent = ''; fr.style.opacity = '0'; box.querySelector('[data-hv-load]').style.display = 'flex'; fr.src = s; }
+      if (s !== src) { src = s; sent = ''; fr.style.opacity = '0'; box.querySelector('[data-hv-load]').style.display = 'flex'; try { fr.contentWindow.location.replace(s); } catch (e) { fr.src = s; } }   /* replace: 휴대폰 '뒤로' 기록이 안 쌓이게 */
       clearInterval(tm); tm = setInterval(push, 200); push();
     },
     key: function (k) { if (!box) return; if (k === 'Escape') O.onClose(); else if (k === 'ArrowDown') go(step + 1); else if (k === 'ArrowUp') go(step - 1); },
